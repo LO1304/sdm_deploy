@@ -1,14 +1,15 @@
-const CACHE_NAME = 'sdm-premium-v24';
+const CACHE_NAME = 'sdm-premium-v25';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
   '/apprentissage/',
   '/masaalik/',
+  '/masaalik/livre/',
   '/zikr-compteur/',
   '/telechargements/',
   '/static/css/sdm_theme.css',
   '/static/js/sdm_main.js',
-  '/static/js/sdm_instant_nav.js',
+  '/static/js/sdm_instant_nav.js?v=25',
   '/static/js/sdm_offline_vault.js',
   '/static/js/sdm_audio_engine.js',
   '/static/js/sdm_notifications.js',
@@ -28,6 +29,7 @@ const INSTANT_SHELL_PATHS = new Set([
   '/',
   '/apprentissage/',
   '/masaalik/',
+  '/masaalik/livre/',
   '/collection/son/',
   '/collection/khassida/',
   '/coran/',
@@ -72,6 +74,13 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((names) => Promise.all(names.map((n) => (n !== CACHE_NAME ? caches.delete(n) : null))))
       .then(() => self.clients.claim())
+      .then(() =>
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((winClients) => {
+          winClients.forEach((c) => {
+            try { c.postMessage({ type: 'SDM_SW_UPDATED', version: CACHE_NAME }); } catch (e) {}
+          });
+        }).catch(() => {})
+      )
   );
 });
 
@@ -129,34 +138,22 @@ self.addEventListener('fetch', (event) => {
   let parsedUrl = null;
   try { parsedUrl = new URL(url); } catch (e) {}
 
-  // 3. Écrans principaux de l'app mobile : Stale-While-Revalidate (ouverture instantanée même SANS connexion !)
+  // 3. Écrans principaux de l'app mobile : Network-First (4s) puis repli Cache Hors-Ligne (garantit de voir chaque mise à jour !)
   if (parsedUrl && parsedUrl.origin === self.location.origin && INSTANT_SHELL_PATHS.has(parsedUrl.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
-        cache.match(event.request).then((exactCached) => {
-          const fallbackMatch = exactCached
-            ? Promise.resolve(exactCached)
-            : cache.match(event.request, { ignoreSearch: true });
-
-          const networkPromise = fetchWithTimeout(event.request, 4000).then((networkRes) => {
+        fetchWithTimeout(event.request, 4000)
+          .then((networkRes) => {
             if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
               cache.put(event.request, networkRes.clone());
             }
             return networkRes;
-          }).catch(() => null);
-
-          return fallbackMatch.then((cached) => {
-            if (cached) {
-              // Rafraîchissement silencieux en arrière-plan
-              event.waitUntil(networkPromise);
-              return cached;
-            }
-            return networkPromise.then((res) => {
-              if (res) return res;
-              return cache.match('/').then((homeRes) => homeRes || cache.match('/telechargements/') || cache.match('/offline/'));
-            });
-          });
-        })
+          })
+          .catch(() =>
+            cache.match(event.request)
+              .then((exactCached) => exactCached || cache.match(event.request, { ignoreSearch: true }))
+              .then((cached) => cached || cache.match('/') || cache.match('/telechargements/') || cache.match('/offline/'))
+          )
       )
     );
     return;

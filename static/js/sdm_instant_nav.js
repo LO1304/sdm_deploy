@@ -345,4 +345,9 @@
     // Nettoyer la barre en cas de retour navigateur (bfcache)
     window.addEventListener('pageshow', resetProgress);
     window.addEventListener('DOMContentLoaded', resetProgress);
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            pjaxHtmlCache.clear();
+        });
+    }
 })();

@@ -399,11 +399,11 @@
             { ar: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", t: "Allah nous suffit ; Il est notre meilleur Garant.", s: "Saint Coran · Sourate Âl-'Imrân (3:173)" },
             { ar: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", t: "Si vous êtes reconnaissants, très certainement J'augmenterai Mes bienfaits pour vous.", s: "Saint Coran · Sourate Ibrâhîm (14:7)" },
             { ar: "وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ", t: "Et Ma miséricorde embrasse toute chose.", s: "Saint Coran · Sourate Al-A'râf (7:156)" },
-            { ar: "", t: "L'homme le plus estimé auprès d'ALLAH est celui qui Le craint le plus, sans discrimination d'aucune sorte.", s: "Masaalik-ul Jinaan · Verset 48 · Cheikh Ahmadou Bamba" },
-            { ar: "", t: "Sache que la science et l'action constituent les deux moyens pour atteindre le bonheur éternel.", s: "Masaalik-ul Jinaan · Verset 91 · Cheikh Ahmadou Bamba" },
-            { ar: "", t: "La mention du Nom d'ALLAH constitue le début de la sainteté, et son abandon est le plus haut degré de l'égarement.", s: "Masaalik-ul Jinaan · Verset 304 · Cheikh Ahmadou Bamba" },
-            { ar: "", t: "Aie confiance en ton Seigneur et compte sur Lui, cesse de tergiverser et de t'attrister.", s: "Masaalik-ul Jinaan · Verset 1010 · Cheikh Ahmadou Bamba" },
-            { ar: "", t: "La meilleure parure dont l'homme puisse se parer est la bonne conduite (al-adab) partout où il passe.", s: "Masaalik-ul Jinaan · Verset 1089 · Cheikh Ahmadou Bamba" }
+            { ar: "إِذِ اَكْرَمُ الْعِبَادِ عِندَ اللّٰهِ ۞ اَكْثَرُهُمْ تَقْوَى بِلاَ اشْتِبَاهِ", t: "L'homme le plus estimé auprès d'ALLAH est celui qui Le craint le plus, sans discrimination d'aucune sorte.", s: "Masaalik-ul Jinaan · Verset 48 · Cheikh Ahmadou Bamba" },
+            { ar: "وَلْتَعْلَمَنْ بِأَنَّ عِلْماً وَعَمَلْ ۞ هُمَا وَسِيلَتَا السَّعَادَةِ أَجَلْ", t: "Sache que la science et l'action constituent les deux moyens pour atteindre le bonheur éternel.", s: "Masaalik-ul Jinaan · Verset 91 · Cheikh Ahmadou Bamba" },
+            { ar: "وَأَنَّهُ بِدَايَةُ الْوِلَايَهْ ۞ وَ تَرْكُهُ نِهَايَةُ الْغَوَايَهْ", t: "La mention du Nom d'ALLAH constitue le début de la sainteté, et son abandon est le plus haut degré de l'égarement.", s: "Masaalik-ul Jinaan · Verset 304 · Cheikh Ahmadou Bamba" },
+            { ar: "فَثِقْ بِهِ ثُمَّ عَلَيْهِ اتَّكِلَا ۞ وَعَنْكَ دَعْ تَذَبْذُباً وَ وَجَلَا", t: "Aie confiance en ton Seigneur et compte sur Lui, cesse de tergiverser et de t'attrister.", s: "Masaalik-ul Jinaan · Verset 1010 · Cheikh Ahmadou Bamba" },
+            { ar: "بِأَنَّ خَيْرَ مَا بِهِ ازْدَانَ الْفَتَى ۞ تَلَازُمُ الأَدَبِ حَيْثُمَا أَتَى", t: "La meilleure parure dont l'homme puisse se parer est la bonne conduite (al-adab) partout où il passe.", s: "Masaalik-ul Jinaan · Verset 1089 · Cheikh Ahmadou Bamba" }
         ];
 
         const splashEl = document.getElementById('sdm-launch-splash');
@@ -518,7 +518,7 @@
     </script>
 
     <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_instant_nav.js' %}" defer></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=25" defer></script>
     <script src="{% static 'js/sdm_notifications.js' %}" defer></script>
     <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
     <script src="{% static 'js/sdm_audio_engine.js' %}"></script>
@@ -528,10 +528,19 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/sw.js').then(function(registration) {
-                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function(registration) {
+                    try { registration.update(); } catch (e) {}
                 }, function(err) {
                     console.log('ServiceWorker registration failed: ', err);
+                });
+                navigator.serviceWorker.addEventListener('message', function(ev) {
+                    if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v25');
+                        if (!sessionStorage.getItem(flag)) {
+                            sessionStorage.setItem(flag, '1');
+                            window.location.reload();
+                        }
+                    }
                 });
             });
         }

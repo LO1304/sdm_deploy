@@ -1966,16 +1966,17 @@ def profil_view(request):
     niveau_spirituel = 1 + (points // 50)
     points_vers_prochain = points % 50
     # Progression Tazawwud
-    from .models import TazawwudProgression, TazawwudLecon, TazawwudAchat, TazawwudReponseHistorique
-    from .tazawwud_views import get_rappels_tazawwud
+    from .models import TazawwudProgression, TazawwudLecon, TazawwudAchat
+    from .tazawwud_views import get_rappels_tazawwud, _get_active_erreurs
     taz_prog, _ = TazawwudProgression.objects.get_or_create(user=request.user)
     taz_prog.verifier_semaine_reset()
-    total_lecons_taz = TazawwudLecon.objects.count()
-    lecons_terminees_taz = taz_prog.lecons_terminees.count()
+    total_lecons_taz = TazawwudLecon.objects.filter(est_revision_finale=False).count()
+    lecons_terminees_taz = taz_prog.lecons_terminees.filter(est_revision_finale=False).count()
     taz_pourcentage = int((lecons_terminees_taz / total_lecons_taz * 100) if total_lecons_taz > 0 else 0)
     taz_a_forfait_complet = TazawwudAchat.a_acces_revision(request.user)
     taz_modules_payes_count = TazawwudAchat.objects.filter(user=request.user, type_achat='MODULE', statut='APPROVED').count()
-    taz_nb_erreurs = TazawwudReponseHistorique.objects.filter(user=request.user, est_correct=False).count()
+    taz_active_errs, _ = _get_active_erreurs(request.user)
+    taz_nb_erreurs = len(taz_active_errs)
 
     context = {
         'profile': profile,
