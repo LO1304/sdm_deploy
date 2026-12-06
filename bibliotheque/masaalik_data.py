@@ -1,5 +1,5 @@
 """
-Masaalik-ul Jinaan (Les Itinéraires du Paradis) — Cheikh Ahmadou Bamba (RTA)
+Masaalik-ul Jinaan (Les Itinéraires du Paradis) — Cheikh Ahmadou Bamba (KLM)
 Parcours interactif étape par étape fidèle au Sommaire intégral du livre (v.1 à v.1562).
 Organisation : 4 Grandes Portes, 32 Chapitres & Sous-chapitres, passages courts calibrés petit écran,
 petit résumé objectif avant les questions intermédiaires, et plus de 200 questions fidèles au texte.
@@ -8,7 +8,7 @@ petit résumé objectif avant les questions intermédiaires, et plus de 200 ques
 MASAALIK_EDITION_META = {
     "titre_ar": "مَسَالِكُ الْجِنَانِ فِي جَمْعِ مَا فَرَّقَهُ الدَّيْمَانِي",
     "titre_fr": "Masaalikul Jinaan — Les Itinéraires du Paradis",
-    "auteur": "Cheikh Ahmadou Bamba (Khâdimu-r-Rasûl)",
+    "auteur": "Cheikh Ahmadou Bamba (KLM)",
     "traducteur_fr": "Serigne Same M'Baye",
     "edition": "Dar El Kitab (1984) · Fondazione Cheikh Ahmadou Bamba",
     "source_url": "https://cheikhibrafall.com/khassaide/massalik_ar_fr/index.html",

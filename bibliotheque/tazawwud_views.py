@@ -723,7 +723,7 @@ def _build_duolingo_lesson_deck(lecon):
                 'title': lecon.titre,
                 'versets': [],
                 'texte': sc,
-                'footer': 'Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba',
+                'footer': 'Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)',
             })
 
     cleaned_expl = _chunk_text_for_small_screen(_clean_tazawwud_text(lecon.explication or ''), max_chars=260)

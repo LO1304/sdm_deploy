@@ -53,7 +53,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=26">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=27">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -518,7 +518,7 @@
     </script>
 
     <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=26" defer></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=27" defer></script>
     <script src="{% static 'js/sdm_notifications.js' %}" defer></script>
     <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
     <script src="{% static 'js/sdm_audio_engine.js' %}"></script>
@@ -535,7 +535,7 @@
                 });
                 navigator.serviceWorker.addEventListener('message', function(ev) {
                     if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
-                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v26');
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v27');
                         if (!sessionStorage.getItem(flag)) {
                             sessionStorage.setItem(flag, '1');
                             window.location.reload();

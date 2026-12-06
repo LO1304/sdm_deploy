@@ -308,7 +308,7 @@
             </button>
         </div>
         <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2 text-[11px] text-white/75 flex items-center justify-between gap-2 flex-wrap">
-            <span><strong class="text-gold-300">۞ Masālik al-Jinān</strong> · Cheikh Ahmadou Bamba (RTA)</span>
+            <span><strong class="text-gold-300">۞ Masālik al-Jinān</strong> · Cheikh Ahmadou Bamba (KLM)</span>
             <span class="text-white/50 text-[10px]">Trad. fr. {{ edition_meta.traducteur_fr }}</span>
         </div>
         <div id="mj-reader-list" class="space-y-3"></div>
@@ -358,7 +358,7 @@
 
             <div class="rounded-2xl bg-black/40 border border-gold-400/30 p-3.5 text-left">
                 <span class="text-[10px] font-black uppercase tracking-wider text-gold-300 block mb-1">
-                    ۞ Enseignement de Cheikh Ahmadou Bamba (RTA)
+                    ۞ Enseignement de Cheikh Ahmadou Bamba (KLM)
                 </span>
                 <p id="mj-final-merci" class="text-xs text-white/90 leading-relaxed"></p>
             </div>
@@ -679,7 +679,7 @@
         const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
         if (!v) return;
         const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || v.ar || '');
-        const txt = `۞ Masālik al-Jinān · v.${v.num}\n${arLine}\n${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (RTA)`;
+        const txt = `۞ Masālik al-Jinān · v.${v.num}\n${arLine}\n${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (KLM)`;
         try {
             navigator.clipboard.writeText(txt);
             if (btnEl) {
@@ -898,13 +898,13 @@
                 <div class="space-y-3.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider">📖 ${esc(card.tag)}</span>
-                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Cheikh Ahmadou Bamba (RTA)</span>
+                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Cheikh Ahmadou Bamba (KLM)</span>
                     </div>
                     <h2 class="text-lg sm:text-xl font-black text-white leading-snug">${esc(card.titre)}</h2>
                     <p class="text-[13px] text-white/85 leading-relaxed">${esc(card.texte)}</p>
                     ${planHtml}
                     <p class="text-[11px] font-bold text-emerald-300/95">✨ ${esc(card.meta)}</p>
-                    <p class="text-[10.5px] text-white/50">Masālik al-Jinān · Œuvre de Cheikh Ahmadou Bamba (trad. fr. {{ edition_meta.traducteur_fr }})</p>
+                    <p class="text-[10.5px] text-white/50">Masālik al-Jinān · Œuvre de Cheikh Ahmadou Bamba (KLM)</p>
                     ${resumeHtml}
                 </div>
             `;
@@ -972,7 +972,7 @@
                     ${khatima}
 
                     <div class="pt-3 border-t mj-divider border-white/10 flex items-center justify-between text-[10.5px] text-white/55 mj-muted gap-2">
-                        <span class="font-semibold">۞ Masālik al-Jinān · Cheikh Ahmadou Bamba (RTA)</span>
+                        <span class="font-semibold">۞ Masālik al-Jinān · Cheikh Ahmadou Bamba (KLM)</span>
                         <span class="opacity-75">v.${v.num}</span>
                     </div>
                 </div>
@@ -1006,7 +1006,7 @@
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[10px] font-black uppercase tracking-wider">
                             <i class="fa-solid fa-bolt"></i> Question ${card.q_num}/${card.q_total}
                         </span>
-                        <span class="text-[10px] text-white/55 font-semibold">Cheikh Ahmadou Bamba · Masālik al-Jinān</span>
+                        <span class="text-[10px] text-white/55 font-semibold">Cheikh Ahmadou Bamba (KLM) · Masālik al-Jinān</span>
                     </div>
                     <h2 class="text-[16px] sm:text-[17.5px] font-extrabold text-white leading-relaxed">${esc(card.question)}</h2>
                 </div>
@@ -1239,7 +1239,7 @@
     }
 
     window.shareMasaalikGrade = function() {
-        const msg = `۞ Masaalikul Jinaan · Cheikh Ahmadou Bamba (RTA)\nJ'ai terminé le Chapitre ${CH_NUM} (« ${CH_TITRE} ») avec la note de ${lastNote20}/20 !\nÉtudie l'ouvrage en Arabe & Français sur SDM Mouride : ${window.location.origin}/masaalik/`;
+        const msg = `۞ Masaalikul Jinaan · Cheikh Ahmadou Bamba (KLM)\nJ'ai terminé le Chapitre ${CH_NUM} (« ${CH_TITRE} ») avec la note de ${lastNote20}/20 !\nÉtudie l'ouvrage en Arabe & Français sur SDM Mouride : ${window.location.origin}/masaalik/`;
         window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     };
 

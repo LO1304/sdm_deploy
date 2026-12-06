@@ -403,7 +403,7 @@
         if (!v) return;
         const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || '');
         try {
-            navigator.clipboard.writeText(`۞ Masālik al-Jinān · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (RTA)`);
+            navigator.clipboard.writeText(`۞ Masālik al-Jinān · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (KLM)`);
             const o = btn.innerHTML;
             btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
             setTimeout(() => { btn.innerHTML = o; }, 1000);
