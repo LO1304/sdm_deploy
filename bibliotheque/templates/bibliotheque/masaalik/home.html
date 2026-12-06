@@ -150,29 +150,23 @@
         </div>
     </div>
 
-    {% if not access_summary.has_full_pack %}
-    <!-- ══ OFFRE WAVE DIRECTE : TESTS FINAUX 250 F & PACK COMPLET -15% ══ -->
-    <div class="rounded-[24px] p-4 border-2 border-gold-400/55 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-         style="background:radial-gradient(circle at top right, rgba(250,204,21,0.16), transparent 55%), linear-gradient(155deg, rgba(14,40,26,0.96), rgba(4,12,9,0.98));">
+    {% if not final_exam_unlocked %}
+    <!-- ══ COURS GRATUITS · TEST FINAL CERTIFIANT 1 000 FCFA ══ -->
+    <div class="rounded-[24px] p-4 border border-gold-400/45 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+         style="background:radial-gradient(circle at top right, rgba(250,204,21,0.14), transparent 55%), linear-gradient(155deg, rgba(14,40,26,0.96), rgba(4,12,9,0.98));">
         <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-full bg-gold-400 text-black text-[9px] font-black uppercase tracking-wider">Promo -15 % · Wave</span>
-                <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[9px] font-extrabold">250 F / Test Final</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[9px] font-black uppercase tracking-wider">Cours &amp; 4 Portes Gratuits</span>
+                <span class="px-2 py-0.5 rounded-full bg-gold-400 text-black text-[9px] font-black uppercase tracking-wider">Examen Final : {{ final_price }} FCFA</span>
             </div>
-            <h2 class="text-sm font-black text-white leading-snug">
-                Pack Complet Masaalikul Jinaan : <span class="text-gold-300">{{ access_summary.pack_price }} FCFA</span>
-                {% if access_summary.discount_fcfa > 0 %}
-                <span class="text-xs text-white/45 line-through ml-1">{{ access_summary.raw_total }} F</span>
-                {% endif %}
-            </h2>
-            <p class="text-[11px] text-emerald-100/80 leading-snug">
-                La Porte I (Ch.1–11) est ouverte gratuitement. Chaque Test Final de Porte et le Grand Examen Final coûtent <strong>{{ unit_price }} FCFA</strong> via Wave — ou débloquez tout avec <strong>-15 %</strong> d'économie.
+            <p class="text-[11.5px] text-emerald-100/85 leading-snug">
+                Tous les 32 chapitres, les 1 562 versets AR/FR et les 4 Tests de Fin de Porte sont <strong>100 % gratuits</strong>. Seul le <strong>Grand Examen Final</strong> coûte <strong>{{ final_price }} FCFA</strong> par Wave.
             </p>
         </div>
-        <a href="{% url 'masaalik_debloquer' %}?target=COMPLET"
-           class="px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black text-xs font-black text-center flex-shrink-0 shadow-lg tap-card"
+        <a href="{% url 'masaalik_debloquer' %}"
+           class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#1DA1F2] to-sky-600 text-white text-xs font-black text-center flex-shrink-0 shadow-lg tap-card"
            style="text-decoration:none;">
-            <i class="fa-solid fa-wave-square mr-1"></i> Débloquer tout (-15%)
+            <i class="fa-solid fa-wave-square mr-1"></i> Examen Final ({{ final_price }} F)
         </a>
     </div>
     {% endif %}
@@ -222,14 +216,7 @@
             </div>
             <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <h2 class="text-[13.5px] font-black text-white leading-snug">
-                        {{ porte.titre }}
-                        {% if not porte.door_unlocked %}
-                        <span class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 border border-amber-300/45 text-[9px] font-black text-gold-300">
-                            <i class="fa-solid fa-lock text-[8px]"></i> Verrouillé
-                        </span>
-                        {% endif %}
-                    </h2>
+                    <h2 class="text-[13.5px] font-black text-white leading-snug">{{ porte.titre }}</h2>
                     {% if porte.arabe %}
                     <span class="mj-arabic text-base text-amber-100/95 font-bold" dir="rtl">{{ porte.arabe }}</span>
                     {% endif %}
@@ -288,21 +275,17 @@
             </div>
             {% endfor %}
 
-            <!-- TEST DE VALIDATION DE FIN DE GRANDE PORTE -->
+            <!-- TEST DE VALIDATION DE FIN DE GRANDE PORTE (GRATUIT) -->
             <a href="{% url 'masaalik_examen' porte.code %}" data-exam-slug="exam_{{ porte.code }}"
-               class="mj-exam-node block rounded-2xl p-3.5 {% if porte.exam_unlocked %}bg-gradient-to-r from-emerald-950/85 via-teal-900/50 to-emerald-950/85 border border-emerald-400/50{% else %}bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50{% endif %} flex items-center gap-3 shadow-lg tap-card"
+               class="mj-exam-node block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50 flex items-center gap-3 shadow-lg tap-card"
                style="text-decoration:none;">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-500 text-black font-black text-base flex items-center justify-center flex-shrink-0 shadow">
-                    <i class="fa-solid {% if porte.exam_unlocked %}fa-trophy{% else %}fa-lock{% endif %}"></i>
+                    <i class="fa-solid fa-trophy"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <span class="text-[9px] font-black uppercase tracking-widest text-gold-300 block">
-                        {% if porte.exam_unlocked %}🏆 Test de Fin de Porte · Débloqué ✓{% else %}🔒 Test de Fin de Porte · {{ unit_price }} FCFA (Wave){% endif %}
-                    </span>
+                    <span class="text-[9px] font-black uppercase tracking-widest text-gold-300 block">🏆 Test de Fin de Porte · Gratuit</span>
                     <h3 class="text-[13px] font-black text-white leading-snug truncate">Évaluation · {{ porte.titre }}</h3>
-                    <div class="mj-exam-grade text-[10px] font-bold text-amber-200/85 mt-0.5">
-                        {% if porte.exam_unlocked %}Noté /20 · Bilan des erreurs &amp; rejeu inclus{% else %}Paiement Wave requis pour valider &amp; passer à la Porte suivante{% endif %}
-                    </div>
+                    <div class="mj-exam-grade text-[10px] font-bold text-amber-200/85 mt-0.5">Noté /20 · Bilan des erreurs &amp; rejeu inclus</div>
                 </div>
                 <i class="fa-solid fa-chevron-right text-xs text-gold-300 flex-shrink-0"></i>
             </a>
@@ -321,12 +304,12 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-400 text-black text-[9px] font-black uppercase tracking-widest">
-                        {% if final_exam_unlocked %}🎓 Grand Examen Final · Débloqué{% else %}🔒 Grand Examen Final · {{ unit_price }} FCFA (Wave){% endif %}
+                        {% if final_exam_unlocked %}🎓 Grand Examen Final · Débloqué ✓{% else %}🔒 Grand Examen Final · {{ final_price }} FCFA (Wave){% endif %}
                     </span>
                     <h2 class="text-base font-black text-white mt-1 leading-tight">Examen Final · Masaalikul Jinaan</h2>
                     <p class="text-[11px] text-emerald-100/85 mt-0.5">25 questions couvrant les 4 Grandes Portes (v.1–1562) · Note /20 &amp; Attestation SDM</p>
                     <div class="mj-exam-grade text-[10.5px] font-extrabold text-gold-300 mt-1.5">
-                        {% if final_exam_unlocked %}Passer l'examen final →{% else %}Débloquer par Wave ({{ unit_price }} F) ou Pack -15% ({{ access_summary.pack_price }} F) →{% endif %}
+                        {% if final_exam_unlocked %}Passer l'examen final →{% else %}Débloquer par Wave ({{ final_price }} FCFA) pour passer le test final →{% endif %}
                     </div>
                 </div>
             </div>

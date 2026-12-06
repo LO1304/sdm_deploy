@@ -53,36 +53,11 @@ def _get_session_progress(request):
     return prog
 
 
-def _build_unlock_roadmap(summary):
-    """Prépare la liste ordonnée des 5 épreuves payantes de Masaalikul Jinaan."""
-    labels = [
-        ("porte-1", "Test Final · Porte I", "Débloque la Porte II (Ch. 12–18)"),
-        ("porte-2", "Test Final · Porte II", "Débloque la Porte III (Ch. 19–24)"),
-        ("porte-3", "Test Final · Porte III", "Débloque la Porte IV (Ch. 25–32)"),
-        ("porte-4", "Test Final · Porte IV", "Ouvre l'accès au Grand Examen Final"),
-        ("examen-final", "Grand Examen Final", "25 questions sur tout le livre (v.1–1562)"),
-    ]
-    rows = []
-    for slug, titre, desc in labels:
-        paid = (slug in summary["paid_targets"]) or summary["has_full_pack"]
-        rows.append({
-            "slug": slug,
-            "titre": titre,
-            "desc": desc,
-            "prix": MasaalikAchat.UNIT_PRICE,
-            "paid": paid,
-        })
-    return rows
-
-
-def _render_masaalik_paywall(request, target_slug="porte-1", reason_label=None):
-    """Affiche l'écran de verrouillage Wave / DexPay pour Masaalikul Jinaan."""
+def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=None):
+    """Affiche l'écran de paiement Wave / DexPay (1 000 FCFA) pour le Grand Examen Final."""
     summary = MasaalikAchat.get_access_summary(request.user)
-    if target_slug not in MasaalikAchat.ORDERED_TARGETS and target_slug != "COMPLET":
-        target_slug = "porte-1"
-
-    target_label = MasaalikAchat.TARGET_LABELS.get(target_slug, "Test Final Masaalikul Jinaan")
-    roadmap = _build_unlock_roadmap(summary)
+    target_slug = "examen-final"
+    target_label = "Grand Examen Final · Masaalikul Jinaan"
 
     pending_achat = None
     if request.user.is_authenticated:
@@ -94,12 +69,12 @@ def _render_masaalik_paywall(request, target_slug="porte-1", reason_label=None):
         "edition_meta": MASAALIK_EDITION_META,
         "target_slug": target_slug,
         "target_label": target_label,
-        "reason_label": reason_label or f"Le déblocage via Wave vérifié (DexPay) est requis pour accéder à : {target_label}.",
-        "unit_price": MasaalikAchat.UNIT_PRICE,
-        "full_raw_price": MasaalikAchat.FULL_RAW_PRICE,
-        "full_promo_price": MasaalikAchat.FULL_PROMO_PRICE,
+        "reason_label": reason_label or (
+            "Toutes les 4 Grandes Portes, les 32 chapitres et les 4 Tests de Fin de Porte sont gratuits. "
+            "Seul le Grand Examen Final Certifiant requiert le règlement de 1 000 FCFA par Wave (DexPay)."
+        ),
+        "final_price": MasaalikAchat.FINAL_EXAM_PRICE,
         "access_summary": summary,
-        "roadmap": roadmap,
         "pending_achat": pending_achat,
     })
 
@@ -179,21 +154,9 @@ def masaalik_home(request):
     portes_view = []
     for porte in MASAALIK_PORTES:
         p_copy = dict(porte)
-        p_id = porte["id"]
-        p_code = porte["code"]
-        p_copy["door_unlocked"] = p_id in summary["unlocked_doors"]
-        p_copy["exam_unlocked"] = p_code in summary["unlocked_exams"]
-        p_copy["required_unlock_target"] = (
-            MasaalikAchat.get_required_unlock_target_for_door(summary, p_id)
-            or MasaalikAchat.get_required_unlock_target_for_exam(summary, p_code)
-            or p_code
-        )
+        p_copy["door_unlocked"] = True
+        p_copy["exam_unlocked"] = True
         portes_view.append(p_copy)
-
-    first_missing_target = next(
-        (t for t in MasaalikAchat.ORDERED_TARGETS if t not in summary["paid_targets"]),
-        "porte-1",
-    )
 
     context = {
         "portes": portes_view,
@@ -206,11 +169,8 @@ def masaalik_home(request):
         "today_iso": today_iso,
         "yest_iso": yest_iso,
         "access_summary": summary,
-        "unit_price": MasaalikAchat.UNIT_PRICE,
-        "full_raw_price": MasaalikAchat.FULL_RAW_PRICE,
-        "full_promo_price": MasaalikAchat.FULL_PROMO_PRICE,
-        "final_exam_unlocked": "examen-final" in summary["unlocked_exams"],
-        "first_missing_target": first_missing_target,
+        "final_price": MasaalikAchat.FINAL_EXAM_PRICE,
+        "final_exam_unlocked": summary["final_exam_unlocked"],
         "session_progress_json": json.dumps(prog, ensure_ascii=False),
         "all_chapitres_meta_json": json.dumps(
             [
@@ -220,7 +180,7 @@ def masaalik_home(request):
                     "titre": c["titre"],
                     "versets": c["versets"],
                     "q_count": len(c.get("questions") or []),
-                    "door_unlocked": c["porte_id"] in summary["unlocked_doors"],
+                    "door_unlocked": True,
                 }
                 for c in all_ch
             ],
@@ -231,61 +191,30 @@ def masaalik_home(request):
 
 
 def masaalik_livre(request):
-    """Lecteur bilingue Arabe / Français de Masālik al-Jinān (respecte les Portes débloquées)."""
+    """Lecteur intégral bilingue Arabe / Français de Masālik al-Jinān (v.1 à v.1562, gratuit)."""
     all_ch = get_all_chapitres()
     mj_stats = get_masaalik_stats()
-    summary = MasaalikAchat.get_access_summary(request.user)
-    max_verse = summary["max_verse"]
-
     chapitres_nav = [
-        {
-            "num": c["num"],
-            "slug": c["slug"],
-            "titre": c["titre"],
-            "versets": c["versets"],
-            "unlocked": c["porte_id"] in summary["unlocked_doors"],
-        }
+        {"num": c["num"], "slug": c["slug"], "titre": c["titre"], "versets": c["versets"]}
         for c in all_ch
-        if c["porte_id"] in summary["unlocked_doors"]
     ]
-    next_missing = next(
-        (t for t in MasaalikAchat.ORDERED_TARGETS if t not in summary["paid_targets"]),
-        "porte-1",
-    )
-
     return render(request, "bibliotheque/masaalik/livre.html", {
         "edition_meta": MASAALIK_EDITION_META,
-        "total_versets": max_verse,
-        "book_total_versets": mj_stats["total_versets"],
+        "total_versets": mj_stats["total_versets"],
         "arabic_count": mj_stats["arabic_count"],
         "chapitres_nav": chapitres_nav,
         "initial_verse": request.GET.get("v", ""),
         "initial_query": request.GET.get("q", ""),
-        "access_summary": summary,
-        "is_partial_lock": not summary["has_full_pack"],
-        "next_unlock_target": next_missing,
-        "unit_price": MasaalikAchat.UNIT_PRICE,
     })
 
 
 def api_masaalik_versets(request):
-    """Retourne les versets bilingues AR/FR accessibles pour le compte (Portes débloquées)."""
-    summary = MasaalikAchat.get_access_summary(request.user)
-    max_verse = summary["max_verse"]
-
+    """Retourne les versets bilingues AR/FR (accès gratuit à tout le livre)."""
     req_slug = (request.GET.get("slug") or "").strip()
     if req_slug:
         chapitre, _, _ = get_chapitre_by_slug(req_slug)
         if not chapitre:
             return JsonResponse({"ok": False, "error": "Chapitre introuvable."}, status=404)
-        missing = MasaalikAchat.get_required_unlock_target_for_door(summary, chapitre["porte_id"])
-        if missing:
-            return JsonResponse({
-                "ok": False,
-                "requires_payment": True,
-                "unlock_target": missing,
-                "error": "Cette Grande Porte est verrouillée. Débloquez l'épreuve précédente via Wave (250 FCFA) ou le Pack -15%.",
-            }, status=403)
         versets = get_chapitre_verbatim_versets(chapitre)
         return JsonResponse({
             "ok": True,
@@ -294,36 +223,23 @@ def api_masaalik_versets(request):
             "versets": versets,
         }, json_dumps_params={"ensure_ascii": False})
 
-    all_items = get_all_masaalik_bilingue_list()
-    items = [v for v in all_items if int(v.get("n") or 0) <= max_verse]
+    items = get_all_masaalik_bilingue_list()
     return JsonResponse({
         "ok": True,
         "meta": MASAALIK_EDITION_META,
         "total": len(items),
-        "max_verse": max_verse,
-        "is_partial_lock": not summary["has_full_pack"],
+        "max_verse": 1562,
+        "is_partial_lock": False,
         "versets": items,
     }, json_dumps_params={"ensure_ascii": False})
 
 
 @login_required(login_url='/login/')
 def masaalik_chapitre(request, slug):
-    """Lecteur bilingue verset par verset (AR = FR), lecture intégrale, quiz & révision des erreurs."""
+    """Lecteur bilingue verset par verset (AR = FR), lecture intégrale, quiz & révision des erreurs (gratuit)."""
     chapitre, prev_ch, next_ch = get_chapitre_by_slug(slug)
     if not chapitre:
         raise Http404("Chapitre Masaalikul Jinaan introuvable")
-
-    summary = MasaalikAchat.get_access_summary(request.user)
-    missing_target = MasaalikAchat.get_required_unlock_target_for_door(summary, chapitre["porte_id"])
-    if missing_target:
-        return _render_masaalik_paywall(
-            request,
-            target_slug=missing_target,
-            reason_label=(
-                f"La {chapitre['porte_titre']} (Ch.{chapitre['num']}) est verrouillée sans paiement. "
-                f"Débloquez d'abord le test final précédent (250 FCFA) ou tout Masaalikul Jinaan (-15%) par Wave."
-            ),
-        )
 
     deck = build_masaalik_deck(chapitre)
     verbatim = get_chapitre_verbatim_versets(chapitre)
@@ -346,14 +262,14 @@ def masaalik_chapitre(request, slug):
         "total_questions": len(chapitre["questions"]),
         "start_mode": req_mode,
         "start_verse": request.GET.get("v", ""),
-        "porte_exam_unlocked": chapitre.get("porte_code") in summary["unlocked_exams"],
+        "porte_exam_unlocked": True,
     }
     return render(request, "bibliotheque/masaalik/chapitre.html", context)
 
 
 @login_required(login_url='/login/')
 def masaalik_examen(request, exam_slug):
-    """Test de fin de Grande Porte (porte-1..4), Grand Examen Final ou Révision des erreurs."""
+    """Test de fin de Porte (gratuit), Grand Examen Final (1 000 FCFA) ou Révision des erreurs."""
     if exam_slug == "mes-erreurs":
         prog = _get_session_progress(request)
         session_wrongs = list((prog.get("wrong_questions") or {}).values())
@@ -383,8 +299,8 @@ def masaalik_examen(request, exam_slug):
             request,
             target_slug=missing_target,
             reason_label=(
-                f"« {exam['titre']} » est un test final payant ({MasaalikAchat.UNIT_PRICE} FCFA). "
-                f"Réglez par Wave (DexPay) ou profitez du Pack Complet -15% pour continuer."
+                f"Les 4 Grandes Portes et leurs tests sont entièrement gratuits. "
+                f"Le Grand Examen Final Certifiant coûte {MasaalikAchat.FINAL_EXAM_PRICE} FCFA via Wave (DexPay)."
             ),
         )
 
@@ -397,35 +313,22 @@ def masaalik_examen(request, exam_slug):
 
 @login_required(login_url='/login/')
 def masaalik_debloquer(request):
-    """Page dédiée de déblocage Wave / DexPay pour Masaalikul Jinaan."""
-    target = (request.GET.get("target") or "porte-1").strip()
-    return _render_masaalik_paywall(request, target_slug=target)
+    """Page de paiement Wave / DexPay pour le Grand Examen Final (1 000 FCFA)."""
+    return _render_masaalik_paywall(request, target_slug="examen-final")
 
 
 @login_required(login_url='/login/')
 @require_POST
 def masaalik_initier_paiement(request):
-    """Initie un paiement Wave vérifié via DexPay (250 FCFA par test final ou Pack Complet -15%)."""
-    target_slug = (request.POST.get("target_slug") or "COMPLET").strip()
+    """Initie un paiement Wave vérifié via DexPay (1 000 FCFA pour le Grand Examen Final)."""
     summary = MasaalikAchat.get_access_summary(request.user)
+    if summary.get("final_exam_unlocked"):
+        return redirect("masaalik_examen", exam_slug="examen-final")
 
-    if summary["has_full_pack"]:
-        return redirect("masaalik_home")
-
-    if target_slug == "COMPLET":
-        type_achat = "COMPLET"
-        montant = summary["pack_price"]
-        if montant <= 0:
-            return redirect("masaalik_home")
-        item_name = f"Masaalikul Jinaan - Pack Complet Promo -15% ({montant} FCFA)"
-    elif target_slug in MasaalikAchat.ORDERED_TARGETS:
-        if target_slug in summary["paid_targets"]:
-            return redirect("masaalik_home")
-        type_achat = "FINAL" if target_slug == "examen-final" else "PORTE"
-        montant = MasaalikAchat.UNIT_PRICE
-        item_name = f"Masaalikul Jinaan - {MasaalikAchat.TARGET_LABELS.get(target_slug, target_slug)}"
-    else:
-        return redirect("masaalik_debloquer")
+    target_slug = "examen-final"
+    type_achat = "FINAL"
+    montant = MasaalikAchat.FINAL_EXAM_PRICE
+    item_name = f"Masaalikul Jinaan - Grand Examen Final Certifiant ({montant} FCFA)"
 
     reference = f"MSJ-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
     achat = MasaalikAchat.objects.create(

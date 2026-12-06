@@ -1,0 +1,617 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" data-reader-model="parchemin">
+<head>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#040B08">
+    <link rel="apple-touch-icon" href="/static/images/icons/icon-192x192.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover">
+    <title>Dolli · {{ recueil.titre }} — Lecteur Continu</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        (function() {
+            try {
+                var savedModel = localStorage.getItem('sdm_reader_model') || 'parchemin';
+                document.documentElement.setAttribute('data-reader-model', savedModel);
+            } catch (e) {}
+        })();
+    </script>
+
+    <style>
+        :root, [data-reader-model="parchemin"] {
+            --bg: #140F08;
+            --surface: #21170B;
+            --surface-light: #312311;
+            --text: #FDF6E7;
+            --dim: #C7B28B;
+            --accent: #F59E0B;
+            --border: rgba(245, 158, 11, 0.30);
+            --canvas-filter: sepia(0.28) contrast(1.04);
+            --canvas-border: 2px solid #C89B2B;
+        }
+        [data-reader-model="original"] {
+            --bg: #0A120E;
+            --surface: #112019;
+            --surface-light: #1A3026;
+            --text: #F8FAFC;
+            --dim: #94A3B8;
+            --accent: #D4AF37;
+            --border: rgba(212, 175, 55, 0.25);
+            --canvas-filter: none;
+            --canvas-border: 1px solid rgba(212, 175, 55, 0.4);
+        }
+        [data-reader-model="touba_nuit"] {
+            --bg: #030A07;
+            --surface: #081A12;
+            --surface-light: #0F2B1F;
+            --text: #ECFDF5;
+            --dim: #6EE7B7;
+            --accent: #10B981;
+            --border: rgba(16, 185, 129, 0.35);
+            --canvas-filter: invert(0.9) sepia(0.2) hue-rotate(115deg) contrast(1.08);
+            --canvas-border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+        [data-reader-model="kaaba_amoled"] {
+            --bg: #000000;
+            --surface: #0D0D0D;
+            --surface-light: #1A1A1A;
+            --text: #FEF08A;
+            --dim: #A1A1AA;
+            --accent: #FACC15;
+            --border: rgba(250, 204, 21, 0.30);
+            --canvas-filter: invert(0.92) sepia(0.25) hue-rotate(155deg) contrast(1.12);
+            --canvas-border: 1px solid rgba(250, 204, 21, 0.4);
+        }
+        [data-reader-model="medine_saphir"] {
+            --bg: #030919;
+            --surface: #0B1730;
+            --surface-light: #14264C;
+            --text: #E0F2FE;
+            --dim: #7DD3FC;
+            --accent: #38BDF8;
+            --border: rgba(56, 189, 248, 0.30);
+            --canvas-filter: sepia(0.12) contrast(1.05);
+            --canvas-border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+        [data-reader-model="ivoire"] {
+            --bg: #EAE4D3;
+            --surface: #FAF6EC;
+            --surface-light: #EFE6D2;
+            --text: #1F180D;
+            --dim: #6B5B41;
+            --accent: #B45309;
+            --border: rgba(180, 83, 9, 0.28);
+            --canvas-filter: none;
+            --canvas-border: 1px solid rgba(180, 83, 9, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .dr-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: color-mix(in srgb, var(--surface) 92%, transparent);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 12px;
+        }
+        .dr-header-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .dr-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: var(--surface-light);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .dr-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .dr-progress-track {
+            max-width: 900px;
+            margin: 6px auto 0;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .dr-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #10B981);
+            transition: width 0.2s ease;
+        }
+
+        .dr-main {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 14px 10px 96px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dolli-page-slot {
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border: var(--canvas-border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+        .dolli-page-slot canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: var(--canvas-filter);
+        }
+        .dolli-page-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #FDE047;
+            font-size: 10px;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .dr-bottom-dock {
+            position: fixed;
+            bottom: max(12px, env(safe-area-inset-bottom, 12px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            background: color-mix(in srgb, var(--surface) 94%, transparent);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+            max-width: calc(100vw - 20px);
+        }
+        .dr-pill-btn {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-light);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .dr-pill-btn.gold {
+            background: var(--accent);
+            color: #050806;
+            border-color: var(--accent);
+        }
+
+        /* Drawer Sommaire & Thèmes */
+        .dr-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .dr-modal.open { display: flex; }
+        .dr-sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 82vh;
+            overflow-y: auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+        }
+        .dr-toc-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-light);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .dr-toc-btn:hover { border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <header class="dr-header">
+        <div class="dr-header-inner">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <a href="{% url 'dolli_home' %}" class="dr-icon-btn" title="Retour à Dolli">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </a>
+                <div style="min-width:0;flex:1;">
+                    <div style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        {{ recueil.titre }}
+                    </div>
+                    <div id="dr-status-sub" style="font-size:10.5px;color:var(--dim);font-weight:700;">
+                        Chargement continu · {{ items_count }} Khassidas · {{ total_reps }}×
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="dr-icon-btn" onclick="openDrawer('toc-modal')" title="Sommaire & Répétitions">
+                    <i class="fa-solid fa-list-ol"></i>
+                </button>
+                <button type="button" class="dr-icon-btn" onclick="openDrawer('theme-modal')" title="Thème de lecture">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+                <a href="{{ download_url }}" download data-no-pjax="1" class="dr-icon-btn" title="Télécharger sur mon téléphone">
+                    <i class="fa-solid fa-download"></i>
+                </a>
+            </div>
+        </div>
+        <div class="dr-progress-track">
+            <div id="dr-progress-bar" class="dr-progress-fill"></div>
+        </div>
+    </header>
+
+    <main id="dolli-pages-container" class="dr-main">
+        <div id="dr-loading-card" style="padding:36px 20px;text-align:center;color:var(--dim);font-size:13px;font-weight:700;">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size:26px;color:var(--accent);margin-bottom:10px;display:block;"></i>
+            Préparation de votre lecture continue Dolli…
+        </div>
+    </main>
+
+    <!-- DOCK DE CONTRÔLE RAPIDE -->
+    <div class="dr-bottom-dock">
+        <button type="button" class="dr-pill-btn" onclick="stepZoom(-0.15)" title="Réduire">A-</button>
+        <button type="button" class="dr-pill-btn" onclick="stepZoom(0.15)" title="Agrandir">A+</button>
+        <span id="dr-page-indicator" style="font-size:11.5px;font-weight:900;padding:0 6px;color:var(--accent);font-variant-numeric:tabular-nums;">
+            Page 1 / —
+        </span>
+        <button type="button" class="dr-pill-btn gold" onclick="openDrawer('toc-modal')">
+            <i class="fa-solid fa-compass"></i> Chapitres
+        </button>
+    </div>
+
+    <!-- MODAL SOMMAIRE / SAUT DIRECT -->
+    <div id="toc-modal" class="dr-modal" onclick="if(event.target===this) closeDrawer('toc-modal')">
+        <div class="dr-sheet">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div>
+                    <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--accent);">Navigation Dolli</div>
+                    <h2 style="font-size:15px;font-weight:900;">Chapitres &amp; Répétitions</h2>
+                </div>
+                <button type="button" class="dr-icon-btn" onclick="closeDrawer('toc-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:12px;">
+                <input type="number" id="dr-jump-input" min="1" placeholder="Aller page N°"
+                       style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-weight:700;">
+                <button type="button" class="dr-pill-btn gold" onclick="jumpFromInput()">Aller →</button>
+            </div>
+            <div id="dr-toc-list">
+                <p style="font-size:11.5px;color:var(--dim);">Chargement du sommaire…</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÈMES -->
+    <div id="theme-modal" class="dr-modal" onclick="if(event.target===this) closeDrawer('theme-modal')">
+        <div class="dr-sheet">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h2 style="font-size:15px;font-weight:900;">Thème de lecture</h2>
+                <button type="button" class="dr-icon-btn" onclick="closeDrawer('theme-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <button type="button" class="dr-toc-btn" onclick="setReaderModel('parchemin')"><span>📜 Parchemin Doré (Défaut)</span><i class="fa-solid fa-check"></i></button>
+            <button type="button" class="dr-toc-btn" onclick="setReaderModel('original')"><span>🌿 Émeraude Original</span></button>
+            <button type="button" class="dr-toc-btn" onclick="setReaderModel('touba_nuit')"><span>🌙 Nuit de Touba (Confort)</span></button>
+            <button type="button" class="dr-toc-btn" onclick="setReaderModel('kaaba_amoled')"><span>⬛ Kaaba AMOLED (Nuit profonde)</span></button>
+            <button type="button" class="dr-toc-btn" onclick="setReaderModel('medine_saphir')"><span>🔵 Médine Saphir</span></button>
+            <button type="button" class="dr-toc-btn" onclick="setReaderModel('ivoire')"><span>☀️ Papier Clair</span></button>
+        </div>
+    </div>
+
+<script>
+(function() {
+    const PDF_URL = "{{ pdf_url|escapejs }}";
+    const SAVE_PROGRESS_URL = "{{ save_progress_url|escapejs }}";
+    const START_PAGE = {{ page_reprise|default:1 }};
+
+    const container = document.getElementById('dolli-pages-container');
+    const indicator = document.getElementById('dr-page-indicator');
+    const subLabel = document.getElementById('dr-status-sub');
+    const progressBar = document.getElementById('dr-progress-bar');
+
+    let pdfDoc = null;
+    let totalPages = 0;
+    let currentPage = START_PAGE;
+    let zoomFactor = 1.0;
+    const renderedPages = new Map();
+    const renderQueue = new Set();
+    let observer = null;
+    let saveTimer = null;
+
+    function getCookie(name) {
+        const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return m ? decodeURIComponent(m[2]) : '';
+    }
+
+    window.openDrawer = function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+    };
+    window.closeDrawer = function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+    };
+    window.setReaderModel = function(model) {
+        document.documentElement.setAttribute('data-reader-model', model);
+        try { localStorage.setItem('sdm_reader_model', model); } catch (e) {}
+        closeDrawer('theme-modal');
+    };
+    window.jumpToPage = function(pageNum) {
+        const p = Math.max(1, Math.min(totalPages || 1, parseInt(pageNum, 10) || 1));
+        const slot = document.querySelector(`.dolli-page-slot[data-page-num="${p}"]`);
+        if (slot) {
+            slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            renderPage(p);
+        }
+        closeDrawer('toc-modal');
+    };
+    window.jumpFromInput = function() {
+        const val = document.getElementById('dr-jump-input')?.value;
+        if (val) window.jumpToPage(val);
+    };
+    window.stepZoom = function(delta) {
+        zoomFactor = Math.max(0.7, Math.min(2.0, zoomFactor + delta));
+        renderedPages.clear();
+        document.querySelectorAll('.dolli-page-slot canvas').forEach((c) => c.remove());
+        renderAround(currentPage);
+    };
+
+    function updateProgressUi(pageNum) {
+        currentPage = pageNum;
+        if (indicator) indicator.textContent = `Page ${pageNum} / ${totalPages}`;
+        if (progressBar && totalPages > 0) {
+            progressBar.style.width = `${Math.round((pageNum / totalPages) * 100)}%`;
+        }
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            fetch(SAVE_PROGRESS_URL, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ page: pageNum }),
+            }).catch(() => {});
+        }, 700);
+    }
+
+    async function renderPage(pageNum) {
+        if (!pdfDoc || pageNum < 1 || pageNum > totalPages) return;
+        if (renderedPages.has(pageNum) || renderQueue.has(pageNum)) return;
+        const slot = document.querySelector(`.dolli-page-slot[data-page-num="${pageNum}"]`);
+        if (!slot) return;
+
+        renderQueue.add(pageNum);
+        try {
+            const page = await pdfDoc.getPage(pageNum);
+            const containerWidth = Math.max(280, Math.min(820, container.clientWidth - 4));
+            const unscaledVp = page.getViewport({ scale: 1 });
+            const baseScale = containerWidth / unscaledVp.width;
+            const dpr = Math.min(2.0, window.devicePixelRatio || 1);
+            const vp = page.getViewport({ scale: baseScale * zoomFactor * dpr });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(vp.width);
+            canvas.height = Math.floor(vp.height);
+            canvas.style.width = '100%';
+            canvas.style.height = 'auto';
+
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+            slot.querySelectorAll('canvas').forEach((old) => old.remove());
+            slot.prepend(canvas);
+            slot.style.minHeight = 'auto';
+            renderedPages.set(pageNum, canvas);
+
+            // Nettoyer les pages très éloignées (> 30 pages) pour préserver la RAM mobile
+            if (renderedPages.size > 40) {
+                for (const [pIdx] of renderedPages) {
+                    if (Math.abs(pIdx - pageNum) > 25) {
+                        const farSlot = document.querySelector(`.dolli-page-slot[data-page-num="${pIdx}"]`);
+                        if (farSlot) {
+                            const h = farSlot.offsetHeight;
+                            if (h > 100) farSlot.style.minHeight = h + 'px';
+                            farSlot.querySelectorAll('canvas').forEach((c) => c.remove());
+                        }
+                        renderedPages.delete(pIdx);
+                    }
+                }
+            }
+        } catch (e) {
+        } finally {
+            renderQueue.delete(pageNum);
+        }
+    }
+
+    function renderAround(centerPage) {
+        [centerPage - 1, centerPage, centerPage + 1, centerPage + 2].forEach((p) => {
+            if (p >= 1 && p <= totalPages) renderPage(p);
+        });
+    }
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function buildOutlineToc() {
+        const tocList = document.getElementById('dr-toc-list');
+        if (!tocList || !pdfDoc) return;
+        try {
+            const outline = await pdfDoc.getOutline();
+            if (!outline || !outline.length) {
+                tocList.innerHTML = `<p style="font-size:11.5px;color:var(--dim);">Utilisez le sélecteur de page ci-dessus (1 à ${totalPages}).</p>`;
+                return;
+            }
+            const htmlParts = [];
+            for (const item of outline) {
+                let pageIdx = 1;
+                try {
+                    let dest = item.dest;
+                    if (typeof dest === 'string') dest = await pdfDoc.getDestination(dest);
+                    if (Array.isArray(dest) && dest[0]) {
+                        pageIdx = (await pdfDoc.getPageIndex(dest[0])) + 1;
+                    }
+                } catch (e) {}
+                htmlParts.push(
+                    `<button type="button" class="dr-toc-btn" onclick="jumpToPage(${pageIdx})">` +
+                        `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(item.title)}</span>` +
+                        `<span style="color:var(--accent);font-size:11px;flex-shrink:0;">p.${pageIdx}</span>` +
+                    `</button>`
+                );
+                if (Array.isArray(item.items)) {
+                    for (const sub of item.items.slice(0, 20)) {
+                        let subPage = pageIdx;
+                        try {
+                            let sDest = sub.dest;
+                            if (typeof sDest === 'string') sDest = await pdfDoc.getDestination(sDest);
+                            if (Array.isArray(sDest) && sDest[0]) {
+                                subPage = (await pdfDoc.getPageIndex(sDest[0])) + 1;
+                            }
+                        } catch (e) {}
+                        htmlParts.push(
+                            `<button type="button" class="dr-toc-btn" style="padding-left:22px;opacity:0.88;font-size:11px;" onclick="jumpToPage(${subPage})">` +
+                                `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">↳ ${esc(sub.title)}</span>` +
+                                `<span style="color:var(--dim);font-size:10.5px;flex-shrink:0;">p.${subPage}</span>` +
+                            `</button>`
+                        );
+                    }
+                }
+            }
+            tocList.innerHTML = htmlParts.join('');
+        } catch (e) {
+            tocList.innerHTML = `<p style="font-size:11.5px;color:var(--dim);">Sommaire indisponible.</p>`;
+        }
+    }
+
+    async function initReader() {
+        try {
+            const loadingTask = pdfjsLib.getDocument({ url: PDF_URL, withCredentials: true });
+            pdfDoc = await loadingTask.promise;
+            totalPages = pdfDoc.numPages;
+
+            const loadCard = document.getElementById('dr-loading-card');
+            if (loadCard) loadCard.remove();
+
+            if (subLabel) {
+                subLabel.textContent = `Lecture continue · ${totalPages} pages · {{ items_count }} Khassidas ({{ total_reps }}×)`;
+            }
+
+            // Estimer une hauteur cohérente pour chaque slot avant rendu paresseux
+            const firstPage = await pdfDoc.getPage(1);
+            const vp1 = firstPage.getViewport({ scale: 1 });
+            const estW = Math.max(280, Math.min(820, container.clientWidth - 4));
+            const estH = Math.round(estW * (vp1.height / vp1.width));
+
+            const frag = document.createDocumentFragment();
+            for (let p = 1; p <= totalPages; p++) {
+                const slot = document.createElement('div');
+                slot.className = 'dolli-page-slot';
+                slot.dataset.pageNum = String(p);
+                slot.style.minHeight = estH + 'px';
+                slot.innerHTML = `<span class="dolli-page-badge">p.${p}</span>`;
+                frag.appendChild(slot);
+            }
+            container.appendChild(frag);
+
+            if ('IntersectionObserver' in window) {
+                observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        const p = parseInt(entry.target.dataset.pageNum, 10);
+                        if (entry.isIntersecting) {
+                            renderPage(p);
+                            if (entry.intersectionRatio > 0.25) {
+                                updateProgressUi(p);
+                            }
+                        }
+                    });
+                }, { rootMargin: '900px 0px', threshold: [0.05, 0.3] });
+                document.querySelectorAll('.dolli-page-slot').forEach((s) => observer.observe(s));
+            }
+
+            buildOutlineToc();
+            const safeStart = Math.max(1, Math.min(totalPages, START_PAGE));
+            updateProgressUi(safeStart);
+            if (safeStart > 1) {
+                setTimeout(() => window.jumpToPage(safeStart), 120);
+            } else {
+                renderAround(1);
+            }
+        } catch (err) {
+            container.innerHTML = `<div style="padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-align:center;">
+                <p style="font-size:13px;font-weight:800;margin-bottom:8px;">Impossible d'afficher le PDF Dolli.</p>
+                <a href="{{ download_url }}" data-no-pjax="1" class="dr-pill-btn gold" style="text-decoration:none;">Télécharger le PDF</a>
+            </div>`;
+        }
+    }
+
+    initReader();
+})();
+</script>
+</body>
+</html>

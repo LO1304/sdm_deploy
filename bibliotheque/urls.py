@@ -150,8 +150,13 @@ urlpatterns = [
     path('api/tazawwud/compagnon/repondre/', tazawwud_views.api_tazawwud_repondre_compagnon, name='api_tazawwud_repondre_compagnon'),
     path('api/tazawwud/visibilite/toggle/', tazawwud_views.tazawwud_toggle_visibilite, name='api_tazawwud_toggle_visibilite'),
 
-    # ── DOLLI (FUSION DE KHASSIDAS EN 1 PDF & RÉPÉTITIONS) ──
+    # ── DOLLI (FUSION DE KHASSIDAS EN 1 PDF, MES DOLLIS & LECTEUR CONTINU) ──
     path('dolli/', dolli_views.dolli_home, name='dolli_home'),
+    path('dolli/lire/<int:recueil_id>/', dolli_views.dolli_lecteur, name='dolli_lecteur'),
+    path('api/dolli/recueils/', dolli_views.api_dolli_recueils, name='api_dolli_recueils'),
+    path('api/dolli/recueils/<int:recueil_id>/delete/', dolli_views.api_dolli_delete_recueil, name='api_dolli_delete_recueil'),
+    path('api/dolli/recueils/<int:recueil_id>/progress/', dolli_views.api_dolli_save_progress, name='api_dolli_save_progress'),
+    path('api/dolli/recueil/<int:recueil_id>/pdf/', dolli_views.api_dolli_recueil_pdf, name='api_dolli_recueil_pdf'),
     path('api/dolli/merge-pdf/', dolli_views.api_dolli_merge_pdf, name='api_dolli_merge_pdf'),
 ]
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v30';
+const CACHE_NAME = 'sdm-premium-v31';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -8,12 +8,12 @@ const SHELL_ASSETS = [
   '/masaalik/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=30',
+  '/static/css/sdm_theme.css?v=31',
   '/static/js/sdm_main.js',
-  '/static/js/sdm_instant_nav.js?v=30',
+  '/static/js/sdm_instant_nav.js?v=31',
   '/static/js/sdm_offline_vault.js',
   '/static/js/sdm_audio_engine.js',
-  '/static/js/sdm_notifications.js?v=30',
+  '/static/js/sdm_notifications.js?v=31',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/serigne_touba_splash.jpg',

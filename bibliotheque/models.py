@@ -775,27 +775,24 @@ class WebPushSubscription(models.Model):
 
 
 class MasaalikAchat(models.Model):
-    """Gestion des paiements Wave / DexPay pour les Tests Finaux & Portes de Masaalikul Jinaan."""
+    """Gestion des paiements Wave / DexPay pour le Grand Examen Final de Masaalikul Jinaan (1 000 FCFA)."""
 
-    UNIT_PRICE = 250
-    FULL_RAW_PRICE = 1250
-    FULL_PROMO_PRICE = 1060  # -15% sur 1 250 FCFA (1062.5 -> 1 060 FCFA)
-    ORDERED_TARGETS = ['porte-1', 'porte-2', 'porte-3', 'porte-4', 'examen-final']
+    FINAL_EXAM_PRICE = 1000
+    UNIT_PRICE = 1000
+    FULL_RAW_PRICE = 1000
+    FULL_PROMO_PRICE = 1000
+    ORDERED_TARGETS = ['examen-final']
     DOOR_MAX_VERSE = {1: 601, 2: 872, 3: 1087, 4: 1562}
 
     TARGET_LABELS = {
-        'porte-1': 'Test de Fin · Porte I (débloque Porte II)',
-        'porte-2': 'Test de Fin · Porte II (débloque Porte III)',
-        'porte-3': 'Test de Fin · Porte III (débloque Porte IV)',
-        'porte-4': 'Test de Fin · Porte IV (accès Examen Final)',
-        'examen-final': 'Grand Examen Final · Masaalikul Jinaan',
-        'COMPLET': 'Pack Complet Masaalikul Jinaan (-15%)',
+        'examen-final': 'Grand Examen Final · Masaalikul Jinaan (1 000 FCFA)',
+        'COMPLET': 'Grand Examen Final · Masaalikul Jinaan (1 000 FCFA)',
     }
 
     TYPE_ACHAT_CHOICES = [
-        ('PORTE', 'Test Final de Grande Porte (250 FCFA)'),
-        ('FINAL', 'Grand Examen Final (250 FCFA)'),
-        ('COMPLET', 'Pack Complet Tout Masaalikul Jinaan (-15%)'),
+        ('PORTE', 'Test Final de Grande Porte'),
+        ('FINAL', 'Grand Examen Final (1 000 FCFA)'),
+        ('COMPLET', 'Accès Complet Masaalikul Jinaan (1 000 FCFA)'),
     ]
     STATUT_CHOICES = [
         ('PENDING', 'En attente'),
@@ -806,8 +803,8 @@ class MasaalikAchat(models.Model):
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="masaalik_achats")
     type_achat = models.CharField(max_length=20, choices=TYPE_ACHAT_CHOICES)
-    target_slug = models.CharField(max_length=40, db_index=True, default='porte-1')
-    montant = models.IntegerField(help_text="Montant en FCFA (250 ou 1060 promo -15%)")
+    target_slug = models.CharField(max_length=40, db_index=True, default='examen-final')
+    montant = models.IntegerField(help_text="Montant en FCFA (1 000 FCFA pour le Test Final)")
     reference = models.CharField(max_length=100, unique=True)
     fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='PENDING')
@@ -823,119 +820,88 @@ class MasaalikAchat(models.Model):
 
     @classmethod
     def get_access_summary(cls, user):
-        """Calcule les Portes et Tests Finaux débloqués ainsi que le tarif promo (-15%) restant."""
+        """Tout le parcours et les 4 Portes sont gratuits ; seul le Grand Examen Final coûte 1 000 FCFA."""
+        all_doors = {1, 2, 3, 4}
+        free_exams = {'porte-1', 'porte-2', 'porte-3', 'porte-4'}
+
         is_staff = bool(user and user.is_authenticated and (user.is_superuser or user.is_staff))
-        if is_staff:
-            unlocked_targets = set(cls.ORDERED_TARGETS)
-            return {
-                'is_staff': True,
-                'has_full_pack': True,
-                'paid_targets': set(cls.ORDERED_TARGETS),
-                'unlocked_doors': {1, 2, 3, 4},
-                'unlocked_exams': set(cls.ORDERED_TARGETS),
-                'remaining_targets': [],
-                'remaining_count': 0,
-                'raw_total': 0,
-                'pack_price': 0,
-                'discount_fcfa': 0,
-                'max_verse': 1562,
-            }
+        final_unlocked = is_staff
+        if not final_unlocked and user and user.is_authenticated:
+            final_unlocked = cls.objects.filter(
+                user=user,
+                statut='APPROVED',
+                target_slug__in=['examen-final', 'COMPLET'],
+            ).exists()
 
-        paid_targets = set()
-        has_full_pack = False
-        if user and user.is_authenticated:
-            approved = list(
-                cls.objects.filter(user=user, statut='APPROVED').values_list('type_achat', 'target_slug')
-            )
-            for t_achat, t_slug in approved:
-                if t_achat == 'COMPLET' or t_slug == 'COMPLET':
-                    has_full_pack = True
-                    paid_targets = set(cls.ORDERED_TARGETS)
-                    break
-                if t_slug in cls.ORDERED_TARGETS:
-                    paid_targets.add(t_slug)
+        unlocked_exams = set(free_exams)
+        if final_unlocked:
+            unlocked_exams.add('examen-final')
 
-        if has_full_pack:
-            unlocked_doors = {1, 2, 3, 4}
-            unlocked_exams = set(cls.ORDERED_TARGETS)
-            remaining = []
-        else:
-            # Progression séquentielle : Porte I est toujours ouverte à l'étude ;
-            # Porte k+1 et Test Final k+1 nécessitent que Porte 1..k soient payés.
-            unlocked_doors = {1}
-            unlocked_exams = set()
-            if 'porte-1' in paid_targets:
-                unlocked_exams.add('porte-1')
-                unlocked_doors.add(2)
-                if 'porte-2' in paid_targets:
-                    unlocked_exams.add('porte-2')
-                    unlocked_doors.add(3)
-                    if 'porte-3' in paid_targets:
-                        unlocked_exams.add('porte-3')
-                        unlocked_doors.add(4)
-                        if 'porte-4' in paid_targets:
-                            unlocked_exams.add('porte-4')
-                            if 'examen-final' in paid_targets:
-                                unlocked_exams.add('examen-final')
-            remaining = [t for t in cls.ORDERED_TARGETS if t not in paid_targets]
-
-        rem_count = len(remaining)
-        raw_total = rem_count * cls.UNIT_PRICE
-        if rem_count == len(cls.ORDERED_TARGETS):
-            pack_price = cls.FULL_PROMO_PRICE
-        elif rem_count > 1:
-            pack_price = int((raw_total * 0.85) // 5) * 5
-        elif rem_count == 1:
-            pack_price = cls.UNIT_PRICE
-        else:
-            pack_price = 0
-
-        max_door = max(unlocked_doors) if unlocked_doors else 1
         return {
-            'is_staff': False,
-            'has_full_pack': has_full_pack or (rem_count == 0),
-            'paid_targets': paid_targets,
-            'unlocked_doors': unlocked_doors,
+            'is_staff': is_staff,
+            'has_full_pack': final_unlocked,
+            'final_exam_unlocked': final_unlocked,
+            'paid_targets': {'examen-final'} if final_unlocked else set(),
+            'unlocked_doors': all_doors,
             'unlocked_exams': unlocked_exams,
-            'remaining_targets': remaining,
-            'remaining_count': rem_count,
-            'raw_total': raw_total,
-            'pack_price': pack_price,
-            'discount_fcfa': max(0, raw_total - pack_price),
-            'max_verse': cls.DOOR_MAX_VERSE.get(max_door, 601),
+            'remaining_targets': [] if final_unlocked else ['examen-final'],
+            'remaining_count': 0 if final_unlocked else 1,
+            'raw_total': 0 if final_unlocked else cls.FINAL_EXAM_PRICE,
+            'pack_price': 0 if final_unlocked else cls.FINAL_EXAM_PRICE,
+            'discount_fcfa': 0,
+            'max_verse': 1562,
         }
 
     @classmethod
     def get_required_unlock_target_for_door(cls, summary, door_num):
-        """Retourne le slug du premier test manquant pour accéder aux chapitres de door_num, ou None si libre."""
-        if door_num <= 1 or door_num in summary['unlocked_doors']:
-            return None
-        for idx in range(1, door_num):
-            slug = f'porte-{idx}'
-            if slug not in summary['paid_targets']:
-                return slug
-        return f'porte-{max(1, door_num - 1)}'
+        """Toutes les Grandes Portes et chapitres sont désormais gratuits."""
+        return None
 
     @classmethod
     def get_required_unlock_target_for_exam(cls, summary, exam_slug):
-        """Retourne le slug du premier test à payer pour passer exam_slug, ou None si débloqué."""
-        if exam_slug in summary['unlocked_exams'] or exam_slug == 'mes-erreurs':
-            return None
-        if exam_slug == 'examen-final':
-            for slug in cls.ORDERED_TARGETS:
-                if slug not in summary['paid_targets']:
-                    return slug
+        """Seul le Grand Examen Final (examen-final) requiert le paiement de 1 000 FCFA."""
+        if exam_slug == 'examen-final' and not summary.get('final_exam_unlocked'):
             return 'examen-final'
-        if exam_slug.startswith('porte-'):
-            try:
-                d_num = int(exam_slug.split('-')[1])
-            except (IndexError, ValueError):
-                return 'porte-1'
-            for idx in range(1, d_num + 1):
-                slug = f'porte-{idx}'
-                if slug not in summary['paid_targets']:
-                    return slug
-            return exam_slug
-        return 'porte-1'
+        return None
+
+
+class DolliRecueil(models.Model):
+    """Recueil Dolli personnalisé enregistré par l'utilisateur (Khassidas ordonnés + répétitions)."""
+
+    DIVIDER_CHOICES = [
+        ('section', '1 page titre avant chaque Khassida'),
+        ('each', '1 page avant chaque répétition'),
+        ('none', 'Fusion directe sans intercalaire'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="dolli_recueils")
+    titre = models.CharField(max_length=100, default='Mon Programme Dolli')
+    items_json = models.JSONField(default=list, help_text="Liste [{id, titre, reps}] dans l'ordre choisi")
+    include_cover = models.BooleanField(default=True)
+    divider_mode = models.CharField(max_length=16, choices=DIVIDER_CHOICES, default='section')
+    derniere_page = models.IntegerField(default=1)
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-date_modification', '-id']
+
+    def __str__(self):
+        return f"Dolli({self.user.username} - {self.titre})"
+
+    @property
+    def total_reps(self):
+        total = 0
+        for item in (self.items_json or []):
+            if isinstance(item, dict):
+                try:
+                    total += max(1, int(item.get('reps') or 1))
+                except (TypeError, ValueError):
+                    pass
+        return total
+
+    @property
+    def items_count(self):
+        return len(self.items_json or [])
 
 

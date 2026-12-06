@@ -1,17 +1,22 @@
+import hashlib
 import json
 import math
+import os
 import re
+import tempfile
 import unicodedata
 import fitz  # PyMuPDF
 
+from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Favori, Khassida
+from .models import DolliRecueil, Favori, Khassida, Son
 from .views import _get_pdf_bytes_cached, _user_is_premium
 
 MAX_DOLLI_ITEMS = 30
@@ -116,7 +121,6 @@ def _draw_cover_pages(out_doc, title, plan_rows, total_pdf_pages):
         _draw_page_frame(page)
 
         if chunk_idx == 0:
-            # Bandeau supérieur émeraude
             header_rect = fitz.Rect(28, 28, 567, 206)
             page.draw_rect(header_rect, color=emerald, fill=emerald)
             page.draw_line(fitz.Point(28, 206), fitz.Point(567, 206), color=gold, width=2.2)
@@ -138,13 +142,12 @@ def _draw_cover_pages(out_doc, title, plan_rows, total_pdf_pages):
             )
             page.insert_text(
                 fitz.Point(48, 166),
-                _safe_pdf_text(DEFAULT_AUTHOR_LABEL + '  -  Recueil d\'apprentissage personnalise'),
+                _safe_pdf_text(DEFAULT_AUTHOR_LABEL + "  -  Recueil d'apprentissage personnalise"),
                 fontsize=10.5,
                 fontname='helv',
                 color=(0.86, 0.94, 0.90),
             )
 
-            # Cartes statistiques
             stats = [
                 ('KHASSIDAS', str(len(plan_rows))),
                 ('REPETITIONS TOTALES', f'{total_reps}x'),
@@ -173,7 +176,6 @@ def _draw_cover_pages(out_doc, title, plan_rows, total_pdf_pages):
             )
             y = 76
 
-        # En-tête du tableau sommaire
         th = fitz.Rect(42, y, 553, y + 24)
         page.draw_rect(th, color=emerald_mid, fill=emerald_mid)
         page.insert_text(fitz.Point(50, y + 15), '#', fontsize=8.5, fontname='hebo', color=gold)
@@ -223,7 +225,6 @@ def _draw_divider_page(out_doc, order_num, total_items, titre, auteur, rep_num, 
     page = out_doc.new_page(width=595, height=842)
     _draw_page_frame(page)
 
-    # Pill supérieure
     badge_rect = fitz.Rect(157, 175, 438, 206)
     page.draw_rect(badge_rect, color=emerald, fill=emerald)
     page.insert_textbox(
@@ -235,7 +236,6 @@ def _draw_divider_page(out_doc, order_num, total_items, titre, auteur, rep_num, 
         align=fitz.TEXT_ALIGN_CENTER,
     )
 
-    # Titre principal centré
     page.insert_textbox(
         fitz.Rect(58, 248, 537, 390),
         _safe_pdf_text(titre),
@@ -254,7 +254,6 @@ def _draw_divider_page(out_doc, order_num, total_items, titre, auteur, rep_num, 
         align=fitz.TEXT_ALIGN_CENTER,
     )
 
-    # Encadré répétition
     card_rect = fitz.Rect(118, 466, 477, 578)
     page.draw_rect(card_rect, color=gold, fill=white, width=1.4)
 
@@ -282,7 +281,6 @@ def _draw_divider_page(out_doc, order_num, total_items, titre, auteur, rep_num, 
         align=fitz.TEXT_ALIGN_CENTER,
     )
 
-    # Barre de progression visuelle de la répétition
     if divider_mode == 'each' and rep_total > 0:
         bar_bg = fitz.Rect(156, 554, 439, 563)
         page.draw_rect(bar_bg, color=(0.88, 0.85, 0.78), fill=(0.88, 0.85, 0.78))
@@ -291,24 +289,16 @@ def _draw_divider_page(out_doc, order_num, total_items, titre, auteur, rep_num, 
         page.draw_rect(bar_fg, color=emerald_mid, fill=emerald_mid)
 
 
-def _parse_merge_payload(request):
-    """Extrait et valide la configuration de fusion Dolli (JSON brut ou champ form 'payload')."""
-    raw_data = None
-    if request.POST.get('payload'):
-        raw_data = json.loads(request.POST.get('payload'))
-    else:
-        body_text = (request.body or b'').decode('utf-8').strip()
-        if body_text:
-            raw_data = json.loads(body_text)
-
+def _validate_items_and_options(raw_data):
+    """Valide une configuration de recueil Dolli (items, titre, include_cover, divider_mode, output_mode)."""
     if not isinstance(raw_data, dict):
         raise ValueError('Requête invalide.')
 
     raw_items = raw_data.get('items')
     if not isinstance(raw_items, list) or not raw_items:
-        raise ValueError('Sélectionnez au moins un Khassida à fusionner.')
+        raise ValueError('Sélectionnez au moins un Khassida dans votre Dolli.')
     if len(raw_items) > MAX_DOLLI_ITEMS:
-        raise ValueError(f'Maximum {MAX_DOLLI_ITEMS} Khassidas par fusion Dolli.')
+        raise ValueError(f'Maximum {MAX_DOLLI_ITEMS} Khassidas par recueil Dolli.')
 
     cleaned_items = []
     for entry in raw_items:
@@ -325,7 +315,7 @@ def _parse_merge_payload(request):
             raise ValueError(f'Le nombre de répétitions doit être compris entre 1 et {MAX_REPS_PER_ITEM}.')
         cleaned_items.append({'id': kh_id, 'reps': reps})
 
-    title = str(raw_data.get('title') or 'Mon Programme Dolli').strip()[:90] or 'Mon Programme Dolli'
+    title = str(raw_data.get('title') or raw_data.get('titre') or 'Mon Programme Dolli').strip()[:90] or 'Mon Programme Dolli'
     include_cover = bool(raw_data.get('include_cover', True))
 
     divider_mode = str(raw_data.get('divider_mode') or 'section').strip().lower()
@@ -345,65 +335,24 @@ def _parse_merge_payload(request):
     }
 
 
-def dolli_home(request):
-    """Catégorie Dolli : composer, réordonner, fusionner en 1 PDF et répéter les Khassidas."""
-    compact_kh = _get_khassida_catalog_compact()
-
-    favoris_ids = []
-    if request.user.is_authenticated:
-        try:
-            kh_ct = ContentType.objects.get_for_model(Khassida)
-            favoris_ids = list(
-                Favori.objects.filter(user=request.user, content_type=kh_ct).values_list('object_id', flat=True)
-            )
-        except Exception:
-            favoris_ids = []
-
-    preselect_id = None
-    raw_add = request.GET.get('add', '').strip()
-    if raw_add.isdigit():
-        preselect_id = int(raw_add)
-
-    return render(request, 'bibliotheque/dolli/home.html', {
-        'khassidas_json': json.dumps(compact_kh, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
-        'total_khassidas': len(compact_kh),
-        'favoris_ids_json': json.dumps(favoris_ids),
-        'user_is_premium': _user_is_premium(request.user),
-        'preselect_id': preselect_id,
-        'max_dolli_items': MAX_DOLLI_ITEMS,
-        'max_reps_per_item': MAX_REPS_PER_ITEM,
-        'max_total_pages': MAX_TOTAL_PAGES,
-    })
-
-
-@csrf_exempt
-@require_POST
-def api_dolli_merge_pdf(request):
-    """Fusionne les Khassidas sélectionnés dans l'ordre avec le nombre de répétitions choisi."""
-    try:
-        cfg = _parse_merge_payload(request)
-    except (ValueError, json.JSONDecodeError) as exc:
-        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
-
+def _assemble_dolli_pdf(user, cfg):
+    """Assemble le PDF Dolli complet en mémoire. Retourne (pdf_bytes, total_pages, error_tuple_or_None)."""
     unique_ids = list(dict.fromkeys(item['id'] for item in cfg['items']))
-    kh_map = {
-        kh.id: kh
-        for kh in Khassida.objects.filter(id__in=unique_ids)
-    }
+    kh_map = {kh.id: kh for kh in Khassida.objects.filter(id__in=unique_ids)}
 
     missing_ids = [kid for kid in unique_ids if kid not in kh_map]
     if missing_ids:
-        return JsonResponse({'ok': False, 'error': f'Khassida introuvable (ID {missing_ids[0]}).'}, status=404)
+        return None, 0, (404, {'ok': False, 'error': f'Khassida introuvable (ID {missing_ids[0]}).'})
 
-    is_premium = _user_is_premium(request.user)
+    is_premium = _user_is_premium(user)
     for kid in unique_ids:
         kh = kh_map[kid]
         if getattr(kh, 'est_premium', False) and not is_premium:
-            return JsonResponse({
+            return None, 0, (403, {
                 'ok': False,
                 'requires_premium': True,
                 'error': f'Le Khassida « {kh.titre} » est réservé aux membres SDM Premium.',
-            }, status=403)
+            })
 
     src_docs = {}
     out_doc = None
@@ -412,23 +361,23 @@ def api_dolli_merge_pdf(request):
             kh = kh_map[kid]
             raw_pdf = _get_pdf_bytes_cached('khassida', kh)
             if not raw_pdf:
-                return JsonResponse({
+                return None, 0, (502, {
                     'ok': False,
                     'error': f'Impossible de récupérer le fichier PDF de « {kh.titre} ». Veuillez réessayer.',
-                }, status=502)
+                })
             try:
                 doc = fitz.open(stream=raw_pdf, filetype='pdf')
             except Exception:
-                return JsonResponse({
+                return None, 0, (422, {
                     'ok': False,
                     'error': f'Le fichier PDF de « {kh.titre} » semble corrompu ou illisible.',
-                }, status=422)
+                })
             if doc.page_count <= 0:
                 doc.close()
-                return JsonResponse({
+                return None, 0, (422, {
                     'ok': False,
                     'error': f'Le fichier PDF de « {kh.titre} » ne contient aucune page.',
-                }, status=422)
+                })
             src_docs[kid] = doc
 
         plan_rows = []
@@ -458,13 +407,13 @@ def api_dolli_merge_pdf(request):
 
         estimated_total_pages = cover_pages + divider_pages + content_pages
         if estimated_total_pages > MAX_TOTAL_PAGES:
-            return JsonResponse({
+            return None, 0, (400, {
                 'ok': False,
                 'error': (
-                    f'Le PDF demandé ferait {estimated_total_pages} pages (limite {MAX_TOTAL_PAGES} pages pour garder un fichier fluide). '
-                    f'Réduisez le nombre de répétitions ou utilisez le Mode Répétition en direct sur la page Dolli.'
+                    f'Le PDF demandé ferait {estimated_total_pages} pages (limite {MAX_TOTAL_PAGES} pages pour garder une lecture fluide). '
+                    f'Réduisez le nombre de répétitions ou scindez en 2 recueils Dolli.'
                 ),
-            }, status=400)
+            })
 
         out_doc = fitz.open()
         toc = []
@@ -531,6 +480,7 @@ def api_dolli_merge_pdf(request):
         })
         pdf_bytes = out_doc.tobytes(garbage=4, deflate=True)
         total_out_pages = out_doc.page_count
+        return pdf_bytes, total_out_pages, None
     finally:
         if out_doc is not None:
             try:
@@ -542,6 +492,286 @@ def api_dolli_merge_pdf(request):
                 d.close()
             except Exception:
                 pass
+
+
+def _serialize_recueil(recueil):
+    """Sérialise un DolliRecueil DB pour le frontend."""
+    items = []
+    total_reps = 0
+    for it in (recueil.items_json or []):
+        if isinstance(it, dict) and it.get('id'):
+            reps = max(1, min(MAX_REPS_PER_ITEM, int(it.get('reps') or 1)))
+            total_reps += reps
+            items.append({
+                'id': int(it['id']),
+                'titre': str(it.get('titre') or 'Khassida'),
+                'reps': reps,
+            })
+    return {
+        'dbId': recueil.id,
+        'title': recueil.titre,
+        'includeCover': bool(recueil.include_cover),
+        'dividerMode': recueil.divider_mode,
+        'lastPage': int(recueil.derniere_page or 1),
+        'totalReps': total_reps,
+        'items': items,
+        'readUrl': reverse('dolli_lecteur', args=[recueil.id]),
+        'pdfUrl': reverse('api_dolli_recueil_pdf', args=[recueil.id]),
+        'updatedAt': recueil.date_modification.isoformat() if recueil.date_modification else '',
+    }
+
+
+def _dolli_cache_path(recueil):
+    sig_src = json.dumps({
+        't': recueil.titre,
+        'i': recueil.items_json,
+        'c': recueil.include_cover,
+        'd': recueil.divider_mode,
+    }, sort_keys=True, ensure_ascii=False)
+    sig = hashlib.sha1(sig_src.encode('utf-8')).hexdigest()[:12]
+    cdir = os.path.join(tempfile.gettempdir(), 'sdm_dolli_cache')
+    os.makedirs(cdir, exist_ok=True)
+    return os.path.join(cdir, f"recueil_{recueil.id}_{sig}.pdf")
+
+
+def dolli_home(request):
+    """Catégorie Dolli : composer, enregistrer dans Mes Dollis, lire en continu ou télécharger en PDF."""
+    compact_kh = _get_khassida_catalog_compact()
+
+    favoris_ids = []
+    db_recueils = []
+    if request.user.is_authenticated:
+        try:
+            kh_ct = ContentType.objects.get_for_model(Khassida)
+            favoris_ids = list(
+                Favori.objects.filter(user=request.user, content_type=kh_ct).values_list('object_id', flat=True)
+            )
+        except Exception:
+            favoris_ids = []
+        try:
+            db_recueils = [
+                _serialize_recueil(r)
+                for r in DolliRecueil.objects.filter(user=request.user)[:30]
+            ]
+        except Exception:
+            db_recueils = []
+
+    preselect_id = None
+    raw_add = request.GET.get('add', '').strip()
+    if raw_add.isdigit():
+        preselect_id = int(raw_add)
+
+    load_id = None
+    raw_edit = request.GET.get('edit', '').strip()
+    if raw_edit.isdigit():
+        load_id = int(raw_edit)
+
+    return render(request, 'bibliotheque/dolli/home.html', {
+        'khassidas_json': json.dumps(compact_kh, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
+        'db_recueils_json': json.dumps(db_recueils, ensure_ascii=False).replace('</', '<\\/'),
+        'total_khassidas': len(compact_kh),
+        'favoris_ids_json': json.dumps(favoris_ids),
+        'user_is_premium': _user_is_premium(request.user),
+        'preselect_id': preselect_id,
+        'load_recueil_id': load_id,
+        'max_dolli_items': MAX_DOLLI_ITEMS,
+        'max_reps_per_item': MAX_REPS_PER_ITEM,
+        'max_total_pages': MAX_TOTAL_PAGES,
+    })
+
+
+@csrf_exempt
+def api_dolli_recueils(request):
+    """Liste (GET) ou crée/met à jour (POST) les recueils Dolli en base de données."""
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            'ok': False,
+            'auth_required': True,
+            'error': 'Connectez-vous pour synchroniser Mes Dollis sur tous vos appareils.',
+            'recueils': [],
+        }, status=200 if request.method == 'GET' else 401)
+
+    if request.method == 'GET':
+        rows = [_serialize_recueil(r) for r in DolliRecueil.objects.filter(user=request.user)[:30]]
+        return JsonResponse({'ok': True, 'recueils': rows})
+
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': 'Méthode non autorisée.'}, status=405)
+
+    try:
+        raw_data = json.loads((request.body or b'').decode('utf-8') or '{}')
+        cfg = _validate_items_and_options(raw_data)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+
+    kh_ids = [it['id'] for it in cfg['items']]
+    titres_map = dict(Khassida.objects.filter(id__in=kh_ids).values_list('id', 'titre'))
+    missing = [kid for kid in kh_ids if kid not in titres_map]
+    if missing:
+        return JsonResponse({'ok': False, 'error': f'Khassida introuvable (ID {missing[0]}).'}, status=404)
+
+    enriched_items = [
+        {'id': it['id'], 'titre': titres_map[it['id']], 'reps': it['reps']}
+        for it in cfg['items']
+    ]
+
+    db_id = raw_data.get('dbId') or raw_data.get('id')
+    recueil = None
+    if db_id:
+        try:
+            recueil = DolliRecueil.objects.filter(id=int(db_id), user=request.user).first()
+        except (TypeError, ValueError):
+            recueil = None
+    if not recueil:
+        recueil = DolliRecueil.objects.filter(user=request.user, titre__iexact=cfg['title']).first()
+
+    if recueil:
+        recueil.titre = cfg['title']
+        recueil.items_json = enriched_items
+        recueil.include_cover = cfg['include_cover']
+        recueil.divider_mode = cfg['divider_mode']
+        recueil.save()
+    else:
+        recueil = DolliRecueil.objects.create(
+            user=request.user,
+            titre=cfg['title'],
+            items_json=enriched_items,
+            include_cover=cfg['include_cover'],
+            divider_mode=cfg['divider_mode'],
+        )
+
+    return JsonResponse({'ok': True, 'recueil': _serialize_recueil(recueil)})
+
+
+@csrf_exempt
+@require_POST
+def api_dolli_delete_recueil(request, recueil_id):
+    """Supprime un recueil Dolli appartenant à l'utilisateur."""
+    if not request.user.is_authenticated:
+        return JsonResponse({'ok': False, 'error': 'Connexion requise.'}, status=401)
+    recueil = get_object_or_404(DolliRecueil, id=recueil_id, user=request.user)
+    cpath = _dolli_cache_path(recueil)
+    recueil.delete()
+    if os.path.exists(cpath):
+        try:
+            os.remove(cpath)
+        except Exception:
+            pass
+    return JsonResponse({'ok': True})
+
+
+@csrf_exempt
+@require_POST
+def api_dolli_save_progress(request, recueil_id):
+    """Enregistre la dernière page lue dans le lecteur continu Dolli."""
+    if not request.user.is_authenticated:
+        return JsonResponse({'ok': False}, status=401)
+    recueil = get_object_or_404(DolliRecueil, id=recueil_id, user=request.user)
+    try:
+        data = json.loads((request.body or b'').decode('utf-8') or '{}')
+        page = max(1, int(data.get('page') or 1))
+        recueil.derniere_page = page
+        recueil.save(update_fields=['derniere_page', 'date_modification'])
+        return JsonResponse({'ok': True, 'page': page})
+    except Exception:
+        return JsonResponse({'ok': False}, status=400)
+
+
+@login_required(login_url='/login/')
+def dolli_lecteur(request, recueil_id):
+    """Lecteur continu intégré (PDF.js) pour lire son recueil Dolli directement dans l'application."""
+    if request.user.is_superuser:
+        recueil = get_object_or_404(DolliRecueil, id=recueil_id)
+    else:
+        recueil = get_object_or_404(DolliRecueil, id=recueil_id, user=request.user)
+
+    sons = Son.objects.only('id', 'titre', 'auteur_voix', 'categorie', 'lien_audio_externe', 'fichier_audio').order_by('-date_ajout')[:60]
+    ser = _serialize_recueil(recueil)
+
+    return render(request, 'bibliotheque/dolli/lecteur.html', {
+        'recueil': recueil,
+        'recueil_json': json.dumps(ser, ensure_ascii=False).replace('</', '<\\/'),
+        'pdf_url': reverse('api_dolli_recueil_pdf', args=[recueil.id]),
+        'download_url': reverse('api_dolli_recueil_pdf', args=[recueil.id]) + '?download=1',
+        'save_progress_url': reverse('api_dolli_save_progress', args=[recueil.id]),
+        'page_reprise': max(1, int(recueil.derniere_page or 1)),
+        'total_reps': ser['totalReps'],
+        'items_count': len(ser['items']),
+        'sons': sons,
+    })
+
+
+@login_required(login_url='/login/')
+def api_dolli_recueil_pdf(request, recueil_id):
+    """Sert le PDF fusionné d'un DolliRecueil enregistré (avec mise en cache disque)."""
+    if request.user.is_superuser:
+        recueil = get_object_or_404(DolliRecueil, id=recueil_id)
+    else:
+        recueil = get_object_or_404(DolliRecueil, id=recueil_id, user=request.user)
+
+    cpath = _dolli_cache_path(recueil)
+    pdf_bytes = None
+    if os.path.exists(cpath) and os.path.getsize(cpath) > 500:
+        try:
+            with open(cpath, 'rb') as f:
+                pdf_bytes = f.read()
+        except Exception:
+            pdf_bytes = None
+
+    total_pages = ''
+    if pdf_bytes is None:
+        try:
+            cfg = _validate_items_and_options({
+                'title': recueil.titre,
+                'include_cover': recueil.include_cover,
+                'divider_mode': recueil.divider_mode,
+                'items': recueil.items_json,
+            })
+        except ValueError as exc:
+            return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+
+        pdf_bytes, n_pages, err = _assemble_dolli_pdf(request.user, cfg)
+        if err:
+            status_code, err_payload = err
+            return JsonResponse(err_payload, status=status_code)
+        total_pages = str(n_pages)
+        try:
+            with open(cpath, 'wb') as f:
+                f.write(pdf_bytes)
+        except Exception:
+            pass
+
+    filename = _safe_filename(recueil.titre)
+    is_dl = request.GET.get('download') == '1'
+    disposition = f'attachment; filename="{filename}"' if is_dl else f'inline; filename="{filename}"'
+
+    resp = HttpResponse(pdf_bytes, content_type='application/pdf')
+    resp['Content-Disposition'] = disposition
+    resp['Content-Length'] = str(len(pdf_bytes))
+    if total_pages:
+        resp['X-Dolli-Total-Pages'] = total_pages
+    resp['Cache-Control'] = 'private, max-age=3600'
+    return resp
+
+
+@csrf_exempt
+@require_POST
+def api_dolli_merge_pdf(request):
+    """Fusionne les Khassidas sélectionnés à la volée (téléchargement ou lecture directe PDF.js)."""
+    try:
+        if request.POST.get('payload'):
+            raw_data = json.loads(request.POST.get('payload'))
+        else:
+            body_text = (request.body or b'').decode('utf-8').strip()
+            raw_data = json.loads(body_text) if body_text else None
+        cfg = _validate_items_and_options(raw_data)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=400)
+
+    pdf_bytes, total_out_pages, err = _assemble_dolli_pdf(request.user, cfg)
+    if err:
+        status_code, err_payload = err
+        return JsonResponse(err_payload, status=status_code)
 
     filename = _safe_filename(cfg['title'])
     disposition = 'inline' if cfg['output_mode'] == 'inline' else 'attachment'

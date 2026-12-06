@@ -1,30 +1,30 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Débloquer {{ target_label }} · Masaalikul Jinaan{% endblock %}
-{% block wrapper_classes %}max-w-[780px] mx-auto pt-3 px-3.5{% endblock %}
+{% block title %}Grand Examen Final · {{ final_price }} FCFA · Masaalikul Jinaan{% endblock %}
+{% block wrapper_classes %}max-w-[680px] mx-auto pt-3 px-3.5{% endblock %}
 
 {% block content %}
 <div class="space-y-4 pb-20">
 
-    <!-- EN-TÊTE VERROUILLAGE -->
-    <section class="rounded-[26px] p-5 border border-gold-400/50 shadow-2xl relative overflow-hidden"
+    <!-- EN-TÊTE -->
+    <section class="rounded-[26px] p-5 border border-gold-400/55 shadow-2xl relative overflow-hidden"
              style="background:radial-gradient(circle at top right, rgba(250,204,21,0.20), transparent 55%), linear-gradient(155deg, rgba(6,38,26,0.97), rgba(4,12,9,0.99));">
         <div class="flex items-center justify-between gap-2 mb-3">
             <a href="{% url 'masaalik_home' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white/85 hover:text-gold-300" style="text-decoration:none;">
                 <i class="fa-solid fa-arrow-left text-[10px]"></i> Retour au parcours
             </a>
             <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/45 text-sky-200 text-[10px] font-black uppercase tracking-wider">
-                Wave · Vérification Automatique
+                Wave · Vérifié DexPay
             </span>
         </div>
 
         <div class="flex items-start gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 text-black flex items-center justify-center text-xl flex-shrink-0 shadow-lg">
-                <i class="fa-solid fa-lock"></i>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-600 text-black flex items-center justify-center text-xl flex-shrink-0 shadow-lg">
+                <i class="fa-solid fa-award"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <span class="text-[10px] font-black uppercase tracking-widest text-gold-300 block">Suite Verrouillée · Masaalikul Jinaan</span>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gold-300 block">Certification · Cheikh Ahmadou Bamba (KLM)</span>
                 <h1 class="text-lg sm:text-xl font-black text-white leading-tight mt-0.5">{{ target_label }}</h1>
                 <p class="text-xs text-emerald-100/85 mt-1.5 leading-relaxed">
                     {{ reason_label }}
@@ -33,7 +33,6 @@
         </div>
     </section>
 
-    <!-- TRANSACTION WAVE EN ATTENTE SI DÉJÀ INITIÉE -->
     {% if pending_achat %}
     <div class="rounded-2xl p-4 bg-amber-500/15 border border-amber-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0">
@@ -41,7 +40,7 @@
             <p class="text-xs font-bold text-white mt-0.5">
                 Référence <span class="font-mono text-gold-300">{{ pending_achat.reference }}</span> · {{ pending_achat.montant }} FCFA
             </p>
-            <p class="text-[11px] text-white/70 mt-0.5">Si vous venez de valider dans Wave, cliquez pour confirmer immédiatement.</p>
+            <p class="text-[11px] text-white/70 mt-0.5">Cliquez après avoir confirmé votre transfert Wave pour débloquer l'examen.</p>
         </div>
         <a href="{% url 'masaalik_verifier_paiement' pending_achat.reference %}"
            class="px-4 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-black text-center flex-shrink-0 tap-card" style="text-decoration:none;">
@@ -50,138 +49,52 @@
     </div>
     {% endif %}
 
-    <!-- LES 2 OPTIONS WAVE (UNITAIRE 250 F vs PACK COMPLET -15%) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
-
-        {% if target_slug != 'COMPLET' %}
-        <!-- FORMULE 1 : UNITAIRE 250 FCFA -->
-        <div class="rounded-[24px] p-5 bg-[#061811]/95 border border-sky-400/45 shadow-xl flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-300 block">Accès à la carte</span>
-                        <h2 class="text-base font-black text-white mt-0.5">{{ target_label }}</h2>
-                    </div>
-                    <div class="text-right flex-shrink-0">
-                        <span class="text-2xl font-black text-sky-300">{{ unit_price }} F</span>
-                        <span class="block text-[9.5px] font-bold text-white/55">FCFA · Unique</span>
-                    </div>
-                </div>
-
-                <ul class="space-y-1.5 text-xs text-white/80">
-                    <li class="flex items-start gap-2">
-                        <i class="fa-solid fa-circle-check text-sky-400 mt-0.5 text-[11px]"></i>
-                        <span>Débloque ce Test Final immédiatement après paiement Wave.</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <i class="fa-solid fa-circle-check text-sky-400 mt-0.5 text-[11px]"></i>
-                        <span>Ouvre l'accès à la Grande Porte suivante (et ses chapitres).</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <i class="fa-solid fa-shield-halved text-emerald-400 mt-0.5 text-[11px]"></i>
-                        <span>Validation automatique et sécurisée via DexPay Africa.</span>
-                    </li>
-                </ul>
+    <!-- CARTE UNIQUE DE PAIEMENT WAVE : 1 000 FCFA -->
+    <section class="rounded-[26px] p-5 sm:p-6 border-2 border-gold-400/75 shadow-2xl space-y-4"
+             style="background:radial-gradient(circle at top right, rgba(250,204,21,0.18), transparent 55%), linear-gradient(155deg, rgba(16,44,28,0.98), rgba(4,12,8,0.99));">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[9.5px] font-black uppercase tracking-wider">
+                    Cours &amp; 4 Portes 100 % Gratuits · Examen Final
+                </span>
+                <h2 class="text-lg font-black text-white mt-2">Passer le Grand Examen Final</h2>
+                <p class="text-xs text-white/75 mt-0.5">Accès illimité à vie + rejeu des erreurs + attestation SDM</p>
             </div>
-
-            <form method="POST" action="{% url 'masaalik_initier_paiement' %}" class="space-y-2.5 pt-2">
-                {% csrf_token %}
-                <input type="hidden" name="target_slug" value="{{ target_slug }}">
-                <div>
-                    <label class="block text-[10px] font-bold text-white/60 mb-1">Numéro Wave (optionnel · 77 / 78 / 76 / 70)</label>
-                    <input type="tel" name="telephone" placeholder="Ex: 77 123 45 67"
-                           class="w-full rounded-xl bg-black/50 border border-sky-400/35 px-3 py-2 text-xs text-white placeholder-white/35 focus:outline-none focus:border-sky-400">
-                </div>
-                <button type="submit"
-                        class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1DA1F2] to-[#0284C7] text-white font-black text-xs shadow-lg flex items-center justify-center gap-2 tap-card">
-                    <i class="fa-solid fa-wave-square"></i>
-                    <span>Payer {{ unit_price }} FCFA par Wave</span>
-                </button>
-            </form>
-        </div>
-        {% endif %}
-
-        <!-- FORMULE 2 : PROMO -15% PACK COMPLET TOUT MASAALIKUL JINAAN -->
-        <div class="rounded-[24px] p-5 border-2 border-gold-400/75 shadow-2xl relative overflow-hidden flex flex-col justify-between space-y-4 {% if target_slug == 'COMPLET' %}md:col-span-2{% endif %}"
-             style="background:radial-gradient(circle at top right, rgba(250,204,21,0.20), transparent 55%), linear-gradient(155deg, rgba(16,44,28,0.98), rgba(4,12,8,0.99));">
-            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 text-black text-[9.5px] font-black uppercase tracking-wider shadow">
-                Promo -15 % · Tout Débloquer
+            <div class="text-right">
+                <span class="text-3xl font-black text-gold-300">{{ final_price }} F</span>
+                <span class="block text-[10px] font-bold text-white/60">FCFA · Paiement unique</span>
             </div>
+        </div>
 
-            <div class="space-y-3 pt-4 sm:pt-0">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="pr-24 sm:pr-28">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-gold-300 block">Pack Intégral · Cheikh Ahmadou Bamba (KLM)</span>
-                        <h2 class="text-base sm:text-lg font-black text-white mt-0.5">Tout Masaalikul Jinaan</h2>
-                    </div>
-                </div>
+        <ul class="space-y-2 text-xs text-white/85 rounded-2xl bg-black/35 border border-white/10 p-3.5">
+            <li class="flex items-start gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                <span>Tous les <strong>32 chapitres</strong>, les <strong>1 562 versets AR/FR</strong> et les <strong>4 Tests de Fin de Porte</strong> restent gratuits pour tous.</span>
+            </li>
+            <li class="flex items-start gap-2">
+                <i class="fa-solid fa-award text-gold-400 mt-0.5"></i>
+                <span>Épreuve finale de 25 questions couvrant l'ensemble des 4 Grandes Portes (note /20 et attestation).</span>
+            </li>
+            <li class="flex items-start gap-2">
+                <i class="fa-solid fa-shield-halved text-sky-400 mt-0.5"></i>
+                <span>Paiement direct <strong>Wave</strong> vérifié automatiquement via DexPay Africa avant l'ouverture de l'examen.</span>
+            </li>
+        </ul>
 
-                <div class="flex items-baseline gap-2.5">
-                    <span class="text-3xl font-black text-gold-300">{{ access_summary.pack_price }} FCFA</span>
-                    {% if access_summary.discount_fcfa > 0 %}
-                    <span class="text-sm font-bold text-white/45 line-through">{{ access_summary.raw_total }} FCFA</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[10px] font-black">
-                        -15 % (-{{ access_summary.discount_fcfa }} F)
-                    </span>
-                    {% endif %}
-                </div>
-
-                <ul class="space-y-1.5 text-xs text-white/85">
-                    <li class="flex items-start gap-2">
-                        <i class="fa-solid fa-crown text-gold-400 mt-0.5 text-[11px]"></i>
-                        <span>Débloque immédiatement les <strong>4 Grandes Portes</strong> &amp; les <strong>32 Chapitres</strong> (1 562 versets AR/FR).</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <i class="fa-solid fa-trophy text-gold-400 mt-0.5 text-[11px]"></i>
-                        <span>Inclut les <strong>4 Tests Finaux de Porte</strong> + le <strong>Grand Examen Final Certifiant</strong> à vie.</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <i class="fa-solid fa-shield-halved text-emerald-400 mt-0.5 text-[11px]"></i>
-                        <span>Impossible de contourner sans validation Wave réelle : accès permanent sur votre compte.</span>
-                    </li>
-                </ul>
+        <form method="POST" action="{% url 'masaalik_initier_paiement' %}" class="space-y-2.5">
+            {% csrf_token %}
+            <input type="hidden" name="target_slug" value="examen-final">
+            <div>
+                <label class="block text-[10px] font-bold text-white/60 mb-1">Numéro Wave (optionnel · 77 / 78 / 76 / 70)</label>
+                <input type="tel" name="telephone" placeholder="Ex: 77 123 45 67"
+                       class="w-full rounded-xl bg-black/50 border border-gold-400/40 px-3 py-2.5 text-xs text-white placeholder-white/35 focus:outline-none focus:border-gold-400">
             </div>
-
-            <form method="POST" action="{% url 'masaalik_initier_paiement' %}" class="space-y-2.5 pt-2">
-                {% csrf_token %}
-                <input type="hidden" name="target_slug" value="COMPLET">
-                <div>
-                    <label class="block text-[10px] font-bold text-white/60 mb-1">Numéro Wave (optionnel · 77 / 78 / 76 / 70)</label>
-                    <input type="tel" name="telephone" placeholder="Ex: 77 123 45 67"
-                           class="w-full rounded-xl bg-black/50 border border-gold-400/40 px-3 py-2 text-xs text-white placeholder-white/35 focus:outline-none focus:border-gold-400">
-                </div>
-                <button type="submit"
-                        class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-gold-400 to-yellow-500 text-black font-black text-xs uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 tap-card">
-                    <i class="fa-solid fa-wave-square"></i>
-                    <span>Tout débloquer par Wave ({{ access_summary.pack_price }} FCFA · -15%)</span>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- FEUILLE DE ROUTE DES 5 ÉPREUVES (250 F CHACUNE = 1 250 F -> 1 060 F) -->
-    <section class="rounded-[22px] p-4 bg-black/45 border border-white/10 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-black uppercase tracking-wider text-gold-300">
-                Progression des 5 Tests Finaux (250 F / test · Pack -15% = 1 060 F)
-            </h3>
-            <span class="text-[10px] font-bold text-white/55">{{ access_summary.paid_targets|length }}/5 débloqués</span>
-        </div>
-        <div class="space-y-1.5">
-            {% for row in roadmap %}
-            <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 border {% if row.paid %}bg-emerald-950/35 border-emerald-400/35{% elif row.slug == target_slug %}bg-amber-950/40 border-gold-400/50{% else %}bg-white/[0.03] border-white/10{% endif %}">
-                <div class="min-w-0">
-                    <p class="text-xs font-extrabold text-white truncate">{{ row.titre }}</p>
-                    <p class="text-[10px] text-white/55 truncate">{{ row.desc }}</p>
-                </div>
-                {% if row.paid %}
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9.5px] font-black flex-shrink-0">Débloqué ✓</span>
-                {% else %}
-                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-gold-300 text-[9.5px] font-black flex-shrink-0">{{ row.prix }} FCFA</span>
-                {% endif %}
-            </div>
-            {% endfor %}
-        </div>
+            <button type="submit"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1DA1F2] via-sky-500 to-cyan-500 text-white font-black text-xs uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 tap-card">
+                <i class="fa-solid fa-wave-square"></i>
+                <span>Payer {{ final_price }} FCFA avec Wave &amp; Passer l'Examen</span>
+            </button>
+        </form>
     </section>
 
 </div>
