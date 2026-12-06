@@ -79,10 +79,14 @@
                     </div>
                 </div>
 
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
                     <a href="{% url 'tazawwud_dashboard' %}" class="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5" style="text-decoration:none;">
                         <i class="fas fa-compass"></i>
                         <span>Carnet de l'Élève</span>
+                    </a>
+                    <a href="{% url 'tazawwud_livre' %}" class="flex-1 sm:flex-initial py-2.5 px-3.5 rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/45 text-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95" style="text-decoration:none;">
+                        <i class="fas fa-book-open"></i>
+                        <span>Livre AR/FR (308v)</span>
                     </a>
                     <a href="{% url 'tazawwud_entrainement' %}" class="py-2.5 px-3.5 rounded-xl {% if nb_erreurs > 0 %}bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40{% else %}bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30{% endif %} font-bold text-xs flex items-center justify-center gap-1.5" style="text-decoration:none;" title="{% if nb_erreurs > 0 %}Rejouer {{ nb_erreurs }} notion(s) à revoir{% else %}Entraînement libre{% endif %}">
                         <i class="fas fa-rotate-left"></i>

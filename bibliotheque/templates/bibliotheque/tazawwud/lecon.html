@@ -328,15 +328,109 @@
 
         <div class="overflow-y-auto pt-2 space-y-2.5 pr-1 flex-1">
             <!-- Onglet Texte -->
-            <div id="tz-pane-texte" class="space-y-2">
-                <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/70 flex items-center justify-between">
+            <style id="tz-bayt-styles">
+                .tz-ar-box {
+                    background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.06), transparent 68%), rgba(3, 14, 10, 0.62);
+                    border: 1px solid rgba(250, 204, 21, 0.22);
+                    box-shadow: inset 0 1px 14px rgba(0, 0, 0, 0.32);
+                }
+                .tz-ar-text {
+                    font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+                    direction: rtl;
+                    font-weight: 500;
+                    line-height: 2.22;
+                    letter-spacing: 0;
+                    word-spacing: 0.05em;
+                    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+                    text-rendering: optimizeLegibility;
+                }
+                .tz-ar-text.font-amiri {
+                    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+                    font-weight: 400;
+                    line-height: 2.32;
+                }
+                .tz-bayt-grid {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.55rem;
+                    direction: rtl;
+                    width: 100%;
+                }
+                .tz-bayt-grid .tz-h1 { text-align: right; padding-inline-end: 0.25rem; }
+                .tz-bayt-grid .tz-h2 { text-align: left; padding-inline-start: 0.25rem; }
+                .tz-bayt-sep {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0.65rem;
+                    user-select: none;
+                }
+                .tz-bayt-sep-line { height: 1px; flex: 1; max-width: 72px; background: rgba(250, 204, 21, 0.25); }
+                @media (min-width: 640px) {
+                    .tz-bayt-grid.two-col {
+                        display: grid;
+                        grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+                        align-items: center;
+                        gap: 0.75rem;
+                    }
+                    .tz-bayt-grid.two-col .tz-h1,
+                    .tz-bayt-grid.two-col .tz-h2 {
+                        text-align: center;
+                        padding-inline: 0.25rem;
+                        text-wrap: balance;
+                    }
+                    .tz-bayt-grid.two-col .tz-bayt-sep-line { display: none; }
+                }
+                .tz-parchment .tz-ar-box {
+                    background: rgba(168, 124, 28, 0.065) !important;
+                    border-color: rgba(168, 124, 28, 0.28) !important;
+                }
+                .tz-parchment .tz-ar-text { color: #161006 !important; }
+                .tz-parchment .tz-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
+                .tz-parchment .tz-bayt-orn { color: #9A6B12 !important; }
+                .tz-parchment .tz-verse-row {
+                    background: rgba(255, 252, 242, 0.72) !important;
+                    border-color: rgba(168, 124, 28, 0.28) !important;
+                }
+                .tz-parchment .tz-verse-num {
+                    background: rgba(168, 124, 28, 0.14) !important;
+                    border-color: rgba(168, 124, 28, 0.38) !important;
+                    color: #6B4405 !important;
+                }
+                .tz-pill-active {
+                    background: rgba(245, 158, 11, 0.25) !important;
+                    border-color: rgba(251, 191, 36, 0.6) !important;
+                    color: #FDE68A !important;
+                }
+            </style>
+            <div id="tz-pane-texte" class="space-y-2.5">
+                <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/75 flex items-center justify-between gap-2 flex-wrap">
                     <span><i class="fa-solid fa-book text-gold-300 mr-1.5"></i> Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)</span>
+                    <a href="{% url 'tazawwud_livre' %}" class="text-gold-300 font-extrabold hover:underline" style="text-decoration:none;">Livre intégral AR/FR →</a>
                 </div>
                 {% if parsed_verses %}
                     {% for v in parsed_verses %}
-                    <div class="rounded-2xl bg-black/35 border border-white/10 p-3.5 flex items-start gap-3">
-                        <span class="px-2 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-black flex-shrink-0 mt-0.5 tabular-nums">v.{{ v.num }}</span>
-                        <p class="text-[13.5px] text-white/95 leading-relaxed flex-1">{{ v.texte }}</p>
+                    {% if v.section_ar or v.section_fr %}
+                    <div class="pt-2 pb-0.5 text-center space-y-0.5">
+                        {% if v.section_ar %}<p class="tz-ar-text text-gold-300 text-base leading-normal" dir="rtl">۞ {{ v.section_ar }} ۞</p>{% endif %}
+                        {% if v.section_fr %}<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 whitespace-pre-line">{{ v.section_fr }}</p>{% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="rounded-2xl bg-black/35 border border-white/10 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-black tabular-nums">v.{{ v.num }}</span>
+                            <span class="text-[9.5px] font-bold text-white/45">Arabe vocalisé · Français</span>
+                        </div>
+                        {% if v.h1 and v.h2 %}
+                        <div class="tz-ar-box rounded-xl px-3.5 py-2.5">
+                            <div class="tz-bayt-grid two-col tz-ar-text text-[18px] text-[#FEF9E7]">
+                                <span class="tz-h1">{{ v.h1 }}</span>
+                                <span class="tz-bayt-sep" aria-hidden="true"><span class="tz-bayt-sep-line"></span><span class="tz-bayt-orn text-gold-400/80 text-xs">۞</span><span class="tz-bayt-sep-line"></span></span>
+                                <span class="tz-h2">{{ v.h2 }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <p class="text-[13.5px] text-white/95 leading-relaxed">{{ v.fr|default:v.texte }}</p>
                     </div>
                     {% endfor %}
                 {% else %}
@@ -588,14 +682,73 @@
             const isBook = item.kind === 'book';
             const isBm = Boolean(bookmarks[bmKeyForCard(item)]);
 
+            let tzBiPrefs = { lang: 'both', arFont: 'naskh' };
+            try { tzBiPrefs = Object.assign(tzBiPrefs, JSON.parse(localStorage.getItem('sdm_tz_reader_prefs_v2') || '{}')); } catch (e) {}
+            const saveBiPrefs = () => { try { localStorage.setItem('sdm_tz_reader_prefs_v2', JSON.stringify(tzBiPrefs)); } catch (e) {} };
+            window.tzSetBiLang = function(l) { tzBiPrefs.lang = l; saveBiPrefs(); renderStep(); };
+            window.tzSetArFont = function(f) { tzBiPrefs.arFont = f; saveBiPrefs(); renderStep(); };
+            window.tzCopyBayt = function(num, btn) {
+                const cur = activeDeck[stepIdx] || {};
+                const v = (cur.versets || []).find(x => Number(x.num) === Number(num)) || {};
+                const h1 = (v.h1 || '').trim();
+                const h2 = (v.h2 || '').trim();
+                const fr = (v.fr || v.texte || '').trim();
+                const arLine = (h1 && h2) ? `${h1}  ۞  ${h2}` : (h1 || h2 || v.ar || '');
+                const txt = `۞ Tazawwudu-ç-Çighâr · v.${num}\n${arLine ? arLine + '\n' : ''}${fr}\n— Cheikh Ahmadou Bamba (KLM)`;
+                try {
+                    navigator.clipboard.writeText(txt);
+                    if (btn) {
+                        const o = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
+                        setTimeout(() => { btn.innerHTML = o; }, 1000);
+                    }
+                } catch (e) {}
+            };
+
             let innerHtml = '';
             if (isBook && Array.isArray(item.versets) && item.versets.length) {
-                innerHtml = `<div class="space-y-3">` + item.versets.map(v => `
-                    <div class="tz-verse-row rounded-2xl bg-black/30 border border-gold-400/20 p-4 flex items-start gap-3">
-                        <span class="tz-verse-num px-2 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10.5px] font-black flex-shrink-0 mt-1 tabular-nums">v.${v.num}</span>
-                        <p class="tz-body-txt text-white/95 leading-[1.75] font-medium flex-1" style="font-size:${prefs.fontPx}px;">${esc(v.texte)}</p>
+                const baseArPx = Math.max(18, Math.min(30, Math.round(Number(prefs.fontPx || 15) * 1.42)));
+                const fCls = tzBiPrefs.arFont === 'amiri' ? 'font-amiri' : '';
+                const showAr = tzBiPrefs.lang !== 'fr';
+                const showFr = tzBiPrefs.lang !== 'ar';
+
+                innerHtml = `<div class="space-y-3">` + item.versets.map(v => {
+                    const frTxt = v.fr || v.texte || '';
+                    const h1 = (v.h1 || '').trim();
+                    const h2 = (v.h2 || '').trim();
+                    const maxL = Math.max(h1.length, h2.length);
+                    const arPx = maxL >= 42 ? Math.max(17, baseArPx - 2) : (maxL >= 36 ? Math.max(18, baseArPx - 1) : baseArPx);
+                    const secHdr = (v.section_ar || v.section_fr) ? `
+                        <div class="rounded-xl bg-gold-500/10 border border-gold-400/25 px-3 py-2 text-center space-y-0.5 mb-2">
+                            ${v.section_ar ? `<p class="tz-ar-text ${fCls} text-gold-300 text-base leading-normal" dir="rtl">۞ ${esc(v.section_ar)} ۞</p>` : ''}
+                            ${v.section_fr ? `<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 tz-muted-txt whitespace-pre-line">${esc(v.section_fr)}</p>` : ''}
+                        </div>` : '';
+                    const basmala = (Number(v.num) === 1 && showAr)
+                        ? `<p class="tz-ar-text ${fCls} text-gold-300 text-center text-xl pb-1" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+                    const baytHtml = (h1 && h2)
+                        ? `<div class="tz-bayt-grid two-col tz-ar-text ${fCls} text-[#FEF9E7]" style="font-size:${arPx}px;">
+                               <span class="tz-h1">${esc(h1)}</span>
+                               <span class="tz-bayt-sep" aria-hidden="true"><span class="tz-bayt-sep-line"></span><span class="tz-bayt-orn text-gold-400/80 text-sm">۞</span><span class="tz-bayt-sep-line"></span></span>
+                               <span class="tz-h2">${esc(h2)}</span>
+                           </div>`
+                        : ((v.ar || h1 || h2) ? `<p class="tz-ar-text ${fCls} text-[#FEF9E7] text-center" style="font-size:${arPx}px;">${esc(v.ar || h1 || h2)}</p>` : '');
+                    const hasArabic = Boolean(h1 || h2 || v.ar);
+
+                    return secHdr + `
+                    <div class="tz-verse-row rounded-2xl bg-black/30 border border-gold-400/20 p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="tz-verse-num px-2.5 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10.5px] font-black tabular-nums">۞ v.${v.num}</span>
+                            <button type="button" onclick="tzCopyBayt(${Number(v.num)}, this)"
+                                    class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] flex items-center justify-center" title="Copier ce vers AR + FR">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                        ${basmala}
+                        ${(showAr && hasArabic) ? `<div class="tz-ar-box rounded-xl px-3.5 sm:px-5 py-3.5">${baytHtml}</div>` : ''}
+                        ${showFr ? `<p class="tz-body-txt text-white/95 leading-[1.75] font-medium" style="font-size:${prefs.fontPx}px;">${esc(frTxt)}</p>` : ''}
                     </div>
-                `).join('') + `</div>`;
+                `;
+                }).join('') + `</div>`;
             } else if (!isBook && Array.isArray(item.points) && item.points.length) {
                 innerHtml = `<ul class="space-y-2.5">` + item.points.map(pt => `
                     <li class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-2.5">
@@ -623,13 +776,19 @@
                                 <span>${isBm ? 'À revoir' : 'Marquer'}</span>
                             </button>
                             ${isBook ? `<button type="button" onclick="tzToggleParchment()" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 text-[10px] flex items-center justify-center" title="Mode papier / nuit"><i class="fa-solid fa-sun"></i></button>` : ''}
+                            ${isBook ? `
+                            <button type="button" onclick="tzSetBiLang('both')" class="tz-tool-btn ${tzBiPrefs.lang === 'both' ? 'tz-pill-active' : ''} px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[9.5px] font-extrabold">AR+FR</button>
+                            <button type="button" onclick="tzSetBiLang('ar')" class="tz-tool-btn ${tzBiPrefs.lang === 'ar' ? 'tz-pill-active' : ''} px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[9.5px] font-extrabold">عربي</button>
+                            <button type="button" onclick="tzSetBiLang('fr')" class="tz-tool-btn ${tzBiPrefs.lang === 'fr' ? 'tz-pill-active' : ''} px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[9.5px] font-extrabold">FR</button>
+                            <button type="button" onclick="tzSetArFont(tzBiPrefs.arFont === 'amiri' ? 'naskh' : 'amiri')" class="tz-tool-btn px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 text-[9.5px] font-extrabold" title="Changer la calligraphie arabe">${tzBiPrefs.arFont === 'amiri' ? 'Amiri' : 'Naskh'}</button>
+                            ` : ''}
                             <button type="button" onclick="tzStepFont(-1)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[10px] font-bold" title="Réduire texte">A-</button>
                             <button type="button" onclick="tzStepFont(1)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[10px] font-bold" title="Agrandir texte">A+</button>
                         </div>
                     </div>
 
                     ${isBook
-                        ? `<div class="text-center tz-arabic tz-arabic-hdr text-xl text-gold-300/90 leading-snug" dir="rtl">۞ تَزَوُّدُ الصِّغَارِ ۞</div>`
+                        ? `<div class="flex items-center justify-between gap-2 pb-1"><span class="text-[10.5px] font-extrabold text-gold-300/90">${esc(item.title || '')}</span><span class="tz-arabic tz-arabic-hdr text-xl text-gold-300/95 leading-snug" dir="rtl">۞ تَزَوُّدُ الصِّغَارِ ۞</span></div>`
                         : `<h2 class="text-[15.5px] font-black text-white">${esc(item.title || '')}</h2>`
                     }
 
@@ -912,6 +1071,14 @@
     document.addEventListener('keydown', window.__sdmTzKeyHandler);
 
     buildDeckForMode(mode);
+    const initVNum = Number("{{ initial_verse|default:'0' }}" || new URLSearchParams(window.location.search).get('v') || 0);
+    if (initVNum >= 1 && Array.isArray(activeDeck)) {
+        const jumpIdx = activeDeck.findIndex(c => c.kind === 'book' && Array.isArray(c.versets) && c.versets.some(v => Number(v.num) === initVNum));
+        if (jumpIdx >= 0) {
+            stepIdx = jumpIdx;
+            renderStep();
+        }
+    }
 })();
 </script>
 {% endblock %}

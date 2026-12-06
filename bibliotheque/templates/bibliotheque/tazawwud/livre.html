@@ -1,0 +1,446 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Livre Complet · Tazawwudu-ç-Çighâr (Arabe / Français · {{ total_versets }} Vers){% endblock %}
+{% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
+
+{% block content %}
+<style>
+    .tzl-card {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.10), transparent 52%),
+                    linear-gradient(165deg, rgba(16, 26, 20, 0.96), rgba(6, 12, 9, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.24);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .tzl-card:hover {
+        border-color: rgba(250, 204, 21, 0.44);
+    }
+    .tzl-parchment {
+        background: linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
+        border-color: #C79A2C !important;
+        color: #1D150A !important;
+    }
+    .tzl-parchment .tzl-ar-box {
+        background: rgba(168, 124, 28, 0.065) !important;
+        border-color: rgba(168, 124, 28, 0.28) !important;
+    }
+    .tzl-parchment .tzl-ar { color: #161006 !important; }
+    .tzl-parchment .tzl-fr { color: #241A0C !important; }
+    .tzl-parchment .tzl-muted { color: #6B5120 !important; }
+    .tzl-parchment .tzl-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
+    .tzl-parchment .tzl-tool {
+        background: rgba(120, 82, 16, 0.12) !important;
+        border-color: rgba(120, 82, 16, 0.22) !important;
+        color: #3B2809 !important;
+    }
+    .tzl-ar-box {
+        background: rgba(3, 14, 10, 0.60);
+        border: 1px solid rgba(250, 204, 21, 0.2);
+    }
+    .tzl-ar {
+        font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+        direction: rtl;
+        font-weight: 500;
+        line-height: 2.22;
+        letter-spacing: 0;
+        word-spacing: 0.05em;
+        text-rendering: optimizeLegibility;
+    }
+    .tzl-ar.font-amiri {
+        font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+        font-weight: 400;
+        line-height: 2.32;
+    }
+    .tzl-bayt {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        direction: rtl;
+        width: 100%;
+    }
+    .tzl-bayt .tzl-h1 { text-align: right; padding-inline-end: 0.25rem; }
+    .tzl-bayt .tzl-h2 { text-align: left; padding-inline-start: 0.25rem; }
+    .tzl-bayt-sep {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        user-select: none;
+    }
+    .tzl-bayt-sep-line { height: 1px; flex: 1; max-width: 72px; background: rgba(250, 204, 21, 0.25); }
+    @media (min-width: 640px) {
+        .tzl-bayt.two-col {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .tzl-bayt.two-col .tzl-h1,
+        .tzl-bayt.two-col .tzl-h2 {
+            text-align: center;
+            padding-inline: 0.25rem;
+            text-wrap: balance;
+        }
+        .tzl-bayt.two-col .tzl-bayt-sep-line { display: none; }
+    }
+    .tzl-lang.active,
+    .tzl-font.active {
+        background: rgba(245, 158, 11, 0.24);
+        border-color: rgba(251, 191, 36, 0.6);
+        color: #FDE68A;
+    }
+    .tzl-fade { animation: tzlFadeIn 0.24s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes tzlFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="space-y-4 pb-16" id="tz-livre-root">
+
+    <!-- EN-TÊTE -->
+    <div class="tzl-card rounded-[26px] p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'tazawwud_home' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 border border-white/12 text-white/85 text-xs font-bold" style="text-decoration:none;">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i> Parcours
+            </a>
+            <span class="px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
+                {{ total_versets }} Vers · AR = FR
+            </span>
+        </div>
+
+        <div class="text-center space-y-1">
+            <p class="tzl-ar text-2xl sm:text-3xl text-gold-300" dir="rtl">{{ edition_meta.titre_ar }}</p>
+            <h1 class="text-lg sm:text-xl font-black text-white">Tazawwudu-ç-Çighâr — Texte Intégral</h1>
+            <p class="text-[11.5px] text-white/80">
+                Œuvre de <strong class="text-gold-200">{{ edition_meta.auteur }}</strong> · <span class="text-emerald-300 font-semibold">Arabe vocalisé &amp; Français</span>
+            </p>
+        </div>
+
+        <!-- RECHERCHE & FILTRES -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <div class="sm:col-span-6 relative">
+                <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="tzl-search" value="{{ initial_query }}" oninput="tzlApplyFilters(true)"
+                       placeholder="Rechercher (mot français, عربي ou n° 1–308)…"
+                       class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="sm:col-span-4">
+                <select id="tzl-module" onchange="tzlApplyFilters(true)"
+                        class="w-full py-2.5 px-3 rounded-xl bg-black/45 border border-white/12 text-white text-xs focus:outline-none focus:border-gold-400">
+                    <option value="">Tous les chapitres (Bâb 1–5)</option>
+                    {% for m in modules_nav %}
+                    <option value="{{ m.numero }}">Bâb {{ m.numero }} · {{ m.titre|truncatechars:34 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sm:col-span-2 flex gap-1">
+                <input type="number" id="tzl-jump" min="1" max="308" value="{{ initial_verse }}" placeholder="v. N°"
+                       onkeydown="if(event.key==='Enter'){tzlJumpTo();}"
+                       class="w-full px-2.5 py-2.5 rounded-xl bg-black/45 border border-white/12 text-gold-200 placeholder-white/35 text-xs text-center focus:outline-none focus:border-gold-400" />
+                <button type="button" onclick="tzlJumpTo()" class="px-2.5 rounded-xl bg-gold-400 text-black font-black text-xs flex-shrink-0" title="Aller au vers">→</button>
+            </div>
+        </div>
+
+        <!-- OUTILS AFFICHAGE -->
+        <div class="flex items-center justify-between gap-2 flex-wrap text-[10.5px] font-bold pt-1">
+            <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-l="both" onclick="tzlSetLang('both')" class="tzl-lang active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
+                <button type="button" data-l="ar" onclick="tzlSetLang('ar')" class="tzl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
+                <button type="button" data-l="fr" onclick="tzlSetLang('fr')" class="tzl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                <span class="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" data-f="naskh" onclick="tzlSetFont('naskh')" class="tzl-font active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Naskh</button>
+                <button type="button" data-f="amiri" onclick="tzlSetFont('amiri')" class="tzl-font px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Amiri</button>
+                <button type="button" id="tzl-bm-btn" onclick="tzlToggleBmFilter()" class="px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75 flex items-center gap-1">
+                    <i class="fa-regular fa-bookmark"></i> À revoir
+                </button>
+            </div>
+            <div class="flex items-center gap-1">
+                <span id="tzl-count-lbl" class="text-[10px] text-white/55 mr-1 tabular-nums">Chargement…</span>
+                <button type="button" onclick="tzlToggleParchment()" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 flex items-center justify-center" title="Mode papier / nuit"><i class="fa-solid fa-sun text-[10px]"></i></button>
+                <button type="button" onclick="tzlStepFont(-1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white">A-</button>
+                <button type="button" onclick="tzlStepFont(1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white">A+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LISTE DES VERSETS BILINGUES -->
+    <div id="tzl-list" class="space-y-3">
+        <div class="tzl-card rounded-2xl p-8 text-center text-xs text-white/65">
+            <i class="fa-solid fa-spinner fa-spin text-gold-300 text-lg mb-2 block"></i>
+            Chargement des {{ total_versets }} vers Arabe / Français…
+        </div>
+    </div>
+
+    <!-- BOUTON CHARGER PLUS -->
+    <div id="tzl-more-wrap" class="hidden text-center pt-2">
+        <button type="button" onclick="tzlLoadMore()" class="px-6 py-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/28 border border-gold-400/45 text-gold-200 text-xs font-extrabold tap-card">
+            <span id="tzl-more-lbl">Afficher plus de vers</span>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function initTazawwudLivre() {
+    if (!document.getElementById('tz-livre-root')) return;
+
+    const API_URL = '{% url "api_tazawwud_versets" %}';
+    const PREF_KEY = 'sdm_tz_reader_prefs_v2';
+    const BM_KEY = 'sdm_tz_bookmarks_v1';
+    const LECON_ID_MAP = {{ lecon_id_map_json|safe }};
+    const PAGE_SIZE = 45;
+
+    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
+    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+
+    let bookmarks = {};
+    try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
+
+    let allVerses = [];
+    let filtered = [];
+    let shownCount = 0;
+    let bmOnly = new URLSearchParams(window.location.search).get('bm') === '1';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function norm(s) {
+        return String(s || '')
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[إأآٱ]/g, 'ا')
+            .replace(/ى/g, 'ي')
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function syncControls() {
+        document.querySelectorAll('.tzl-lang').forEach(b => b.classList.toggle('active', b.getAttribute('data-l') === prefs.lang));
+        document.querySelectorAll('.tzl-font').forEach(b => b.classList.toggle('active', b.getAttribute('data-f') === prefs.arFont));
+        const bmBtn = document.getElementById('tzl-bm-btn');
+        if (bmBtn) {
+            bmBtn.className = bmOnly
+                ? 'px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 flex items-center gap-1'
+                : 'px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75 flex items-center gap-1';
+            bmBtn.innerHTML = `<i class="fa-${bmOnly ? 'solid' : 'regular'} fa-bookmark"></i> À revoir`;
+        }
+    }
+
+    function dynamicPx(v) {
+        const maxLen = Math.max((v.h1 || '').length, (v.h2 || '').length);
+        if (maxLen >= 42) return Math.max(17, prefs.arPx - 2.5);
+        if (maxLen >= 37) return Math.max(18, prefs.arPx - 1.5);
+        return prefs.arPx;
+    }
+
+    function isBookmarked(n) {
+        return Boolean(bookmarks[`v:${n}`] || bookmarks[String(n)]);
+    }
+
+    function renderVerseHtml(v) {
+        const showAr = prefs.lang !== 'fr';
+        const showFr = prefs.lang !== 'ar';
+        const on = isBookmarked(v.n);
+        const parch = prefs.parchment ? 'tzl-parchment' : '';
+        const fCls = prefs.arFont === 'amiri' ? 'font-amiri' : '';
+        const px = dynamicPx(v);
+        const leconId = LECON_ID_MAP[`${v.mod}:${v.lec}`] || '';
+
+        const heading = (v.tar || v.tfr) ? `
+            <div class="pt-4 pb-1 text-center space-y-0.5">
+                ${v.tar ? `<p class="tzl-ar ${fCls} text-gold-300 text-xl leading-normal" dir="rtl">۞ ${esc(v.tar)} ۞</p>` : ''}
+                ${v.tfr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300 whitespace-pre-line">${esc(v.tfr)}</p>` : ''}
+            </div>
+        ` : '';
+
+        const basmala = (v.n === 1 && showAr)
+            ? `<p class="tzl-ar ${fCls} text-gold-300 text-center text-2xl pb-1" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+        const khatima = (v.n === 308 && showAr)
+            ? `<p class="tzl-ar ${fCls} text-gold-300 text-center text-lg pt-2 border-t border-gold-400/25" dir="rtl">سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ · وَسَلَامٌ عَلَى الْمُرْسَلِينَ · وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</p>` : '';
+
+        const bayt = (v.h1 && v.h2)
+            ? `<div class="tzl-bayt two-col tzl-ar ${fCls} text-[#FEF9E7]" style="font-size:${px}px;">
+                   <span class="tzl-h1">${esc(v.h1)}</span>
+                   <span class="tzl-bayt-sep" aria-hidden="true"><span class="tzl-bayt-sep-line"></span><span class="text-gold-400/80 text-sm">۞</span><span class="tzl-bayt-sep-line"></span></span>
+                   <span class="tzl-h2">${esc(v.h2)}</span>
+               </div>`
+            : `<p class="tzl-ar ${fCls} text-[#FEF9E7] text-center" style="font-size:${px}px;">${esc(v.h1 || v.h2 || '')}</p>`;
+
+        return heading + `
+            <article id="tzl-v-${v.n}" class="tzl-card ${parch} rounded-2xl p-4 sm:p-5 space-y-3 tzl-fade">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10.5px] font-black tabular-nums">v.${v.n}</span>
+                        ${leconId ? `<a href="/tazawwud/lecon/${leconId}/?v=${v.n}" class="text-[10px] font-bold text-white/55 tzl-muted hover:text-gold-300 truncate" style="text-decoration:none;">Bâb ${v.mod} · ${esc(v.lt)} →</a>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" onclick="tzlCopy(${v.n}, this)" class="tzl-tool w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/65 text-[10px] flex items-center justify-center" title="Copier AR + FR"><i class="fa-regular fa-copy"></i></button>
+                        <button type="button" onclick="tzlToggleBm(${v.n}, this)" class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[10px] font-extrabold' : 'tzl-tool px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1">
+                            <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
+                        </button>
+                    </div>
+                </div>
+                ${basmala}
+                ${showAr ? `<div class="tzl-ar-box rounded-xl px-4 sm:px-5 py-3.5">${bayt}</div>` : ''}
+                ${showFr ? `<p class="tzl-fr text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr)}</p>` : ''}
+                ${khatima}
+            </article>
+        `;
+    }
+
+    function paintChunk(reset) {
+        const listEl = document.getElementById('tzl-list');
+        const moreWrap = document.getElementById('tzl-more-wrap');
+        const moreLbl = document.getElementById('tzl-more-lbl');
+        const cntLbl = document.getElementById('tzl-count-lbl');
+
+        if (cntLbl) cntLbl.textContent = `${filtered.length} vers`;
+        if (!filtered.length) {
+            listEl.innerHTML = `<div class="tzl-card rounded-2xl p-8 text-center text-xs text-white/60">${bmOnly ? 'Aucun vers marqué « À revoir ».' : 'Aucun vers trouvé.'}</div>`;
+            moreWrap.classList.add('hidden');
+            return;
+        }
+        if (reset) {
+            shownCount = 0;
+            listEl.innerHTML = '';
+        }
+        const nextSlice = filtered.slice(shownCount, shownCount + PAGE_SIZE);
+        listEl.insertAdjacentHTML('beforeend', nextSlice.map(renderVerseHtml).join(''));
+        shownCount += nextSlice.length;
+
+        if (shownCount < filtered.length) {
+            moreWrap.classList.remove('hidden');
+            moreLbl.textContent = `Afficher les vers suivants (${shownCount}/${filtered.length})`;
+        } else {
+            moreWrap.classList.add('hidden');
+        }
+    }
+
+    window.tzlApplyFilters = function(reset) {
+        const q = norm(document.getElementById('tzl-search')?.value || '');
+        const mod = Number(document.getElementById('tzl-module')?.value || 0);
+        filtered = allVerses.filter(v => {
+            if (bmOnly && !isBookmarked(v.n)) return false;
+            if (mod && Number(v.mod) !== mod) return false;
+            if (!q) return true;
+            if (String(v.n) === q || `v.${v.n}` === q) return true;
+            return v._hay.includes(q);
+        });
+        paintChunk(Boolean(reset));
+    };
+
+    window.tzlLoadMore = function() { paintChunk(false); };
+
+    window.tzlJumpTo = function() {
+        const n = Number(document.getElementById('tzl-jump')?.value || 0);
+        if (!n || n < 1 || n > 308) return;
+        document.getElementById('tzl-search').value = '';
+        document.getElementById('tzl-module').value = '';
+        bmOnly = false;
+        syncControls();
+        const startIdx = Math.max(0, allVerses.findIndex(v => v.n >= n));
+        filtered = allVerses.slice(startIdx);
+        paintChunk(true);
+        const target = document.getElementById('tzl-v-' + n);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.tzlSetLang = function(l) {
+        prefs.lang = l; savePrefs(); syncControls();
+        const keep = Math.max(PAGE_SIZE, shownCount);
+        document.getElementById('tzl-list').innerHTML = filtered.slice(0, keep).map(renderVerseHtml).join('');
+    };
+
+    window.tzlSetFont = function(f) {
+        prefs.arFont = f; savePrefs(); syncControls();
+        const keep = Math.max(PAGE_SIZE, shownCount);
+        document.getElementById('tzl-list').innerHTML = filtered.slice(0, keep).map(renderVerseHtml).join('');
+    };
+
+    window.tzlToggleParchment = function() {
+        prefs.parchment = !prefs.parchment; savePrefs();
+        document.getElementById('tzl-list').innerHTML = filtered.slice(0, Math.max(PAGE_SIZE, shownCount)).map(renderVerseHtml).join('');
+    };
+
+    window.tzlStepFont = function(d) {
+        prefs.arPx = Math.max(16, Math.min(32, Number(prefs.arPx || 21) + d * 1.5));
+        prefs.frPx = Math.max(12, Math.min(20, Number(prefs.frPx || 14.5) + d * 0.8));
+        savePrefs();
+        document.getElementById('tzl-list').innerHTML = filtered.slice(0, Math.max(PAGE_SIZE, shownCount)).map(renderVerseHtml).join('');
+    };
+
+    window.tzlToggleBmFilter = function() {
+        bmOnly = !bmOnly;
+        syncControls();
+        window.tzlApplyFilters(true);
+    };
+
+    window.tzlToggleBm = function(n, btn) {
+        const k = `v:${n}`;
+        if (bookmarks[k] || bookmarks[String(n)]) {
+            delete bookmarks[k];
+            delete bookmarks[String(n)];
+        } else {
+            const v = allVerses.find(x => x.n === n);
+            const leconId = v ? (LECON_ID_MAP[`${v.mod}:${v.lec}`] || 1) : 1;
+            if (v) {
+                bookmarks[k] = {
+                    lecon_id: leconId,
+                    lecon_titre: v.lt || 'Tazawwudu-ç-Çighâr',
+                    ref: `v.${v.n}`,
+                    extrait: `${(v.h1 && v.h2) ? `${v.h1} ۞ ${v.h2}` : (v.h1 || '')}\n${v.fr}`.slice(0, 180),
+                    saved_at: new Date().toISOString().slice(0, 10),
+                };
+            }
+        }
+        try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {}
+        const on = isBookmarked(n);
+        if (btn) {
+            btn.className = on
+                ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[10px] font-extrabold flex items-center gap-1'
+                : 'tzl-tool px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold flex items-center gap-1';
+            btn.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+        }
+        if (bmOnly) window.tzlApplyFilters(true);
+    };
+
+    window.tzlCopy = function(n, btn) {
+        const v = allVerses.find(x => x.n === n);
+        if (!v) return;
+        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || '');
+        try {
+            navigator.clipboard.writeText(`۞ Tazawwudu-ç-Çighâr · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (KLM)`);
+            const o = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
+            setTimeout(() => { btn.innerHTML = o; }, 1000);
+        } catch (e) {}
+    };
+
+    syncControls();
+    fetch(API_URL)
+        .then(r => r.json())
+        .then(data => {
+            allVerses = (data.versets || []).map(v => Object.assign(v, {
+                _hay: norm(`${v.fr || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''} ${v.lt || ''}`)
+            }));
+            const initV = Number(document.getElementById('tzl-jump')?.value || 0);
+            if (initV >= 1 && initV <= 308) window.tzlJumpTo();
+            else window.tzlApplyFilters(true);
+        })
+        .catch(() => {
+            document.getElementById('tzl-list').innerHTML = `<div class="tzl-card rounded-2xl p-6 text-center text-xs text-rose-300">Impossible de charger les vers. Vérifie ta connexion et réessaie.</div>`;
+        });
+})();
+</script>
+{% endblock %}

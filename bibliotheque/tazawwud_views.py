@@ -21,6 +21,12 @@ from .models import (
 from .fedapay_service import (
     creer_transaction_fedapay, verifier_transaction_fedapay, valider_achat_confirme
 )
+from .tazawwud_data import (
+    TAZAWWUD_EDITION_META,
+    get_all_tazawwud_bilingue_api_list,
+    get_tazawwud_stats,
+    get_versets_for_lecon,
+)
 
 
 def _normalize_short_answer(text):
@@ -135,7 +141,14 @@ def get_rappels_tazawwud():
         5: "بَابُ الْإِحْسَانِ وَالتَّصَوُّفِ",
     }
     for l in lecons:
-        verset_extrait = (l.texte_source or "").strip().split('\n')[0][:220]
+        bilingue = get_versets_for_lecon(l)
+        if bilingue:
+            first_v = bilingue[0]
+            verset_extrait = f"v.{first_v['num']} · {first_v['fr']}"[:220]
+            ar_vers = first_v.get('ar') or arabic_headers.get(l.module.numero if l.module else 1, "تَزَوُّدُ الصِّغَارِ")
+        else:
+            verset_extrait = (l.texte_source or "").strip().split('\n')[0][:220]
+            ar_vers = arabic_headers.get(l.module.numero if l.module else 1, "تَزَوُّدُ الصِّغَارِ")
         retenir_lignes = [line.strip("•-* \t") for line in (l.a_retenir or "").strip().split('\n') if line.strip()]
         sagesse = retenir_lignes[0] if retenir_lignes else l.description
         rappels.append({
@@ -143,7 +156,7 @@ def get_rappels_tazawwud():
             'numero': l.numero,
             'titre': l.titre,
             'chapitre': f"Partie {l.module.numero} · {l.module.titre}" if l.module else "Le Viatique",
-            'arabe': arabic_headers.get(l.module.numero if l.module else 1, "تَزَوُّدُ الصِّغَارِ"),
+            'arabe': ar_vers,
             'verset': verset_extrait,
             'sagesse': sagesse,
             'points_cles': retenir_lignes[:3],
@@ -229,6 +242,44 @@ GRANDES_ETAPES_META = {
         'chiffres_cles': '2 Stations de l\'Ihsân · 4 Vertus Cardinales · 5 Trésors de la Vie',
     },
 }
+
+
+def tazawwud_livre(request):
+    """Lecteur intégral bilingue Arabe / Français de Tazawwudu-ç-Çighâr (v.1 à v.308)."""
+    modules_nav = [
+        {"numero": m.numero, "titre": m.titre}
+        for m in TazawwudModule.objects.all().order_by("numero")
+    ]
+    lecon_id_map = {
+        f"{l.module.numero}:{l.numero}": l.id
+        for l in TazawwudLecon.objects.filter(est_revision_finale=False).select_related("module")
+        if l.module
+    }
+    stats = get_tazawwud_stats()
+    return render(request, "bibliotheque/tazawwud/livre.html", {
+        "edition_meta": TAZAWWUD_EDITION_META,
+        "total_versets": stats["total_versets"],
+        "arabic_count": stats["arabic_count"],
+        "modules_nav": modules_nav,
+        "lecon_id_map_json": json.dumps(lecon_id_map),
+        "initial_verse": request.GET.get("v", ""),
+        "initial_query": request.GET.get("q", ""),
+    })
+
+
+def api_tazawwud_versets(request):
+    """Retourne les 308 vers bilingues AR/FR de Tazawwudu-ç-Çighâr au format JSON."""
+    items = get_all_tazawwud_bilingue_api_list()
+    req_mod = (request.GET.get("module") or "").strip()
+    if req_mod.isdigit():
+        mod_num = int(req_mod)
+        items = [v for v in items if v.get("mod") == mod_num]
+    return JsonResponse({
+        "ok": True,
+        "meta": TAZAWWUD_EDITION_META,
+        "total": len(items),
+        "versets": items,
+    }, json_dumps_params={"ensure_ascii": False})
 
 
 # ── 1. ACCUEIL DU PARCOURS TAZAWWUD ──
@@ -361,6 +412,7 @@ def tazawwud_home(request):
         'coach_title': coach_title,
         'coach_msg': coach_msg,
         'next_lecon': next_lecon,
+        'tazawwud_stats': get_tazawwud_stats(),
     }
     return render(request, 'bibliotheque/tazawwud/home.html', context)
 
@@ -694,11 +746,11 @@ def _build_duolingo_lesson_deck(lecon):
 
     all_questions = db_questions + generated_qs
 
-    # 3. Construire la liste des cartes de lecture (versets numérotés propres, 2 versets/carte)
-    parsed_verses = _parse_tazawwud_verses(lecon.texte_source or '')
+    # 3. Construire la liste des cartes de lecture (versets bilingues AR + FR propres)
+    parsed_verses = get_versets_for_lecon(lecon) or _parse_tazawwud_verses(lecon.texte_source or '')
     read_cards = []
     if parsed_verses:
-        step_v = 2
+        step_v = 1 if len(parsed_verses) <= 14 else 2
         total_v_cards = (len(parsed_verses) + step_v - 1) // step_v
         for ci in range(0, len(parsed_verses), step_v):
             pair = parsed_verses[ci:ci + step_v]
@@ -710,7 +762,7 @@ def _build_duolingo_lesson_deck(lecon):
                 'ref': ref_lbl,
                 'title': lecon.titre,
                 'versets': pair,
-                'texte': '\n\n'.join(f"{v['num']}. {v['texte']}" for v in pair),
+                'texte': '\n\n'.join(f"{v['num']}. {v.get('fr') or v.get('texte', '')}" for v in pair),
                 'footer': f'Tazawwudu-ç-Çighâr · {ref_lbl}',
             })
     else:
@@ -777,7 +829,8 @@ def tazawwud_lecon(request, lecon_id):
             return redirect('tazawwud_revision', lecon_id=lecon.id)
 
     deck, total_questions = _build_duolingo_lesson_deck(lecon)
-    parsed_verses = _parse_tazawwud_verses(lecon.texte_source or '')
+    parsed_verses = get_versets_for_lecon(lecon) or _parse_tazawwud_verses(lecon.texte_source or '')
+    arabic_count = sum(1 for v in parsed_verses if v.get('h1') or v.get('ar'))
     a_retenir_list = [
         ln.lstrip('•-*— \t').strip()
         for ln in (lecon.a_retenir or '').splitlines()
@@ -805,6 +858,10 @@ def tazawwud_lecon(request, lecon_id):
         'db_questions_count': lecon.questions.count(),
         'active_lecon_errors_count': len(lecon_errs),
         'parsed_verses': parsed_verses,
+        'parsed_verses_json': json.dumps(parsed_verses, ensure_ascii=False),
+        'arabic_count': arabic_count,
+        'initial_verse': request.GET.get('v', ''),
+        'edition_meta': TAZAWWUD_EDITION_META,
         'clean_source_text': _clean_tazawwud_text(lecon.texte_source or ''),
         'clean_explication': _clean_tazawwud_text(lecon.explication or ''),
         'a_retenir_list': a_retenir_list,

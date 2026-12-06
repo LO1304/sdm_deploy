@@ -125,6 +125,8 @@ urlpatterns = [
 
     # ── TAZAWWUDU-Ç-ÇIGHÂR ──
     path('tazawwud/', tazawwud_views.tazawwud_home, name='tazawwud_home'),
+    path('tazawwud/livre/', tazawwud_views.tazawwud_livre, name='tazawwud_livre'),
+    path('api/tazawwud/versets/', tazawwud_views.api_tazawwud_versets, name='api_tazawwud_versets'),
     path('tazawwud/dashboard/', tazawwud_views.tazawwud_dashboard, name='tazawwud_dashboard'),
     path('tazawwud/module/<int:module_id>/', tazawwud_views.tazawwud_module, name='tazawwud_module'),
     path('tazawwud/lecon/<int:lecon_id>/', tazawwud_views.tazawwud_lecon, name='tazawwud_lecon'),
