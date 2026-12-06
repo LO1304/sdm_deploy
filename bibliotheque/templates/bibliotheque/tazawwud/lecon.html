@@ -2,18 +2,27 @@
 {% load static %}
 
 {% block title %}{{ lecon.titre }} — Tazawwudu-ç-Çighâr{% endblock %}
-
+{% block wrapper_classes %}max-w-[760px] mx-auto pt-3 px-3.5{% endblock %}
 {% block bottom_nav %}{% endblock %}
 
 {% block content %}
 <style>
     .tz-stage {
-        min-height: calc(100dvh - 110px);
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        gap: 0.75rem;
     }
+    .tz-anim-next { animation: tzSlideNext 0.28s cubic-bezier(.22,1,.36,1) both; }
+    .tz-anim-prev { animation: tzSlidePrev 0.28s cubic-bezier(.22,1,.36,1) both; }
     .tz-card-enter { animation: tzSlideIn 0.24s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes tzSlideNext {
+        from { opacity: 0; transform: translateX(16px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes tzSlidePrev {
+        from { opacity: 0; transform: translateX(-16px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
     @keyframes tzSlideIn {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
@@ -98,7 +107,7 @@
     .tz-cta-gold { background: linear-gradient(135deg, #FDE047, #D4AF37); color: #05110C; }
     .tz-cta-green { background: linear-gradient(135deg, #34D399, #10B981); color: #04130D; }
     .tz-cta-rose { background: linear-gradient(135deg, #FB7185, #E11D48); color: #FFFFFF; }
-    .tz-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; }
+    .tz-arabic { font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-weight: 500; }
     .tz-pill-tab.active {
         background: rgba(250, 204, 21, 0.2);
         border-color: rgba(250, 204, 21, 0.55);
@@ -106,7 +115,7 @@
     }
 </style>
 
-<div class="max-w-xl mx-auto px-1 pb-6 tz-stage">
+<div class="pb-6 tz-stage">
 
     <!-- ══ BARRE SUPÉRIEURE ÉPURÉE ══ -->
     <div class="space-y-2.5 pt-1">
@@ -161,7 +170,7 @@
     </div>
 
     <!-- ══ SCÈNE CENTRALE ══ -->
-    <div id="tz-card-stage" class="my-auto py-4"></div>
+    <div id="tz-card-stage"></div>
 
     <!-- ══ ÉCRAN DE FIN : NOTE /20, BILAN DES ERREURS & REJOUER ══ -->
     <div id="tz-victory-screen" class="hidden my-auto py-3 space-y-4 tz-card-enter">
@@ -320,9 +329,8 @@
         <div class="overflow-y-auto pt-2 space-y-2.5 pr-1 flex-1">
             <!-- Onglet Texte -->
             <div id="tz-pane-texte" class="space-y-2">
-                <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/60 flex items-center justify-between">
-                    <span><i class="fa-solid fa-book text-gold-300 mr-1.5"></i> Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba</span>
-                    <span class="text-amber-300/80"><i class="fa-solid fa-headphones mr-1"></i>Audio Wolof bientôt</span>
+                <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/70 flex items-center justify-between">
+                    <span><i class="fa-solid fa-book text-gold-300 mr-1.5"></i> Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (RTA)</span>
                 </div>
                 {% if parsed_verses %}
                     {% for v in parsed_verses %}
@@ -385,6 +393,7 @@
     let mode = START_QUIZ_ONLY ? 'quiz' : 'full'; // 'full' | 'quiz' | 'replay_wrong'
     let activeDeck = [];
     let stepIdx = 0;
+    let tzNavDir = 'in';
     let hearts = {{ progression.vies_actuelles|default:3 }};
     let xpEarned = 0;
     let qTotal = 0;
@@ -598,8 +607,10 @@
                 innerHtml = `<div class="tz-body-txt text-white/95 leading-[1.75] whitespace-pre-line font-medium" style="font-size:${prefs.fontPx}px;">${esc(item.texte)}</div>`;
             }
 
+            const animCls = tzNavDir === 'next' ? 'tz-anim-next' : (tzNavDir === 'prev' ? 'tz-anim-prev' : 'tz-card-enter');
+            tzNavDir = 'in';
             stageEl.innerHTML = `
-                <div id="tz-book-box" class="tz-card-enter tz-surface rounded-[24px] p-5 sm:p-6 space-y-4 ${isBook && prefs.parchment ? 'tz-parchment' : ''}">
+                <div id="tz-book-box" class="${animCls} tz-surface rounded-[24px] p-5 sm:p-6 space-y-4 ${isBook && prefs.parchment ? 'tz-parchment' : ''}">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="px-2.5 py-1 rounded-full ${isBook ? 'bg-gold-500/18 text-gold-300 border border-gold-400/35' : 'bg-emerald-500/18 text-emerald-300 border border-emerald-400/35'} text-[10px] font-extrabold uppercase tracking-wider">
                             ${isBook ? '📖' : '💡'} ${esc(item.badge)}
@@ -624,9 +635,9 @@
 
                     ${innerHtml}
 
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10.5px] tz-muted-txt text-white/50 font-semibold gap-2">
-                        <span class="truncate">${esc(item.footer || '')}</span>
-                        <span class="flex-shrink-0 opacity-80"><i class="fa-solid fa-headphones mr-1"></i>Wolof bientôt</span>
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10.5px] tz-muted-txt text-white/55 font-semibold gap-2">
+                        <span class="truncate">Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (RTA)</span>
+                        <span class="flex-shrink-0 opacity-80">Étape ${stepIdx + 1}/${activeDeck.length}</span>
                     </div>
                 </div>
             `;
@@ -650,8 +661,10 @@
                 `;
             }).join('');
 
+            const animClsQ = tzNavDir === 'next' ? 'tz-anim-next' : (tzNavDir === 'prev' ? 'tz-anim-prev' : 'tz-card-enter');
+            tzNavDir = 'in';
             stageEl.innerHTML = `
-                <div class="tz-card-enter space-y-3.5">
+                <div class="${animClsQ} space-y-3.5">
                     <div class="tz-surface rounded-[22px] p-5">
                         <div class="flex items-center justify-between gap-2 mb-2.5">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-extrabold uppercase tracking-wider">
@@ -711,6 +724,7 @@
 
     window.tzPrevStep = function() {
         if (stepIdx > 0) {
+            tzNavDir = 'prev';
             stepIdx--;
             renderStep();
         }
@@ -725,6 +739,7 @@
                 xpEarned += 5;
                 answeredSteps[stepIdx] = { read: true };
             }
+            tzNavDir = 'next';
             stepIdx++;
             renderStep();
             return;

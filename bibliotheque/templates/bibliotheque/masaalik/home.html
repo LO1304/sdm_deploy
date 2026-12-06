@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Masaalikul Jinaan · Arabe &amp; Français · SDM Mouride{% endblock %}
+{% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
 
 {% block content %}
 <style>
@@ -10,7 +11,7 @@
                     linear-gradient(155deg, rgba(6, 42, 30, 0.97), rgba(4, 15, 11, 0.99));
         border: 1px solid rgba(250, 204, 21, 0.34);
     }
-    .mj-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; }
+    .mj-arabic { font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-weight: 500; }
     .mj-tree-line { position: relative; }
     .mj-tree-line::before {
         content: "";
@@ -43,7 +44,7 @@
     }
 </style>
 
-<div class="max-w-3xl mx-auto space-y-5 pb-10 px-0.5" id="mj-home-root">
+<div class="space-y-5 pb-10" id="mj-home-root">
 
     <!-- ══ EN-TÊTE ACADÉMIE MASAALIKUL JINAAN ══ -->
     <div class="mj-hero rounded-[26px] p-5 shadow-2xl space-y-4">
@@ -65,8 +66,8 @@
                 <p class="text-xs text-emerald-100/80 mt-0.5">
                     Les Itinéraires du Paradis · 4 Grandes Portes · {{ total_chapitres }} Chapitres · {{ total_questions }} Questions
                 </p>
-                <p class="text-[10.5px] text-white/55 mt-1">
-                    {{ edition_meta.auteur }} · Trad. fr. {{ edition_meta.traducteur_fr }} · <span class="text-amber-300/90">Wolof + audio bientôt</span>
+                <p class="text-[11px] text-white/65 mt-1">
+                    Œuvre de <strong class="text-gold-200">{{ edition_meta.auteur }}</strong> · Trad. fr. {{ edition_meta.traducteur_fr }}
                 </p>
             </div>
             <p class="mj-arabic text-2xl sm:text-3xl text-gold-300/95 font-bold leading-none" dir="rtl">مَسَالِكُ الْجِنَانِ</p>

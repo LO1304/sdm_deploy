@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v25';
+const CACHE_NAME = 'sdm-premium-v26';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -7,9 +7,9 @@ const SHELL_ASSETS = [
   '/masaalik/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css',
+  '/static/css/sdm_theme.css?v=26',
   '/static/js/sdm_main.js',
-  '/static/js/sdm_instant_nav.js?v=25',
+  '/static/js/sdm_instant_nav.js?v=26',
   '/static/js/sdm_offline_vault.js',
   '/static/js/sdm_audio_engine.js',
   '/static/js/sdm_notifications.js',

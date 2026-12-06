@@ -2,33 +2,48 @@
 {% load static %}
 
 {% block title %}Ch.{{ chapitre.num }} · {{ chapitre.titre }} · Masaalikul Jinaan{% endblock %}
-
+{% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
 {% block bottom_nav %}{% endblock %}
 
 {% block content %}
 <style>
     .mj-stage-wrap {
-        min-height: calc(100dvh - 108px);
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        gap: 0.75rem;
     }
     .mj-card-stage {
-        background: radial-gradient(circle at top right, rgba(250, 204, 21, 0.11), transparent 55%),
-                    linear-gradient(165deg, rgba(7, 30, 22, 0.97), rgba(4, 13, 10, 0.99));
-        border: 1px solid rgba(250, 204, 21, 0.28);
-        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.12), transparent 52%),
+                    radial-gradient(circle at 12% 95%, rgba(16, 185, 129, 0.10), transparent 55%),
+                    linear-gradient(168deg, rgba(8, 33, 24, 0.97), rgba(4, 13, 10, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.30);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .mj-card-stage::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 16%;
+        right: 16%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.65), rgba(52, 211, 153, 0.55), transparent);
+        pointer-events: none;
     }
     .mj-parchment {
-        background: linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
+        background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 50%),
+                    linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
         border-color: #C79A2C !important;
         color: #1D150A !important;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.30) !important;
     }
     .mj-parchment .mj-ar-box {
-        background: rgba(138, 97, 18, 0.06) !important;
+        background: rgba(168, 124, 28, 0.065) !important;
         border-color: rgba(168, 124, 28, 0.28) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
     }
-    .mj-parchment .mj-ar-text { color: #1A1206 !important; }
+    .mj-parchment .mj-ar-text { color: #161006 !important; }
     .mj-parchment .mj-fr-text { color: #241A0C !important; }
     .mj-parchment .mj-muted { color: #6B5120 !important; }
     .mj-parchment .mj-heading-ar { color: #8A5A0A !important; }
@@ -38,71 +53,157 @@
         color: #3B2809 !important;
     }
     .mj-parchment .mj-divider { border-color: rgba(168, 124, 28, 0.25) !important; }
+    .mj-parchment .mj-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
+    .mj-parchment .mj-bayt-orn { color: #9A6B12 !important; }
 
+    /* Typographie Arabe Haute Lisibilité (Naskh net par défaut, option Amiri) */
+    .mj-ar-box {
+        background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.06), transparent 65%),
+                    rgba(3, 14, 10, 0.62);
+        border: 1px solid rgba(250, 204, 21, 0.22);
+        box-shadow: inset 0 1px 16px rgba(0, 0, 0, 0.35);
+    }
     .mj-ar-text {
-        font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+        font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
         direction: rtl;
-        line-height: 2.18;
-        font-weight: 700;
+        font-weight: 500;
+        line-height: 2.2;
         letter-spacing: 0;
-        word-spacing: 2px;
+        word-spacing: 0.04em;
+        font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+        text-rendering: optimizeLegibility;
     }
+    .mj-ar-text.font-amiri {
+        font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+        font-weight: 400;
+        line-height: 2.3;
+    }
+
+    /* Organisation classique du bayt arabe : 2 hémistiches bien espacés d'une part et d'autre */
     .mj-bayt-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
         direction: rtl;
-        text-align: center;
+        width: 100%;
     }
-    @media (min-width: 560px) {
+    .mj-bayt-grid .mj-h1 {
+        text-align: right;
+        padding-inline-end: 0.25rem;
+    }
+    .mj-bayt-grid .mj-h2 {
+        text-align: left;
+        padding-inline-start: 0.25rem;
+    }
+    .mj-bayt-sep {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        user-select: none;
+    }
+    .mj-bayt-sep-line {
+        height: 1px;
+        flex: 1;
+        max-width: 72px;
+        background: rgba(250, 204, 21, 0.25);
+    }
+    @media (min-width: 640px) {
         .mj-bayt-grid.two-col {
-            grid-template-columns: 1fr auto 1fr;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
             align-items: center;
             gap: 0.75rem;
         }
-        .mj-bayt-grid.two-col .mj-h1 { text-align: left; }
-        .mj-bayt-grid.two-col .mj-h2 { text-align: right; }
+        .mj-bayt-grid.two-col .mj-h1,
+        .mj-bayt-grid.two-col .mj-h2 {
+            text-align: center;
+            padding-inline: 0.25rem;
+            text-wrap: balance;
+        }
+        .mj-bayt-grid.two-col .mj-bayt-sep-line {
+            display: none;
+        }
     }
+
+    /* Animations fluides de transition et d'interaction */
+    .mj-anim-next { animation: mjSlideNext 0.30s cubic-bezier(.22, 1, .36, 1) both; }
+    .mj-anim-prev { animation: mjSlidePrev 0.30s cubic-bezier(.22, 1, .36, 1) both; }
+    .mj-anim-fade { animation: mjFadeUp 0.28s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes mjSlideNext {
+        from { opacity: 0; transform: translateX(18px) scale(0.99); }
+        to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes mjSlidePrev {
+        from { opacity: 0; transform: translateX(-18px) scale(0.99); }
+        to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes mjFadeUp {
+        from { opacity: 0; transform: translateY(10px) scale(0.99); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes mjCorrectPop {
+        0%   { transform: scale(1); }
+        45%  { transform: scale(1.018); }
+        100% { transform: scale(1); }
+    }
+    @keyframes mjWrongShake {
+        0%, 100% { transform: translateX(0); }
+        22% { transform: translateX(-5px); }
+        55% { transform: translateX(5px); }
+        80% { transform: translateX(-3px); }
+    }
+    @keyframes mjShimmer {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 200% 50%; }
+    }
+    .mj-bar-shimmer {
+        background: linear-gradient(90deg, #34D399, #FACC15, #F59E0B, #34D399);
+        background-size: 200% 100%;
+        animation: mjShimmer 3.2s linear infinite;
+    }
+
     .mj-opt-btn {
-        transition: all 0.14s ease;
+        transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
         border-bottom-width: 3px;
     }
     .mj-opt-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
         background: rgba(250, 204, 21, 0.08);
-        border-color: rgba(250, 204, 21, 0.45);
+        border-color: rgba(250, 204, 21, 0.48);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
     .mj-opt-btn:active:not(:disabled) { transform: translateY(1px); }
     .mj-opt-btn.correct {
         background: rgba(16, 185, 129, 0.22) !important;
         border-color: #34D399 !important;
         color: #D1FAE5 !important;
+        animation: mjCorrectPop 0.32s ease-out;
     }
     .mj-opt-btn.wrong {
         background: rgba(244, 63, 94, 0.22) !important;
         border-color: #FB7185 !important;
         color: #FFE4E6 !important;
+        animation: mjWrongShake 0.34s ease-in-out;
     }
     .mj-tab-btn.active {
         background: rgba(250, 204, 21, 0.2);
         border-color: rgba(250, 204, 21, 0.55);
         color: #FEF08A;
+        box-shadow: 0 4px 14px rgba(250, 204, 21, 0.12);
     }
-    .mj-lang-btn.active {
+    .mj-lang-btn.active,
+    .mj-font-btn.active {
         background: rgba(16, 185, 129, 0.22);
         border-color: rgba(52, 211, 153, 0.55);
         color: #A7F3D0;
     }
-    .mj-fade { animation: mjFadeIn 0.2s cubic-bezier(.22,1,.36,1) both; }
-    @keyframes mjFadeIn {
-        from { opacity: 0; transform: translateY(6px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
 </style>
 
-<div class="max-w-2xl mx-auto px-1 pb-6 mj-stage-wrap" id="mj-chapter-root">
+<div class="pb-8 mj-stage-wrap" id="mj-chapter-root">
 
     <!-- ══ BARRE SUPÉRIEURE PROPRE ══ -->
-    <div class="space-y-2.5 pt-1">
+    <div class="space-y-2.5">
         <div class="flex items-center gap-2.5">
             <a href="{% url 'masaalik_home' %}"
                class="w-9 h-9 rounded-xl bg-white/8 border border-white/12 text-white/80 hover:text-white flex items-center justify-center flex-shrink-0 tap-card"
@@ -110,43 +211,46 @@
                 <i class="fa-solid fa-xmark text-sm"></i>
             </a>
             <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between text-[10.5px] font-bold text-white/70 mb-1 gap-2">
+                <div class="flex items-center justify-between text-[11px] font-bold text-white/75 mb-1 gap-2">
                     <span class="truncate">Ch.{{ chapitre.num }} · {{ chapitre.titre }}</span>
                     <span class="text-gold-300 tabular-nums flex-shrink-0" id="mj-top-meta">
                         <span id="mj-step-counter">1/{{ total_steps }}</span> · ⚡<span id="mj-live-score">0</span>/{{ total_questions }}
                     </span>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                    <div id="mj-step-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-300" style="width:4%;"></div>
+                    <div id="mj-step-bar" class="h-full rounded-full mj-bar-shimmer transition-all duration-300" style="width:4%;"></div>
                 </div>
             </div>
         </div>
 
-        <!-- Sélecteur de mode : Verset par verset | Intégral | Quiz seul -->
-        <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-bold">
+        <!-- Sélecteur de mode : 1 v. AR=FR | Intégral | Quiz -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
             <button type="button" id="mj-mode-guided" onclick="mjSetMode('guided')"
-                    class="mj-tab-btn active py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                    class="mj-tab-btn active py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
                 <i class="fa-solid fa-layer-group text-[10px]"></i>
-                <span class="truncate">1 v. AR=FR</span>
+                <span class="truncate">1 v. AR = FR</span>
             </button>
             <button type="button" id="mj-mode-reader" onclick="mjSetMode('reader')"
-                    class="mj-tab-btn py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                    class="mj-tab-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
                 <i class="fa-solid fa-book-open text-[10px]"></i>
                 <span class="truncate">Intégral ({{ verbatim_count }})</span>
             </button>
             <button type="button" id="mj-mode-quiz" onclick="mjSetMode('quiz')"
-                    class="mj-tab-btn py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                    class="mj-tab-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
                 <i class="fa-solid fa-bolt text-[10px]"></i>
                 <span class="truncate">Quiz ({{ total_questions }})</span>
             </button>
         </div>
 
-        <!-- Barre d'outils lecture compacte (Langue AR+FR/AR/FR · Parchemin · Taille · Saut verset) -->
+        <!-- Barre d'outils lecture compacte (Langue · Police Naskh/Amiri · Saut verset · Thème · Taille) -->
         <div id="mj-reader-toolbar" class="flex items-center justify-between gap-1.5 flex-wrap text-[10px] font-bold">
-            <div class="flex items-center gap-1">
-                <button type="button" data-lang="both" onclick="mjSetLang('both')" class="mj-lang-btn active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
-                <button type="button" data-lang="ar" onclick="mjSetLang('ar')" class="mj-lang-btn px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
-                <button type="button" data-lang="fr" onclick="mjSetLang('fr')" class="mj-lang-btn px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+            <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-lang="both" onclick="mjSetLang('both')" class="mj-lang-btn active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
+                <button type="button" data-lang="ar" onclick="mjSetLang('ar')" class="mj-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
+                <button type="button" data-lang="fr" onclick="mjSetLang('fr')" class="mj-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                <span class="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" data-font="naskh" onclick="mjSetArFont('naskh')" class="mj-font-btn active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Police Naskh claire">Naskh</button>
+                <button type="button" data-font="amiri" onclick="mjSetArFont('amiri')" class="mj-font-btn px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Calligraphie Amiri">Amiri</button>
             </div>
             <div class="flex items-center gap-1">
                 {% if verbatim_versets %}
@@ -175,20 +279,20 @@
     </div>
 
     <!-- ══ VUE 1 : PARCOURS GUIDÉ (1 VERSET AR=FR PAR ÉCRAN + QUIZ) ══ -->
-    <div id="mj-player-box" class="my-auto py-3">
-        <div id="mj-card-surface" class="mj-card-stage rounded-[26px] p-5 sm:p-6 space-y-4">
-            <div id="mj-card-content" class="mj-fade"></div>
+    <div id="mj-player-box">
+        <div id="mj-card-surface" class="mj-card-stage rounded-[26px] p-5 sm:p-7 space-y-4">
+            <div id="mj-card-content" class="mj-anim-fade"></div>
 
             <!-- Options question -->
             <div id="mj-options-wrap" class="space-y-2.5 hidden"></div>
 
             <!-- Feedback question -->
-            <div id="mj-feedback-box" class="rounded-2xl p-3.5 text-xs leading-relaxed hidden"></div>
+            <div id="mj-feedback-box" class="rounded-2xl p-3.5 text-xs leading-relaxed hidden mj-anim-fade"></div>
         </div>
     </div>
 
     <!-- ══ VUE 2 : LECTURE INTÉGRALE DU CHAPITRE (TOUS LES VERSETS AR=FR) ══ -->
-    <div id="mj-reader-box" class="hidden py-3 space-y-3 flex-1">
+    <div id="mj-reader-box" class="hidden space-y-3">
         <div class="flex items-center gap-2">
             <div class="relative flex-1">
                 <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -203,9 +307,9 @@
                 <span class="hidden sm:inline">À revoir</span>
             </button>
         </div>
-        <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/60 flex items-center justify-between gap-2 flex-wrap">
-            <span>۞ {{ edition_meta.auteur }} · Trad. {{ edition_meta.traducteur_fr }}</span>
-            <span class="text-amber-300/85"><i class="fa-solid fa-headphones mr-1"></i>Partie Wolof + audio à venir</span>
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2 text-[11px] text-white/75 flex items-center justify-between gap-2 flex-wrap">
+            <span><strong class="text-gold-300">۞ Masālik al-Jinān</strong> · Cheikh Ahmadou Bamba (RTA)</span>
+            <span class="text-white/50 text-[10px]">Trad. fr. {{ edition_meta.traducteur_fr }}</span>
         </div>
         <div id="mj-reader-list" class="space-y-3"></div>
         <div class="pt-2 flex flex-col sm:flex-row gap-2">
@@ -224,8 +328,8 @@
     </div>
 
     <!-- ══ VUE 3 : ÉCRAN FINAL (NOTE /20 · CHOSES À REVOIR · REJOUER) ══ -->
-    <div id="mj-finish-box" class="hidden my-auto py-3 mj-fade">
-        <div class="mj-card-stage rounded-[26px] p-5 sm:p-6 text-center space-y-4">
+    <div id="mj-finish-box" class="hidden mj-anim-fade">
+        <div class="mj-card-stage rounded-[26px] p-5 sm:p-7 text-center space-y-4">
             <div class="text-3xl tracking-widest" id="mj-finish-stars">⭐⭐⭐</div>
             <div>
                 <span id="mj-finish-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
@@ -254,7 +358,7 @@
 
             <div class="rounded-2xl bg-black/40 border border-gold-400/30 p-3.5 text-left">
                 <span class="text-[10px] font-black uppercase tracking-wider text-gold-300 block mb-1">
-                    ۞ Retour pédagogique
+                    ۞ Enseignement de Cheikh Ahmadou Bamba (RTA)
                 </span>
                 <p id="mj-final-merci" class="text-xs text-white/90 leading-relaxed"></p>
             </div>
@@ -319,7 +423,7 @@
     </div>
 
     <!-- ══ BARRE NAVIGATION BAS (GUIDÉ / QUIZ) ══ -->
-    <div id="mj-nav-bar" class="pt-2 flex items-center gap-2">
+    <div id="mj-nav-bar" class="pt-1 flex items-center gap-2">
         <button type="button" id="mj-prev-btn" onclick="prevMasaalikStep()"
                 class="hidden w-12 h-[50px] rounded-2xl bg-white/8 hover:bg-white/14 border border-white/15 text-white flex items-center justify-center flex-shrink-0 tap-card"
                 title="Précédent (←)">
@@ -359,11 +463,11 @@
     const START_VERSE = Number('{{ start_verse|default:"" }}') || 0;
 
     const STORAGE_KEY = 'sdm_masaalik_progress_v1';
-    const PREF_KEY = 'sdm_mj_reader_prefs_v1';
+    const PREF_KEY = 'sdm_mj_reader_prefs_v2';
     const BM_KEY = 'sdm_mj_bookmarks_v1';
     const RESUME_KEY = 'sdm_mj_resume_v1';
 
-    let prefs = { lang: 'both', parchment: false, arPx: 23, frPx: 14.5 };
+    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
     try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
 
     let bookmarks = {};
@@ -372,6 +476,7 @@
     let mode = START_MODE; // 'guided' | 'reader' | 'quiz' | 'replay_wrong'
     let activeDeck = [];
     let stepIdx = 0;
+    let navDir = 'fade'; // 'next' | 'prev' | 'fade'
     let correctCount = 0;
     let totalQuestionsInRound = 0;
     let answeredCurrent = false;
@@ -427,7 +532,6 @@
         } catch (e) { return 0; }
     }
 
-    // Mélange les options tout en recalculant l'index exact de la bonne réponse
     function shuffleQuestion(q) {
         const opts = (q.options || []).map((txt, idx) => ({ txt, ok: idx === q.answer }));
         for (let i = opts.length - 1; i > 0; i--) {
@@ -451,27 +555,48 @@
         return c;
     }
 
-    function renderArabicBaytHtml(v, sizePx) {
+    function arFontClass() {
+        return prefs.arFont === 'amiri' ? 'font-amiri' : '';
+    }
+
+    function computeDynamicArPx(v, basePx) {
+        const maxLen = Math.max((v.h1 || '').length, (v.h2 || '').length);
+        if (maxLen >= 44) return Math.max(17, basePx - 2.5);
+        if (maxLen >= 39) return Math.max(18, basePx - 1.5);
+        return basePx;
+    }
+
+    function renderArabicBaytHtml(v, baseSizePx) {
         const h1 = (v.h1 || '').trim();
         const h2 = (v.h2 || '').trim();
         const ar = (v.ar || '').trim();
+        const fCls = arFontClass();
+        const px = computeDynamicArPx(v, baseSizePx);
+
         if (h1 && h2) {
             return `
-                <div class="mj-bayt-grid two-col mj-ar-text text-[#FEF9E7]" style="font-size:${sizePx}px;">
+                <div class="mj-bayt-grid two-col mj-ar-text ${fCls} text-[#FEF9E7]" style="font-size:${px}px;">
                     <span class="mj-h1">${esc(h1)}</span>
-                    <span class="hidden sm:inline text-gold-400/75 text-sm select-none">۞</span>
+                    <span class="mj-bayt-sep" aria-hidden="true">
+                        <span class="mj-bayt-sep-line"></span>
+                        <span class="mj-bayt-orn text-gold-400/80 text-sm">۞</span>
+                        <span class="mj-bayt-sep-line"></span>
+                    </span>
                     <span class="mj-h2">${esc(h2)}</span>
                 </div>
             `;
         }
         const single = h1 || h2 || ar;
         if (!single) return '';
-        return `<p class="mj-ar-text text-[#FEF9E7] text-center" style="font-size:${sizePx}px;">${esc(single)}</p>`;
+        return `<p class="mj-ar-text ${fCls} text-[#FEF9E7] text-center" style="font-size:${px}px;">${esc(single)}</p>`;
     }
 
     function syncToolbarUI() {
         document.querySelectorAll('.mj-lang-btn').forEach(b => {
             b.classList.toggle('active', b.getAttribute('data-lang') === prefs.lang);
+        });
+        document.querySelectorAll('.mj-font-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-font') === prefs.arFont);
         });
         const surf = document.getElementById('mj-card-surface');
         if (surf) {
@@ -480,8 +605,25 @@
         }
     }
 
+    function triggerCardAnim(el) {
+        if (!el) return;
+        el.classList.remove('mj-anim-next', 'mj-anim-prev', 'mj-anim-fade');
+        void el.offsetWidth;
+        const cls = navDir === 'next' ? 'mj-anim-next' : (navDir === 'prev' ? 'mj-anim-prev' : 'mj-anim-fade');
+        el.classList.add(cls);
+        navDir = 'fade';
+    }
+
     window.mjSetLang = function(lang) {
         prefs.lang = lang;
+        savePrefs();
+        syncToolbarUI();
+        if (mode === 'reader') renderReaderList();
+        else if (mode === 'guided') renderStep();
+    };
+
+    window.mjSetArFont = function(fontName) {
+        prefs.arFont = fontName;
         savePrefs();
         syncToolbarUI();
         if (mode === 'reader') renderReaderList();
@@ -496,7 +638,7 @@
     };
 
     window.mjStepFont = function(delta) {
-        prefs.arPx = Math.max(17, Math.min(34, Number(prefs.arPx || 23) + delta * 1.5));
+        prefs.arPx = Math.max(16, Math.min(32, Number(prefs.arPx || 21) + delta * 1.5));
         prefs.frPx = Math.max(12, Math.min(20, Number(prefs.frPx || 14.5) + delta * 0.8));
         savePrefs();
         if (mode === 'reader') renderReaderList();
@@ -537,7 +679,7 @@
         const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
         if (!v) return;
         const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || v.ar || '');
-        const txt = `۞ Masālik al-Jinān · v.${v.num}\n${arLine}\n${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (trad. Serigne Same M'Baye)`;
+        const txt = `۞ Masālik al-Jinān · v.${v.num}\n${arLine}\n${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (RTA)`;
         try {
             navigator.clipboard.writeText(txt);
             if (btnEl) {
@@ -559,6 +701,7 @@
         if (mode !== 'guided') mjSetMode('guided');
         const idx = activeDeck.findIndex(c => c.type === 'verse' && c.verset && Number(c.verset.num) === vnum);
         if (idx >= 0) {
+            navDir = idx >= stepIdx ? 'next' : 'prev';
             stepIdx = idx;
             renderStep();
         }
@@ -566,6 +709,7 @@
 
     window.mjSetMode = function(targetMode, customWrongList) {
         mode = targetMode;
+        navDir = 'fade';
         ['guided', 'reader', 'quiz'].forEach(m => {
             const b = document.getElementById('mj-mode-' + m);
             if (b) b.classList.toggle('active', m === (targetMode === 'replay_wrong' ? 'quiz' : targetMode));
@@ -587,6 +731,7 @@
             toolbar.classList.remove('hidden');
             readerBox.classList.remove('hidden');
             document.getElementById('mj-step-bar').style.width = '100%';
+            syncToolbarUI();
             renderReaderList();
             return;
         }
@@ -672,23 +817,24 @@
         }
 
         const parch = prefs.parchment ? 'mj-parchment' : '';
+        const fCls = arFontClass();
         listEl.innerHTML = filtered.map(v => {
             const on = Boolean(bookmarks[String(v.num)]);
             const showAr = prefs.lang !== 'fr';
             const showFr = prefs.lang !== 'ar';
             const headingHtml = (v.titre_ar || v.titre_fr) ? `
                 <div class="pt-2 pb-1 text-center space-y-0.5">
-                    ${v.titre_ar ? `<p class="mj-ar-text text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
+                    ${v.titre_ar ? `<p class="mj-ar-text ${fCls} text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
                     ${v.titre_fr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300/90">${esc(v.titre_fr)}</p>` : ''}
                 </div>
             ` : '';
             const basmala = Number(v.num) === 1 && showAr
-                ? `<p class="mj-ar-text text-gold-300 text-center text-xl mb-2">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+                ? `<p class="mj-ar-text ${fCls} text-gold-300 text-center text-xl mb-2">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
             const khatima = Number(v.num) === 1562 && showAr
-                ? `<p class="mj-ar-text text-gold-300 text-center text-lg mt-2 pt-2 border-t border-gold-400/20">اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَسَلِّمْ</p>` : '';
+                ? `<p class="mj-ar-text ${fCls} text-gold-300 text-center text-lg mt-2 pt-2 border-t border-gold-400/20">اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَسَلِّمْ</p>` : '';
 
             return headingHtml + `
-                <article id="mj-rv-${v.num}" class="mj-card-stage ${parch} rounded-2xl p-4 space-y-3">
+                <article id="mj-rv-${v.num}" class="mj-card-stage ${parch} rounded-2xl p-4 sm:p-5 space-y-3 mj-anim-fade">
                     <div class="flex items-center justify-between gap-2">
                         <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10.5px] font-black tabular-nums">Verset ${v.num}</span>
                         <div class="flex items-center gap-1">
@@ -702,8 +848,8 @@
                         </div>
                     </div>
                     ${basmala}
-                    ${showAr ? `<div class="mj-ar-box rounded-xl bg-black/35 border border-gold-400/20 px-3.5 py-3">${renderArabicBaytHtml(v, prefs.arPx)}</div>` : ''}
-                    ${showFr ? `<p class="mj-fr-text text-white/95 leading-[1.7] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr || v.texte || '')}</p>` : ''}
+                    ${showAr ? `<div class="mj-ar-box rounded-xl px-4 py-3.5">${renderArabicBaytHtml(v, prefs.arPx)}</div>` : ''}
+                    ${showFr ? `<p class="mj-fr-text text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr || v.texte || '')}</p>` : ''}
                     ${khatima}
                 </article>
             `;
@@ -736,6 +882,7 @@
         optsWrap.classList.add('hidden');
         fbBox.classList.add('hidden');
         syncToolbarUI();
+        triggerCardAnim(contentEl);
 
         if (card.type === 'intro') {
             const resumeV = getResumeVerse();
@@ -751,13 +898,13 @@
                 <div class="space-y-3.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider">📖 ${esc(card.tag)}</span>
-                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">AR vocalisé + FR</span>
+                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Cheikh Ahmadou Bamba (RTA)</span>
                     </div>
                     <h2 class="text-lg sm:text-xl font-black text-white leading-snug">${esc(card.titre)}</h2>
                     <p class="text-[13px] text-white/85 leading-relaxed">${esc(card.texte)}</p>
                     ${planHtml}
                     <p class="text-[11px] font-bold text-emerald-300/95">✨ ${esc(card.meta)}</p>
-                    <p class="text-[10.5px] text-white/50"><i class="fa-solid fa-headphones mr-1 text-amber-300"></i>Traduction : {{ edition_meta.traducteur_fr }} · Audio Wolof prévu prochainement.</p>
+                    <p class="text-[10.5px] text-white/50">Masālik al-Jinān · Œuvre de Cheikh Ahmadou Bamba (trad. fr. {{ edition_meta.traducteur_fr }})</p>
                     ${resumeHtml}
                 </div>
             `;
@@ -771,17 +918,18 @@
             const on = Boolean(bookmarks[String(v.num)]);
             const showAr = prefs.lang !== 'fr';
             const showFr = prefs.lang !== 'ar';
+            const fCls = arFontClass();
 
             const headingHtml = (v.titre_ar || v.titre_fr) ? `
                 <div class="rounded-xl bg-gold-500/10 border border-gold-400/25 px-3 py-2 text-center space-y-0.5">
-                    ${v.titre_ar ? `<p class="mj-ar-text mj-heading-ar text-gold-300 text-base leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
+                    ${v.titre_ar ? `<p class="mj-ar-text ${fCls} mj-heading-ar text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
                     ${v.titre_fr ? `<p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300 mj-muted">${esc(v.titre_fr)}</p>` : ''}
                 </div>
             ` : '';
             const basmala = Number(v.num) === 1 && showAr
-                ? `<p class="mj-ar-text mj-heading-ar text-gold-300 text-center text-xl">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+                ? `<p class="mj-ar-text ${fCls} mj-heading-ar text-gold-300 text-center text-xl">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
             const khatima = Number(v.num) === 1562 && showAr
-                ? `<p class="mj-ar-text mj-heading-ar text-gold-300 text-center text-lg pt-2 border-t mj-divider border-gold-400/20">اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَسَلِّمْ</p>` : '';
+                ? `<p class="mj-ar-text ${fCls} mj-heading-ar text-gold-300 text-center text-lg pt-2 border-t mj-divider border-gold-400/20">اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَسَلِّمْ</p>` : '';
 
             contentEl.innerHTML = `
                 <div class="space-y-4">
@@ -790,7 +938,7 @@
                             <span class="px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider tabular-nums flex-shrink-0">
                                 ۞ v.${v.num}
                             </span>
-                            <span class="text-[11px] font-bold text-white/60 mj-muted truncate">${esc(card.titre)} · ${card.v_index}/${card.v_total}</span>
+                            <span class="text-[11px] font-bold text-white/65 mj-muted truncate">${esc(card.titre)} · ${card.v_index}/${card.v_total}</span>
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
                             <button type="button" onclick="mjCopyVerse(${v.num}, this)"
@@ -809,23 +957,23 @@
                     ${basmala}
 
                     ${showAr ? `
-                    <div class="mj-ar-box rounded-2xl bg-black/38 border border-gold-400/25 px-4 py-5 sm:py-6">
-                        ${renderArabicBaytHtml(v, prefs.arPx + 2)}
+                    <div class="mj-ar-box rounded-2xl px-4 sm:px-6 py-5 sm:py-6">
+                        ${renderArabicBaytHtml(v, prefs.arPx + 1)}
                     </div>
                     ` : ''}
 
                     ${showFr ? `
                     <div class="space-y-1.5 px-0.5">
-                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-emerald-300/80 mj-muted block">Traduction française · v.${v.num}</span>
-                        <p class="mj-fr-text text-white/95 leading-[1.78] font-medium" style="font-size:${prefs.frPx + 0.5}px;">${esc(v.fr || v.texte || '')}</p>
+                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-emerald-300/85 mj-muted block">Traduction française · Verset ${v.num}</span>
+                        <p class="mj-fr-text text-white/95 leading-[1.75] font-medium" style="font-size:${prefs.frPx + 0.5}px;">${esc(v.fr || v.texte || '')}</p>
                     </div>
                     ` : ''}
 
                     ${khatima}
 
-                    <div class="pt-3 border-t mj-divider border-white/10 flex items-center justify-between text-[10px] text-white/45 mj-muted gap-2">
-                        <span>Masālik al-Jinān · {{ edition_meta.traducteur_fr }}</span>
-                        <span><i class="fa-solid fa-headphones mr-1"></i>Wolof + audio bientôt</span>
+                    <div class="pt-3 border-t mj-divider border-white/10 flex items-center justify-between text-[10.5px] text-white/55 mj-muted gap-2">
+                        <span class="font-semibold">۞ Masālik al-Jinān · Cheikh Ahmadou Bamba (RTA)</span>
+                        <span class="opacity-75">v.${v.num}</span>
                     </div>
                 </div>
             `;
@@ -858,7 +1006,7 @@
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[10px] font-black uppercase tracking-wider">
                             <i class="fa-solid fa-bolt"></i> Question ${card.q_num}/${card.q_total}
                         </span>
-                        <span class="text-[10px] text-white/50 font-semibold">Vérification fidèle au livre</span>
+                        <span class="text-[10px] text-white/55 font-semibold">Cheikh Ahmadou Bamba · Masālik al-Jinān</span>
                     </div>
                     <h2 class="text-[16px] sm:text-[17.5px] font-extrabold text-white leading-relaxed">${esc(card.question)}</h2>
                 </div>
@@ -900,11 +1048,11 @@
         const fbBox = document.getElementById('mj-feedback-box');
         fbBox.classList.remove('hidden');
         if (isCorrect) {
-            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-emerald-950/85 border border-emerald-400/50 text-emerald-100';
+            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-emerald-950/85 border border-emerald-400/50 text-emerald-100 mj-anim-fade';
             fbBox.innerHTML = `<strong class="text-emerald-300 block mb-0.5">${revisit ? '✅ Déjà validée' : (mode === 'replay_wrong' ? '✅ Erreur maîtrisée !' : '✅ Exact ! +10 XP')}</strong>${esc(card.explication)}`;
         } else {
             const rightTxt = card.options[card.answer] || '';
-            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-rose-950/85 border border-rose-400/50 text-rose-100';
+            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-rose-950/85 border border-rose-400/50 text-rose-100 mj-anim-fade';
             fbBox.innerHTML = `<strong class="text-rose-300 block mb-0.5">💡 À revoir · Bonne réponse : ${esc(rightTxt)}</strong>${esc(card.explication)}`;
         }
     }
@@ -954,6 +1102,7 @@
 
     window.prevMasaalikStep = function() {
         if (stepIdx > 0) {
+            navDir = 'prev';
             stepIdx -= 1;
             renderStep();
         }
@@ -961,6 +1110,7 @@
 
     window.nextMasaalikStep = function() {
         if (!answeredCurrent) return;
+        navDir = 'next';
         stepIdx += 1;
         renderStep();
     };
@@ -1000,7 +1150,6 @@
             };
         }
 
-        // Mettre à jour les questions à revoir locales
         fixedKeys.forEach(k => { delete prog.wrong_questions[k]; });
         const wrongPayload = missedItems.map(m => ({
             key: m.key,
@@ -1090,11 +1239,10 @@
     }
 
     window.shareMasaalikGrade = function() {
-        const msg = `۞ Masaalikul Jinaan · SDM Mouride\nJ'ai terminé le Chapitre ${CH_NUM} (« ${CH_TITRE} ») avec la note de ${lastNote20}/20 !\nÉtudie les versets bilingues Arabe/Français de Cheikh Ahmadou Bamba : ${window.location.origin}/masaalik/`;
+        const msg = `۞ Masaalikul Jinaan · Cheikh Ahmadou Bamba (RTA)\nJ'ai terminé le Chapitre ${CH_NUM} (« ${CH_TITRE} ») avec la note de ${lastNote20}/20 !\nÉtudie l'ouvrage en Arabe & Français sur SDM Mouride : ${window.location.origin}/masaalik/`;
         window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     };
 
-    // Raccourcis clavier (nettoyés proprement entre navigations PJAX)
     if (window.__sdmMjKeyHandler) {
         document.removeEventListener('keydown', window.__sdmMjKeyHandler);
     }

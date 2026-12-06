@@ -23,8 +23,8 @@
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     
     <!-- Fonts & Icons en chargement non-bloquant (First Paint instantané sur mobile) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 
     <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"></noscript>
@@ -45,7 +45,7 @@
                             400: 'var(--theme-accent-light)', 500: 'var(--theme-accent)', 600: 'var(--theme-accent-dark)',
                         }
                     },
-                    fontFamily: { sans: ['Inter', 'sans-serif'], arabic: ['Amiri', 'serif'], },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], arabic: ['Noto Naskh Arabic', 'Amiri', 'serif'], },
                     boxShadow: { glass: '0 8px 32px 0 var(--theme-glass-bg)', glow: '0 0 20px var(--theme-glow)', }
                 }
             }
@@ -53,7 +53,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=26">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -325,7 +325,7 @@
             <!-- Centre : Un VERSET différent à chaque lancement -->
             <div style="background:rgba(4,16,11,0.72);backdrop-filter:blur(12px);border:1px solid rgba(250,204,21,0.42);border-radius:22px;padding:16px 18px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,0.55);">
                 <div style="font-size:9.5px;font-weight:900;letter-spacing:0.18em;text-transform:uppercase;color:#FDE047;margin-bottom:7px;">۞ Verset du Lancement</div>
-                <p id="sdm-splash-ar" dir="rtl" style="font-family:'Amiri',serif;font-size:19px;font-weight:700;color:#FEF08A;line-height:1.6;margin:0 0 6px 0;display:none;"></p>
+                <p id="sdm-splash-ar" dir="rtl" style="font-family:'Noto Naskh Arabic','Amiri',serif;font-size:19px;font-weight:500;color:#FEF08A;line-height:1.85;margin:0 0 6px 0;display:none;"></p>
                 <p id="sdm-splash-quote" style="font-size:13px;font-weight:700;color:#fff;line-height:1.55;margin:0;"></p>
                 <div id="sdm-splash-source" style="font-size:10px;font-weight:800;color:#6EE7B7;margin-top:9px;letter-spacing:0.06em;"></div>
             </div>
@@ -518,7 +518,7 @@
     </script>
 
     <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=25" defer></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=26" defer></script>
     <script src="{% static 'js/sdm_notifications.js' %}" defer></script>
     <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
     <script src="{% static 'js/sdm_audio_engine.js' %}"></script>
@@ -535,7 +535,7 @@
                 });
                 navigator.serviceWorker.addEventListener('message', function(ev) {
                     if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
-                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v25');
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v26');
                         if (!sessionStorage.getItem(flag)) {
                             sessionStorage.setItem(flag, '1');
                             window.location.reload();

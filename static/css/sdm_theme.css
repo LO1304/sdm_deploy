@@ -330,7 +330,7 @@ body::after {
 
 /* Calligraphie Arabe Dorée */
 .arabic-calligraphy {
-    font-family: 'Amiri', serif;
+    font-family: 'Noto Naskh Arabic', 'Amiri', serif;
     background: linear-gradient(135deg, #FEF08A 0%, #D4AF37 55%, #B48327 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;

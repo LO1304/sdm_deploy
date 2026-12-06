@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Quiz · {{ lecon.titre|default:"Tazawwudu-ç-Çighâr" }}{% endblock %}
+{% block wrapper_classes %}max-w-[780px] mx-auto pt-3 px-3.5{% endblock %}
 
 {% block content %}
 <style>
@@ -45,10 +46,10 @@
         100% { transform: scale(1) rotate(0); }
     }
     .heart-lost { animation: heartBreak 0.45s ease-out; }
-    .tzq-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; }
+    .tzq-arabic { font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-weight: 500; }
 </style>
 
-<div class="max-w-2xl mx-auto pb-20 px-1 space-y-4" id="quiz-app">
+<div class="pb-20 space-y-4" id="quiz-app">
 
     <!-- BARRE SUPÉRIEURE -->
     <div class="flex items-center justify-between gap-2 pt-1">
