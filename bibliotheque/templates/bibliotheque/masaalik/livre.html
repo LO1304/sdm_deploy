@@ -1,0 +1,369 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Livre Complet · Masaalikul Jinaan (Arabe / Français · {{ total_versets }} Versets){% endblock %}
+
+{% block content %}
+<style>
+    .mjl-card {
+        background: linear-gradient(165deg, rgba(7, 30, 22, 0.95), rgba(4, 13, 10, 0.98));
+        border: 1px solid rgba(250, 204, 21, 0.22);
+    }
+    .mjl-parchment {
+        background: linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
+        border-color: #C79A2C !important;
+        color: #1D150A !important;
+    }
+    .mjl-parchment .mjl-ar-box {
+        background: rgba(138, 97, 18, 0.06) !important;
+        border-color: rgba(168, 124, 28, 0.26) !important;
+    }
+    .mjl-parchment .mjl-ar { color: #1A1206 !important; }
+    .mjl-parchment .mjl-fr { color: #241A0C !important; }
+    .mjl-parchment .mjl-tool {
+        background: rgba(120, 82, 16, 0.12) !important;
+        border-color: rgba(120, 82, 16, 0.22) !important;
+        color: #3B2809 !important;
+    }
+    .mjl-ar {
+        font-family: 'Amiri', 'Traditional Arabic', serif;
+        direction: rtl;
+        line-height: 2.15;
+        font-weight: 700;
+        word-spacing: 2px;
+    }
+    .mjl-bayt {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+        direction: rtl;
+        text-align: center;
+    }
+    @media (min-width: 560px) {
+        .mjl-bayt.two-col {
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .mjl-bayt.two-col .mjl-h1 { text-align: left; }
+        .mjl-bayt.two-col .mjl-h2 { text-align: right; }
+    }
+    .mjl-lang.active {
+        background: rgba(16, 185, 129, 0.22);
+        border-color: rgba(52, 211, 153, 0.55);
+        color: #A7F3D0;
+    }
+</style>
+
+<div class="max-w-3xl mx-auto space-y-4 pb-16 px-0.5" id="mj-livre-root">
+
+    <!-- EN-TÊTE -->
+    <div class="mjl-card rounded-[26px] p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'masaalik_home' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 border border-white/12 text-white/85 text-xs font-bold" style="text-decoration:none;">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i> Parcours
+            </a>
+            <span class="px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
+                {{ total_versets }} Versets · AR = FR
+            </span>
+        </div>
+
+        <div class="text-center space-y-1">
+            <p class="mjl-ar text-2xl sm:text-3xl text-gold-300" dir="rtl">{{ edition_meta.titre_ar }}</p>
+            <h1 class="text-lg sm:text-xl font-black text-white">Masaalikul Jinaan — Texte Intégral</h1>
+            <p class="text-[11px] text-white/65">
+                {{ edition_meta.auteur }} · Trad. {{ edition_meta.traducteur_fr }} ({{ edition_meta.edition }})
+            </p>
+            <p class="text-[10.5px] text-amber-300/85">
+                <i class="fa-solid fa-headphones mr-1"></i> La version Wolof avec audio sera ajoutée sur chaque verset prochainement.
+            </p>
+        </div>
+
+        <!-- RECHERCHE & FILTRES -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <div class="sm:col-span-6 relative">
+                <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="mjl-search" value="{{ initial_query }}" oninput="mjlApplyFilters(true)"
+                       placeholder="Rechercher (mot français, عربي ou n° 1–1562)…"
+                       class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="sm:col-span-4">
+                <select id="mjl-chapter" onchange="mjlApplyFilters(true)"
+                        class="w-full py-2.5 px-3 rounded-xl bg-black/45 border border-white/12 text-white text-xs focus:outline-none focus:border-gold-400">
+                    <option value="">Tous les chapitres (1–32)</option>
+                    {% for c in chapitres_nav %}
+                    <option value="{{ c.num }}">Ch.{{ c.num }} · {{ c.titre|truncatechars:32 }} ({{ c.versets }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sm:col-span-2 flex gap-1">
+                <input type="number" id="mjl-jump" min="1" max="1562" value="{{ initial_verse }}" placeholder="v. N°"
+                       onkeydown="if(event.key==='Enter'){mjlJumpTo();}"
+                       class="w-full px-2.5 py-2.5 rounded-xl bg-black/45 border border-white/12 text-gold-200 placeholder-white/35 text-xs text-center focus:outline-none focus:border-gold-400" />
+                <button type="button" onclick="mjlJumpTo()" class="px-2.5 rounded-xl bg-gold-400 text-black font-black text-xs flex-shrink-0" title="Aller au verset">→</button>
+            </div>
+        </div>
+
+        <!-- OUTILS AFFICHAGE -->
+        <div class="flex items-center justify-between gap-2 flex-wrap text-[10.5px] font-bold pt-1">
+            <div class="flex items-center gap-1">
+                <button type="button" data-l="both" onclick="mjlSetLang('both')" class="mjl-lang active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
+                <button type="button" data-l="ar" onclick="mjlSetLang('ar')" class="mjl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
+                <button type="button" data-l="fr" onclick="mjlSetLang('fr')" class="mjl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                <button type="button" id="mjl-bm-btn" onclick="mjlToggleBmFilter()" class="px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75 flex items-center gap-1">
+                    <i class="fa-regular fa-bookmark"></i> À revoir
+                </button>
+            </div>
+            <div class="flex items-center gap-1">
+                <span id="mjl-count-lbl" class="text-[10px] text-white/55 mr-1 tabular-nums">Chargement…</span>
+                <button type="button" onclick="mjlToggleParchment()" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 flex items-center justify-center" title="Mode papier / nuit"><i class="fa-solid fa-sun text-[10px]"></i></button>
+                <button type="button" onclick="mjlStepFont(-1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white">A-</button>
+                <button type="button" onclick="mjlStepFont(1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white">A+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LISTE DES VERSETS BILINGUES -->
+    <div id="mjl-list" class="space-y-3">
+        <div class="mjl-card rounded-2xl p-8 text-center text-xs text-white/65">
+            <i class="fa-solid fa-spinner fa-spin text-gold-300 text-lg mb-2 block"></i>
+            Chargement des {{ total_versets }} versets Arabe / Français…
+        </div>
+    </div>
+
+    <!-- BOUTON CHARGER PLUS -->
+    <div id="mjl-more-wrap" class="hidden text-center pt-2">
+        <button type="button" onclick="mjlLoadMore()" class="px-6 py-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/28 border border-gold-400/45 text-gold-200 text-xs font-extrabold tap-card">
+            <span id="mjl-more-lbl">Afficher plus de versets</span>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function initMasaalikLivre() {
+    if (!document.getElementById('mj-livre-root')) return;
+
+    const API_URL = '{% url "api_masaalik_versets" %}';
+    const PREF_KEY = 'sdm_mj_reader_prefs_v1';
+    const BM_KEY = 'sdm_mj_bookmarks_v1';
+    const PAGE_SIZE = 40;
+
+    let prefs = { lang: 'both', parchment: false, arPx: 23, frPx: 14.5 };
+    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+
+    let bookmarks = {};
+    try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
+
+    let allVerses = [];
+    let filtered = [];
+    let shownCount = 0;
+    let bmOnly = new URLSearchParams(window.location.search).get('bm') === '1';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function norm(s) {
+        return String(s || '')
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[إأآٱ]/g, 'ا')
+            .replace(/ى/g, 'ي')
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function syncControls() {
+        document.querySelectorAll('.mjl-lang').forEach(b => b.classList.toggle('active', b.getAttribute('data-l') === prefs.lang));
+        const bmBtn = document.getElementById('mjl-bm-btn');
+        if (bmBtn) {
+            bmBtn.className = bmOnly
+                ? 'px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 flex items-center gap-1'
+                : 'px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75 flex items-center gap-1';
+            bmBtn.innerHTML = `<i class="fa-${bmOnly ? 'solid' : 'regular'} fa-bookmark"></i> À revoir`;
+        }
+    }
+
+    function renderVerseHtml(v) {
+        const showAr = prefs.lang !== 'fr';
+        const showFr = prefs.lang !== 'ar';
+        const on = Boolean(bookmarks[String(v.n)]);
+        const parch = prefs.parchment ? 'mjl-parchment' : '';
+
+        const heading = (v.tar || v.tfr) ? `
+            <div class="pt-4 pb-1 text-center space-y-0.5">
+                ${v.tar ? `<p class="mjl-ar text-gold-300 text-xl leading-normal">۞ ${esc(v.tar)} ۞</p>` : ''}
+                ${v.tfr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300">${esc(v.tfr)}</p>` : ''}
+            </div>
+        ` : '';
+
+        const basmala = (v.n === 1 && showAr)
+            ? `<p class="mjl-ar text-gold-300 text-center text-2xl pb-1">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+        const khatima = (v.n === 1562 && showAr)
+            ? `<p class="mjl-ar text-gold-300 text-center text-xl pt-2 border-t border-gold-400/25">اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَسَلِّمْ</p>` : '';
+
+        const bayt = (v.h1 && v.h2)
+            ? `<div class="mjl-bayt two-col mjl-ar text-[#FEF9E7]" style="font-size:${prefs.arPx}px;"><span class="mjl-h1">${esc(v.h1)}</span><span class="hidden sm:inline text-gold-400/75 text-sm select-none">۞</span><span class="mjl-h2">${esc(v.h2)}</span></div>`
+            : `<p class="mjl-ar text-[#FEF9E7] text-center" style="font-size:${prefs.arPx}px;">${esc(v.h1 || v.h2 || '')}</p>`;
+
+        return heading + `
+            <article id="mjl-v-${v.n}" class="mjl-card ${parch} rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10.5px] font-black tabular-nums">v.${v.n}</span>
+                        ${v.slug ? `<a href="/masaalik/chapitre/${esc(v.slug)}/?v=${v.n}" class="text-[10px] font-bold text-white/50 hover:text-gold-300 truncate" style="text-decoration:none;">Ch.${v.ch} →</a>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="mjlCopy(${v.n}, this)" class="mjl-tool w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/65 text-[10px] flex items-center justify-center" title="Copier AR + FR"><i class="fa-regular fa-copy"></i></button>
+                        <button type="button" onclick="mjlToggleBm(${v.n}, this)" class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[10px] font-extrabold' : 'mjl-tool px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1">
+                            <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
+                        </button>
+                    </div>
+                </div>
+                ${basmala}
+                ${showAr ? `<div class="mjl-ar-box rounded-xl bg-black/35 border border-gold-400/20 px-3.5 py-3">${bayt}</div>` : ''}
+                ${showFr ? `<p class="mjl-fr text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr)}</p>` : ''}
+                ${khatima}
+            </article>
+        `;
+    }
+
+    function paintChunk(reset) {
+        const listEl = document.getElementById('mjl-list');
+        const moreWrap = document.getElementById('mjl-more-wrap');
+        const moreLbl = document.getElementById('mjl-more-lbl');
+        const cntLbl = document.getElementById('mjl-count-lbl');
+
+        if (cntLbl) cntLbl.textContent = `${filtered.length} verset${filtered.length > 1 ? 's' : ''}`;
+        if (!filtered.length) {
+            listEl.innerHTML = `<div class="mjl-card rounded-2xl p-8 text-center text-xs text-white/60">${bmOnly ? 'Aucun verset marqué « À revoir ».' : 'Aucun verset trouvé.'}</div>`;
+            moreWrap.classList.add('hidden');
+            return;
+        }
+        if (reset) {
+            shownCount = 0;
+            listEl.innerHTML = '';
+        }
+        const nextSlice = filtered.slice(shownCount, shownCount + PAGE_SIZE);
+        listEl.insertAdjacentHTML('beforeend', nextSlice.map(renderVerseHtml).join(''));
+        shownCount += nextSlice.length;
+
+        if (shownCount < filtered.length) {
+            moreWrap.classList.remove('hidden');
+            moreLbl.textContent = `Afficher les versets suivants (${shownCount}/${filtered.length})`;
+        } else {
+            moreWrap.classList.add('hidden');
+        }
+    }
+
+    window.mjlApplyFilters = function(reset) {
+        const q = norm(document.getElementById('mjl-search')?.value || '');
+        const ch = Number(document.getElementById('mjl-chapter')?.value || 0);
+        filtered = allVerses.filter(v => {
+            if (bmOnly && !bookmarks[String(v.n)]) return false;
+            if (ch && Number(v.ch) !== ch) return false;
+            if (!q) return true;
+            if (String(v.n) === q || `v.${v.n}` === q) return true;
+            return v._hay.includes(q);
+        });
+        paintChunk(Boolean(reset));
+    };
+
+    window.mjlLoadMore = function() { paintChunk(false); };
+
+    window.mjlJumpTo = function() {
+        const n = Number(document.getElementById('mjl-jump')?.value || 0);
+        if (!n || n < 1 || n > 1562) return;
+        document.getElementById('mjl-search').value = '';
+        document.getElementById('mjl-chapter').value = '';
+        bmOnly = false;
+        syncControls();
+        const startIdx = Math.max(0, allVerses.findIndex(v => v.n >= n));
+        filtered = allVerses.slice(startIdx);
+        paintChunk(true);
+        const target = document.getElementById('mjl-v-' + n);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.mjlSetLang = function(l) {
+        prefs.lang = l; savePrefs(); syncControls();
+        const keep = Math.max(PAGE_SIZE, shownCount);
+        const listEl = document.getElementById('mjl-list');
+        listEl.innerHTML = filtered.slice(0, keep).map(renderVerseHtml).join('');
+    };
+
+    window.mjlToggleParchment = function() {
+        prefs.parchment = !prefs.parchment; savePrefs();
+        const listEl = document.getElementById('mjl-list');
+        listEl.innerHTML = filtered.slice(0, Math.max(PAGE_SIZE, shownCount)).map(renderVerseHtml).join('');
+    };
+
+    window.mjlStepFont = function(d) {
+        prefs.arPx = Math.max(17, Math.min(34, Number(prefs.arPx || 23) + d * 1.5));
+        prefs.frPx = Math.max(12, Math.min(20, Number(prefs.frPx || 14.5) + d * 0.8));
+        savePrefs();
+        const listEl = document.getElementById('mjl-list');
+        listEl.innerHTML = filtered.slice(0, Math.max(PAGE_SIZE, shownCount)).map(renderVerseHtml).join('');
+    };
+
+    window.mjlToggleBmFilter = function() {
+        bmOnly = !bmOnly;
+        syncControls();
+        window.mjlApplyFilters(true);
+    };
+
+    window.mjlToggleBm = function(n, btn) {
+        const k = String(n);
+        if (bookmarks[k]) {
+            delete bookmarks[k];
+        } else {
+            const v = allVerses.find(x => x.n === n);
+            if (v) bookmarks[k] = { num: v.n, slug: v.slug, ch: v.ch, h1: v.h1, h2: v.h2, fr: v.fr, saved_at: new Date().toISOString().slice(0, 10) };
+        }
+        try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {}
+        const on = Boolean(bookmarks[k]);
+        if (btn) {
+            btn.className = on
+                ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[10px] font-extrabold flex items-center gap-1'
+                : 'mjl-tool px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold flex items-center gap-1';
+            btn.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+        }
+        if (bmOnly) window.mjlApplyFilters(true);
+    };
+
+    window.mjlCopy = function(n, btn) {
+        const v = allVerses.find(x => x.n === n);
+        if (!v) return;
+        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || '');
+        try {
+            navigator.clipboard.writeText(`۞ Masālik al-Jinān · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (trad. Serigne Same M'Baye)`);
+            const o = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
+            setTimeout(() => { btn.innerHTML = o; }, 1000);
+        } catch (e) {}
+    };
+
+    syncControls();
+    fetch(API_URL)
+        .then(r => r.json())
+        .then(data => {
+            allVerses = (data.versets || []).map(v => Object.assign(v, {
+                _hay: norm(`${v.fr || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''}`)
+            }));
+            const initV = Number(document.getElementById('mjl-jump')?.value || 0);
+            if (initV >= 1 && initV <= 1562) window.mjlJumpTo();
+            else window.mjlApplyFilters(true);
+        })
+        .catch(() => {
+            document.getElementById('mjl-list').innerHTML = `<div class="mjl-card rounded-2xl p-6 text-center text-xs text-rose-300">Impossible de charger les versets. Vérifie ta connexion et réessaie.</div>`;
+        });
+})();
+</script>
+{% endblock %}

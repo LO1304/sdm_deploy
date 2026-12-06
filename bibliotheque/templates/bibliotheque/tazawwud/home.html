@@ -67,28 +67,26 @@
             <!-- Barre de résumé & Actions rapides -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-black/45 p-4 rounded-2xl border border-amber-500/20 backdrop-blur-md">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-13 h-13 p-2.5 rounded-full border-2 border-amber-400 flex items-center justify-center bg-amber-500/10 flex-shrink-0 shadow-[0_0_15px_rgba(212,175,55,0.25)] pulse-halo">
-                        <span class="font-black text-amber-300 text-sm md:text-base">{{ pourcentage }}%</span>
+                    <div class="w-13 h-13 p-2.5 rounded-full border-2 border-amber-400 flex items-center justify-center bg-amber-500/10 flex-shrink-0 shadow-[0_0_15px_rgba(212,175,55,0.25)]">
+                        <span class="font-black text-amber-300 text-sm md:text-base tabular-nums">{{ pourcentage }}%</span>
                     </div>
                     <div>
                         <p class="font-bold text-white text-xs md:text-sm">Avancement dans l'Ouvrage</p>
-                        <p class="text-[11px] text-white/55">
-                            {{ progression.lecons_terminees.count }} leçon(s) validée(s) · <span class="text-amber-300 font-semibold">{{ progression.score_total }} pts de savoir</span>
+                        <p class="text-[11px] text-white/60">
+                            {{ lecons_ord_terminees }}/{{ total_lecons_ord }} leçons · <span class="text-amber-300 font-semibold">{{ progression.score_total }} pts</span>{% if nb_erreurs_maitrisees > 0 %} · <span class="text-emerald-300 font-semibold">{{ nb_erreurs_maitrisees }} corrigée(s)</span>{% endif %}
                         </p>
                     </div>
                 </div>
 
                 <div class="flex gap-2">
-                    <a href="{% url 'tazawwud_dashboard' %}" class="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                    <a href="{% url 'tazawwud_dashboard' %}" class="flex-1 sm:flex-initial py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-1.5" style="text-decoration:none;">
                         <i class="fas fa-compass"></i>
                         <span>Carnet de l'Élève</span>
                     </a>
-                    {% if nb_erreurs > 0 %}
-                    <a href="{% url 'tazawwud_entrainement' %}" class="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 font-bold text-xs border border-red-500/30 flex items-center justify-center gap-1.5" title="{{ nb_erreurs }} notion(s) à consolider">
+                    <a href="{% url 'tazawwud_entrainement' %}" class="py-2.5 px-3.5 rounded-xl {% if nb_erreurs > 0 %}bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40{% else %}bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30{% endif %} font-bold text-xs flex items-center justify-center gap-1.5" style="text-decoration:none;" title="{% if nb_erreurs > 0 %}Rejouer {{ nb_erreurs }} notion(s) à revoir{% else %}Entraînement libre{% endif %}">
                         <i class="fas fa-rotate-left"></i>
-                        <span>{{ nb_erreurs }}</span>
+                        <span>{% if nb_erreurs > 0 %}Revoir ({{ nb_erreurs }}){% else %}Quiz libre{% endif %}</span>
                     </a>
-                    {% endif %}
                 </div>
             </div>
         </div>
@@ -143,6 +141,60 @@
             </a>
         </div>
         {% endif %}
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- CHOSES À REVOIR (ERREURS ACTIVES & PASSAGES MARQUÉS)               -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    {% if nb_erreurs > 0 %}
+    <div class="glass rounded-3xl p-4 sm:p-5 border border-rose-400/35 bg-gradient-to-br from-rose-950/35 via-[#07140F] to-black/70 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bullseye"></i> À consolider pour une meilleure maîtrise
+                </span>
+                <h2 class="text-sm sm:text-base font-black text-white mt-0.5">
+                    {{ nb_erreurs }} question{{ nb_erreurs|pluralize }} à revoir
+                </h2>
+            </div>
+            <a href="{% url 'tazawwud_entrainement' %}"
+               class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg tap-card"
+               style="text-decoration:none;">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Rejouer mes erreurs</span>
+            </a>
+        </div>
+        <div class="space-y-2">
+            {% for err in active_erreurs_preview %}
+            <div class="rounded-2xl bg-black/40 border border-white/10 p-3 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1 space-y-1">
+                    <span class="text-[9.5px] font-bold uppercase tracking-wider text-amber-300/80 block">{{ err.question.lecon.titre }}</span>
+                    <p class="text-xs font-semibold text-white/95 line-clamp-2">{{ err.question.texte }}</p>
+                    {% if err.bonne_reponse %}
+                    <p class="text-[11px] text-emerald-300 font-bold">✓ {{ err.bonne_reponse|truncatechars:100 }}</p>
+                    {% endif %}
+                </div>
+                <a href="{% url 'tazawwud_lecon' err.question.lecon.id %}"
+                   class="px-2.5 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-[10px] font-bold text-white/85 flex-shrink-0"
+                   style="text-decoration:none;">
+                    Relire
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Passages marqués localement "À revoir" -->
+    <div id="tz-home-bookmarks-box" class="hidden glass rounded-3xl p-4 border border-amber-400/30 bg-amber-950/20 space-y-2.5">
+        <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-bookmark"></i>
+                <span>Passages marqués à revoir (<span id="tz-home-bm-count">0</span>)</span>
+            </h3>
+            <button type="button" onclick="tzClearAllBookmarks()" class="text-[10px] text-white/50 hover:text-rose-300 font-semibold">Tout effacer</button>
+        </div>
+        <div id="tz-home-bm-list" class="space-y-1.5"></div>
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════════ -->
@@ -297,6 +349,11 @@
                         </div>
 
                         <div class="flex items-center gap-1.5 flex-shrink-0">
+                            {% if item.nb_erreurs > 0 %}
+                                <a href="{% url 'tazawwud_entrainement' %}?module={{ item.module.id }}" class="text-[9px] font-extrabold uppercase tracking-wider text-rose-200 bg-rose-500/20 border border-rose-400/40 px-2.5 py-1 rounded-full flex items-center gap-1" style="text-decoration:none;" title="Revoir les erreurs de cette étape">
+                                    <i class="fas fa-rotate-left"></i> {{ item.nb_erreurs }} à revoir
+                                </a>
+                            {% endif %}
                             {% if item.revision_payee %}
                                 <span class="text-[9px] font-black uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full flex items-center gap-1">
                                     <i class="fas fa-unlock"></i> Révision Débloquée
@@ -391,7 +448,7 @@
             <!-- KHÂTIMAH : GRANDE RÉVISION FINALE DE L'OUVRAGE (100+ QUESTIONS)-->
             <!-- ══════════════════════════════════════════════════════════════ -->
             <div class="relative flex items-center justify-center pt-6" data-aos="fade-up">
-                <a href="{% url 'tazawwud_revision' 99 %}" class="w-full max-w-md glass mihrab-card aurora-shimmer-card islamic-geo-bg p-6 border-2 border-amber-400/40 bg-gradient-to-b from-amber-950/50 via-[#040B08]/95 to-emerald-950/50 text-center group z-20 shadow-[0_0_35px_rgba(212,175,55,0.2)]">
+                <a href="{% if revision_finale_lecon %}{% url 'tazawwud_revision' revision_finale_lecon.id %}{% else %}{% url 'tazawwud_revision' 99 %}{% endif %}" class="w-full max-w-md glass mihrab-card islamic-geo-bg p-6 border-2 border-amber-400/45 bg-gradient-to-b from-amber-950/50 via-[#040B08]/95 to-emerald-950/50 text-center group z-20 shadow-2xl" style="text-decoration:none;">
                     <div class="w-16 h-16 mx-auto rounded-2xl rotate-45 bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 text-black border-2 border-white/30 flex items-center justify-center text-2xl shadow-[0_0_25px_rgba(245,158,11,0.6)] group-hover:scale-110 transition-transform mb-4 pulse-halo">
                         <span class="-rotate-45 font-black">۞</span>
                     </div>
@@ -411,14 +468,67 @@
     </div>
 </div>
 
-<script>
-    const homeRappels = JSON.parse('{{ rappels_json|default:"[]"|escapejs }}');
-    let homeRappelIdx = 0;
+<script id="sdm-tz-home-rappels" type="application/json">{{ rappels_json|default:"[]"|safe }}</script>
+{% endblock %}
 
-    function flipHomeRappel() {
+{% block extra_js %}
+<script>
+(function initTazawwudHome() {
+    const homeRappels = (() => {
+        try { return JSON.parse(document.getElementById('sdm-tz-home-rappels')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
+    let homeRappelIdx = 0;
+    const BM_KEY = 'sdm_tazawwud_bookmarks_v1';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderHomeBookmarks() {
+        const box = document.getElementById('tz-home-bookmarks-box');
+        const list = document.getElementById('tz-home-bm-list');
+        const cnt = document.getElementById('tz-home-bm-count');
+        if (!box || !list) return;
+        let bm = {};
+        try { bm = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
+        const entries = Object.entries(bm);
+        if (!entries.length) {
+            box.classList.add('hidden');
+            return;
+        }
+        box.classList.remove('hidden');
+        if (cnt) cnt.textContent = String(entries.length);
+        list.innerHTML = entries.slice(0, 6).map(([k, v]) => `
+            <div class="rounded-2xl bg-black/40 border border-white/10 p-3 flex items-start justify-between gap-2.5 text-xs">
+                <a href="/tazawwud/lecon/${Number(v.lecon_id) || 1}/" class="min-w-0 flex-1" style="text-decoration:none;">
+                    <span class="text-[10px] font-extrabold text-amber-300 block">${esc(v.lecon_titre)} · ${esc(v.ref)}</span>
+                    <p class="text-[11.5px] text-white/80 line-clamp-2 mt-0.5">${esc(v.extrait)}</p>
+                </a>
+                <button type="button" data-bm-del="${esc(k)}" class="tz-bm-del w-7 h-7 rounded-lg bg-white/8 hover:bg-rose-500/25 text-white/60 hover:text-rose-200 flex items-center justify-center flex-shrink-0" title="Retirer">
+                    <i class="fa-solid fa-check text-[10px]"></i>
+                </button>
+            </div>
+        `).join('');
+        list.querySelectorAll('.tz-bm-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-bm-del');
+                delete bm[key];
+                try { localStorage.setItem(BM_KEY, JSON.stringify(bm)); } catch (e) {}
+                renderHomeBookmarks();
+            });
+        });
+    }
+
+    window.tzClearAllBookmarks = function() {
+        try { localStorage.removeItem(BM_KEY); } catch (e) {}
+        renderHomeBookmarks();
+    };
+
+    window.flipHomeRappel = function() {
         const card = document.getElementById('home-rappel-3d');
         if (card) card.classList.toggle('is-flipped');
-    }
+    };
 
     function renderHomeRappel() {
         if (!homeRappels.length) return;
@@ -427,9 +537,7 @@
 
         const r = homeRappels[homeRappelIdx];
         const bar = document.getElementById('rappel-auto-bar');
-        if (bar) {
-            bar.style.width = `${((homeRappelIdx + 1) / homeRappels.length) * 100}%`;
-        }
+        if (bar) bar.style.width = `${((homeRappelIdx + 1) / homeRappels.length) * 100}%`;
 
         setTimeout(() => {
             const ch = document.getElementById('hr-chapitre');
@@ -440,45 +548,43 @@
             const lk = document.getElementById('hr-link');
             const btnMed = document.getElementById('btn-mediter-rappel');
 
-            if (ch) ch.innerText = r.chapitre;
-            if (ar) ar.innerText = r.arabe;
-            if (vs) {
-                vs.classList.remove('rappel-morph-enter');
-                void vs.offsetWidth;
-                vs.innerText = `« ${r.verset} »`;
-                vs.classList.add('rappel-morph-enter');
-            }
-            if (ti) ti.innerText = `۞ Leçon ${r.numero} : ${r.titre}`;
-            if (sg) sg.innerText = r.sagesse;
+            if (ch) ch.textContent = r.chapitre;
+            if (ar) ar.textContent = r.arabe;
+            if (vs) vs.textContent = `« ${r.verset} »`;
+            if (ti) ti.textContent = `۞ Leçon ${r.numero} : ${r.titre}`;
+            if (sg) sg.textContent = r.sagesse;
             if (lk) lk.href = `/tazawwud/lecon/${r.lecon_id}/`;
             if (btnMed) {
                 btnMed.className = "px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95";
-                btnMed.innerHTML = '<i class="fas fa-heart"></i><span>Médité & Ancré ✨</span>';
+                btnMed.innerHTML = '<i class="fas fa-heart"></i><span>Médité &amp; Ancré ✨</span>';
             }
-        }, 140);
+        }, 120);
     }
 
-    function nextHomeRappel() {
+    window.nextHomeRappel = function() {
         if (!homeRappels.length) return;
         homeRappelIdx = (homeRappelIdx + 1) % homeRappels.length;
         renderHomeRappel();
-    }
+    };
 
-    function prevHomeRappel() {
+    window.prevHomeRappel = function() {
         if (!homeRappels.length) return;
         homeRappelIdx = (homeRappelIdx - 1 + homeRappels.length) % homeRappels.length;
         renderHomeRappel();
-    }
+    };
 
-    function markRappelMedite(btn) {
+    window.markRappelMedite = function(btn) {
         btn.className = "px-3 py-1.5 rounded-xl bg-amber-500 text-black font-extrabold text-xs flex items-center gap-1.5 transition-all scale-105 shadow-lg shadow-amber-500/30";
         btn.innerHTML = '<i class="fas fa-check-double"></i><span>Mâ shâ\' Allâh · Rappel Ancré !</span>';
-        setTimeout(() => { nextHomeRappel(); }, 1200);
-    }
+        setTimeout(() => { window.nextHomeRappel(); }, 1000);
+    };
 
-    function toggleEtapeSommaire(id) {
+    window.toggleEtapeSommaire = function(id) {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden');
-    }
+    };
+
+    renderHomeBookmarks();
+})();
 </script>
 {% endblock %}

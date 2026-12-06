@@ -1,5 +1,7 @@
 import json
 import random
+import re
+import unicodedata
 import uuid
 from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
@@ -19,6 +21,103 @@ from .models import (
 from .fedapay_service import (
     creer_transaction_fedapay, verifier_transaction_fedapay, valider_achat_confirme
 )
+
+
+def _normalize_short_answer(text):
+    """Normalise une réponse courte (accents, casse, espaces, ponctuation légère)."""
+    s = unicodedata.normalize('NFKD', str(text or '').strip().lower())
+    s = ''.join(ch for ch in s if not unicodedata.combining(ch))
+    s = re.sub(r"[\"'`’.,;:!?()\-_/]+", ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def _clean_tazawwud_text(raw):
+    """Nettoie les artefacts OCR bénins sans jamais altérer le sens du texte source."""
+    if not raw:
+        return ''
+    txt = str(raw).replace('\r\n', '\n').replace('\r', '\n')
+    # Réduire les espaces multiples à l'intérieur des lignes
+    txt = '\n'.join(re.sub(r'[ \t]{2,}', ' ', ln).strip() for ln in txt.split('\n'))
+    # Corriger les coupures OCR évidentes courantes dans la base Tazawwud
+    fixes = [
+        (r'\bBienfaisan ce\b', 'Bienfaisance'),
+        (r'\bd e\b', 'de'),
+        (r'\bleç ons\b', 'leçons'),
+        (r'\bl e\b', 'le'),
+        (r'\bl a\b', 'la'),
+        (r'\bd u\b', 'du'),
+        (r'\bq u\'', "qu'"),
+        (r'\bd\' ', "d'"),
+        (r'\bl\' ', "l'"),
+        (r'\s+([,.;:!?])', r'\1'),
+    ]
+    for pat, rep in fixes:
+        txt = re.sub(pat, rep, txt)
+    return txt.strip()
+
+
+def _parse_tazawwud_verses(raw):
+    """Extrait les versets numérotés ('12. Texte...') d'un texte_source Tazawwud."""
+    cleaned = _clean_tazawwud_text(raw)
+    if not cleaned:
+        return []
+    blocks = [b.strip() for b in re.split(r'\n+', cleaned) if b.strip()]
+    verses = []
+    for blk in blocks:
+        m = re.match(r'^(\d{1,3})\s*[.)\-:]\s*(.+)$', blk)
+        if m:
+            verses.append({'num': int(m.group(1)), 'texte': m.group(2).strip()})
+        elif verses and not blk.startswith(('۞', '•', '—', '#', 'Bâb', 'CHAPITRE', 'PARTIE')):
+            verses[-1]['texte'] = (verses[-1]['texte'] + ' ' + blk).strip()
+    return verses
+
+
+def _get_question_correct_text(question):
+    """Retourne un libellé lisible de la bonne réponse pour l'affichage 'À revoir'."""
+    if question.type_question in ('qcm', 'vrai_faux'):
+        c = question.choix.filter(est_correct=True).first()
+        return c.texte if c else ''
+    if question.type_question == 'texte_court':
+        acc = (question.donnees_extra or {}).get('reponses_acceptees') or []
+        return acc[0] if acc else ''
+    if question.type_question == 'association':
+        paires = (question.donnees_extra or {}).get('paires') or []
+        return ' · '.join(f"{p.get('gauche', '')} → {p.get('droite', '')}" for p in paires[:4])
+    return ''
+
+
+def _get_active_erreurs(user, module_id=None, lecon_id=None):
+    """
+    Retourne (active_errors_list, mastered_from_errors_count) :
+    Une question est 'à revoir' UNIQUEMENT si la DERNIÈRE tentative de l'utilisateur
+    est fausse. Dès qu'il la réussit en révision/quiz, elle passe en 'maîtrisée' !
+    """
+    qs = TazawwudReponseHistorique.objects.filter(user=user).select_related(
+        'question', 'question__lecon', 'question__lecon__module'
+    ).prefetch_related('question__choix').order_by('-date_tentative', '-id')
+    if module_id:
+        qs = qs.filter(question__lecon__module_id=module_id)
+    if lecon_id:
+        qs = qs.filter(question__lecon_id=lecon_id)
+
+    latest_by_q = {}
+    ever_wrong_q = set()
+    for h in qs:
+        qid = h.question_id
+        if qid not in latest_by_q:
+            latest_by_q[qid] = h
+        if not h.est_correct:
+            ever_wrong_q.add(qid)
+
+    active = []
+    mastered_count = 0
+    for qid, h in latest_by_q.items():
+        if not h.est_correct:
+            h.bonne_reponse = _get_question_correct_text(h.question)
+            active.append(h)
+        elif qid in ever_wrong_q:
+            mastered_count += 1
+    return active, mastered_count
 
 
 def get_rappels_tazawwud():
@@ -141,22 +240,34 @@ def tazawwud_home(request):
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
     progression.verifier_semaine_reset()
 
-    total_lecons = TazawwudLecon.objects.count()
-    lecons_terminees_count = progression.lecons_terminees.count()
-    pourcentage = int((lecons_terminees_count / total_lecons * 100) if total_lecons > 0 else 0)
+    total_lecons = TazawwudLecon.objects.filter(est_revision_finale=False).count()
+    terminees_ids = set(progression.lecons_terminees.values_list('id', flat=True))
+    lecons_ord_terminees_count = TazawwudLecon.objects.filter(
+        est_revision_finale=False, id__in=terminees_ids
+    ).count()
+    pourcentage = int((lecons_ord_terminees_count / total_lecons * 100) if total_lecons > 0 else 0)
 
     # Vérification des accès aux révisions intensives
     a_forfait_complet = TazawwudAchat.a_acces_revision(request.user)
     modules_payes_ids = list(TazawwudAchat.objects.filter(
         user=request.user, type_achat='MODULE', statut='APPROVED'
     ).values_list('module_id', flat=True))
-    terminees_ids = set(progression.lecons_terminees.values_list('id', flat=True))
+
+    # Réponses ACTIVES à revoir (dernière tentative incorrecte — disparaissent dès maîtrise !)
+    active_erreurs, nb_erreurs_maitrisees = _get_active_erreurs(request.user)
+    nb_erreurs = len(active_erreurs)
+    erreurs_par_module = {}
+    for err in active_erreurs:
+        mid = err.question.lecon.module_id if err.question and err.question.lecon else None
+        if mid:
+            erreurs_par_module[mid] = erreurs_par_module.get(mid, 0) + 1
 
     modules_data = []
     for m in modules:
         m_lecons = m.lecons.exclude(numero=99).order_by('numero')
-        m_total = m_lecons.count()
-        m_done = m_lecons.filter(id__in=terminees_ids).count()
+        m_ord = m_lecons.filter(est_revision_finale=False)
+        m_total = m_ord.count()
+        m_done = m_ord.filter(id__in=terminees_ids).count()
         m_pct = int((m_done / m_total * 100) if m_total > 0 else 0)
         is_unlocked = a_forfait_complet or (m.id in modules_payes_ids)
         meta = GRANDES_ETAPES_META.get(m.numero, {})
@@ -170,10 +281,13 @@ def tazawwud_home(request):
             'meta': meta,
             'lecons_list': m_lecons,
             'nb_questions': nb_questions_mod,
+            'nb_erreurs': erreurs_par_module.get(m.id, 0),
         })
 
-    # Réponses à revoir
-    nb_erreurs = TazawwudReponseHistorique.objects.filter(user=request.user, est_correct=False).count()
+    # Leçon réelle de la Grande Révision Finale (évite le 404 de l'ID 99 codé en dur)
+    revision_finale_lecon = TazawwudLecon.objects.filter(numero=99).first() or TazawwudLecon.objects.filter(
+        est_revision_finale=True, titre__icontains='finale'
+    ).first()
 
     # Rappels vivants du Viatique
     rappels_list = get_rappels_tazawwud()
@@ -229,11 +343,17 @@ def tazawwud_home(request):
         'modules_data': modules_data,
         'terminees_ids': terminees_ids,
         'progression': progression,
+        'total_lecons_ord': total_lecons,
+        'lecons_ord_terminees': lecons_ord_terminees_count,
+        'total_questions_count': TazawwudQuestion.objects.count(),
         'pourcentage': pourcentage,
         'a_forfait_complet': a_forfait_complet,
         'nb_erreurs': nb_erreurs,
+        'nb_erreurs_maitrisees': nb_erreurs_maitrisees,
+        'active_erreurs_preview': active_erreurs[:3],
+        'revision_finale_lecon': revision_finale_lecon,
         'rappel_du_jour': rappel_du_jour,
-        'rappels_json': json.dumps(rappels_list),
+        'rappels_json': json.dumps(rappels_list, ensure_ascii=False),
         'jours_7': jours_7,
         'streak_live': streak_live,
         'done_today': done_today,
@@ -291,18 +411,22 @@ def tazawwud_dashboard(request):
             'prix_fcfa': 500,
         })
 
-    # Réponses à revoir (dernières erreurs distinctes)
-    erreurs = TazawwudReponseHistorique.objects.filter(
-        user=request.user, est_correct=False
-    ).select_related('question', 'question__lecon').order_by('-date_tentative')[:15]
+    # Réponses ACTIVES à revoir (dernière tentative incorrecte, distinctes par question)
+    active_erreurs, nb_erreurs_maitrisees = _get_active_erreurs(request.user)
+    erreurs = active_erreurs[:20]
 
-    # Activité des 7 derniers jours (calendrier / barres)
+    # Taux de réussite global
+    total_attempts = TazawwudReponseHistorique.objects.filter(user=request.user).count()
+    correct_attempts = TazawwudReponseHistorique.objects.filter(user=request.user, est_correct=True).count()
+    taux_precision = int(round((correct_attempts / total_attempts) * 100)) if total_attempts > 0 else 0
+
+    # Activité des 7 derniers jours (calendrier / barres — libellés français garantis)
     today = timezone.now().date()
+    day_names_fr = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
     jours_activite = []
     max_pts_jour = 10
     for i in range(6, -1, -1):
         j_date = today - timedelta(days=i)
-        # Calculer le nombre de réponses données ce jour
         cnt = TazawwudReponseHistorique.objects.filter(
             user=request.user, date_tentative__date=j_date
         ).count()
@@ -311,7 +435,7 @@ def tazawwud_dashboard(request):
             max_pts_jour = pts
         jours_activite.append({
             'date': j_date,
-            'nom_jour': j_date.strftime('%a'),
+            'nom_jour': day_names_fr[j_date.weekday()],
             'reponses': cnt,
             'points': pts,
             'est_aujourdhui': (j_date == today),
@@ -342,14 +466,17 @@ def tazawwud_dashboard(request):
         'progression': progression,
         'modules_stats': modules_stats,
         'erreurs': erreurs,
-        'nb_erreurs': erreurs.count(),
+        'nb_erreurs': len(active_erreurs),
+        'nb_erreurs_maitrisees': nb_erreurs_maitrisees,
+        'total_attempts': total_attempts,
+        'taux_precision': taux_precision,
         'jours_activite': jours_activite,
         'max_pts_jour': max_pts_jour,
         'a_forfait_complet': a_forfait_complet,
         'compagnons': compagnons,
         'classement_hebdo': classement_hebdo,
         'rappel_du_jour': rappel_du_jour,
-        'rappels_json': json.dumps(rappels_list),
+        'rappels_json': json.dumps(rappels_list, ensure_ascii=False),
     }
     return render(request, 'bibliotheque/tazawwud/dashboard.html', context)
 
@@ -358,21 +485,54 @@ def tazawwud_dashboard(request):
 
 @login_required
 def tazawwud_module(request, module_id):
-    """Affiche la liste des leçons d'un module et son étape de révision bloquante."""
+    """Affiche la liste des leçons d'un module, les erreurs actives et l'étape de révision."""
     module = get_object_or_404(TazawwudModule, id=module_id)
-    lecons = module.lecons.exclude(numero=99).order_by('numero')
+    lecons = module.lecons.exclude(numero=99).annotate(nb_q=Count('questions')).order_by('numero')
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
-    terminees_ids = list(progression.lecons_terminees.values_list('id', flat=True))
+    terminees_ids = set(progression.lecons_terminees.values_list('id', flat=True))
     a_acces_revision = TazawwudAchat.a_acces_revision(request.user, module)
     a_forfait_complet = TazawwudAchat.a_acces_revision(request.user)
     meta = GRANDES_ETAPES_META.get(module.numero, {})
+
+    mod_erreurs, mod_maitrisees = _get_active_erreurs(request.user, module_id=module.id)
+    err_by_lecon = {}
+    for err in mod_erreurs:
+        lid = err.question.lecon_id
+        err_by_lecon[lid] = err_by_lecon.get(lid, 0) + 1
+
+    lecons_ord = [l for l in lecons if not l.est_revision_finale]
+    done_ord = sum(1 for l in lecons_ord if l.id in terminees_ids)
+    mod_pct = int((done_ord / len(lecons_ord) * 100) if lecons_ord else 0)
+    next_lecon_mod = next((l for l in lecons_ord if l.id not in terminees_ids), lecons_ord[0] if lecons_ord else None)
+
+    lecons_enriched = []
+    for l in lecons:
+        lecons_enriched.append({
+            'lecon': l,
+            'is_done': l.id in terminees_ids,
+            'nb_questions': l.nb_q,
+            'nb_erreurs': err_by_lecon.get(l.id, 0),
+            'vers_label': f"v.{l.vers_debut}–{l.vers_fin}" if (l.vers_debut and l.vers_fin) else '',
+            'points_apercu': [
+                ln.lstrip('•-*— \t').strip()
+                for ln in (l.a_retenir or '').splitlines()
+                if ln.strip()
+            ][:2],
+        })
 
     context = {
         'module': module,
         'meta': meta,
         'lecons': lecons,
-        'terminees_ids': terminees_ids,
+        'lecons_enriched': lecons_enriched,
+        'done_ord': done_ord,
+        'total_ord': len(lecons_ord),
+        'mod_pct': mod_pct,
+        'next_lecon_mod': next_lecon_mod,
+        'nb_erreurs_mod': len(mod_erreurs),
+        'mod_maitrisees': mod_maitrisees,
+        'terminees_ids': list(terminees_ids),
         'progression': progression,
         'a_acces_revision': a_acces_revision,
         'a_forfait_complet': a_forfait_complet,
@@ -464,25 +624,37 @@ def _build_duolingo_lesson_deck(lecon):
     generated_qs = []
 
     # 2a. Questions « Compléter la phrase du livre » à partir des points clés de cette leçon
+    stop_words = {
+        'cette', 'celui', 'celle', 'celles', 'ceux', 'dans', 'pour', 'avec', 'entre',
+        'comme', 'toute', 'toutes', 'leçon', 'livre', 'cheikh', 'bamba', 'selon',
+        'doit', 'être', 'aussi', 'notre', 'votre', 'leurs', 'avoir', 'faire', 'avant',
+        'après', 'toujours', 'jamais', 'contre', 'envers', 'devant', 'parmi', 'chaque',
+    }
     for idx, pt in enumerate(summary_lines):
         if len(db_questions) + len(generated_qs) >= 8:
             break
-        words = [w for w in re.findall(r"[A-Za-zÀ-ÿ'\-]{5,}", pt) if w.lower() not in {'cette', 'celui', 'celle', 'dans', 'pour', 'avec', 'entre', 'comme', 'toute', 'toutes', 'leçon', 'livre', 'cheikh', 'bamba', 'selon', 'doit', 'être', 'aussi', 'notre', 'votre', 'leurs'}]
+        words = [
+            w for w in re.findall(r"[A-Za-zÀ-ÿ'\-]{5,}", pt)
+            if w.lower() not in stop_words and not w.startswith("'")
+        ]
         if not words:
             continue
         target_word = max(words, key=len)
         blanked = re.sub(r'\b' + re.escape(target_word) + r'\b', '________', pt, count=1)
         if blanked == pt:
             continue
-        # Choisir 3 mots distracteurs plausibles issus d'autres phrases du livre
-        other_words = list({
+        other_words = sorted({
             w for s in distractor_sentences
             for w in re.findall(r"[A-Za-zÀ-ÿ'\-]{5,}", s)
-            if w.lower() != target_word.lower() and w.lower() not in {'cette', 'celui', 'celle', 'toute', 'toutes', 'cheikh', 'bamba'}
+            if w.lower() != target_word.lower() and w.lower() not in stop_words and not w.startswith("'")
         })
         if len(other_words) < 3:
             other_words = ['Sincérité', 'Ablution', 'Patience', 'Obligation', 'Prophète', 'Prière']
-        wrongs = rng.sample([w for w in other_words if w.lower() != target_word.lower()], 3)
+        wrongs = rng.sample(other_words, 3)
+        if target_word[0].isupper():
+            wrongs = [w[0].upper() + w[1:] for w in wrongs]
+        else:
+            wrongs = [w.lower() for w in wrongs]
         choix = [{'id': 0, 'texte': target_word, 'est_correct': True}] + [
             {'id': 0, 'texte': w, 'est_correct': False} for w in wrongs
         ]
@@ -490,7 +662,7 @@ def _build_duolingo_lesson_deck(lecon):
         generated_qs.append({
             'kind': 'question',
             'db_id': None,
-            'badge': 'Compléter le Texte du Livre',
+            'badge': 'Compléter le Texte',
             'texte': f"Complétez cet enseignement fidèle au livre :\n« {blanked} »",
             'explication': f"Phrase complète d'après le livre : « {pt} »",
             'points': 10,
@@ -502,7 +674,10 @@ def _build_duolingo_lesson_deck(lecon):
         if len(db_questions) + len(generated_qs) >= 9:
             break
         if len(pt) <= 135 and len(distractor_sentences) >= 3:
-            wrongs = rng.sample([s for s in distractor_sentences if s.lower() != pt.lower()], 3)
+            pool_w = [s for s in distractor_sentences if s.lower() != pt.lower()]
+            if len(pool_w) < 3:
+                continue
+            wrongs = rng.sample(pool_w, 3)
             choix = [{'id': 0, 'texte': pt, 'est_correct': True}] + [
                 {'id': 0, 'texte': w, 'est_correct': False} for w in wrongs
             ]
@@ -510,66 +685,73 @@ def _build_duolingo_lesson_deck(lecon):
             generated_qs.append({
                 'kind': 'question',
                 'db_id': None,
-                'badge': 'Vérification Fidèle au Livre',
-                'texte': f"Lequel de ces enseignements appartient directement au chapitre « {lecon.titre} » ?",
-                'explication': f"Exact ! Le livre enseigne dans « {lecon.titre} » : {pt}",
+                'badge': 'Vérification du Chapitre',
+                'texte': f"Lequel de ces enseignements appartient directement à « {lecon.titre} » ?",
+                'explication': f"Exact ! Dans « {lecon.titre} », le livre enseigne : {pt}",
                 'points': 10,
                 'choix': choix,
             })
 
-    # 2c. Question Vrai / Faux fidèle au texte
-    if summary_lines and (len(db_questions) + len(generated_qs)) < 8:
-        pt0 = summary_lines[0]
-        generated_qs.append({
-            'kind': 'question',
-            'db_id': None,
-            'badge': 'Vrai ou Faux · Texte du Livre',
-            'texte': f"D'après ce chapitre de Tazawwudu-ç-Çighâr :\n« {pt0} »",
-            'explication': f"Vrai ! C'est exactement ce qu'énonce ce passage de « {lecon.titre} ».",
-            'points': 10,
-            'choix': [
-                {'id': 0, 'texte': 'Vrai — C\'est enseigné dans ce passage', 'est_correct': True},
-                {'id': 0, 'texte': 'Faux — Le livre dit le contraire', 'est_correct': False},
-            ],
-        })
-
     all_questions = db_questions + generated_qs
 
-    # 3. Construire la liste des cartes de lecture (courtes, fidèles au livre)
+    # 3. Construire la liste des cartes de lecture (versets numérotés propres, 2 versets/carte)
+    parsed_verses = _parse_tazawwud_verses(lecon.texte_source or '')
     read_cards = []
-    for i, sc in enumerate(source_cards[:8], 1):
-        read_cards.append({
-            'kind': 'book',
-            'badge': f'Texte du Livre · Passage {i}/{min(len(source_cards), 8)}',
-            'title': lecon.titre,
-            'texte': sc,
-            'footer': 'Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba',
-        })
-    for i, ec in enumerate(explication_cards[:4], 1):
-        read_cards.append({
-            'kind': 'summary',
-            'badge': f'Ce que dit le livre · Synthèse {i}',
-            'title': 'Résumé objectif du passage',
-            'texte': ec,
-            'footer': 'Résumé fidèle au texte sans interprétation subjective',
-        })
-    if summary_lines:
-        for i in range(0, min(len(summary_lines), 6), 2):
-            pair = summary_lines[i:i+2]
+    if parsed_verses:
+        step_v = 2
+        total_v_cards = (len(parsed_verses) + step_v - 1) // step_v
+        for ci in range(0, len(parsed_verses), step_v):
+            pair = parsed_verses[ci:ci + step_v]
+            card_num = (ci // step_v) + 1
+            ref_lbl = f"v.{pair[0]['num']}" if len(pair) == 1 else f"v.{pair[0]['num']}–{pair[-1]['num']}"
             read_cards.append({
-                'kind': 'summary',
-                'badge': 'Points Clés du Livre',
-                'title': 'À ancrer dans votre mémoire',
-                'texte': '\n\n'.join(f'۞ {p}' for p in pair),
-                'footer': f'Chapitre : {lecon.titre}',
+                'kind': 'book',
+                'badge': f'Versets · {ref_lbl} ({card_num}/{total_v_cards})',
+                'ref': ref_lbl,
+                'title': lecon.titre,
+                'versets': pair,
+                'texte': '\n\n'.join(f"{v['num']}. {v['texte']}" for v in pair),
+                'footer': f'Tazawwudu-ç-Çighâr · {ref_lbl}',
+            })
+    else:
+        cleaned_source_cards = _chunk_text_for_small_screen(_clean_tazawwud_text(lecon.texte_source or ''), max_chars=240)
+        for i, sc in enumerate(cleaned_source_cards[:10], 1):
+            read_cards.append({
+                'kind': 'book',
+                'badge': f'Texte du Livre · Passage {i}/{min(len(cleaned_source_cards), 10)}',
+                'ref': f'Passage {i}',
+                'title': lecon.titre,
+                'versets': [],
+                'texte': sc,
+                'footer': 'Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba',
             })
 
-    # 4. INTERCALER lecture courte (1-2 cartes) + question intermédiaire (façon Duolingo !)
+    cleaned_expl = _chunk_text_for_small_screen(_clean_tazawwud_text(lecon.explication or ''), max_chars=260)
+    for i, ec in enumerate(cleaned_expl[:4], 1):
+        read_cards.append({
+            'kind': 'summary',
+            'badge': f'Explication · {i}/{min(len(cleaned_expl), 4)}',
+            'title': 'Comprendre le passage',
+            'texte': ec,
+            'footer': 'Éclairage fidèle au texte du livre',
+        })
+    if summary_lines:
+        for i in range(0, min(len(summary_lines), 8), 3):
+            group = summary_lines[i:i + 3]
+            read_cards.append({
+                'kind': 'summary',
+                'badge': 'Points Clés à Retenir',
+                'title': 'À ancrer dans votre mémoire',
+                'points': group,
+                'texte': '\n\n'.join(f'۞ {p}' for p in group),
+                'footer': f'Leçon : {lecon.titre}',
+            })
+
+    # 4. INTERCALER lecture courte (2 cartes) + question intermédiaire (façon Duolingo !)
     deck = []
     q_idx = 0
     for idx_r, rcard in enumerate(read_cards):
         deck.append(rcard)
-        # Après chaque 1 ou 2 cartes de lecture, insérer une question intermédiaire !
         if q_idx < len(all_questions) and ((idx_r + 1) % 2 == 0 or idx_r == len(read_cards) - 1):
             deck.append(all_questions[q_idx])
             q_idx += 1
@@ -584,7 +766,7 @@ def _build_duolingo_lesson_deck(lecon):
 
 @login_required
 def tazawwud_lecon(request, lecon_id):
-    """Parcours étape par étape façon Duolingo : courtes cartes calibrées petit écran + questions intermédiaires riches."""
+    """Parcours étape par étape propre : lecture verset par verset, fiche intégrale, quiz & révision des erreurs."""
     lecon = get_object_or_404(TazawwudLecon, id=lecon_id)
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
@@ -595,6 +777,17 @@ def tazawwud_lecon(request, lecon_id):
             return redirect('tazawwud_revision', lecon_id=lecon.id)
 
     deck, total_questions = _build_duolingo_lesson_deck(lecon)
+    parsed_verses = _parse_tazawwud_verses(lecon.texte_source or '')
+    a_retenir_list = [
+        ln.lstrip('•-*— \t').strip()
+        for ln in (lecon.a_retenir or '').splitlines()
+        if ln.strip()
+    ]
+    lecon_errs, _ = _get_active_erreurs(request.user, lecon_id=lecon.id)
+
+    prev_lecon = TazawwudLecon.objects.filter(
+        module=lecon.module, numero__lt=lecon.numero, est_revision_finale=False
+    ).order_by('-numero').first()
     next_lecon = TazawwudLecon.objects.filter(
         module=lecon.module, numero__gt=lecon.numero, est_revision_finale=False
     ).order_by('numero').first() or TazawwudLecon.objects.filter(
@@ -609,6 +802,14 @@ def tazawwud_lecon(request, lecon_id):
         'deck_json': json.dumps(deck, ensure_ascii=False),
         'total_steps': len(deck),
         'total_questions': total_questions,
+        'db_questions_count': lecon.questions.count(),
+        'active_lecon_errors_count': len(lecon_errs),
+        'parsed_verses': parsed_verses,
+        'clean_source_text': _clean_tazawwud_text(lecon.texte_source or ''),
+        'clean_explication': _clean_tazawwud_text(lecon.explication or ''),
+        'a_retenir_list': a_retenir_list,
+        'start_quiz_only': request.GET.get('mode') == 'quiz',
+        'prev_lecon': prev_lecon,
         'next_lecon': next_lecon,
     }
     return render(request, 'bibliotheque/tazawwud/lecon.html', context)
@@ -639,19 +840,27 @@ def formater_questions_pour_js(questions_queryset):
 
 @login_required
 def tazawwud_quiz(request, lecon_id):
-    """Quiz régulier de validation de leçon (gratuit)."""
+    """Quiz régulier de validation de leçon (gratuit, rejouable à volonté)."""
     lecon = get_object_or_404(TazawwudLecon, id=lecon_id)
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
-    # Récupérer les questions de cette leçon
-    questions = lecon.questions.all().order_by('ordre', 'id')
+    questions = list(lecon.questions.prefetch_related('choix').order_by('ordre', 'id'))
+    if request.GET.get('shuffle') == '1':
+        random.shuffle(questions)
     questions_data = formater_questions_pour_js(questions)
+
+    next_lecon = TazawwudLecon.objects.filter(
+        module=lecon.module, numero__gt=lecon.numero, est_revision_finale=False
+    ).order_by('numero').first() or TazawwudLecon.objects.filter(
+        module__numero__gt=lecon.module.numero, est_revision_finale=False
+    ).order_by('module__numero', 'numero').first()
 
     context = {
         'lecon': lecon,
         'module': lecon.module,
+        'next_lecon': next_lecon,
         'progression': progression,
-        'questions_json': json.dumps(questions_data),
+        'questions_json': json.dumps(questions_data, ensure_ascii=False),
         'is_revision': False,
         'mode_entrainement': False,
     }
@@ -664,7 +873,11 @@ def tazawwud_revision(request, lecon_id):
     Révision intensive de fin de module ou révision finale.
     Payante : 500 FCFA par module ou 2000 FCFA forfait complet.
     """
-    lecon = get_object_or_404(TazawwudLecon, id=lecon_id)
+    lecon = TazawwudLecon.objects.filter(id=lecon_id).first()
+    if not lecon and int(lecon_id) == 99:
+        lecon = TazawwudLecon.objects.filter(numero=99).first()
+    if not lecon:
+        lecon = get_object_or_404(TazawwudLecon, id=lecon_id)
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
     is_finale_livre = (lecon.numero == 99 or 'finale' in lecon.titre.lower())
@@ -744,7 +957,7 @@ def tazawwud_revision(request, lecon_id):
         'lecon': lecon,
         'module': lecon.module,
         'progression': progression,
-        'questions_json': json.dumps(questions_data),
+        'questions_json': json.dumps(questions_data, ensure_ascii=False),
         'is_revision': True,
         'is_finale_livre': is_finale_livre,
         'mode_entrainement': False,
@@ -756,29 +969,49 @@ def tazawwud_revision(request, lecon_id):
 def tazawwud_entrainement(request):
     """
     Mode entraînement gratuit (toujours accessible même à 0 vie).
-    Permet de revoir les questions manquées et de recharger ses 3 vies !
+    Cible en priorité les questions ACTUELLEMENT à revoir (dernière tentative fausse),
+    avec filtrage optionnel ?module=<id> ou ?lecon=<id>, et recharge les 3 vies !
     """
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
+    module_id = request.GET.get('module')
+    lecon_id = request.GET.get('lecon')
+    filter_module = TazawwudModule.objects.filter(id=module_id).first() if (module_id and module_id.isdigit()) else None
+    filter_lecon = TazawwudLecon.objects.filter(id=lecon_id).first() if (lecon_id and lecon_id.isdigit()) else None
 
-    # Questions manquées par l'utilisateur
-    erreurs_q_ids = list(TazawwudReponseHistorique.objects.filter(
-        user=request.user, est_correct=False
-    ).values_list('question_id', flat=True).distinct())
+    active_errs, _ = _get_active_erreurs(
+        request.user,
+        module_id=filter_module.id if filter_module else None,
+        lecon_id=filter_lecon.id if filter_lecon else None,
+    )
+    erreurs_q_ids = [h.question_id for h in active_errs]
 
     if erreurs_q_ids:
-        sample_ids = random.sample(erreurs_q_ids, min(len(erreurs_q_ids), 10))
-        questions = TazawwudQuestion.objects.filter(id__in=sample_ids)
+        sample_ids = erreurs_q_ids[:12]
+        questions = list(TazawwudQuestion.objects.filter(id__in=sample_ids).prefetch_related('choix'))
+        random.shuffle(questions)
+        entrainement_label = f"Révision ciblée · {len(erreurs_q_ids)} notion(s) à maîtriser"
     else:
-        # Fallback si aucune erreur enregistrée : questions faciles
-        questions = TazawwudQuestion.objects.filter(difficulte='facile').order_by('?')[:8]
+        base_qs = TazawwudQuestion.objects.prefetch_related('choix')
+        if filter_lecon:
+            base_qs = base_qs.filter(lecon=filter_lecon)
+        elif filter_module:
+            base_qs = base_qs.filter(lecon__module=filter_module).exclude(lecon__est_revision_finale=True)
+        else:
+            base_qs = base_qs.filter(lecon__est_revision_finale=False)
+        questions = list(base_qs.order_by('?')[:8])
+        entrainement_label = "Entraînement libre · Consolidation"
 
     questions_data = formater_questions_pour_js(questions)
 
     context = {
         'progression': progression,
-        'questions_json': json.dumps(questions_data),
+        'module': filter_module or (filter_lecon.module if filter_lecon else None),
+        'lecon': filter_lecon,
+        'questions_json': json.dumps(questions_data, ensure_ascii=False),
         'is_revision': False,
         'mode_entrainement': True,
+        'active_errors_count': len(erreurs_q_ids),
+        'entrainement_label': entrainement_label,
     }
     return render(request, 'bibliotheque/tazawwud/quiz.html', context)
 
@@ -815,33 +1048,38 @@ def api_tazawwud_reponse(request):
         progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
         est_correct = False
+        bonne_reponse_id = None
+        bonne_reponse_txt = _get_question_correct_text(question)
 
         if question.type_question in ['qcm', 'vrai_faux']:
-            # reponse_user est l'ID du choix ou le texte
             choix_correct = question.choix.filter(est_correct=True).first()
             if choix_correct:
-                if str(reponse_user) == str(choix_correct.id) or str(reponse_user).strip().lower() == choix_correct.texte.strip().lower():
+                bonne_reponse_id = choix_correct.id
+                bonne_reponse_txt = choix_correct.texte
+                if str(reponse_user) == str(choix_correct.id) or _normalize_short_answer(reponse_user) == _normalize_short_answer(choix_correct.texte):
                     est_correct = True
 
         elif question.type_question == 'texte_court':
-            # reponse_user est une chaîne de caractères
-            reponses_valides = question.donnees_extra.get('reponses_acceptees', [])
-            val_clean = str(reponse_user or '').strip().lower()
-            if val_clean in [r.strip().lower() for r in reponses_valides]:
+            reponses_valides = (question.donnees_extra or {}).get('reponses_acceptees', [])
+            val_clean = _normalize_short_answer(reponse_user)
+            if val_clean and val_clean in [_normalize_short_answer(r) for r in reponses_valides]:
                 est_correct = True
 
         elif question.type_question == 'association':
-            # reponse_user est un dict {"gauche": "droite"}
-            paires_officielles = question.donnees_extra.get('paires', [])
-            paires_dict = {p['gauche'].strip().lower(): p['droite'].strip().lower() for p in paires_officielles}
-
-            if isinstance(reponse_user, dict):
-                user_dict = {str(k).strip().lower(): str(v).strip().lower() for k, v in reponse_user.items()}
-                # Toutes les paires correspondent ?
+            paires_officielles = (question.donnees_extra or {}).get('paires', [])
+            paires_dict = {
+                _normalize_short_answer(p.get('gauche')): _normalize_short_answer(p.get('droite'))
+                for p in paires_officielles
+            }
+            if isinstance(reponse_user, dict) and paires_dict:
+                user_dict = {
+                    _normalize_short_answer(k): _normalize_short_answer(v)
+                    for k, v in reponse_user.items()
+                }
                 if user_dict == paires_dict:
                     est_correct = True
 
-        # Enregistrement dans l'historique pour analyse des erreurs
+        # Enregistrement dans l'historique pour analyse & résolution des erreurs
         TazawwudReponseHistorique.objects.create(
             user=request.user,
             question=question,
@@ -856,6 +1094,8 @@ def api_tazawwud_reponse(request):
         return JsonResponse({
             'status': 'success',
             'est_correct': est_correct,
+            'bonne_reponse': bonne_reponse_txt,
+            'bonne_reponse_id': bonne_reponse_id,
             'explication': question.explication_reponse,
             'vies_restantes': vies_restantes,
             'points_gagnes': question.points if est_correct else 0,

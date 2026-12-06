@@ -7,359 +7,896 @@
 
 {% block content %}
 <style>
-    .duo-stage {
-        min-height: calc(100dvh - 155px);
-        display: flex; flex-direction: column; justify-content: space-between;
+    .tz-stage {
+        min-height: calc(100dvh - 110px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
-    .duo-card-enter { animation: duoSlideIn 0.28s cubic-bezier(.22,1,.36,1) both; }
-    @keyframes duoSlideIn {
-        from { opacity: 0; transform: translateX(22px) scale(0.98); }
-        to { opacity: 1; transform: translateX(0) scale(1); }
+    .tz-card-enter { animation: tzSlideIn 0.24s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes tzSlideIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
     }
-    .duo-choice {
-        width: 100%; text-align: left; padding: 13px 15px; border-radius: 18px;
-        background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.12);
-        border-bottom-width: 4px; color: #fff; font-size: 13px; font-weight: 700;
-        display: flex; align-items: center; gap: 11px; transition: all 0.15s ease; cursor: pointer;
+    .tz-surface {
+        background: linear-gradient(165deg, rgba(8, 30, 22, 0.96), rgba(4, 13, 10, 0.98));
+        border: 1px solid rgba(250, 204, 21, 0.26);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
-    .duo-choice:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
-    .duo-choice.selected {
-        background: rgba(212,175,55,0.16); border-color: #FDE047; color: #FEF08A;
+    .tz-parchment {
+        background: linear-gradient(165deg, #FCF7EA, #F3E6C8) !important;
+        border-color: #C79A2C !important;
+        color: #1D150A !important;
     }
-    .duo-choice.correct {
-        background: rgba(16,185,129,0.22) !important; border-color: #10B981 !important; color: #A7F3D0 !important;
+    .tz-parchment .tz-verse-row {
+        background: rgba(120, 82, 16, 0.06) !important;
+        border-color: rgba(168, 124, 28, 0.25) !important;
     }
-    .duo-choice.wrong {
-        background: rgba(239,68,68,0.2) !important; border-color: #EF4444 !important; color: #FCA5A5 !important;
+    .tz-parchment .tz-verse-num {
+        background: rgba(168, 124, 28, 0.16) !important;
+        color: #6E4D0E !important;
+        border-color: rgba(168, 124, 28, 0.35) !important;
     }
-    .duo-cta {
-        width: 100%; padding: 14px 18px; border-radius: 18px; font-weight: 900;
-        font-size: 13.5px; letter-spacing: 0.04em; text-transform: uppercase;
-        border: none; border-bottom: 4px solid rgba(0,0,0,0.28); cursor: pointer;
+    .tz-parchment .tz-body-txt { color: #1E160A !important; }
+    .tz-parchment .tz-muted-txt { color: #6B5120 !important; }
+    .tz-parchment .tz-arabic-hdr { color: #8A6112 !important; }
+    .tz-parchment .tz-tool-btn {
+        background: rgba(120, 82, 16, 0.12) !important;
+        color: #3D2B0B !important;
+        border-color: rgba(120, 82, 16, 0.22) !important;
+    }
+    .tz-choice {
+        width: 100%;
+        text-align: left;
+        padding: 13px 15px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1.5px solid rgba(255, 255, 255, 0.12);
+        border-bottom-width: 3px;
+        color: #F8FAFC;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.14s ease;
+        cursor: pointer;
+    }
+    .tz-choice:hover:not(:disabled) {
+        background: rgba(250, 204, 21, 0.08);
+        border-color: rgba(250, 204, 21, 0.4);
+    }
+    .tz-choice:active:not(:disabled) { transform: translateY(1px); }
+    .tz-choice.selected {
+        background: rgba(250, 204, 21, 0.16);
+        border-color: #FACC15;
+        color: #FEF08A;
+    }
+    .tz-choice.correct {
+        background: rgba(16, 185, 129, 0.20) !important;
+        border-color: #34D399 !important;
+        color: #D1FAE5 !important;
+    }
+    .tz-choice.wrong {
+        background: rgba(244, 63, 94, 0.20) !important;
+        border-color: #FB7185 !important;
+        color: #FFE4E6 !important;
+    }
+    .tz-cta {
+        padding: 14px 18px;
+        border-radius: 16px;
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        border: none;
+        border-bottom: 3px solid rgba(0, 0, 0, 0.25);
+        cursor: pointer;
         transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .duo-cta:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
-    .duo-cta:disabled { opacity: 0.42; cursor: not-allowed; }
-    .duo-cta-gold { background: linear-gradient(135deg, #FDE047, #D4AF37); color: #040B08; }
-    .duo-cta-green { background: linear-gradient(135deg, #34D399, #10B981); color: #040B08; }
-    .duo-cta-red { background: linear-gradient(135deg, #F87171, #EF4444); color: #fff; }
-
-    .book-parchment {
-        background: linear-gradient(160deg, #FDF6E3, #F5E6C4) !important;
-        color: #1F160A !important;
-        border-color: #C89B2B !important;
+    .tz-cta:active:not(:disabled) { transform: translateY(1px); }
+    .tz-cta:disabled { opacity: 0.42; cursor: not-allowed; }
+    .tz-cta-gold { background: linear-gradient(135deg, #FDE047, #D4AF37); color: #05110C; }
+    .tz-cta-green { background: linear-gradient(135deg, #34D399, #10B981); color: #04130D; }
+    .tz-cta-rose { background: linear-gradient(135deg, #FB7185, #E11D48); color: #FFFFFF; }
+    .tz-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; }
+    .tz-pill-tab.active {
+        background: rgba(250, 204, 21, 0.2);
+        border-color: rgba(250, 204, 21, 0.55);
+        color: #FEF08A;
     }
-    .book-parchment .book-body-txt { color: #1F160A !important; }
-    .book-parchment .book-foot-txt { color: #6B4F1D !important; }
 </style>
 
-<div class="max-w-md mx-auto pb-6 duo-stage">
+<div class="max-w-xl mx-auto px-1 pb-6 tz-stage">
 
-    <!-- ══ BARRE SUPÉRIEURE DUOLINGO (RETOUR · PROGRESSION · CŒURS) ══ -->
-    <div class="flex items-center gap-3 py-2">
-        <a href="{% url 'tazawwud_module' lecon.module.id %}"
-           class="w-9 h-9 rounded-full bg-white/8 border border-white/15 text-white/75 flex items-center justify-center flex-shrink-0 tap-card"
-           style="text-decoration:none;" title="Quitter la leçon">
-            <i class="fa-solid fa-xmark text-sm"></i>
-        </a>
+    <!-- ══ BARRE SUPÉRIEURE ÉPURÉE ══ -->
+    <div class="space-y-2.5 pt-1">
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'tazawwud_module' lecon.module.id %}"
+               class="w-9 h-9 rounded-xl bg-white/8 border border-white/12 text-white/80 hover:text-white flex items-center justify-center flex-shrink-0 tap-card"
+               style="text-decoration:none;" title="Retour au chapitre">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </a>
 
-        <div class="flex-1">
-            <div class="h-3.5 rounded-full bg-white/10 overflow-hidden border border-white/10 p-0.5">
-                <div id="duo-progress-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-300" style="width: 6%;"></div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between text-[10.5px] font-bold text-white/70 mb-1">
+                    <span class="truncate pr-2">Dars {{ lecon.numero }} · {{ lecon.titre }}</span>
+                    <span id="tz-step-label" class="tabular-nums text-gold-300 flex-shrink-0">1 / {{ total_steps }}</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                    <div id="tz-progress-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-300" style="width: 6%;"></div>
+                </div>
             </div>
-            <div class="flex items-center justify-between text-[10px] font-extrabold text-white/55 mt-1 px-0.5">
-                <span class="truncate max-w-[180px]">{{ lecon.titre }}</span>
-                <span id="duo-step-label">1 / {{ total_steps }}</span>
+
+            <div class="flex items-center gap-1 px-2.5 h-9 rounded-xl bg-rose-500/12 border border-rose-400/25 text-xs font-extrabold text-rose-300 flex-shrink-0" title="Cœurs de persévérance">
+                <span>❤️</span>
+                <span id="tz-hearts" class="tabular-nums">{{ progression.vies_actuelles }}</span>
             </div>
         </div>
 
-        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-500/15 border border-red-400/30 text-xs font-black text-red-300 flex-shrink-0">
-            <span>❤️</span>
-            <span id="duo-hearts">{{ progression.vies_actuelles }}</span>
+        <!-- Sélecteur rapide de mode (Parcours · Quiz seul · Fiche complète) -->
+        <div class="flex items-center gap-1.5 text-[10.5px] font-bold">
+            <button type="button" id="tz-tab-full" onclick="tzSwitchMode('full')"
+                    class="tz-pill-tab active flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-book-open text-[10px]"></i>
+                <span>Lecture &amp; Quiz</span>
+            </button>
+            <button type="button" id="tz-tab-quiz" onclick="tzSwitchMode('quiz')"
+                    class="tz-pill-tab flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-bolt text-[10px]"></i>
+                <span>Quiz seul (<span id="tz-q-count">{{ total_questions }}</span>)</span>
+            </button>
+            <button type="button" onclick="tzOpenSheet()"
+                    class="py-1.5 px-3 rounded-xl bg-gold-500/12 border border-gold-400/30 text-gold-300 flex items-center justify-center gap-1.5 hover:bg-gold-500/20 transition-all flex-shrink-0"
+                    title="Consulter tout le texte et les points clés">
+                <i class="fa-solid fa-scroll text-[10px]"></i>
+                <span>Fiche</span>
+            </button>
+        </div>
+
+        <!-- Indicateur discret si mode Révision d'erreurs actif -->
+        <div id="tz-replay-banner" class="hidden rounded-xl px-3 py-1.5 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center justify-between">
+            <span><i class="fa-solid fa-rotate-left mr-1.5"></i><span id="tz-replay-label">Révision ciblée des erreurs</span></span>
+            <button type="button" onclick="tzSwitchMode('full')" class="text-[10px] underline text-amber-300">Quitter</button>
         </div>
     </div>
 
-    <!-- ══ SCÈNE CENTRALE (1 CARTE PAR PETIT ÉCRAN — ZÉRO PAVÉ DE TEXTE) ══ -->
-    <div id="duo-card-stage" class="my-auto py-3">
-        <!-- Injecté dynamiquement par JS étape par étape -->
-    </div>
+    <!-- ══ SCÈNE CENTRALE ══ -->
+    <div id="tz-card-stage" class="my-auto py-4"></div>
 
-    <!-- ══ ÉCRAN DE VICTOIRE FIN DE LEÇON (STYLE DUOLINGO) ══ -->
-    <div id="duo-victory-screen" class="hidden my-auto py-4 text-center space-y-4 duo-card-enter">
-        <div class="glass rounded-3xl p-6 border border-gold-400/45 shadow-2xl space-y-4">
-            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-gold-400 to-amber-600 text-black text-4xl flex items-center justify-center mx-auto shadow-xl">
-                🏆
-            </div>
+    <!-- ══ ÉCRAN DE FIN : NOTE /20, BILAN DES ERREURS & REJOUER ══ -->
+    <div id="tz-victory-screen" class="hidden my-auto py-3 space-y-4 tz-card-enter">
+        <div class="tz-surface rounded-[26px] p-5 sm:p-6 text-center space-y-4">
+            <div id="tz-vic-stars" class="text-3xl tracking-widest">⭐⭐⭐</div>
             <div>
-                <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
-                    Leçon Validée · Flamme Préservée 🔥
+                <span id="tz-vic-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold uppercase tracking-widest">
+                    Leçon validée · Maîtrise
                 </span>
-                <h2 class="text-2xl font-black text-white mt-2">Mâshâ'Allâh !</h2>
-                <p class="text-xs text-white/65 mt-1">Vous avez terminé « {{ lecon.titre }} » étape par étape.</p>
+                <h2 class="text-2xl font-black text-white mt-2">
+                    Note : <span id="tz-vic-note" class="text-gold-300 tabular-nums">20/20</span>
+                </h2>
+                <p id="tz-vic-sub" class="text-xs text-white/70 mt-1 leading-relaxed"></p>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div class="p-3 rounded-2xl bg-gold-500/15 border border-gold-400/35">
-                    <span class="text-[9.5px] font-extrabold uppercase text-gold-300 block">XP Gagnés</span>
-                    <span id="vic-xp" class="text-xl font-black text-white">+0</span>
+                <div class="p-3 rounded-2xl bg-black/35 border border-emerald-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-emerald-300/90 block">Précision</span>
+                    <span id="tz-vic-acc" class="text-lg font-black text-white tabular-nums">100%</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/35">
-                    <span class="text-[9.5px] font-extrabold uppercase text-emerald-300 block">Précision</span>
-                    <span id="vic-acc" class="text-xl font-black text-white">100%</span>
+                <div class="p-3 rounded-2xl bg-black/35 border border-gold-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-gold-300/90 block">Score</span>
+                    <span id="tz-vic-ratio" class="text-lg font-black text-white tabular-nums">0/0</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-orange-500/15 border border-orange-400/35">
-                    <span class="text-[9.5px] font-extrabold uppercase text-orange-300 block">Série</span>
-                    <span class="text-xl font-black text-white">🔥 Actif</span>
+                <div class="p-3 rounded-2xl bg-black/35 border border-sky-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-sky-300/90 block">XP gagnés</span>
+                    <span id="tz-vic-xp" class="text-lg font-black text-white tabular-nums">+20</span>
                 </div>
             </div>
 
-            <div class="space-y-2.5 pt-2">
-                {% if next_lecon %}
-                <a href="{% url 'tazawwud_lecon' next_lecon.id %}" class="duo-cta duo-cta-green block text-center" style="text-decoration:none;">
-                    Leçon Suivante : {{ next_lecon.titre|truncatechars:26 }} →
+            <!-- BILAN : CHOSES À REVOIR -->
+            <div id="tz-review-wrap" class="hidden text-left space-y-2.5 pt-1">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Choses à revoir (<span id="tz-review-count">0</span>)</span>
+                    </h3>
+                    <span class="text-[10px] text-white/50">Relis avant de rejouer</span>
+                </div>
+                <div id="tz-review-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- MESSAGE MAÎTRISE PARFAITE -->
+            <div id="tz-perfect-box" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/35 p-3.5 text-xs text-emerald-100 leading-relaxed">
+                <strong class="text-emerald-300 block mb-0.5">۞ Maîtrise parfaite · 0 erreur !</strong>
+                Tu as assimilé chaque point de cette leçon. Qu'Allah bénisse ton savoir.
+            </div>
+
+            <!-- ACTIONS REJOUER / CONTINUER -->
+            <div class="space-y-2 pt-1">
+                <button type="button" id="tz-btn-replay-wrong" onclick="tzReplayMistakes()"
+                        class="hidden w-full tz-cta tz-cta-rose flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span id="tz-btn-replay-wrong-lbl">Rejouer mes erreurs</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="tzReplayQuiz()"
+                            class="py-3 px-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/25 border border-gold-400/45 text-gold-200 text-xs font-extrabold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>Rejouer le quiz</span>
+                    </button>
+                    <button type="button" onclick="tzSwitchMode('full')"
+                            class="py-3 px-3 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Relire la leçon</span>
+                    </button>
+                </div>
+
+                {% if db_questions_count > 0 %}
+                <a href="{% url 'tazawwud_quiz' lecon.id %}?shuffle=1"
+                   class="block w-full py-2.5 px-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-[11.5px] font-bold text-center"
+                   style="text-decoration:none;">
+                    <i class="fa-solid fa-clipboard-check mr-1 text-gold-300"></i> Quiz officiel du chapitre ({{ db_questions_count }} Q)
                 </a>
                 {% endif %}
-                <a href="{% url 'tazawwud_home' %}" class="block w-full py-3 rounded-2xl bg-white/10 border border-white/15 text-white font-extrabold text-xs" style="text-decoration:none;">
-                    Retour au Parcours Tazawwud
+
+                {% if next_lecon %}
+                <a href="{% url 'tazawwud_lecon' next_lecon.id %}"
+                   class="tz-cta tz-cta-green block w-full text-center" style="text-decoration:none;">
+                    Leçon suivante : {{ next_lecon.titre|truncatechars:28 }} <i class="fa-solid fa-arrow-right ml-1"></i>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'tazawwud_module' lecon.module.id %}"
+                   class="block w-full py-2.5 rounded-2xl text-white/60 hover:text-white text-xs font-bold"
+                   style="text-decoration:none;">
+                    ← Retour au chapitre {{ lecon.module.numero }}
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- ══ BANDEAU DE FEEDBACK INSTANTANÉ + BOUTON PRINCIPAL EN BAS ══ -->
-    <div id="duo-bottom-bar" class="space-y-2.5 pt-2">
-        <div id="duo-feedback-sheet" class="hidden rounded-2xl p-3.5 border text-xs leading-relaxed">
+    <!-- ══ BARRE INFÉRIEURE : FEEDBACK + PRÉCÉDENT / CONTINUER ══ -->
+    <div id="tz-bottom-bar" class="space-y-2.5 pt-2">
+        <div id="tz-feedback-sheet" class="hidden rounded-2xl p-3.5 border text-xs leading-relaxed">
             <div class="flex items-start gap-2.5">
-                <span id="duo-fb-icon" class="text-lg flex-shrink-0">✅</span>
+                <span id="tz-fb-icon" class="text-lg flex-shrink-0 mt-0.5">✅</span>
                 <div class="flex-1 min-w-0">
-                    <p id="duo-fb-title" class="font-black text-sm"></p>
-                    <p id="duo-fb-expl" class="text-white/85 mt-0.5"></p>
+                    <p id="tz-fb-title" class="font-extrabold text-[13px]"></p>
+                    <p id="tz-fb-expl" class="text-white/85 mt-1 leading-relaxed"></p>
                 </div>
             </div>
         </div>
 
-        <button type="button" id="duo-main-btn" onclick="handleMainAction()" class="duo-cta duo-cta-gold">
-            Continuer →
-        </button>
+        <div class="flex items-center gap-2">
+            <button type="button" id="tz-prev-btn" onclick="tzPrevStep()"
+                    class="hidden w-12 h-[50px] rounded-2xl bg-white/8 hover:bg-white/12 border border-white/15 text-white flex items-center justify-center flex-shrink-0 tap-card"
+                    title="Étape précédente (←)">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </button>
+            <button type="button" id="tz-main-btn" onclick="tzMainAction()" class="flex-1 tz-cta tz-cta-gold">
+                J'ai lu · Continuer →
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ TIROIR FICHE COMPLÈTE (TEXTE INTÉGRAL + EXPLICATION + POINTS CLÉS + FAVORIS) ══ -->
+<div id="tz-sheet-modal" onclick="if(event.target===this)tzCloseSheet()"
+     class="hidden fixed inset-0 z-[10050] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-xl rounded-t-3xl sm:rounded-3xl bg-[#071B13] border border-gold-400/35 p-5 max-h-[86vh] flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10 gap-3">
+            <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-300 block">
+                    Fiche intégrale · Dars {{ lecon.numero }}{% if lecon.vers_debut and lecon.vers_fin %} · v.{{ lecon.vers_debut }}–{{ lecon.vers_fin }}{% endif %}
+                </span>
+                <h3 class="text-sm sm:text-base font-black text-white truncate">{{ lecon.titre }}</h3>
+            </div>
+            <button type="button" onclick="tzCloseSheet()"
+                    class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Onglets de la fiche -->
+        <div class="flex gap-1.5 pt-3 pb-2 text-[11px] font-bold">
+            <button type="button" data-sheet-tab="texte" onclick="tzSheetTab('texte')"
+                    class="tz-sheet-tab active px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/45 text-gold-200">
+                Texte ({{ parsed_verses|length|default:"1" }})
+            </button>
+            {% if a_retenir_list %}
+            <button type="button" data-sheet-tab="retenir" onclick="tzSheetTab('retenir')"
+                    class="tz-sheet-tab px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/70">
+                À retenir ({{ a_retenir_list|length }})
+            </button>
+            {% endif %}
+            {% if clean_explication %}
+            <button type="button" data-sheet-tab="expl" onclick="tzSheetTab('expl')"
+                    class="tz-sheet-tab px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/70">
+                Explication
+            </button>
+            {% endif %}
+        </div>
+
+        <div class="overflow-y-auto pt-2 space-y-2.5 pr-1 flex-1">
+            <!-- Onglet Texte -->
+            <div id="tz-pane-texte" class="space-y-2">
+                <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/60 flex items-center justify-between">
+                    <span><i class="fa-solid fa-book text-gold-300 mr-1.5"></i> Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba</span>
+                    <span class="text-amber-300/80"><i class="fa-solid fa-headphones mr-1"></i>Audio Wolof bientôt</span>
+                </div>
+                {% if parsed_verses %}
+                    {% for v in parsed_verses %}
+                    <div class="rounded-2xl bg-black/35 border border-white/10 p-3.5 flex items-start gap-3">
+                        <span class="px-2 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-black flex-shrink-0 mt-0.5 tabular-nums">v.{{ v.num }}</span>
+                        <p class="text-[13.5px] text-white/95 leading-relaxed flex-1">{{ v.texte }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="rounded-2xl bg-black/35 border border-white/10 p-4 text-[13.5px] text-white/90 leading-relaxed whitespace-pre-line">{{ clean_source_text }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Onglet À retenir -->
+            {% if a_retenir_list %}
+            <div id="tz-pane-retenir" class="hidden space-y-2">
+                {% for pt in a_retenir_list %}
+                <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-2.5 text-[13px] text-emerald-50 leading-relaxed">
+                    <span class="text-emerald-400 font-black mt-0.5 flex-shrink-0">۞</span>
+                    <span>{{ pt }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Onglet Explication -->
+            {% if clean_explication %}
+            <div id="tz-pane-expl" class="hidden rounded-2xl bg-black/35 border border-white/10 p-4 text-[13.5px] text-white/90 leading-relaxed whitespace-pre-line">{{ clean_explication }}</div>
+            {% endif %}
+        </div>
     </div>
 </div>
 
 <script id="sdm-tazawwud-deck" type="application/json">{{ deck_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-const DECK = (() => {
-    try { return JSON.parse(document.getElementById('sdm-tazawwud-deck')?.textContent || '[]'); }
-    catch (e) { return []; }
-})();
-const LECON_ID = {{ lecon.id }};
-const CSRF = '{{ csrf_token }}';
+(function initTazawwudLecon() {
+    const stageEl = document.getElementById('tz-card-stage');
+    if (!stageEl) return;
 
-let stepIdx = 0;
-let hearts = {{ progression.vies_actuelles|default:3 }};
-let xpEarned = 0;
-let qTotal = 0;
-let qCorrect = 0;
-let selectedChoiceIdx = -1;
-let questionChecked = false;
-let parchmentOn = false;
-let bookFontPx = 16;
+    const FULL_DECK = (() => {
+        try { return JSON.parse(document.getElementById('sdm-tazawwud-deck')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
+    const LECON_ID = {{ lecon.id }};
+    const LECON_TITRE = '{{ lecon.titre|escapejs }}';
+    const CSRF = '{{ csrf_token }}';
+    const START_QUIZ_ONLY = {{ start_quiz_only|yesno:"true,false" }};
+    const PREF_KEY = 'sdm_tz_reader_prefs_v1';
+    const BM_KEY = 'sdm_tazawwud_bookmarks_v1';
 
-function esc(s) {
-    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
+    let prefs = { parchment: false, fontPx: 15.5 };
+    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
 
-function toggleBookParchment() {
-    parchmentOn = !parchmentOn;
-    const card = document.getElementById('duo-book-box');
-    if (card) card.classList.toggle('book-parchment', parchmentOn);
-}
+    let bookmarks = {};
+    try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
 
-function stepFontSize(delta) {
-    bookFontPx = Math.max(13, Math.min(22, bookFontPx + delta));
-    const el = document.querySelector('.book-body-txt');
-    if (el) el.style.fontSize = bookFontPx + 'px';
-}
+    let mode = START_QUIZ_ONLY ? 'quiz' : 'full'; // 'full' | 'quiz' | 'replay_wrong'
+    let activeDeck = [];
+    let stepIdx = 0;
+    let hearts = {{ progression.vies_actuelles|default:3 }};
+    let xpEarned = 0;
+    let qTotal = 0;
+    let qCorrect = 0;
+    let selectedChoiceIdx = -1;
+    let questionChecked = false;
+    let missedItems = [];
+    let answeredSteps = {}; // stepIdx -> { chosenIdx, isRight }
 
-function renderStep() {
-    if (!DECK.length || stepIdx >= DECK.length) {
-        finishLesson();
-        return;
+    function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     }
 
-    selectedChoiceIdx = -1;
-    questionChecked = false;
+    function saveBookmarks() {
+        try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {}
+    }
 
-    const item = DECK[stepIdx];
-    const pct = Math.max(6, Math.round(((stepIdx + 1) / DECK.length) * 100));
-    document.getElementById('duo-progress-fill').style.width = pct + '%';
-    document.getElementById('duo-step-label').textContent = `${stepIdx + 1} / ${DECK.length}`;
+    function shuffleCopy(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
 
-    const fb = document.getElementById('duo-feedback-sheet');
-    fb.classList.add('hidden');
+    function cloneQuestionShuffled(q) {
+        return Object.assign({}, q, { choix: shuffleCopy(q.choix || []) });
+    }
 
-    const btn = document.getElementById('duo-main-btn');
-    const stage = document.getElementById('duo-card-stage');
+    function esc(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
 
-    if (item.kind === 'book' || item.kind === 'summary') {
-        const isBook = item.kind === 'book';
-        stage.innerHTML = `
-            <div id="duo-book-box" class="duo-card-enter glass rounded-3xl p-5 border ${isBook ? 'border-gold-500/40' : 'border-emerald-400/35'} shadow-2xl space-y-4 ${isBook && parchmentOn ? 'book-parchment' : ''}">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="px-3 py-1 rounded-full ${isBook ? 'bg-gold-500/20 text-gold-300 border border-gold-400/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'} text-[10px] font-black uppercase tracking-wider">
-                        ${isBook ? '📖' : '۞'} ${esc(item.badge)}
-                    </span>
-                    <div class="flex items-center gap-1">
-                        ${isBook ? `<button type="button" onclick="toggleBookParchment()" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-gold-300" title="Mode Parchemin"><i class="fa-solid fa-scroll"></i></button>` : ''}
-                        <button type="button" onclick="stepFontSize(-1)" class="w-6 h-6 rounded-lg bg-white/10 text-[10px] font-bold text-white">A-</button>
-                        <button type="button" onclick="stepFontSize(1)" class="w-6 h-6 rounded-lg bg-white/10 text-[10px] font-bold text-white">A+</button>
+    function bmKeyForCard(item) {
+        return `L${LECON_ID}:${item.ref || item.badge || item.title}`;
+    }
+
+    function buildDeckForMode(targetMode, customQuestions) {
+        mode = targetMode;
+        stepIdx = 0;
+        xpEarned = 0;
+        qTotal = 0;
+        qCorrect = 0;
+        selectedChoiceIdx = -1;
+        questionChecked = false;
+        missedItems = [];
+        answeredSteps = {};
+
+        const tabFull = document.getElementById('tz-tab-full');
+        const tabQuiz = document.getElementById('tz-tab-quiz');
+        const banner = document.getElementById('tz-replay-banner');
+
+        if (targetMode === 'quiz') {
+            const qs = FULL_DECK.filter(it => it.kind === 'question').map(cloneQuestionShuffled);
+            activeDeck = shuffleCopy(qs);
+            if (!activeDeck.length) activeDeck = FULL_DECK.slice();
+            if (tabFull) tabFull.classList.remove('active');
+            if (tabQuiz) tabQuiz.classList.add('active');
+            if (banner) banner.classList.add('hidden');
+        } else if (targetMode === 'replay_wrong') {
+            activeDeck = (customQuestions || []).map(cloneQuestionShuffled);
+            if (tabFull) tabFull.classList.remove('active');
+            if (tabQuiz) tabQuiz.classList.add('active');
+            if (banner) {
+                banner.classList.remove('hidden');
+                const lbl = document.getElementById('tz-replay-label');
+                if (lbl) lbl.textContent = `Révision ciblée · ${activeDeck.length} erreur(s) à maîtriser`;
+            }
+        } else {
+            activeDeck = FULL_DECK.map(it => it.kind === 'question' ? cloneQuestionShuffled(it) : it);
+            if (tabFull) tabFull.classList.add('active');
+            if (tabQuiz) tabQuiz.classList.remove('active');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        document.getElementById('tz-victory-screen').classList.add('hidden');
+        stageEl.classList.remove('hidden');
+        document.getElementById('tz-bottom-bar').classList.remove('hidden');
+        renderStep();
+    }
+
+    window.tzSwitchMode = function(targetMode) {
+        buildDeckForMode(targetMode);
+    };
+
+    window.tzReplayQuiz = function() {
+        buildDeckForMode('quiz');
+    };
+
+    window.tzReplayMistakes = function() {
+        if (!missedItems.length) {
+            buildDeckForMode('quiz');
+            return;
+        }
+        const toReplay = missedItems.map(m => m.item);
+        buildDeckForMode('replay_wrong', toReplay);
+    };
+
+    window.tzToggleParchment = function() {
+        prefs.parchment = !prefs.parchment;
+        savePrefs();
+        const box = document.getElementById('tz-book-box');
+        if (box) box.classList.toggle('tz-parchment', prefs.parchment);
+    };
+
+    window.tzStepFont = function(delta) {
+        prefs.fontPx = Math.max(13, Math.min(22, Number(prefs.fontPx || 15.5) + delta));
+        savePrefs();
+        document.querySelectorAll('.tz-body-txt').forEach(el => {
+            el.style.fontSize = prefs.fontPx + 'px';
+        });
+    };
+
+    window.tzToggleBookmark = function() {
+        const item = activeDeck[stepIdx];
+        if (!item) return;
+        const k = bmKeyForCard(item);
+        if (bookmarks[k]) {
+            delete bookmarks[k];
+        } else {
+            bookmarks[k] = {
+                lecon_id: LECON_ID,
+                lecon_titre: LECON_TITRE,
+                ref: item.ref || item.badge || '',
+                extrait: String(item.texte || '').slice(0, 180),
+                saved_at: new Date().toISOString().slice(0, 10),
+            };
+        }
+        saveBookmarks();
+        const btn = document.getElementById('tz-bm-btn');
+        if (btn) {
+            const on = Boolean(bookmarks[k]);
+            btn.className = on
+                ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold flex items-center gap-1'
+                : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/75 text-[10px] font-bold flex items-center gap-1';
+            btn.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+        }
+    };
+
+    window.tzOpenSheet = function() {
+        const m = document.getElementById('tz-sheet-modal');
+        if (m) m.classList.remove('hidden');
+    };
+
+    window.tzCloseSheet = function() {
+        const m = document.getElementById('tz-sheet-modal');
+        if (m) m.classList.add('hidden');
+    };
+
+    window.tzSheetTab = function(tab) {
+        ['texte', 'retenir', 'expl'].forEach(id => {
+            const pane = document.getElementById('tz-pane-' + id);
+            if (pane) pane.classList.toggle('hidden', id !== tab);
+        });
+        document.querySelectorAll('.tz-sheet-tab').forEach(b => {
+            const active = b.getAttribute('data-sheet-tab') === tab;
+            b.className = active
+                ? 'tz-sheet-tab active px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/45 text-gold-200'
+                : 'tz-sheet-tab px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/70';
+        });
+    };
+
+    function renderStep() {
+        if (!activeDeck.length || stepIdx >= activeDeck.length) {
+            finishLesson();
+            return;
+        }
+
+        const item = activeDeck[stepIdx];
+        const prevState = answeredSteps[stepIdx] || null;
+        selectedChoiceIdx = prevState ? prevState.chosenIdx : -1;
+        questionChecked = Boolean(prevState);
+
+        const pct = Math.max(5, Math.round(((stepIdx + 1) / activeDeck.length) * 100));
+        document.getElementById('tz-progress-fill').style.width = pct + '%';
+        document.getElementById('tz-step-label').textContent = `${stepIdx + 1} / ${activeDeck.length}`;
+
+        const prevBtn = document.getElementById('tz-prev-btn');
+        if (prevBtn) prevBtn.classList.toggle('hidden', stepIdx === 0);
+
+        const fb = document.getElementById('tz-feedback-sheet');
+        fb.classList.add('hidden');
+
+        const btn = document.getElementById('tz-main-btn');
+
+        if (item.kind === 'book' || item.kind === 'summary') {
+            const isBook = item.kind === 'book';
+            const isBm = Boolean(bookmarks[bmKeyForCard(item)]);
+
+            let innerHtml = '';
+            if (isBook && Array.isArray(item.versets) && item.versets.length) {
+                innerHtml = `<div class="space-y-3">` + item.versets.map(v => `
+                    <div class="tz-verse-row rounded-2xl bg-black/30 border border-gold-400/20 p-4 flex items-start gap-3">
+                        <span class="tz-verse-num px-2 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10.5px] font-black flex-shrink-0 mt-1 tabular-nums">v.${v.num}</span>
+                        <p class="tz-body-txt text-white/95 leading-[1.75] font-medium flex-1" style="font-size:${prefs.fontPx}px;">${esc(v.texte)}</p>
+                    </div>
+                `).join('') + `</div>`;
+            } else if (!isBook && Array.isArray(item.points) && item.points.length) {
+                innerHtml = `<ul class="space-y-2.5">` + item.points.map(pt => `
+                    <li class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-2.5">
+                        <span class="text-emerald-400 font-black mt-0.5 flex-shrink-0">۞</span>
+                        <span class="tz-body-txt text-emerald-50 leading-relaxed font-medium" style="font-size:${Math.max(13.5, prefs.fontPx - 1)}px;">${esc(pt)}</span>
+                    </li>
+                `).join('') + `</ul>`;
+            } else {
+                innerHtml = `<div class="tz-body-txt text-white/95 leading-[1.75] whitespace-pre-line font-medium" style="font-size:${prefs.fontPx}px;">${esc(item.texte)}</div>`;
+            }
+
+            stageEl.innerHTML = `
+                <div id="tz-book-box" class="tz-card-enter tz-surface rounded-[24px] p-5 sm:p-6 space-y-4 ${isBook && prefs.parchment ? 'tz-parchment' : ''}">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="px-2.5 py-1 rounded-full ${isBook ? 'bg-gold-500/18 text-gold-300 border border-gold-400/35' : 'bg-emerald-500/18 text-emerald-300 border border-emerald-400/35'} text-[10px] font-extrabold uppercase tracking-wider">
+                            ${isBook ? '📖' : '💡'} ${esc(item.badge)}
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" id="tz-bm-btn" onclick="tzToggleBookmark()"
+                                    class="${isBm ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold' : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/75 text-[10px] font-bold'} flex items-center gap-1"
+                                    title="Marquer ce passage à revoir">
+                                <i class="fa-${isBm ? 'solid' : 'regular'} fa-bookmark"></i>
+                                <span>${isBm ? 'À revoir' : 'Marquer'}</span>
+                            </button>
+                            ${isBook ? `<button type="button" onclick="tzToggleParchment()" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 text-[10px] flex items-center justify-center" title="Mode papier / nuit"><i class="fa-solid fa-sun"></i></button>` : ''}
+                            <button type="button" onclick="tzStepFont(-1)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[10px] font-bold" title="Réduire texte">A-</button>
+                            <button type="button" onclick="tzStepFont(1)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[10px] font-bold" title="Agrandir texte">A+</button>
+                        </div>
+                    </div>
+
+                    ${isBook
+                        ? `<div class="text-center tz-arabic tz-arabic-hdr text-xl text-gold-300/90 leading-snug" dir="rtl">۞ تَزَوُّدُ الصِّغَارِ ۞</div>`
+                        : `<h2 class="text-[15.5px] font-black text-white">${esc(item.title || '')}</h2>`
+                    }
+
+                    ${innerHtml}
+
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10.5px] tz-muted-txt text-white/50 font-semibold gap-2">
+                        <span class="truncate">${esc(item.footer || '')}</span>
+                        <span class="flex-shrink-0 opacity-80"><i class="fa-solid fa-headphones mr-1"></i>Wolof bientôt</span>
                     </div>
                 </div>
-
-                ${isBook ? `<div class="text-center font-arabic text-lg text-gold-400/90" dir="rtl">۞ تَزَوُّدُ الصِّغَارِ ۞</div>` : ''}
-
-                <div class="book-body-txt text-white leading-relaxed whitespace-pre-line font-medium ${isBook ? 'font-serif' : ''}" style="font-size:${bookFontPx}px;">
-                    ${esc(item.texte)}
-                </div>
-
-                <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10.5px] book-foot-txt text-white/55 font-bold">
-                    <span>${esc(item.footer || '')}</span>
-                    <span>Étape ${stepIdx + 1}/${DECK.length}</span>
-                </div>
-            </div>
-        `;
-        btn.disabled = false;
-        btn.className = 'duo-cta duo-cta-gold';
-        btn.textContent = stepIdx === DECK.length - 1 ? 'Terminer la leçon 🏆' : 'J\'ai lu · Continuer →';
-    } else {
-        // Carte Question Intermédiaire (façon Duolingo)
-        const choicesHtml = (item.choix || []).map((c, idx) => `
-            <button type="button" class="duo-choice" id="duo-opt-${idx}" onclick="selectChoice(${idx})">
-                <span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 font-black text-xs flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span>
-                <span class="flex-1 leading-snug">${esc(c.texte)}</span>
-            </button>
-        `).join('');
-
-        stage.innerHTML = `
-            <div class="duo-card-enter space-y-4">
-                <div class="glass rounded-3xl p-4 border border-gold-400/35">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-bolt"></i> ${esc(item.badge || 'Question Intermédiaire')}
-                    </span>
-                    <h2 class="text-[15px] font-extrabold text-white leading-snug whitespace-pre-line">${esc(item.texte)}</h2>
-                </div>
-                <div class="space-y-2.5">${choicesHtml}</div>
-            </div>
-        `;
-        btn.disabled = true;
-        btn.className = 'duo-cta duo-cta-green';
-        btn.textContent = 'Vérifier ma réponse';
-    }
-}
-
-window.selectChoice = function(idx) {
-    if (questionChecked) return;
-    selectedChoiceIdx = idx;
-    document.querySelectorAll('.duo-choice').forEach((el, i) => {
-        el.classList.toggle('selected', i === idx);
-    });
-    document.getElementById('duo-main-btn').disabled = false;
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-};
-
-window.handleMainAction = async function() {
-    const item = DECK[stepIdx];
-    if (!item) { finishLesson(); return; }
-
-    if (item.kind !== 'question') {
-        xpEarned += 5;
-        stepIdx++;
-        renderStep();
-        return;
-    }
-
-    if (!questionChecked) {
-        if (selectedChoiceIdx < 0) return;
-        questionChecked = true;
-        qTotal++;
-        const chosen = item.choix[selectedChoiceIdx];
-        const isRight = Boolean(chosen && chosen.est_correct);
-
-        document.querySelectorAll('.duo-choice').forEach((el, i) => {
-            el.disabled = true;
-            if (item.choix[i] && item.choix[i].est_correct) el.classList.add('correct');
-            else if (i === selectedChoiceIdx && !isRight) el.classList.add('wrong');
-        });
-
-        const fb = document.getElementById('duo-feedback-sheet');
-        const fbIcon = document.getElementById('duo-fb-icon');
-        const fbTitle = document.getElementById('duo-fb-title');
-        const fbExpl = document.getElementById('duo-fb-expl');
-        const btn = document.getElementById('duo-main-btn');
-
-        if (isRight) {
-            qCorrect++;
-            xpEarned += (item.points || 15);
-            fb.className = 'rounded-2xl p-3.5 border border-emerald-400/50 bg-emerald-950/75 text-xs leading-relaxed';
-            fbIcon.textContent = '🎉';
-            fbTitle.textContent = `Excellent ! +${item.points || 15} XP`;
-            fbTitle.className = 'font-black text-sm text-emerald-300';
-            btn.className = 'duo-cta duo-cta-green';
-            try { if (navigator.vibrate) navigator.vibrate([12, 30, 12]); } catch (e) {}
+            `;
+            btn.disabled = false;
+            btn.className = 'flex-1 tz-cta tz-cta-gold';
+            btn.textContent = stepIdx === activeDeck.length - 1 ? 'Terminer la leçon 🏆' : "J'ai lu · Continuer →";
         } else {
-            hearts = Math.max(0, hearts - 1);
-            document.getElementById('duo-hearts').textContent = String(hearts);
-            fb.className = 'rounded-2xl p-3.5 border border-red-400/50 bg-red-950/75 text-xs leading-relaxed';
+            const qNum = activeDeck.slice(0, stepIdx + 1).filter(x => x.kind === 'question').length;
+            const qAll = activeDeck.filter(x => x.kind === 'question').length;
+            const choicesHtml = (item.choix || []).map((c, idx) => {
+                let extraCls = '';
+                if (prevState) {
+                    if (c.est_correct) extraCls = ' correct';
+                    else if (idx === prevState.chosenIdx && !prevState.isRight) extraCls = ' wrong';
+                }
+                return `
+                    <button type="button" class="tz-choice${extraCls}" id="tz-opt-${idx}" ${prevState ? 'disabled' : ''} onclick="tzSelectChoice(${idx})">
+                        <span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 font-black text-xs flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span>
+                        <span class="flex-1 leading-snug">${esc(c.texte)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            stageEl.innerHTML = `
+                <div class="tz-card-enter space-y-3.5">
+                    <div class="tz-surface rounded-[22px] p-5">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-extrabold uppercase tracking-wider">
+                                <i class="fa-solid fa-bolt"></i> ${esc(item.badge || 'Question')}
+                            </span>
+                            <span class="text-[10.5px] font-bold text-white/55 tabular-nums">Q ${qNum}/${qAll}</span>
+                        </div>
+                        <h2 class="text-[15.5px] sm:text-[16.5px] font-extrabold text-white leading-relaxed whitespace-pre-line">${esc(item.texte)}</h2>
+                    </div>
+                    <div class="space-y-2.5">${choicesHtml}</div>
+                </div>
+            `;
+
+            if (prevState) {
+                showFeedback(prevState.isRight, item, true);
+                btn.disabled = false;
+                btn.className = prevState.isRight ? 'flex-1 tz-cta tz-cta-green' : 'flex-1 tz-cta tz-cta-gold';
+                btn.textContent = stepIdx === activeDeck.length - 1 ? 'Voir mon bilan 🏆' : 'Continuer →';
+            } else {
+                btn.disabled = true;
+                btn.className = 'flex-1 tz-cta tz-cta-green';
+                btn.textContent = 'Vérifier ma réponse';
+            }
+        }
+    }
+
+    function showFeedback(isRight, item, revisiting) {
+        const fb = document.getElementById('tz-feedback-sheet');
+        const fbIcon = document.getElementById('tz-fb-icon');
+        const fbTitle = document.getElementById('tz-fb-title');
+        const fbExpl = document.getElementById('tz-fb-expl');
+        if (isRight) {
+            fb.className = 'rounded-2xl p-3.5 border border-emerald-400/50 bg-emerald-950/85 text-xs leading-relaxed';
+            fbIcon.textContent = '✅';
+            fbTitle.textContent = revisiting ? 'Déjà validée' : `Exact ! +${item.points || 15} XP`;
+            fbTitle.className = 'font-extrabold text-[13px] text-emerald-300';
+        } else {
+            fb.className = 'rounded-2xl p-3.5 border border-rose-400/50 bg-rose-950/85 text-xs leading-relaxed';
             fbIcon.textContent = '💡';
             const correctTxt = (item.choix.find(c => c.est_correct) || {}).texte || '';
-            fbTitle.textContent = `Réponse fidèle au livre : ${correctTxt}`;
-            fbTitle.className = 'font-black text-sm text-red-300';
-            btn.className = 'duo-cta duo-cta-red';
-            try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
+            fbTitle.textContent = `À revoir · Bonne réponse : ${correctTxt}`;
+            fbTitle.className = 'font-extrabold text-[13px] text-rose-300';
         }
         fbExpl.textContent = item.explication || '';
         fb.classList.remove('hidden');
-        btn.textContent = stepIdx === DECK.length - 1 ? 'Voir mes résultats 🏆' : 'Continuer →';
+    }
 
-        // Enregistrer dans l'historique Django si c'est une question DB
-        if (item.db_id) {
-            fetch('/api/tazawwud/reponse/', {
+    window.tzSelectChoice = function(idx) {
+        if (questionChecked) return;
+        selectedChoiceIdx = idx;
+        document.querySelectorAll('.tz-choice').forEach((el, i) => {
+            el.classList.toggle('selected', i === idx);
+        });
+        document.getElementById('tz-main-btn').disabled = false;
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    };
+
+    window.tzPrevStep = function() {
+        if (stepIdx > 0) {
+            stepIdx--;
+            renderStep();
+        }
+    };
+
+    window.tzMainAction = function() {
+        const item = activeDeck[stepIdx];
+        if (!item) { finishLesson(); return; }
+
+        if (item.kind !== 'question') {
+            if (!answeredSteps[stepIdx]) {
+                xpEarned += 5;
+                answeredSteps[stepIdx] = { read: true };
+            }
+            stepIdx++;
+            renderStep();
+            return;
+        }
+
+        if (!questionChecked) {
+            if (selectedChoiceIdx < 0) return;
+            questionChecked = true;
+            qTotal++;
+            const chosen = item.choix[selectedChoiceIdx];
+            const isRight = Boolean(chosen && chosen.est_correct);
+            answeredSteps[stepIdx] = { chosenIdx: selectedChoiceIdx, isRight };
+
+            document.querySelectorAll('.tz-choice').forEach((el, i) => {
+                el.disabled = true;
+                if (item.choix[i] && item.choix[i].est_correct) el.classList.add('correct');
+                else if (i === selectedChoiceIdx && !isRight) el.classList.add('wrong');
+            });
+
+            const btn = document.getElementById('tz-main-btn');
+            if (isRight) {
+                qCorrect++;
+                xpEarned += (item.points || 15);
+                btn.className = 'flex-1 tz-cta tz-cta-green';
+                try { if (navigator.vibrate) navigator.vibrate([10, 25, 10]); } catch (e) {}
+            } else {
+                const correctTxt = (item.choix.find(c => c.est_correct) || {}).texte || '';
+                missedItems.push({
+                    item,
+                    question: item.texte,
+                    chosenText: chosen ? chosen.texte : '',
+                    correctText: correctTxt,
+                    explication: item.explication || '',
+                });
+                // Ne retire un cœur que pour les vraies questions DB en parcours normal
+                if (item.db_id && mode !== 'replay_wrong' && hearts > 0) {
+                    hearts = Math.max(0, hearts - 1);
+                    document.getElementById('tz-hearts').textContent = String(hearts);
+                }
+                btn.className = 'flex-1 tz-cta tz-cta-rose';
+                try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
+            }
+
+            showFeedback(isRight, item, false);
+            btn.textContent = stepIdx === activeDeck.length - 1 ? 'Voir mon bilan 🏆' : 'Continuer →';
+
+            // Synchroniser les questions DB (y compris en révision ciblée pour décocher l'erreur dès maîtrise !)
+            if (item.db_id) {
+                fetch('/api/tazawwud/reponse/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                    body: JSON.stringify({
+                        question_id: item.db_id,
+                        reponse: chosen.id || chosen.texte,
+                        mode_entrainement: (mode === 'replay_wrong' || hearts <= 0)
+                    })
+                }).then(r => r.ok ? r.json() : null).then(d => {
+                    if (d && typeof d.vies_restantes === 'number') {
+                        hearts = d.vies_restantes;
+                        const hEl = document.getElementById('tz-hearts');
+                        if (hEl) hEl.textContent = String(hearts);
+                    }
+                }).catch(() => {});
+            }
+        } else {
+            stepIdx++;
+            renderStep();
+        }
+    };
+
+    async function finishLesson() {
+        document.getElementById('tz-progress-fill').style.width = '100%';
+        stageEl.classList.add('hidden');
+        document.getElementById('tz-bottom-bar').classList.add('hidden');
+        document.getElementById('tz-victory-screen').classList.remove('hidden');
+
+        const acc = qTotal > 0 ? Math.round((qCorrect / qTotal) * 100) : 100;
+        const noteRaw = qTotal > 0 ? (qCorrect / qTotal) * 20 : 20;
+        const note20 = Number.isInteger(noteRaw) ? noteRaw : Number(noteRaw.toFixed(1));
+        const stars = note20 >= 16 ? 3 : (note20 >= 12 ? 2 : (note20 >= 8 ? 1 : 0));
+        const finalXp = Math.max(mode === 'replay_wrong' ? 10 : 20, xpEarned);
+
+        document.getElementById('tz-vic-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
+        document.getElementById('tz-vic-note').textContent = `${note20}/20`;
+        document.getElementById('tz-vic-acc').textContent = `${acc}%`;
+        document.getElementById('tz-vic-ratio').textContent = `${qCorrect}/${qTotal}`;
+        document.getElementById('tz-vic-xp').textContent = `+${finalXp}`;
+
+        const badge = document.getElementById('tz-vic-badge');
+        const sub = document.getElementById('tz-vic-sub');
+        if (mode === 'replay_wrong') {
+            badge.textContent = missedItems.length === 0 ? 'Erreurs maîtrisées ✅' : 'Révision terminée';
+            sub.textContent = missedItems.length === 0
+                ? 'Bravo ! Toutes les notions revues sont désormais acquises.'
+                : `Il reste ${missedItems.length} notion(s) à consolider ci-dessous.`;
+        } else {
+            badge.textContent = note20 >= 16 ? 'Excellente maîtrise · Flamme 🔥' : (note20 >= 10 ? 'Leçon validée · En progrès' : 'À consolider tranquillement');
+            sub.textContent = `« ${LECON_TITRE} » · Relis tes points à revoir ou rejoue le quiz pour viser 20/20.`;
+        }
+
+        const reviewWrap = document.getElementById('tz-review-wrap');
+        const reviewList = document.getElementById('tz-review-list');
+        const perfectBox = document.getElementById('tz-perfect-box');
+        const btnWrong = document.getElementById('tz-btn-replay-wrong');
+
+        if (missedItems.length > 0) {
+            reviewWrap.classList.remove('hidden');
+            perfectBox.classList.add('hidden');
+            btnWrong.classList.remove('hidden');
+            document.getElementById('tz-review-count').textContent = String(missedItems.length);
+            document.getElementById('tz-btn-replay-wrong-lbl').textContent = `Rejouer mes erreurs (${missedItems.length})`;
+            reviewList.innerHTML = missedItems.map((m, i) => `
+                <div class="rounded-2xl bg-black/40 border border-rose-400/25 p-3.5 space-y-1.5 text-[11.5px]">
+                    <p class="font-bold text-white leading-snug">${i + 1}. ${esc(m.question)}</p>
+                    <p class="text-rose-300/90"><span class="opacity-70">Ta réponse :</span> ${esc(m.chosenText)}</p>
+                    <p class="text-emerald-300 font-bold"><span class="opacity-80 font-semibold">Bonne réponse :</span> ${esc(m.correctText)}</p>
+                    ${m.explication ? `<p class="text-white/65 italic leading-snug pt-0.5 border-t border-white/8">💡 ${esc(m.explication)}</p>` : ''}
+                </div>
+            `).join('');
+        } else {
+            reviewWrap.classList.add('hidden');
+            perfectBox.classList.remove('hidden');
+            btnWrong.classList.add('hidden');
+        }
+
+        try {
+            await fetch('/api/tazawwud/save_score/', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
                 body: JSON.stringify({
-                    question_id: item.db_id,
-                    reponse: chosen.id || chosen.texte,
-                    mode_entrainement: false
+                    lecon_id: mode === 'replay_wrong' ? null : LECON_ID,
+                    score: finalXp,
+                    mode_entrainement: mode === 'replay_wrong'
                 })
-            }).catch(() => {});
-        }
-    } else {
-        stepIdx++;
-        renderStep();
+            });
+        } catch (e) {}
     }
-};
 
-async function finishLesson() {
-    document.getElementById('duo-progress-fill').style.width = '100%';
-    document.getElementById('duo-card-stage').classList.add('hidden');
-    document.getElementById('duo-bottom-bar').classList.add('hidden');
-    document.getElementById('duo-victory-screen').classList.remove('hidden');
+    // Raccourcis clavier propres (remplace tout ancien handler PJAX)
+    if (window.__sdmTzKeyHandler) {
+        document.removeEventListener('keydown', window.__sdmTzKeyHandler);
+    }
+    window.__sdmTzKeyHandler = function(e) {
+        if (!document.getElementById('tz-card-stage')) {
+            document.removeEventListener('keydown', window.__sdmTzKeyHandler);
+            return;
+        }
+        const modal = document.getElementById('tz-sheet-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+            if (e.key === 'Escape') window.tzCloseSheet();
+            return;
+        }
+        if (document.getElementById('tz-victory-screen') && !document.getElementById('tz-victory-screen').classList.contains('hidden')) return;
+        const item = activeDeck[stepIdx];
+        if (!item) return;
+        if (item.kind === 'question' && !questionChecked) {
+            const k = e.key.toUpperCase();
+            const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+            if (k in map && map[k] < (item.choix || []).length) {
+                window.tzSelectChoice(map[k]);
+            }
+        }
+        if (e.key === 'Enter') {
+            const btn = document.getElementById('tz-main-btn');
+            if (btn && !btn.disabled) { e.preventDefault(); window.tzMainAction(); }
+        } else if (e.key === 'ArrowLeft' && stepIdx > 0) {
+            window.tzPrevStep();
+        }
+    };
+    document.addEventListener('keydown', window.__sdmTzKeyHandler);
 
-    const acc = qTotal > 0 ? Math.round((qCorrect / qTotal) * 100) : 100;
-    document.getElementById('vic-xp').textContent = '+' + Math.max(20, xpEarned);
-    document.getElementById('vic-acc').textContent = acc + '%';
-
-    try {
-        await fetch('/api/tazawwud/save_score/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-            body: JSON.stringify({
-                lecon_id: LECON_ID,
-                score: Math.max(20, xpEarned),
-                mode_entrainement: false
-            })
-        });
-    } catch (e) {}
-}
-
-renderStep();
+    buildDeckForMode(mode);
+})();
 </script>
 {% endblock %}

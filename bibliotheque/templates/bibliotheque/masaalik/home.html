@@ -1,105 +1,114 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Masaalikul Jinaan · Apprentissage Guidé · SDM Mouride{% endblock %}
+{% block title %}Masaalikul Jinaan · Arabe &amp; Français · SDM Mouride{% endblock %}
 
-{% block extra_css %}
+{% block content %}
 <style>
     .mj-hero {
-        background: radial-gradient(circle at top right, rgba(250,204,21,0.22), transparent 55%),
-                    linear-gradient(155deg, rgba(6,44,32,0.96), rgba(4,16,12,0.98));
-        border: 1px solid rgba(250,204,21,0.35);
+        background: radial-gradient(circle at top right, rgba(250, 204, 21, 0.19), transparent 55%),
+                    linear-gradient(155deg, rgba(6, 42, 30, 0.97), rgba(4, 15, 11, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.34);
     }
-    .mj-tree-line {
-        position: relative;
-    }
+    .mj-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; }
+    .mj-tree-line { position: relative; }
     .mj-tree-line::before {
         content: "";
         position: absolute;
-        left: 22px;
-        top: 16px;
-        bottom: 16px;
+        left: 20px;
+        top: 18px;
+        bottom: 18px;
         width: 2px;
-        background: linear-gradient(180deg, rgba(250,204,21,0.45), rgba(16,185,129,0.25));
+        background: linear-gradient(180deg, rgba(250, 204, 21, 0.4), rgba(16, 185, 129, 0.2));
         z-index: 0;
     }
     .mj-node {
         position: relative;
         z-index: 1;
-        transition: transform .15s ease, border-color .2s ease;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
     }
-    .mj-node:active { transform: scale(0.985); }
     .mj-day-pill.done {
-        background: rgba(16,185,129,0.22);
-        border-color: rgba(52,211,153,0.65);
+        background: rgba(16, 185, 129, 0.2);
+        border-color: rgba(52, 211, 153, 0.6);
         color: #6EE7B7;
     }
     .mj-day-pill.today {
-        border-color: rgba(250,204,21,0.75);
-        box-shadow: 0 0 12px rgba(250,204,21,0.2);
+        border-color: rgba(250, 204, 21, 0.75);
+        box-shadow: 0 0 10px rgba(250, 204, 21, 0.18);
+    }
+    .mj-filter-pill.active {
+        background: rgba(250, 204, 21, 0.2);
+        border-color: rgba(250, 204, 21, 0.55);
+        color: #FEF08A;
     }
 </style>
-{% endblock %}
 
-{% block content %}
-<div class="space-y-4 pb-6">
+<div class="max-w-3xl mx-auto space-y-5 pb-10 px-0.5" id="mj-home-root">
 
-    <!-- EN-TÊTE ACADÉMIE MASAALIKUL JINAAN -->
-    <div class="mj-hero rounded-[24px] p-4 shadow-2xl">
-        <div class="flex items-center justify-between gap-2 mb-3">
-            <a href="{% url 'home' %}" class="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center tap-card" style="text-decoration:none;">
+    <!-- ══ EN-TÊTE ACADÉMIE MASAALIKUL JINAAN ══ -->
+    <div class="mj-hero rounded-[26px] p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'apprentissage_home' %}" class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center tap-card" style="text-decoration:none;" title="Pôle Apprentissage">
                 <i class="fa-solid fa-arrow-left text-xs"></i>
             </a>
-            <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
-                ۞ Cheikh Ahmadou Bamba (RTA)
+            <span class="px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
+                ۞ Bilingue Arabe &amp; Français · {{ total_versets }} Versets
             </span>
-            <a href="{% url 'notifications' %}" class="w-8 h-8 rounded-xl bg-gold-500/15 border border-gold-400/35 text-gold-300 flex items-center justify-center tap-card" style="text-decoration:none;" title="Rappels d'étude">
+            <a href="{% url 'notifications' %}" class="w-9 h-9 rounded-xl bg-gold-500/15 border border-gold-400/35 text-gold-300 flex items-center justify-center tap-card" style="text-decoration:none;" title="Rappels d'étude">
                 <i class="fa-solid fa-bell text-xs"></i>
             </a>
         </div>
 
-        <h1 class="text-xl font-black text-white leading-tight">Masaalikul Jinaan</h1>
-        <p class="text-[11.5px] text-emerald-100/80 mt-0.5">
-            Les Itinéraires du Paradis · 4 Grandes Portes · {{ total_chapitres }} Leçons · {{ total_questions }} Questions
-        </p>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-black text-white leading-tight">Masaalikul Jinaan</h1>
+                <p class="text-xs text-emerald-100/80 mt-0.5">
+                    Les Itinéraires du Paradis · 4 Grandes Portes · {{ total_chapitres }} Chapitres · {{ total_questions }} Questions
+                </p>
+                <p class="text-[10.5px] text-white/55 mt-1">
+                    {{ edition_meta.auteur }} · Trad. fr. {{ edition_meta.traducteur_fr }} · <span class="text-amber-300/90">Wolof + audio bientôt</span>
+                </p>
+            </div>
+            <p class="mj-arabic text-2xl sm:text-3xl text-gold-300/95 font-bold leading-none" dir="rtl">مَسَالِكُ الْجِنَانِ</p>
+        </div>
 
-        <!-- STATS DE PROGRESSION (FLAMME, MOYENNE /20, LEÇONS, XP) -->
-        <div class="grid grid-cols-4 gap-2 mt-3.5">
-            <div class="rounded-2xl bg-black/40 border border-orange-400/30 p-2 text-center">
-                <span class="text-base block">🔥</span>
+        <!-- STATS (FLAMME · MOYENNE · CHAPITRES · XP) -->
+        <div class="grid grid-cols-4 gap-2">
+            <div class="rounded-2xl bg-black/40 border border-orange-400/25 p-2.5 text-center">
+                <span class="text-sm block">🔥</span>
                 <span id="mj-stat-streak" class="text-sm font-black text-orange-300 tabular-nums">0</span>
                 <span class="text-[9px] text-white/60 font-bold block">Jours</span>
             </div>
-            <div class="rounded-2xl bg-black/40 border border-gold-400/30 p-2 text-center">
-                <span class="text-base block">🎓</span>
+            <div class="rounded-2xl bg-black/40 border border-gold-400/25 p-2.5 text-center">
+                <span class="text-sm block">🎓</span>
                 <span id="mj-stat-avg" class="text-sm font-black text-gold-300 tabular-nums">—/20</span>
                 <span class="text-[9px] text-white/60 font-bold block">Moyenne</span>
             </div>
-            <div class="rounded-2xl bg-black/40 border border-emerald-400/30 p-2 text-center">
-                <span class="text-base block">✅</span>
+            <div class="rounded-2xl bg-black/40 border border-emerald-400/25 p-2.5 text-center">
+                <span class="text-sm block">✅</span>
                 <span id="mj-stat-done" class="text-sm font-black text-emerald-300 tabular-nums">0/{{ total_chapitres }}</span>
                 <span class="text-[9px] text-white/60 font-bold block">Chapitres</span>
             </div>
-            <div class="rounded-2xl bg-black/40 border border-sky-400/30 p-2 text-center">
-                <span class="text-base block">⚡</span>
+            <div class="rounded-2xl bg-black/40 border border-sky-400/25 p-2.5 text-center">
+                <span class="text-sm block">⚡</span>
                 <span id="mj-stat-xp" class="text-sm font-black text-sky-300 tabular-nums">0</span>
                 <span class="text-[9px] text-white/60 font-bold block">XP</span>
             </div>
         </div>
 
-        <!-- BARRE DE PROGRESSION GLOBALE -->
-        <div class="mt-3">
-            <div class="flex items-center justify-between text-[10px] font-extrabold text-white/75 mb-1">
+        <!-- PROGRESSION GLOBALE -->
+        <div>
+            <div class="flex items-center justify-between text-[10.5px] font-extrabold text-white/75 mb-1">
                 <span>Progression globale dans le livre</span>
-                <span id="mj-progress-pct" class="text-gold-300">0%</span>
+                <span id="mj-progress-pct" class="text-gold-300 tabular-nums">0%</span>
             </div>
             <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                <div id="mj-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-400 transition-all duration-500" style="width:0%;"></div>
+                <div id="mj-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-500" style="width:0%;"></div>
             </div>
         </div>
 
-        <!-- CALENDRIER D'ÉVOLUTION 7 JOURS -->
-        <div class="grid grid-cols-7 gap-1.5 mt-3.5">
+        <!-- CALENDRIER 7 JOURS -->
+        <div class="grid grid-cols-7 gap-1.5">
             {% for d in week_days %}
             <div data-day-iso="{{ d.iso }}" class="mj-day-pill {% if d.done %}done{% endif %} {% if d.is_today %}today{% endif %} rounded-xl border border-white/10 bg-black/30 py-1.5 text-center">
                 <span class="text-[9px] font-extrabold uppercase block opacity-75">{{ d.label }}</span>
@@ -108,78 +117,153 @@
             {% endfor %}
         </div>
 
-        <!-- BOUTON CONTINUER DIRECTEMENT -->
-        <a id="mj-next-cta" href="{% url 'masaalik_chapitre' 'introduction-egalite' %}"
-           class="mt-3.5 w-full py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
-           style="text-decoration:none;">
-            <i class="fa-solid fa-play"></i>
-            <span id="mj-next-cta-label">Commencer : Chapitre 1 · Introduction</span>
-        </a>
+        <!-- CTAs PRINCIPAUX -->
+        <div class="flex flex-col sm:flex-row gap-2">
+            <a id="mj-next-cta" href="{% url 'masaalik_chapitre' 'introduction-egalite' %}"
+               class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
+               style="text-decoration:none;">
+                <i class="fa-solid fa-play"></i>
+                <span id="mj-next-cta-label" class="truncate">Commencer : Ch.1 · Introduction</span>
+            </a>
+            <a href="{% url 'masaalik_livre' %}"
+               class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/16 border border-gold-400/35 text-gold-200 text-xs font-extrabold flex items-center justify-center gap-2 tap-card"
+               style="text-decoration:none;">
+                <i class="fa-solid fa-book-quran"></i>
+                <span>Livre complet ({{ total_versets }} v.)</span>
+            </a>
+        </div>
     </div>
 
-    <!-- COACH DUOLINGO (FÉLICITATIONS & REMERCIEMENTS OU RELANCE HARCELANTE SI JOUR SAUTÉ !) -->
-    <div id="mj-coach-banner" class="rounded-2xl p-3.5 border border-emerald-400/40 bg-emerald-950/60 flex items-start gap-3">
-        <div id="mj-coach-emoji" class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-xl flex-shrink-0">
-            🦉
+    <!-- ══ COACH QUOTIDIEN SOBRE ══ -->
+    <div id="mj-coach-banner" class="rounded-2xl p-3.5 border border-emerald-400/35 bg-emerald-950/55 flex items-start gap-3">
+        <div id="mj-coach-emoji" class="w-10 h-10 rounded-xl bg-gold-500/18 border border-gold-400/35 flex items-center justify-center text-lg flex-shrink-0">
+            📖
         </div>
         <div class="flex-1 min-w-0">
             <span id="mj-coach-title" class="text-[10.5px] font-black uppercase tracking-wider text-gold-300 block">
-                Coach Masaalikul Jinaan
+                Méthode 1 verset Arabe = 1 verset Français
             </span>
-            <p id="mj-coach-text" class="text-[11.5px] text-white/90 leading-snug mt-0.5">
-                Prêt pour 4 minutes lumineuses ? Chaque chapitre est découpé en petites étapes fluides avec des questions intermédiaires et ta note /20 !
+            <p id="mj-coach-text" class="text-[11.5px] text-white/85 leading-relaxed mt-0.5">
+                Chaque leçon affiche l'arabe vocalisé face à sa traduction française, des questions mélangées, le bilan de tes erreurs et le rejeu ciblé du quiz.
             </p>
         </div>
     </div>
 
-    <!-- ARBORESCENCE DES 4 GRANDES PORTES & 16 CHAPITRES -->
+    <!-- ══ CENTRE « CHOSES À REVOIR » (ERREURS QUIZ + VERSETS MARQUÉS) ══ -->
+    <div id="mj-review-hub" class="hidden rounded-[24px] p-4 border border-rose-400/35 bg-gradient-to-br from-rose-950/35 via-[#071610] to-black/75 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <span class="text-[9.5px] font-black uppercase tracking-widest text-rose-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bullseye"></i> Espace Révision &amp; Maîtrise
+                </span>
+                <h2 class="text-sm font-black text-white mt-0.5" id="mj-review-hub-title">Choses à revoir</h2>
+            </div>
+            <a id="mj-replay-errors-btn" href="{% url 'masaalik_examen' 'mes-erreurs' %}"
+               class="hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black flex items-center gap-1.5 shadow-lg tap-card"
+               style="text-decoration:none;">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span id="mj-replay-errors-lbl">Rejouer mes erreurs</span>
+            </a>
+        </div>
+        <div id="mj-wrong-preview" class="hidden space-y-1.5"></div>
+        <div id="mj-bm-preview" class="hidden space-y-1.5"></div>
+    </div>
+
+    <!-- ══ RECHERCHE & FILTRES DES 32 CHAPITRES ══ -->
+    <div class="space-y-2">
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-xs text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="mj-ch-search" oninput="mjApplyFilter()"
+                   placeholder="Filtrer un chapitre (ex: Coran, Satan, Patience, v.299)…"
+                   class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[10.5px] font-bold">
+            <button type="button" data-filter="all" onclick="mjSetFilter('all')" class="mj-filter-pill active px-3 py-1.5 rounded-xl bg-white/6 border border-white/12 text-white/75 flex-shrink-0">Tous ({{ total_chapitres }})</button>
+            <button type="button" data-filter="todo" onclick="mjSetFilter('todo')" class="mj-filter-pill px-3 py-1.5 rounded-xl bg-white/6 border border-white/12 text-white/75 flex-shrink-0">À faire</button>
+            <button type="button" data-filter="review" onclick="mjSetFilter('review')" class="mj-filter-pill px-3 py-1.5 rounded-xl bg-white/6 border border-white/12 text-white/75 flex-shrink-0">À améliorer (&lt;16/20)</button>
+            <button type="button" data-filter="mastered" onclick="mjSetFilter('mastered')" class="mj-filter-pill px-3 py-1.5 rounded-xl bg-white/6 border border-white/12 text-white/75 flex-shrink-0">Maîtrisés ⭐</button>
+        </div>
+    </div>
+
+    <!-- ══ ARBORESCENCE DES 4 GRANDES PORTES & 32 CHAPITRES ══ -->
     {% for porte in portes %}
-    <section class="space-y-2.5">
-        <div class="rounded-2xl p-3.5 bg-gradient-to-r {{ porte.couleur }} border border-white/20 shadow-lg flex items-center gap-3">
+    <section class="mj-porte-section space-y-2.5" data-porte="{{ porte.code }}">
+        <div class="rounded-2xl p-4 bg-gradient-to-r {{ porte.couleur }} border border-white/20 shadow-lg flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-black/30 border border-white/20 flex items-center justify-center text-white text-base flex-shrink-0">
                 <i class="fa-solid {{ porte.icone }}"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <h2 class="text-[13px] font-black text-white leading-snug">{{ porte.titre }}</h2>
-                <p class="text-[10.5px] text-white/80 leading-snug mt-0.5">{{ porte.sous_titre }}</p>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-[13.5px] font-black text-white leading-snug">{{ porte.titre }}</h2>
+                    {% if porte.arabe %}
+                    <span class="mj-arabic text-base text-amber-100/95 font-bold" dir="rtl">{{ porte.arabe }}</span>
+                    {% endif %}
+                </div>
+                <p class="text-[10.5px] text-white/85 leading-snug mt-0.5">{{ porte.sous_titre }}</p>
             </div>
         </div>
 
-        <div class="mj-tree-line space-y-2.5 pl-1">
+        <div class="mj-tree-line space-y-2.5 pl-0.5">
             {% for ch in porte.chapitres %}
-            <a href="{% url 'masaalik_chapitre' ch.slug %}" data-ch-slug="{{ ch.slug }}"
-               class="mj-node glass rounded-2xl p-3 border border-white/12 flex items-center gap-3 tap-card"
-               style="text-decoration:none;">
-                <div class="mj-node-badge w-10 h-10 rounded-full bg-white/10 border-2 border-white/25 text-white font-black text-xs flex items-center justify-center flex-shrink-0">
-                    {{ ch.num }}
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-gold-400">{{ ch.versets }}</span>
-                        <span class="text-[9.5px] text-white/50">· {{ ch.duree }} · {{ ch.questions|length }} questions</span>
+            <div class="mj-node glass rounded-2xl p-3.5 border border-white/12 space-y-2.5"
+                 data-ch-slug="{{ ch.slug }}"
+                 data-ch-search="{{ ch.num }} {{ ch.titre|lower }} {{ ch.versets|lower }}">
+                <div class="flex items-start gap-3">
+                    <a href="{% url 'masaalik_chapitre' ch.slug %}" style="text-decoration:none;"
+                       class="mj-node-badge w-9 h-9 rounded-full bg-white/10 border-2 border-white/25 text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">
+                        {{ ch.num }}
+                    </a>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-gold-300">{{ ch.versets }}</span>
+                            <span class="text-[9.5px] text-white/50">· {{ ch.questions|length }} Q</span>
+                            <span class="mj-node-resume hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300"></span>
+                        </div>
+                        <a href="{% url 'masaalik_chapitre' ch.slug %}" class="block" style="text-decoration:none;">
+                            <h3 class="text-[13.5px] font-extrabold text-white hover:text-gold-300 transition-colors leading-snug mt-0.5">{{ ch.titre }}</h3>
+                        </a>
+                        <div class="mj-node-grade text-[10.5px] font-semibold text-white/55 mt-0.5">
+                            Non commencé · Arabe vocalisé &amp; Français
+                        </div>
                     </div>
-                    <h3 class="text-[13px] font-extrabold text-white leading-snug mt-0.5 truncate">{{ ch.titre }}</h3>
-                    <div class="mj-node-grade text-[10px] font-bold text-white/55 mt-0.5">
-                        Non commencé · Touchez pour étudier
-                    </div>
+                    <div class="mj-node-stars text-[11px] text-white/30 flex-shrink-0 pt-1"></div>
                 </div>
-                <div class="mj-node-stars text-xs text-white/30 flex-shrink-0">
-                    <i class="fa-solid fa-chevron-right"></i>
+
+                <!-- Accès rapides propres : Lire 1v AR=FR | Intégral | Rejouer Quiz -->
+                <div class="flex items-center gap-1.5 pl-12 text-[10.5px] font-bold">
+                    <a href="{% url 'masaalik_chapitre' ch.slug %}"
+                       class="flex-1 py-1.5 px-2.5 rounded-xl bg-gold-500/16 hover:bg-gold-500/26 border border-gold-400/35 text-gold-200 text-center flex items-center justify-center gap-1"
+                       style="text-decoration:none;">
+                        <i class="fa-solid fa-layer-group text-[9.5px]"></i>
+                        <span class="mj-btn-study-lbl">Étudier</span>
+                    </a>
+                    <a href="{% url 'masaalik_chapitre' ch.slug %}?mode=reader"
+                       class="py-1.5 px-2.5 rounded-xl bg-white/7 hover:bg-white/14 border border-white/12 text-white/85 flex items-center justify-center gap-1"
+                       style="text-decoration:none;" title="Lecture continue AR + FR">
+                        <i class="fa-solid fa-book-open text-[9.5px]"></i>
+                        <span>Lire</span>
+                    </a>
+                    <a href="{% url 'masaalik_chapitre' ch.slug %}?mode=quiz"
+                       class="py-1.5 px-2.5 rounded-xl bg-white/7 hover:bg-white/14 border border-white/12 text-emerald-200 flex items-center justify-center gap-1"
+                       style="text-decoration:none;" title="Lancer ou rejouer le quiz">
+                        <i class="fa-solid fa-bolt text-[9.5px] text-gold-300"></i>
+                        <span class="mj-btn-quiz-lbl">Quiz</span>
+                    </a>
                 </div>
-            </a>
+            </div>
             {% endfor %}
 
             <!-- TEST DE VALIDATION DE FIN DE GRANDE PORTE -->
             <a href="{% url 'masaalik_examen' porte.code %}" data-exam-slug="exam_{{ porte.code }}"
-               class="mj-exam-node block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/55 to-emerald-950/85 border border-gold-400/55 flex items-center gap-3 shadow-lg tap-card"
+               class="mj-exam-node block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50 flex items-center gap-3 shadow-lg tap-card"
                style="text-decoration:none;">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-500 text-black font-black text-base flex items-center justify-center flex-shrink-0 shadow">
                     <i class="fa-solid fa-trophy"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <span class="text-[9px] font-black uppercase tracking-widest text-gold-300 block">🏆 Test de Fin de Grande Partie</span>
+                    <span class="text-[9px] font-black uppercase tracking-widest text-gold-300 block">🏆 Test de Fin de Porte</span>
                     <h3 class="text-[13px] font-black text-white leading-snug truncate">Évaluation · {{ porte.titre }}</h3>
-                    <div class="mj-exam-grade text-[10px] font-bold text-amber-200/85 mt-0.5">Test récapitulatif noté /20 · Touchez pour passer</div>
+                    <div class="mj-exam-grade text-[10px] font-bold text-amber-200/85 mt-0.5">Noté /20 · Bilan des erreurs &amp; rejeu inclus</div>
                 </div>
                 <i class="fa-solid fa-chevron-right text-xs text-gold-300 flex-shrink-0"></i>
             </a>
@@ -187,10 +271,10 @@
     </section>
     {% endfor %}
 
-    <!-- GRAND EXAMEN FINAL CERTIFIANT MASAALIK-UL JINAAN (4 GRANDES PORTES · 25 QUESTIONS) -->
+    <!-- GRAND EXAMEN FINAL CERTIFIANT -->
     <section class="pt-2">
         <a href="{% url 'masaalik_examen' 'examen-final' %}" data-exam-slug="exam_examen-final"
-           class="mj-exam-node block rounded-[26px] p-5 bg-gradient-to-br from-amber-500/25 via-emerald-950/95 to-black border-2 border-gold-400/70 shadow-2xl tap-card"
+           class="mj-exam-node block rounded-[26px] p-5 bg-gradient-to-br from-amber-500/22 via-emerald-950/95 to-black border-2 border-gold-400/65 shadow-2xl tap-card"
            style="text-decoration:none;">
             <div class="flex items-center gap-3.5">
                 <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-400 to-amber-600 text-black flex items-center justify-center text-2xl flex-shrink-0 shadow-xl">
@@ -200,70 +284,87 @@
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-400 text-black text-[9px] font-black uppercase tracking-widest">
                         🎓 Grand Examen Final
                     </span>
-                    <h2 class="text-base font-black text-white mt-1 leading-tight">Examen Final · Masaalik-ul Jinaan</h2>
-                    <p class="text-[11px] text-emerald-100/85 mt-0.5">25 questions couvrant les 4 Grandes Portes (v.1–1562) · Note /20 & Attestation SDM</p>
+                    <h2 class="text-base font-black text-white mt-1 leading-tight">Examen Final · Masaalikul Jinaan</h2>
+                    <p class="text-[11px] text-emerald-100/85 mt-0.5">25 questions couvrant les 4 Grandes Portes (v.1–1562) · Note /20 &amp; Attestation SDM</p>
                     <div class="mj-exam-grade text-[10.5px] font-extrabold text-gold-300 mt-1.5">Passer l'examen final →</div>
                 </div>
             </div>
         </a>
     </section>
+
+    <p class="text-center text-[10px] text-white/40 pt-1">
+        Édition de référence : {{ edition_meta.edition }} · Trad. {{ edition_meta.traducteur_fr }}
+    </p>
 </div>
+
+<script id="sdm-mj-server-prog" type="application/json">{{ session_progress_json|safe|default:"{}" }}</script>
+<script id="sdm-mj-all-ch" type="application/json">{{ all_chapitres_meta_json|safe|default:"[]" }}</script>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 (function initMasaalikHome() {
+    if (!document.getElementById('mj-home-root')) return;
+
     const STORAGE_KEY = 'sdm_masaalik_progress_v1';
-    const SERVER_PROG = {{ session_progress_json|safe|default:"{}" }};
-    const ALL_CH = {{ all_chapitres_meta_json|safe|default:"[]" }};
+    const BM_KEY = 'sdm_mj_bookmarks_v1';
+    const RESUME_KEY = 'sdm_mj_resume_v1';
+    const SERVER_PROG = (() => {
+        try { return JSON.parse(document.getElementById('sdm-mj-server-prog')?.textContent || '{}'); }
+        catch (e) { return {}; }
+    })();
+    const ALL_CH = (() => {
+        try { return JSON.parse(document.getElementById('sdm-mj-all-ch')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
     const TODAY_ISO = '{{ today_iso }}';
     const YEST_ISO = '{{ yest_iso }}';
 
-    // Fusionner localStorage (hors-ligne) + session serveur sans rien perdre
+    let currentFilter = 'all';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
     let localProg = {};
-    try { localProg = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+    try { localProg = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) {}
     const merged = {
         chapters: Object.assign({}, SERVER_PROG.chapters || {}, localProg.chapters || {}),
+        exams: Object.assign({}, localProg.exams || {}),
+        wrong_questions: Object.assign({}, SERVER_PROG.wrong_questions || {}, localProg.wrong_questions || {}),
         active_days: Array.from(new Set([...(SERVER_PROG.active_days || []), ...(localProg.active_days || [])])).sort(),
         xp: Math.max(Number(SERVER_PROG.xp || 0), Number(localProg.xp || 0)),
-        streak: 0
+        streak: 0,
     };
 
-    // Garder la meilleure note si présent des deux côtés
     for (const slug of Object.keys(SERVER_PROG.chapters || {})) {
         const s = SERVER_PROG.chapters[slug];
         const l = (localProg.chapters || {})[slug];
         if (l && s) {
             merged.chapters[slug] = {
                 note_20: Math.max(Number(s.note_20 || 0), Number(l.note_20 || 0)),
+                last_note_20: l.last_note_20 !== undefined ? l.last_note_20 : s.last_note_20,
                 stars: Math.max(Number(s.stars || 0), Number(l.stars || 0)),
                 completed: Boolean(s.completed || l.completed),
-                updated_at: l.updated_at || s.updated_at
+                updated_at: l.updated_at || s.updated_at,
             };
         }
     }
 
-    // Calculer la flamme (streak)
     const daySet = new Set(merged.active_days);
     let streak = 0;
     const baseDate = daySet.has(TODAY_ISO) ? new Date(TODAY_ISO + 'T12:00:00') : new Date(YEST_ISO + 'T12:00:00');
-    let cur = new Date(baseDate.getTime());
-    while (true) {
-        const iso = cur.toISOString().slice(0, 10);
-        if (daySet.has(iso)) {
-            streak += 1;
-            cur.setDate(cur.getDate() - 1);
-        } else {
-            break;
-        }
+    const cur = new Date(baseDate.getTime());
+    while (daySet.has(cur.toISOString().slice(0, 10))) {
+        streak += 1;
+        cur.setDate(cur.getDate() - 1);
     }
     merged.streak = streak;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
 
-    // Mettre à jour stats
     const completedList = ALL_CH.filter(c => merged.chapters[c.slug] && merged.chapters[c.slug].completed);
     const doneCount = completedList.length;
-    const totalCount = ALL_CH.length || 16;
+    const totalCount = ALL_CH.length || 32;
     const pct = Math.round((doneCount / totalCount) * 100);
     const notes = completedList.map(c => Number(merged.chapters[c.slug].note_20 || 0));
     const avg = notes.length ? (notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(1).replace(/\.0$/, '') : null;
@@ -275,57 +376,67 @@
     document.getElementById('mj-progress-pct').textContent = `${pct}%`;
     document.getElementById('mj-progress-bar').style.width = `${pct}%`;
 
-    // Calendrier 7 jours
     document.querySelectorAll('.mj-day-pill[data-day-iso]').forEach(el => {
-        const iso = el.getAttribute('data-day-iso');
-        if (daySet.has(iso)) {
+        if (daySet.has(el.getAttribute('data-day-iso'))) {
             el.classList.add('done');
             const ic = el.querySelector('.mj-day-icon');
             if (ic) ic.textContent = '🔥';
         }
     });
 
-    // Mettre à jour les notes des 4 Tests de Porte + Examen Final
-    const examsMap = Object.assign({}, localProg.exams || {});
     document.querySelectorAll('.mj-exam-node[data-exam-slug]').forEach(el => {
         const eslug = el.getAttribute('data-exam-slug');
-        const info = examsMap[eslug] || merged.chapters[eslug];
+        const info = merged.exams[eslug] || merged.chapters[eslug];
         if (info && info.note_20 !== undefined) {
             const gEl = el.querySelector('.mj-exam-grade');
             if (gEl) gEl.textContent = `✅ Meilleure note : ${info.note_20}/20 · Touchez pour repasser`;
         }
     });
 
-    // Mettre à jour chaque nœud de l'arborescence avec sa note /20 et ses étoiles
+    let resumeMap = {};
+    try { resumeMap = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {}; } catch (e) {}
+
     let nextUnfinished = null;
     ALL_CH.forEach(ch => {
         const node = document.querySelector(`.mj-node[data-ch-slug="${ch.slug}"]`);
         const info = merged.chapters[ch.slug];
+        if (node && resumeMap[ch.slug]) {
+            const rBadge = node.querySelector('.mj-node-resume');
+            if (rBadge) {
+                rBadge.textContent = `Lu jusqu'au v.${resumeMap[ch.slug]}`;
+                rBadge.classList.remove('hidden');
+            }
+        }
         if (!info || !info.completed) {
             if (!nextUnfinished) nextUnfinished = ch;
+            if (node) node.dataset.status = 'todo';
             return;
         }
         if (!node) return;
-        node.classList.add('border-emerald-400/45', 'bg-emerald-950/35');
+        const n20 = Number(info.note_20 || 0);
+        node.dataset.status = n20 >= 16 ? 'mastered' : 'review';
+        node.classList.add(n20 >= 16 ? 'border-emerald-400/45' : 'border-amber-400/40', n20 >= 16 ? 'bg-emerald-950/25' : 'bg-amber-950/15');
         const badge = node.querySelector('.mj-node-badge');
         if (badge) {
-            badge.className = 'mj-node-badge w-10 h-10 rounded-full bg-emerald-500 text-black font-black text-sm flex items-center justify-center flex-shrink-0 shadow';
+            badge.className = `mj-node-badge w-9 h-9 rounded-full ${n20 >= 16 ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black'} font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow`;
             badge.innerHTML = '<i class="fa-solid fa-check"></i>';
         }
         const gradeEl = node.querySelector('.mj-node-grade');
         if (gradeEl) {
-            gradeEl.className = 'mj-node-grade text-[10.5px] font-extrabold text-emerald-300 mt-0.5';
-            gradeEl.textContent = `Validé · Note : ${info.note_20}/20`;
+            gradeEl.className = `mj-node-grade text-[10.5px] font-bold ${n20 >= 16 ? 'text-emerald-300' : 'text-amber-300'} mt-0.5`;
+            gradeEl.textContent = n20 >= 16 ? `Maîtrisé · ${n20}/20` : `À consolider · ${n20}/20`;
         }
         const starsEl = node.querySelector('.mj-node-stars');
         if (starsEl) {
             const st = Number(info.stars || 0);
-            starsEl.className = 'mj-node-stars text-[11px] flex-shrink-0';
             starsEl.textContent = '⭐'.repeat(st) + '☆'.repeat(Math.max(0, 3 - st));
         }
+        const studyLbl = node.querySelector('.mj-btn-study-lbl');
+        if (studyLbl) studyLbl.textContent = 'Revoir';
+        const quizLbl = node.querySelector('.mj-btn-quiz-lbl');
+        if (quizLbl) quizLbl.textContent = 'Rejouer';
     });
 
-    // Bouton "Continuer"
     const cta = document.getElementById('mj-next-cta');
     const ctaLbl = document.getElementById('mj-next-cta-label');
     if (nextUnfinished && cta && ctaLbl) {
@@ -334,10 +445,105 @@
             ? `Commencer : Ch.${nextUnfinished.num} · ${nextUnfinished.titre}`
             : `Continuer : Ch.${nextUnfinished.num} · ${nextUnfinished.titre}`;
     } else if (doneCount >= totalCount && ctaLbl) {
-        ctaLbl.textContent = '🏆 Tous les 16 chapitres terminés · Réviser un chapitre';
+        ctaLbl.textContent = `🏆 Tous les ${totalCount} chapitres validés · Réviser`;
     }
 
-    // COACH DUOLINGO : Merci chaleureux si actif aujourd'hui OU harcèlement amical si jour sauté !
+    // Centre "Choses à revoir" (questions ratées + versets AR/FR marqués)
+    function renderReviewHub() {
+        const hub = document.getElementById('mj-review-hub');
+        const titleEl = document.getElementById('mj-review-hub-title');
+        const btnErr = document.getElementById('mj-replay-errors-btn');
+        const lblErr = document.getElementById('mj-replay-errors-lbl');
+        const wBox = document.getElementById('mj-wrong-preview');
+        const bBox = document.getElementById('mj-bm-preview');
+
+        const wrongs = Object.values(merged.wrong_questions || {});
+        let bm = {};
+        try { bm = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
+        const bmList = Object.values(bm).sort((a, b) => Number(a.num) - Number(b.num));
+
+        if (!wrongs.length && !bmList.length) {
+            hub.classList.add('hidden');
+            return;
+        }
+        hub.classList.remove('hidden');
+        const parts = [];
+        if (wrongs.length) parts.push(`${wrongs.length} question${wrongs.length > 1 ? 's' : ''} ratée${wrongs.length > 1 ? 's' : ''}`);
+        if (bmList.length) parts.push(`${bmList.length} verset${bmList.length > 1 ? 's' : ''} marqué${bmList.length > 1 ? 's' : ''}`);
+        titleEl.textContent = parts.join(' · ');
+
+        if (wrongs.length) {
+            btnErr.classList.remove('hidden');
+            lblErr.textContent = `Rejouer mes erreurs (${wrongs.length})`;
+            wBox.classList.remove('hidden');
+            wBox.innerHTML = wrongs.slice(0, 3).map(w => `
+                <div class="rounded-xl bg-black/40 border border-rose-400/20 px-3 py-2 text-[11px] flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-[9.5px] font-bold text-gold-300 block">${esc(w.chapitre || '')}</span>
+                        <p class="text-white/90 font-semibold truncate">${esc(w.question)}</p>
+                    </div>
+                    <span class="text-rose-300 text-[10px] font-bold flex-shrink-0">Quiz</span>
+                </div>
+            `).join('');
+        } else {
+            btnErr.classList.add('hidden');
+            wBox.classList.add('hidden');
+        }
+
+        if (bmList.length) {
+            bBox.classList.remove('hidden');
+            bBox.innerHTML = `<p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 pt-1">Versets marqués AR / FR</p>` +
+                bmList.slice(0, 4).map(v => {
+                    const arTxt = (v.h1 && v.h2) ? `${v.h1} ۞ ${v.h2}` : (v.h1 || v.h2 || '');
+                    return `
+                    <div class="rounded-xl bg-black/40 border border-amber-400/20 px-3 py-2.5 flex items-start justify-between gap-2.5">
+                        <a href="/masaalik/chapitre/${esc(v.slug)}/?v=${Number(v.num)}" class="min-w-0 flex-1 space-y-0.5" style="text-decoration:none;">
+                            <span class="text-[9.5px] font-black text-gold-300">v.${v.num} · Ch.${v.ch}</span>
+                            ${arTxt ? `<p class="mj-arabic text-base text-[#FEF9E7] leading-relaxed truncate" dir="rtl">${esc(arTxt)}</p>` : ''}
+                            <p class="text-[11px] text-white/80 line-clamp-1">${esc(v.fr || '')}</p>
+                        </a>
+                        <button type="button" data-bm-rm="${Number(v.num)}" class="mj-bm-rm px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold flex-shrink-0" title="Marquer comme revu">✓</button>
+                    </div>`;
+                }).join('') +
+                (bmList.length > 4 ? `<a href="{% url 'masaalik_livre' %}?bm=1" class="block text-center text-[11px] font-bold text-amber-300 hover:underline pt-1" style="text-decoration:none;">Voir les ${bmList.length} versets marqués →</a>` : '');
+            bBox.querySelectorAll('.mj-bm-rm').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    delete bm[btn.getAttribute('data-bm-rm')];
+                    try { localStorage.setItem(BM_KEY, JSON.stringify(bm)); } catch (e) {}
+                    renderReviewHub();
+                });
+            });
+        } else {
+            bBox.classList.add('hidden');
+        }
+    }
+
+    window.mjSetFilter = function(f) {
+        currentFilter = f;
+        document.querySelectorAll('.mj-filter-pill').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-filter') === f);
+        });
+        window.mjApplyFilter();
+    };
+
+    window.mjApplyFilter = function() {
+        const q = (document.getElementById('mj-ch-search')?.value || '').trim().toLowerCase();
+        document.querySelectorAll('.mj-porte-section').forEach(sec => {
+            let visibleInPorte = 0;
+            sec.querySelectorAll('.mj-node').forEach(node => {
+                const st = node.dataset.status || 'todo';
+                const hay = node.getAttribute('data-ch-search') || '';
+                const matchFilter = (currentFilter === 'all') || (st === currentFilter);
+                const matchText = !q || hay.includes(q);
+                const show = matchFilter && matchText;
+                node.classList.toggle('hidden', !show);
+                if (show) visibleInPorte += 1;
+            });
+            sec.classList.toggle('hidden', visibleInPorte === 0);
+        });
+    };
+
+    // Coach quotidien sobre
     const banner = document.getElementById('mj-coach-banner');
     const emoji = document.getElementById('mj-coach-emoji');
     const title = document.getElementById('mj-coach-title');
@@ -346,21 +552,23 @@
     const missedYesterday = merged.active_days.length > 0 && !daySet.has(YEST_ISO) && !doneToday;
 
     if (doneToday) {
-        banner.className = 'rounded-2xl p-3.5 border border-emerald-400/55 bg-emerald-950/70 flex items-start gap-3';
+        banner.className = 'rounded-2xl p-3.5 border border-emerald-400/45 bg-emerald-950/65 flex items-start gap-3';
         emoji.textContent = '🌟';
-        title.textContent = `Alhamdoulillah ! Flamme de ${streak} jour(s) allumée !`;
-        text.textContent = `Merci infiniment pour ta régularité aujourd'hui (${doneCount}/${totalCount} chapitres · moyenne ${avg || '20'}/20). Continue ainsi, tu honores les enseignements de Cheikh Ahmadou Bamba !`;
+        title.textContent = `Alhamdoulillah · Flamme de ${streak} jour(s) active`;
+        text.textContent = `Bravo pour ta régularité (${doneCount}/${totalCount} chapitres · moyenne ${avg || '20'}/20). Continue à méditer verset par verset !`;
     } else if (missedYesterday) {
-        banner.className = 'rounded-2xl p-3.5 border border-rose-400/60 bg-rose-950/70 flex items-start gap-3 animate-pulse';
+        banner.className = 'rounded-2xl p-3.5 border border-amber-400/50 bg-amber-950/45 flex items-start gap-3';
         emoji.textContent = '🔥';
-        title.textContent = 'Rappel de Série · Tu as sauté hier !';
-        text.textContent = 'Ne laisse pas Masaalikul Jinaan prendre la poussière ! 4 minutes maintenant suffisent pour rallumer ta flamme et faire grimper ta note /20. Allez, on s\'y remet tout de suite !';
+        title.textContent = 'Relance douce · Reprends ta série';
+        text.textContent = 'Quelques versets en arabe et français aujourd\'hui suffisent pour rallumer ta flamme et consolider ta maîtrise.';
     } else if (doneCount > 0) {
-        banner.className = 'rounded-2xl p-3.5 border border-amber-400/60 bg-amber-950/65 flex items-start gap-3';
+        banner.className = 'rounded-2xl p-3.5 border border-gold-400/45 bg-amber-950/35 flex items-start gap-3';
         emoji.textContent = '🔥';
-        title.textContent = `Ta série de ${streak} jour(s) t'attend aujourd'hui !`;
-        text.textContent = `Bravo pour tes ${doneCount} chapitre(s) déjà validé(s) ! Fais 1 petit chapitre aujourd'hui avant minuit pour ne pas briser ta flamme.`;
+        title.textContent = `Ta série de ${streak} jour(s) t'attend`;
+        text.textContent = `${doneCount}/${totalCount} chapitre(s) déjà validé(s). Fais un petit quiz ou quelques versets avant minuit.`;
     }
+
+    renderReviewHub();
 })();
 </script>
 {% endblock %}

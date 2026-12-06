@@ -30,13 +30,16 @@
         <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[9px] font-black uppercase tracking-wider text-emerald-200">Disponible</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[9px] font-black uppercase tracking-wider text-emerald-200">Complet AR + FR</span>
                     <span class="px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-[9px] font-extrabold text-gold-300">4 Portes · {{ masaalik_total_chapitres }} Chapitres</span>
                 </div>
-                <h2 class="text-lg font-black text-white mt-1.5 leading-tight">Masaalik-ul Jinaan</h2>
+                <div class="flex items-baseline justify-between gap-2 mt-1.5 flex-wrap">
+                    <h2 class="text-lg font-black text-white leading-tight">Masaalik-ul Jinaan</h2>
+                    <span style="font-family:'Amiri',serif;" class="text-lg font-bold text-gold-300" dir="rtl">مَسَالِكُ الْجِنَانِ</span>
+                </div>
                 <p class="text-[11px] font-bold text-gold-300">Les Itinéraires du Paradis · Traité de Soufisme</p>
                 <p class="text-[11.5px] text-white/80 mt-1.5 leading-snug">
-                    1 195 versets authentiques étape par étape, petits résumés objectifs, {{ masaalik_total_questions }} questions intermédiaires et notes /20.
+                    {{ masaalik_total_versets|default:1562 }} versets intégraux (arabe vocalisé = français), lecture 1 verset par carte, révision des erreurs et {{ masaalik_total_questions }} questions.
                 </p>
                 <div class="mt-3">
                     <div class="flex items-center justify-between text-[10px] font-extrabold text-white/75 mb-1">
@@ -64,12 +67,15 @@
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[9px] font-black uppercase tracking-wider text-emerald-200">Disponible</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[9px] font-extrabold text-amber-200">5 Grandes Étapes · 31 Leçons</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[9px] font-extrabold text-amber-200">5 Grandes Étapes · {{ tazawwud_total_lecons|default:25 }} Leçons · {{ tazawwud_total_questions|default:205 }} Q</span>
                 </div>
-                <h2 class="text-lg font-black text-white mt-1.5 leading-tight">Tazawwudu-ç-Çighâr</h2>
-                <p class="text-[11px] font-bold text-amber-300">Le Viatique des Adolescents · Foi, Fiqh & Ihsân</p>
+                <div class="flex items-baseline justify-between gap-2 mt-1.5 flex-wrap">
+                    <h2 class="text-lg font-black text-white leading-tight">Tazawwudu-ç-Çighâr</h2>
+                    <span style="font-family:'Amiri',serif;" class="text-lg font-bold text-amber-300" dir="rtl">تَزَوُّدُ الصِّغَارِ</span>
+                </div>
+                <p class="text-[11px] font-bold text-amber-300">Le Viatique des Adolescents · Foi, Fiqh &amp; Ihsân</p>
                 <p class="text-[11.5px] text-white/80 mt-1.5 leading-snug">
-                    Apprentissage progressif des fondements de l'Imân, de l'Islâm, des ablutions, de la prière et de la purification du cœur.
+                    Lecture verset par verset, fiche intégrale, quiz rejouable et suivi des notions à revoir qui se valident dès maîtrise.
                 </p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-black flex items-center justify-center flex-shrink-0 shadow text-lg">

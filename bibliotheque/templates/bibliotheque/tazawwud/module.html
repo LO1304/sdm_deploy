@@ -48,7 +48,7 @@
 
         {% if meta.objectif_spirituel %}
         <div class="p-3.5 rounded-2xl bg-black/45 border border-amber-500/20 text-left max-w-xl mx-auto text-xs">
-            <p class="text-emerald-300 font-bold mb-1"><i class="fas fa-compass mr-1"></i> Objectif Spirituel & Pratique :</p>
+            <p class="text-emerald-300 font-bold mb-1"><i class="fas fa-compass mr-1"></i> Objectif Spirituel &amp; Pratique :</p>
             <p class="text-white/80 leading-relaxed">{{ meta.objectif_spirituel }}</p>
             {% if meta.chiffres_cles %}
             <p class="text-[11px] text-amber-400 font-semibold mt-2 pt-2 border-t border-white/10">
@@ -57,20 +57,45 @@
             {% endif %}
         </div>
         {% endif %}
+
+        <!-- Progression de la Grande Étape + Actions rapides -->
+        <div class="mt-4 max-w-xl mx-auto space-y-2.5 text-left">
+            <div class="flex items-center justify-between text-[11px] font-bold text-white/75">
+                <span>{{ done_ord }}/{{ total_ord }} leçons validées</span>
+                <span class="text-amber-300 tabular-nums">{{ mod_pct }}%</span>
+            </div>
+            <div class="h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-yellow-300 transition-all duration-500" style="width: {{ mod_pct }}%;"></div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+                {% if next_lecon_mod %}
+                <a href="{% url 'tazawwud_lecon' next_lecon_mod.id %}" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-black text-xs text-center flex items-center justify-center gap-1.5 shadow-lg tap-card" style="text-decoration:none;">
+                    <i class="fas fa-play text-[10px]"></i>
+                    <span>{% if done_ord == 0 %}Commencer{% else %}Continuer{% endif %} : Dars {{ next_lecon_mod.numero }}</span>
+                </a>
+                {% endif %}
+                {% if nb_erreurs_mod > 0 %}
+                <a href="{% url 'tazawwud_entrainement' %}?module={{ module.id }}" class="py-2.5 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-extrabold text-xs flex items-center justify-center gap-1.5" style="text-decoration:none;">
+                    <i class="fas fa-rotate-left text-[10px]"></i>
+                    <span>Revoir {{ nb_erreurs_mod }} erreur{{ nb_erreurs_mod|pluralize }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
     <div class="ornament-divider">
         <span>۞</span>
-        <span class="text-[10px] uppercase tracking-widest font-bold text-amber-400/70">Leçons & Manuscrits du Chapitre</span>
+        <span class="text-[10px] uppercase tracking-widest font-bold text-amber-400/70">Leçons &amp; Quiz du Chapitre</span>
         <span>۞</span>
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════════ -->
-    <!-- LISTE DES LEÇONS DU CHAPITRE                                       -->
+    <!-- LISTE DES LEÇONS DU CHAPITRE (LIRE + QUIZ DIRECT)                  -->
     <!-- ══════════════════════════════════════════════════════════════════ -->
     <div class="space-y-3" data-aos="fade-up">
-        {% for lecon in lecons %}
-        
+        {% for row in lecons_enriched %}
+        {% with lecon=row.lecon %}
         {% if lecon.est_revision_finale %}
             <!-- CARTE DE RÉVISION INTENSIVE (AL-MURÂJA'AH) -->
             <div class="glass mihrab-card islamic-geo-bg p-5 border {% if a_acces_revision %}border-emerald-500/40 bg-emerald-950/30 hover:border-emerald-400/60{% else %}border-amber-500/40 bg-amber-950/25 hover:border-amber-400/60{% endif %} transition-all group relative overflow-hidden mt-6 shadow-2xl">
@@ -129,39 +154,79 @@
                 </div>
             </div>
         {% else %}
-            <!-- CARTE DE LEÇON ORDINAIRE ENRICHIE (ACCÈS LIBRE & GRATUIT) -->
-            <a href="{% url 'tazawwud_lecon' lecon.id %}" class="block glass mihrab-card p-4 md:p-5 border border-white/10 hover:border-amber-500/45 hover:bg-amber-500/[0.04] transition-all group">
+            <!-- CARTE DE LEÇON ORDINAIRE PROPRE (LIRE & APPRENDRE + REJOUER QUIZ) -->
+            <div class="glass rounded-3xl p-4 sm:p-5 border {% if row.is_done %}border-emerald-400/30 bg-emerald-950/15{% else %}border-white/10{% endif %} hover:border-amber-400/45 transition-all space-y-3">
                 <div class="flex items-start gap-3.5">
-                    
-                    <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-black transition-colors mt-0.5
-                        {% if lecon.id in terminees_ids %}bg-emerald-500/20 text-emerald-400 border border-emerald-500/30
-                        {% else %}bg-amber-500/10 text-amber-400/80 border border-amber-500/20 group-hover:bg-amber-500/20 group-hover:text-amber-300{% endif %}">
-                        {% if lecon.id in terminees_ids %}
-                            <i class="fas fa-check"></i>
-                        {% else %}
-                            {{ lecon.numero }}
-                        {% endif %}
+                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 text-xs font-black mt-0.5
+                        {% if row.is_done %}bg-emerald-500/20 text-emerald-300 border border-emerald-400/40
+                        {% else %}bg-amber-500/12 text-amber-300 border border-amber-400/25{% endif %}">
+                        {% if row.is_done %}<i class="fas fa-check"></i>{% else %}{{ lecon.numero }}{% endif %}
                     </div>
-                    
+
                     <div class="flex-1 min-w-0">
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">Dars {{ lecon.numero }}</span>
-                            <span class="text-[9px] font-semibold text-emerald-400/90 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">Accès Libre & Quiz Gratuit</span>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">Dars {{ lecon.numero }}</span>
+                            {% if row.vers_label %}
+                            <span class="text-[9.5px] font-bold text-white/65 bg-white/8 px-2 py-0.5 rounded-full">{{ row.vers_label }}</span>
+                            {% endif %}
+                            {% if row.is_done %}
+                            <span class="text-[9.5px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded-full">✓ Validée</span>
+                            {% endif %}
+                            {% if row.nb_erreurs > 0 %}
+                            <span class="text-[9.5px] font-bold text-rose-200 bg-rose-500/20 border border-rose-400/35 px-2 py-0.5 rounded-full">{{ row.nb_erreurs }} à revoir</span>
+                            {% endif %}
                         </div>
-                        <h3 class="font-bold text-white text-sm md:text-base group-hover:text-amber-300 transition-colors">{{ lecon.titre }}</h3>
+                        <a href="{% url 'tazawwud_lecon' lecon.id %}" class="block" style="text-decoration:none;">
+                            <h3 class="font-extrabold text-white text-sm sm:text-base hover:text-amber-300 transition-colors leading-snug">{{ lecon.titre }}</h3>
+                        </a>
+                        {% if lecon.description %}
                         <p class="text-xs text-white/65 mt-1 leading-relaxed">{{ lecon.description }}</p>
-                        {% if lecon.a_retenir %}
-                        <div class="mt-2.5 pt-2 border-t border-white/5 text-[11px] text-amber-200/80 line-clamp-2 whitespace-pre-line">
-                            {{ lecon.a_retenir }}
-                        </div>
+                        {% endif %}
+                        {% if row.points_apercu %}
+                        <ul class="mt-2 pt-2 border-t border-white/8 space-y-1 text-[11px] text-amber-100/80">
+                            {% for pt in row.points_apercu %}
+                            <li class="truncate"><span class="text-amber-400 mr-1">۞</span>{{ pt }}</li>
+                            {% endfor %}
+                        </ul>
                         {% endif %}
                     </div>
-                    
-                    <i class="fas fa-chevron-right text-white/30 group-hover:text-amber-400 text-xs group-hover:translate-x-0.5 transition-all mt-2"></i>
                 </div>
-            </a>
+
+                <!-- Actions claires : Lire | Rejouer le Quiz | Erreurs -->
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/8">
+                    <a href="{% url 'tazawwud_lecon' lecon.id %}"
+                       class="flex-1 min-w-[130px] py-2 px-3.5 rounded-xl bg-amber-500/18 hover:bg-amber-500/28 border border-amber-400/40 text-amber-200 font-extrabold text-[11.5px] flex items-center justify-center gap-1.5 transition-all"
+                       style="text-decoration:none;">
+                        <i class="fas fa-book-open text-[10px]"></i>
+                        <span>{% if row.is_done %}Relire la leçon{% else %}Lire &amp; apprendre{% endif %}</span>
+                    </a>
+                    {% if row.nb_questions > 0 %}
+                    <a href="{% url 'tazawwud_quiz' lecon.id %}?shuffle=1"
+                       class="py-2 px-3.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-white font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all"
+                       style="text-decoration:none;">
+                        <i class="fas fa-bolt text-gold-300 text-[10px]"></i>
+                        <span>{% if row.is_done %}Rejouer quiz{% else %}Quiz{% endif %} ({{ row.nb_questions }})</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'tazawwud_lecon' lecon.id %}?mode=quiz"
+                       class="py-2 px-3.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-white font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all"
+                       style="text-decoration:none;">
+                        <i class="fas fa-bolt text-gold-300 text-[10px]"></i>
+                        <span>Quiz rapide</span>
+                    </a>
+                    {% endif %}
+                    {% if row.nb_erreurs > 0 %}
+                    <a href="{% url 'tazawwud_entrainement' %}?lecon={{ lecon.id }}"
+                       class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 font-bold text-[11px] flex items-center justify-center gap-1"
+                       style="text-decoration:none;" title="Rejouer uniquement les erreurs de cette leçon">
+                        <i class="fas fa-rotate-left text-[10px]"></i>
+                        <span>{{ row.nb_erreurs }}</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
         {% endif %}
-        
+        {% endwith %}
         {% endfor %}
     </div>
 

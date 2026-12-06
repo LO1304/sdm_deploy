@@ -3,113 +3,251 @@
 
 {% block title %}{{ exam.titre }} · SDM Mouride{% endblock %}
 
-{% block extra_css %}
-<style>
-    .mj-exam-stage {
-        min-height: 340px;
-        background: radial-gradient(circle at top right, rgba(250,204,21,0.18), transparent 55%),
-                    linear-gradient(165deg, rgba(6,34,24,0.97), rgba(4,13,10,0.99));
-        border: 1px solid rgba(250,204,21,0.38);
-    }
-    .mj-opt-btn { transition: all .15s ease; }
-    .mj-opt-btn:active { transform: scale(0.985); }
-    .mj-opt-btn.correct { background: rgba(16,185,129,0.22) !important; border-color: #34D399 !important; color: #A7F3D0 !important; }
-    .mj-opt-btn.wrong { background: rgba(244,63,94,0.22) !important; border-color: #FB7185 !important; color: #FECDD3 !important; }
-</style>
-{% endblock %}
+{% block bottom_nav %}{% endblock %}
 
 {% block content %}
-<div class="space-y-3.5 pb-8">
+<style>
+    .mj-exam-stage {
+        background: radial-gradient(circle at top right, rgba(250, 204, 21, 0.14), transparent 55%),
+                    linear-gradient(165deg, rgba(6, 32, 23, 0.97), rgba(4, 13, 10, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.34);
+        box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48);
+    }
+    .mj-opt-btn {
+        transition: all 0.14s ease;
+        border-bottom-width: 3px;
+    }
+    .mj-opt-btn:hover:not(:disabled) {
+        background: rgba(250, 204, 21, 0.08);
+        border-color: rgba(250, 204, 21, 0.45);
+    }
+    .mj-opt-btn:active:not(:disabled) { transform: translateY(1px); }
+    .mj-opt-btn.correct { background: rgba(16, 185, 129, 0.22) !important; border-color: #34D399 !important; color: #D1FAE5 !important; }
+    .mj-opt-btn.wrong { background: rgba(244, 63, 94, 0.22) !important; border-color: #FB7185 !important; color: #FFE4E6 !important; }
+</style>
+
+<div class="max-w-2xl mx-auto space-y-4 pb-8 px-1" id="mj-exam-root">
 
     <!-- BARRE SUPÉRIEURE -->
-    <div class="flex items-center gap-2.5">
-        <a href="{% url 'masaalik_home' %}" class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center flex-shrink-0 tap-card" style="text-decoration:none;">
+    <div class="flex items-center gap-2.5 pt-1">
+        <a href="{% url 'masaalik_home' %}" class="w-9 h-9 rounded-xl bg-white/8 border border-white/12 text-white/80 hover:text-white flex items-center justify-center flex-shrink-0 tap-card" style="text-decoration:none;">
             <i class="fa-solid fa-xmark text-sm"></i>
         </a>
         <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between text-[10px] font-extrabold text-white/75 mb-1">
-                <span class="truncate">{{ exam.badge }} · <span id="ex-counter">1/{{ total_questions }}</span></span>
-                <span class="text-gold-300 flex-shrink-0 ml-2">⚡ <span id="ex-score">0</span>/{{ total_questions }}</span>
+            <div class="flex items-center justify-between text-[10.5px] font-bold text-white/75 mb-1">
+                <span class="truncate">{{ exam.badge }} · <span id="ex-counter" class="tabular-nums">1/{{ total_questions }}</span></span>
+                <span class="text-gold-300 flex-shrink-0 ml-2 tabular-nums">⚡ <span id="ex-score">0</span>/<span id="ex-total">{{ total_questions }}</span></span>
             </div>
             <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                <div id="ex-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-gold-400 transition-all duration-300" style="width:5%;"></div>
+                <div id="ex-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-300" style="width:5%;"></div>
             </div>
         </div>
     </div>
 
+    <!-- BANDEAU REJEU DES ERREURS -->
+    <div id="ex-replay-banner" class="hidden rounded-xl px-3.5 py-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-between">
+        <span><i class="fa-solid fa-bullseye mr-1.5"></i>Consolidation ciblée · Chaque bonne réponse retire l'erreur !</span>
+    </div>
+
+    <!-- ÉTAT VIDE (si mes-erreurs et 0 erreur restante) -->
+    <div id="ex-empty" class="hidden mj-exam-stage rounded-[26px] p-8 text-center space-y-4">
+        <div class="text-4xl">🌟</div>
+        <h2 class="text-xl font-black text-white">Aucune question à revoir !</h2>
+        <p class="text-xs text-white/70 max-w-sm mx-auto leading-relaxed">
+            Alhamdoulillah ! Tu as maîtrisé toutes tes erreurs enregistrées dans Masaalikul Jinaan.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+            <a href="{% url 'masaalik_examen' 'examen-final' %}" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black" style="text-decoration:none;">
+                Passer l'Examen Final
+            </a>
+            <a href="{% url 'masaalik_home' %}" class="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold" style="text-decoration:none;">
+                Retour au parcours
+            </a>
+        </div>
+    </div>
+
     <!-- CARTE QUESTION D'EXAMEN -->
-    <div id="ex-box" class="mj-exam-stage rounded-[24px] p-5 flex flex-col justify-between shadow-2xl">
+    <div id="ex-box" class="mj-exam-stage rounded-[26px] p-5 sm:p-7 flex flex-col justify-between space-y-5">
         <div>
-            <span id="ex-chap" class="inline-block px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[9.5px] font-black uppercase tracking-wider mb-3">
+            <span id="ex-chap" class="inline-block px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider mb-3">
                 {{ exam.titre }}
             </span>
-            <h2 id="ex-question" class="text-[16px] font-black text-white leading-snug"></h2>
-            <div id="ex-options" class="space-y-2 mt-4"></div>
-            <div id="ex-feedback" class="mt-3.5 rounded-2xl p-3 text-[11.5px] leading-snug hidden"></div>
+            <h2 id="ex-question" class="text-[16px] sm:text-lg font-extrabold text-white leading-relaxed"></h2>
+            <div id="ex-options" class="space-y-2.5 mt-5"></div>
+            <div id="ex-feedback" class="mt-4 rounded-2xl p-3.5 text-xs leading-relaxed hidden"></div>
         </div>
 
-        <div class="pt-5">
+        <div class="pt-2">
             <button type="button" id="ex-next-btn" onclick="nextExamQuestion()" disabled
-                    style="opacity:0.45;"
+                    style="opacity:0.42;"
                     class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black uppercase tracking-wider shadow-lg tap-card">
                 Choisis une réponse…
             </button>
         </div>
     </div>
 
-    <!-- ÉCRAN DE RÉSULTAT & ATTESTATION DE RÉUSSITE -->
-    <div id="ex-result" class="hidden mj-exam-stage rounded-[26px] p-5 text-center space-y-4 shadow-2xl">
-        <div class="text-4xl" id="ex-res-icon">🏆</div>
+    <!-- ÉCRAN DE RÉSULTAT, BILAN À REVOIR & REJEU -->
+    <div id="ex-result" class="hidden mj-exam-stage rounded-[26px] p-5 sm:p-7 text-center space-y-4">
+        <div class="text-3xl tracking-widest" id="ex-res-stars">⭐⭐⭐</div>
         <div>
             <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
                 {{ exam.badge }}
             </span>
-            <h2 class="text-2xl font-black text-white mt-2">
-                Note : <span id="ex-final-note" class="text-gold-300">20/20</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">
+                Note : <span id="ex-final-note" class="text-gold-300 tabular-nums">20/20</span>
             </h2>
             <p id="ex-mention" class="text-xs font-black text-emerald-300 mt-1">Mention Très Bien</p>
         </div>
 
-        <div class="rounded-2xl bg-black/45 border border-gold-400/45 p-4 text-center space-y-1.5">
-            <span class="text-[9.5px] font-black uppercase tracking-widest text-gold-400 block">۞ Attestation SDM · Masaalik-ul Jinaan</span>
+        <div class="rounded-2xl bg-black/45 border border-gold-400/35 p-4 text-center space-y-1">
+            <span class="text-[9.5px] font-black uppercase tracking-widest text-gold-300 block">۞ Attestation SDM · Masaalikul Jinaan</span>
             <p class="text-sm font-black text-white">{{ request.user.get_full_name|default:request.user.username }}</p>
-            <p id="ex-cert-text" class="text-[11.5px] text-white/85 leading-relaxed"></p>
+            <p id="ex-cert-text" class="text-xs text-white/85 leading-relaxed"></p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="window.location.reload()" class="py-3 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-extrabold tap-card">
-                <i class="fa-solid fa-rotate-right mr-1"></i> Repasser
+        <!-- CHOSES À REVOIR -->
+        <div id="ex-review-wrap" class="hidden text-left space-y-2">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Choses à revoir (<span id="ex-review-count">0</span>)</span>
+                </h3>
+                <span class="text-[10px] text-white/45">Sauvegardé automatiquement</span>
+            </div>
+            <div id="ex-review-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="ex-perfect-box" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/35 p-3.5 text-xs text-emerald-100">
+            <strong class="text-emerald-300 block mb-0.5">۞ Sans faute · Maîtrise totale !</strong>
+            Toutes les réponses sont exactes. Mâshâ'Allah !
+        </div>
+
+        <div class="space-y-2 pt-1">
+            <button type="button" id="ex-btn-replay-wrong" onclick="replayExamWrong()"
+                    class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card">
+                <i class="fa-solid fa-bullseye"></i>
+                <span id="ex-btn-replay-wrong-lbl">Rejouer mes erreurs</span>
             </button>
-            <a href="{% url 'masaalik_home' %}" class="py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black flex items-center justify-center gap-1.5 tap-card" style="text-decoration:none;">
-                <i class="fa-solid fa-route"></i> Retour Parcours
-            </a>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="replayExamAll()"
+                        class="py-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/26 border border-gold-400/45 text-gold-200 text-xs font-extrabold flex items-center justify-center gap-1.5 tap-card">
+                    <i class="fa-solid fa-shuffle"></i> Rejouer le quiz
+                </button>
+                <a href="{% url 'masaalik_home' %}"
+                   class="py-3 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
+                   style="text-decoration:none;">
+                    <i class="fa-solid fa-route"></i> Parcours
+                </a>
+            </div>
         </div>
     </div>
 </div>
+
+<script id="sdm-mj-exam-qs" type="application/json">{{ questions_json|safe|default:"[]" }}</script>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 (function initMasaalikExam() {
-    const QUESTIONS = {{ questions_json|safe|default:"[]" }};
-    const EXAM_SLUG = 'exam_{{ exam.slug|escapejs }}';
+    if (!document.getElementById('mj-exam-root')) return;
+
+    const SERVER_QUESTIONS = (() => {
+        try { return JSON.parse(document.getElementById('sdm-mj-exam-qs')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
+    const RAW_SLUG = '{{ exam.slug|escapejs }}';
+    const EXAM_SLUG = 'exam_' + RAW_SLUG;
+    const IS_ERRORS_MODE = {{ exam.is_errors_review|yesno:"true,false" }};
     const EXAM_TITLE = '{{ exam.titre|escapejs }}';
     const STORAGE_KEY = 'sdm_masaalik_progress_v1';
+    const SAVE_URL = '{% url "masaalik_save_progress" %}';
 
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function qKey(q) {
+        return q.key || `${RAW_SLUG}:${String(q.chapitre || '').slice(0, 20)}:${String(q.question || '').slice(0, 48)}`;
+    }
+
+    function shuffleCopy(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+    }
+
+    function shuffleQ(q) {
+        const opts = (q.options || []).map((txt, i) => ({ txt, ok: i === Number(q.answer) }));
+        const mixed = shuffleCopy(opts);
+        return Object.assign({}, q, {
+            key: qKey(q),
+            origOptions: (q.options || []).slice(),
+            origAnswer: Number(q.answer),
+            options: mixed.map(o => o.txt),
+            answer: mixed.findIndex(o => o.ok),
+        });
+    }
+
+    function loadBaseQuestions() {
+        if (!IS_ERRORS_MODE) return SERVER_QUESTIONS;
+        let localWq = {};
+        try { localWq = (JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}').wrong_questions) || {}; } catch (e) {}
+        const merged = {};
+        SERVER_QUESTIONS.forEach(q => { merged[qKey(q)] = q; });
+        Object.values(localWq).forEach(q => { if (q && q.question) merged[qKey(q)] = q; });
+        return Object.values(merged);
+    }
+
+    let BASE_QUESTIONS = loadBaseQuestions();
+    let activeQuestions = [];
+    let isReplayWrong = IS_ERRORS_MODE;
     let idx = 0;
     let correct = 0;
     let answered = false;
+    let missedItems = [];
+    let fixedKeys = [];
+
+    function startRound(list, replayMode, shuffleOrder) {
+        isReplayWrong = Boolean(replayMode || IS_ERRORS_MODE);
+        const mapped = (list || []).map(shuffleQ);
+        activeQuestions = shuffleOrder ? shuffleCopy(mapped) : mapped;
+        idx = 0;
+        correct = 0;
+        answered = false;
+        missedItems = [];
+        fixedKeys = [];
+
+        document.getElementById('ex-result').classList.add('hidden');
+        document.getElementById('ex-replay-banner').classList.toggle('hidden', !isReplayWrong);
+
+        if (!activeQuestions.length) {
+            document.getElementById('ex-box').classList.add('hidden');
+            document.getElementById('ex-empty').classList.remove('hidden');
+            document.getElementById('ex-counter').textContent = '0/0';
+            document.getElementById('ex-total').textContent = '0';
+            document.getElementById('ex-bar').style.width = '100%';
+            return;
+        }
+        document.getElementById('ex-empty').classList.add('hidden');
+        document.getElementById('ex-box').classList.remove('hidden');
+        document.getElementById('ex-total').textContent = String(activeQuestions.length);
+        renderQ();
+    }
 
     function renderQ() {
-        if (idx >= QUESTIONS.length) {
+        if (idx >= activeQuestions.length) {
             showResult();
             return;
         }
         answered = false;
-        const q = QUESTIONS[idx];
-        document.getElementById('ex-counter').textContent = `${idx + 1}/${QUESTIONS.length}`;
-        document.getElementById('ex-score').textContent = correct;
-        document.getElementById('ex-bar').style.width = `${Math.round(((idx + 1) / QUESTIONS.length) * 100)}%`;
+        const q = activeQuestions[idx];
+        document.getElementById('ex-counter').textContent = `${idx + 1}/${activeQuestions.length}`;
+        document.getElementById('ex-score').textContent = String(correct);
+        document.getElementById('ex-bar').style.width = `${Math.max(5, Math.round(((idx + 1) / activeQuestions.length) * 100))}%`;
         document.getElementById('ex-chap').textContent = '📖 ' + (q.chapitre || EXAM_TITLE);
         document.getElementById('ex-question').textContent = q.question;
 
@@ -119,25 +257,40 @@
         wrap.innerHTML = '';
         fb.classList.add('hidden');
         btn.disabled = true;
-        btn.style.opacity = '0.45';
+        btn.style.opacity = '0.42';
         btn.textContent = 'Choisis une réponse…';
 
         q.options.forEach((opt, i) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'mj-opt-btn w-full text-left px-3.5 py-3 rounded-2xl bg-white/8 border border-white/15 text-white text-[12.5px] font-bold flex items-center gap-2.5';
-            b.innerHTML = `<span class="w-6 h-6 rounded-lg bg-white/10 text-gold-300 text-[11px] font-black flex items-center justify-center flex-shrink-0">${['A','B','C','D'][i] || i+1}</span><span class="flex-1">${opt}</span>`;
-            b.addEventListener('click', () => choose(i, b, q));
+            b.className = 'mj-opt-btn w-full text-left px-3.5 py-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-white text-[13px] font-semibold flex items-center gap-3';
+            b.innerHTML = `<span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 text-xs font-black flex items-center justify-center flex-shrink-0">${['A','B','C','D'][i] || i+1}</span><span class="flex-1 leading-snug">${esc(opt)}</span>`;
+            b.addEventListener('click', () => choose(i, q));
             wrap.appendChild(b);
         });
     }
 
-    function choose(chosen, btnEl, q) {
+    function choose(chosen, q) {
         if (answered) return;
         answered = true;
         const ok = (chosen === q.answer);
-        if (ok) correct++;
-        document.getElementById('ex-score').textContent = correct;
+        if (ok) {
+            correct++;
+            fixedKeys.push(q.key);
+        } else {
+            missedItems.push({
+                key: q.key,
+                slug: q.slug || RAW_SLUG,
+                chapitre: q.chapitre || EXAM_TITLE,
+                question: q.question,
+                chosenText: q.options[chosen] || '',
+                correctText: q.options[q.answer] || '',
+                origOptions: q.origOptions,
+                origAnswer: q.origAnswer,
+                explication: q.explication || '',
+            });
+        }
+        document.getElementById('ex-score').textContent = String(correct);
 
         document.querySelectorAll('#ex-options .mj-opt-btn').forEach((b, i) => {
             b.disabled = true;
@@ -148,15 +301,18 @@
         const fb = document.getElementById('ex-feedback');
         fb.classList.remove('hidden');
         fb.className = ok
-            ? 'mt-3.5 rounded-2xl p-3 text-[11.5px] leading-snug bg-emerald-950/80 border border-emerald-400/55 text-emerald-100'
-            : 'mt-3.5 rounded-2xl p-3 text-[11.5px] leading-snug bg-rose-950/80 border border-rose-400/55 text-rose-100';
-        fb.innerHTML = `<strong class="${ok ? 'text-emerald-300' : 'text-rose-300'} block mb-0.5">${ok ? '✅ Bonne réponse !' : '💡 Ce que dit le livre :'}</strong>${q.explication}`;
+            ? 'mt-4 rounded-2xl p-3.5 text-xs leading-relaxed bg-emerald-950/85 border border-emerald-400/50 text-emerald-100'
+            : 'mt-4 rounded-2xl p-3.5 text-xs leading-relaxed bg-rose-950/85 border border-rose-400/50 text-rose-100';
+        const hdr = ok
+            ? (isReplayWrong ? '✅ Maîtrisée ! Retirée des erreurs à revoir' : '✅ Bonne réponse !')
+            : `💡 À revoir · Bonne réponse : ${esc(q.options[q.answer] || '')}`;
+        fb.innerHTML = `<strong class="${ok ? 'text-emerald-300' : 'text-rose-300'} block mb-0.5">${hdr}</strong>${esc(q.explication || '')}`;
 
         const nxt = document.getElementById('ex-next-btn');
         nxt.disabled = false;
         nxt.style.opacity = '1';
-        nxt.innerHTML = (idx + 1 >= QUESTIONS.length)
-            ? 'Voir ma note finale /20 <i class="fa-solid fa-trophy ml-1"></i>'
+        nxt.innerHTML = (idx + 1 >= activeQuestions.length)
+            ? 'Voir mon bilan final /20 <i class="fa-solid fa-trophy ml-1"></i>'
             : 'Question suivante <i class="fa-solid fa-arrow-right ml-1"></i>';
     }
 
@@ -166,34 +322,113 @@
         renderQ();
     };
 
+    window.replayExamWrong = function() {
+        if (!missedItems.length) { window.replayExamAll(); return; }
+        startRound(missedItems.map(m => ({
+            key: m.key,
+            slug: m.slug,
+            chapitre: m.chapitre,
+            question: m.question,
+            options: m.origOptions,
+            answer: m.origAnswer,
+            explication: m.explication,
+        })), true, true);
+    };
+
+    window.replayExamAll = function() {
+        if (IS_ERRORS_MODE) {
+            BASE_QUESTIONS = loadBaseQuestions();
+        }
+        startRound(BASE_QUESTIONS, IS_ERRORS_MODE, true);
+    };
+
     function showResult() {
         document.getElementById('ex-box').classList.add('hidden');
+        document.getElementById('ex-replay-banner').classList.add('hidden');
         document.getElementById('ex-result').classList.remove('hidden');
-        const total = Math.max(1, QUESTIONS.length);
+
+        const total = Math.max(1, activeQuestions.length);
         const note20 = Math.round((correct / total) * 200) / 10;
         const noteStr = Number.isInteger(note20) ? String(note20) : note20.toFixed(1);
+        const stars = note20 >= 16 ? 3 : (note20 >= 12 ? 2 : (note20 >= 8 ? 1 : 0));
+
+        document.getElementById('ex-res-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
         document.getElementById('ex-final-note').textContent = `${noteStr}/20`;
-        const mention = note20 >= 16 ? 'Mention Très Bien ⭐⭐⭐' : (note20 >= 14 ? 'Mention Bien ⭐⭐' : (note20 >= 10 ? 'Admis · Assez Bien ⭐' : 'À réviser — Tu peux repasser le test !'));
+        const mention = note20 >= 16
+            ? 'Mention Très Bien · Grande maîtrise'
+            : (note20 >= 14 ? 'Mention Bien' : (note20 >= 10 ? 'Admis · Assez Bien' : 'À consolider — rejoue tes erreurs ci-dessous'));
         document.getElementById('ex-mention').textContent = mention;
         document.getElementById('ex-cert-text').textContent = `A obtenu ${correct}/${total} bonnes réponses (${noteStr}/20) à « ${EXAM_TITLE} ». Qu'Allah bénisse votre quête de savoir !`;
 
-        // Sauvegarder dans localStorage & serveur
+        const rWrap = document.getElementById('ex-review-wrap');
+        const rList = document.getElementById('ex-review-list');
+        const pBox = document.getElementById('ex-perfect-box');
+        const btnW = document.getElementById('ex-btn-replay-wrong');
+
+        if (missedItems.length > 0) {
+            rWrap.classList.remove('hidden');
+            pBox.classList.add('hidden');
+            btnW.classList.remove('hidden');
+            document.getElementById('ex-review-count').textContent = String(missedItems.length);
+            document.getElementById('ex-btn-replay-wrong-lbl').textContent = `Rejouer mes erreurs (${missedItems.length})`;
+            rList.innerHTML = missedItems.map((m, i) => `
+                <div class="rounded-2xl bg-black/45 border border-rose-400/25 p-3.5 space-y-1 text-[11.5px]">
+                    <span class="text-[9.5px] font-bold text-gold-300 block">${esc(m.chapitre)}</span>
+                    <p class="font-bold text-white leading-snug">${i + 1}. ${esc(m.question)}</p>
+                    <p class="text-rose-300/90"><span class="opacity-70">Ta réponse :</span> ${esc(m.chosenText)}</p>
+                    <p class="text-emerald-300 font-bold"><span class="opacity-80 font-semibold">Bonne réponse :</span> ${esc(m.correctText)}</p>
+                    ${m.explication ? `<p class="text-white/65 italic leading-snug pt-0.5 border-t border-white/8">💡 ${esc(m.explication)}</p>` : ''}
+                </div>
+            `).join('');
+        } else {
+            rWrap.classList.add('hidden');
+            pBox.classList.remove('hidden');
+            btnW.classList.add('hidden');
+        }
+
+        const wrongPayload = missedItems.map(m => ({
+            key: m.key,
+            slug: m.slug,
+            chapitre: m.chapitre,
+            question: m.question,
+            options: m.origOptions,
+            answer: m.origAnswer,
+            explication: m.explication,
+        }));
+
         try {
-            const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
             p.exams = p.exams || {};
-            const prev = p.exams[EXAM_SLUG] ? Number(p.exams[EXAM_SLUG].note_20 || 0) : 0;
-            p.exams[EXAM_SLUG] = { note_20: Math.max(prev, note20), completed: note20 >= 10, updated_at: new Date().toISOString().slice(0, 10) };
+            p.wrong_questions = p.wrong_questions || {};
+            fixedKeys.forEach(k => { delete p.wrong_questions[k]; });
+            wrongPayload.forEach(w => { p.wrong_questions[w.key] = w; });
+            if (!isReplayWrong) {
+                const prev = p.exams[EXAM_SLUG] ? Number(p.exams[EXAM_SLUG].note_20 || 0) : 0;
+                p.exams[EXAM_SLUG] = {
+                    note_20: Math.max(prev, note20),
+                    last_note_20: note20,
+                    completed: note20 >= 10,
+                    updated_at: new Date().toISOString().slice(0, 10),
+                };
+            }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
         } catch (e) {}
 
-        fetch('{% url "masaalik_save_progress" %}', {
+        fetch(SAVE_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ slug: EXAM_SLUG, correct, total })
+            body: JSON.stringify({
+                slug: EXAM_SLUG,
+                correct,
+                total,
+                is_review_only: isReplayWrong,
+                wrong_items: wrongPayload,
+                fixed_keys: fixedKeys,
+            }),
         }).catch(() => {});
     }
 
-    renderQ();
+    startRound(BASE_QUESTIONS, IS_ERRORS_MODE, false);
 })();
 </script>
 {% endblock %}

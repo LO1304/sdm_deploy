@@ -1,264 +1,402 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Quiz - {{ lecon.titre|default:"Tazawwudu-ç-Çighâr" }}{% endblock %}
+{% block title %}Quiz · {{ lecon.titre|default:"Tazawwudu-ç-Çighâr" }}{% endblock %}
 
 {% block content %}
 <style>
-    /* Animations & Cards */
-    .card-choice {
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    .tzq-stage {
+        background: linear-gradient(165deg, rgba(8, 30, 22, 0.96), rgba(4, 13, 10, 0.98));
+        border: 1px solid rgba(250, 204, 21, 0.28);
+        box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48);
     }
-    .card-choice:hover:not(:disabled) {
-        transform: translateY(-2px);
-        border-color: rgba(245, 158, 11, 0.5) !important;
-        background: rgba(245, 158, 11, 0.08) !important;
+    .tzq-choice {
+        transition: all 0.16s ease;
     }
-    .card-choice.correct {
-        background: rgba(16, 185, 129, 0.2) !important;
-        border-color: rgba(16, 185, 129, 0.6) !important;
-        color: #34d399 !important;
+    .tzq-choice:hover:not(:disabled) {
+        border-color: rgba(250, 204, 21, 0.5) !important;
+        background: rgba(250, 204, 21, 0.08) !important;
     }
-    .card-choice.wrong {
-        background: rgba(239, 68, 68, 0.2) !important;
-        border-color: rgba(239, 68, 68, 0.6) !important;
-        color: #f87171 !important;
+    .tzq-choice.correct {
+        background: rgba(16, 185, 129, 0.22) !important;
+        border-color: #34D399 !important;
+        color: #D1FAE5 !important;
     }
-    
-    /* Association match styles */
-    .assoc-btn {
-        transition: all 0.2s ease;
+    .tzq-choice.wrong {
+        background: rgba(244, 63, 94, 0.22) !important;
+        border-color: #FB7185 !important;
+        color: #FFE4E6 !important;
     }
-    .assoc-btn.selected {
-        border-color: #f59e0b !important;
-        background: rgba(245, 158, 11, 0.2) !important;
-        box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    .tzq-assoc-btn { transition: all 0.16s ease; }
+    .tzq-assoc-btn.selected {
+        border-color: #FACC15 !important;
+        background: rgba(250, 204, 21, 0.18) !important;
+        color: #FEF08A !important;
     }
-    .assoc-btn.matched {
-        border-color: #10b981 !important;
-        background: rgba(16, 185, 129, 0.15) !important;
-        color: #34d399 !important;
+    .tzq-assoc-btn.matched {
+        border-color: #34D399 !important;
+        background: rgba(16, 185, 129, 0.16) !important;
+        color: #A7F3D0 !important;
         pointer-events: none;
     }
-
     @keyframes heartBreak {
         0% { transform: scale(1); }
-        50% { transform: scale(1.3) rotate(-15deg); filter: drop-shadow(0 0 8px red); }
+        50% { transform: scale(1.28) rotate(-12deg); }
         100% { transform: scale(1) rotate(0); }
     }
-    .heart-lost {
-        animation: heartBreak 0.5s ease-out;
-    }
+    .heart-lost { animation: heartBreak 0.45s ease-out; }
+    .tzq-arabic { font-family: 'Amiri', 'Traditional Arabic', serif; }
 </style>
 
-<div class="max-w-3xl mx-auto pb-24 px-4" id="quiz-app">
+<div class="max-w-2xl mx-auto pb-20 px-1 space-y-4" id="quiz-app">
 
-    <!-- Top Bar : Navigation, Vies & Progression -->
-    <div class="flex items-center justify-between mb-4 pt-2">
-        <a href="{% if module %}{% url 'tazawwud_module' module.id %}{% else %}{% url 'tazawwud_dashboard' %}{% endif %}" 
-           class="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 text-white/50 hover:text-white transition-colors">
-            <i class="fas fa-times"></i>
+    <!-- BARRE SUPÉRIEURE -->
+    <div class="flex items-center justify-between gap-2 pt-1">
+        <a href="{% if module %}{% url 'tazawwud_module' module.id %}{% else %}{% url 'tazawwud_dashboard' %}{% endif %}"
+           class="w-9 h-9 rounded-xl bg-white/8 border border-white/12 flex items-center justify-center text-white/75 hover:text-white transition-colors flex-shrink-0"
+           style="text-decoration:none;" title="Quitter">
+            <i class="fa-solid fa-xmark text-sm"></i>
         </a>
 
-        <!-- Vies Widget -->
-        <div class="flex items-center gap-1.5 bg-black/40 px-3.5 py-1.5 rounded-full border border-white/10" id="lives-container">
-            <div id="lives-icons" class="flex items-center gap-1 text-sm">
-                <!-- Rendu dynamiquement par JS -->
-            </div>
-            <span class="text-xs font-bold text-white ml-1" id="lives-text">3/3</span>
+        <div class="flex items-center gap-1.5 bg-black/45 px-3 py-1.5 rounded-full border border-white/10" id="lives-container">
+            <div id="lives-icons" class="flex items-center gap-1 text-xs"></div>
+            <span class="text-[11px] font-extrabold text-white ml-1 tabular-nums" id="lives-text">{{ progression.vies_actuelles }}/{{ progression.vies_max }}</span>
         </div>
 
-        <!-- Mode Indicator -->
-        <div>
+        <div class="flex items-center gap-1.5 min-w-0">
             {% if mode_entrainement %}
-                <span class="text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full flex items-center gap-1">
-                    <i class="fas fa-shield-heart"></i> Entraînement
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/18 text-emerald-300 border border-emerald-400/35 px-2.5 py-1 rounded-full truncate">
+                    <i class="fa-solid fa-shield-heart mr-1"></i> {{ entrainement_label|default:"Entraînement" }}
                 </span>
             {% elif is_revision %}
-                <div class="flex items-center gap-2">
-                    {% if lecon %}
-                    <a href="{% url 'tazawwud_lecon' lecon.id %}" class="text-[10px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 px-2.5 py-1 rounded-full flex items-center gap-1 transition-all">
-                        <i class="fas fa-book-open"></i> Fiche de Synthèse
-                    </a>
-                    {% endif %}
-                    <span class="text-[10px] font-black uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-full flex items-center gap-1">
-                        <i class="fas fa-fire"></i> Révision Intensive
-                    </span>
-                </div>
+                {% if lecon %}
+                <a href="{% url 'tazawwud_lecon' lecon.id %}" class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35 px-2.5 py-1 rounded-full hidden sm:inline-flex items-center gap-1" style="text-decoration:none;">
+                    <i class="fa-solid fa-book-open"></i> Fiche
+                </a>
+                {% endif %}
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/18 text-rose-300 border border-rose-400/35 px-2.5 py-1 rounded-full">
+                    <i class="fa-solid fa-fire mr-1"></i> Révision
+                </span>
             {% else %}
-                <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-full">
+                {% if lecon %}
+                <a href="{% url 'tazawwud_lecon' lecon.id %}" class="text-[10px] font-bold bg-white/8 text-white/80 hover:text-gold-300 border border-white/12 px-2.5 py-1 rounded-full inline-flex items-center gap-1" style="text-decoration:none;">
+                    <i class="fa-solid fa-book-open"></i> Relire
+                </a>
+                {% endif %}
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-gold-500/15 text-gold-300 border border-gold-400/30 px-2.5 py-1 rounded-full">
                     Quiz
                 </span>
             {% endif %}
         </div>
     </div>
 
-    <!-- Barre de Progression Fine -->
-    <div class="h-2 w-full bg-white/10 rounded-full overflow-hidden mb-6 shadow-inner">
-        <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300" style="width: 0%"></div>
+    <!-- PROGRESSION + SCORE EN DIRECT -->
+    <div>
+        <div class="flex items-center justify-between text-[10.5px] font-bold text-white/65 mb-1 px-0.5">
+            <span id="q-counter" class="tabular-nums">Question 1 / 1</span>
+            <span id="q-live-ok" class="text-emerald-300 tabular-nums">⚡ 0 bonne(s)</span>
+        </div>
+        <div class="h-2.5 w-full bg-white/10 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
+        </div>
     </div>
 
-    <!-- MAIN QUESTION CARD (MIHRAB) -->
-    <div class="glass mihrab-card islamic-geo-bg overflow-hidden border border-amber-500/25 shadow-2xl relative" id="main-card">
-        
-        <!-- Question Content Area -->
-        <div class="p-6 md:p-10" id="question-area">
-            
-            <div class="flex items-center justify-between mb-4">
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 bg-amber-500/15 border border-amber-500/25 px-3 py-1 rounded-full" id="q-counter">
-                    Question 1 / 10
+    <!-- BANDEAU REJEU DES ERREURS -->
+    <div id="tzq-replay-banner" class="hidden rounded-xl px-3.5 py-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-between">
+        <span><i class="fa-solid fa-bullseye mr-1.5"></i>Mode consolidation · Aucun cœur perdu</span>
+        <span id="tzq-replay-badge" class="text-[10px] text-amber-300"></span>
+    </div>
+
+    <!-- CARTE PRINCIPALE -->
+    <div class="tzq-stage rounded-[26px] overflow-hidden relative" id="main-card">
+
+        <!-- Zone Question -->
+        <div class="p-5 sm:p-8" id="question-area">
+            <div class="flex items-center justify-between mb-4 gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-300 bg-gold-500/15 border border-gold-400/30 px-3 py-1 rounded-full" id="q-type-badge">
+                    ۞ Choix multiple
                 </span>
-                <span class="text-[10px] font-bold text-amber-400/80 uppercase tracking-wider flex items-center gap-1" id="q-type-badge">
-                    <span>۞</span> QCM
-                </span>
+                {% if lecon %}
+                <span class="text-[10.5px] text-white/45 font-semibold truncate max-w-[200px]">{{ lecon.titre }}</span>
+                {% endif %}
             </div>
 
-            <!-- Énoncé de la question -->
-            <h2 class="text-lg md:text-2xl font-bold text-white mb-8 leading-relaxed" id="question-text">
+            <h2 class="text-[16.5px] sm:text-xl font-extrabold text-white mb-6 leading-relaxed whitespace-pre-line" id="question-text">
                 Chargement...
             </h2>
 
-            <!-- Conteneur dynamique selon le type de question -->
-            <div id="dynamic-input-area" class="space-y-3">
-                <!-- Rendu dynamique par JS pour QCM, Vrai/Faux, Association, Texte Court -->
-            </div>
+            <div id="dynamic-input-area" class="space-y-2.5"></div>
 
-            <!-- Bouton de validation pour les types Association ou Texte Court -->
-            <div id="submit-action-area" class="mt-6 hidden">
-                <button id="btn-valider-reponse" class="w-full py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-sm transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
-                    <i class="fas fa-check"></i>
+            <div id="submit-action-area" class="mt-5 hidden flex items-center gap-2">
+                <button type="button" id="btn-reset-assoc" class="hidden px-4 py-3.5 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/12 text-white/80 font-bold text-xs">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Effacer
+                </button>
+                <button type="button" id="btn-valider-reponse" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black font-black text-xs sm:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-check"></i>
                     <span>Valider ma réponse</span>
                 </button>
             </div>
-
         </div>
 
-        <!-- Correction & Explication Drawer -->
-        <div id="feedback-drawer" class="hidden p-6 md:p-8 bg-black/60 border-t border-white/10 backdrop-blur-md transition-all">
-            <div class="flex items-start gap-3.5">
-                <div id="feedback-icon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg flex-shrink-0 shadow-lg"></div>
-                <div class="flex-1">
-                    <h3 id="feedback-title" class="font-bold text-base mb-1"></h3>
-                    <p id="feedback-text" class="text-white/80 text-xs md:text-sm leading-relaxed"></p>
+        <!-- Tiroir Feedback -->
+        <div id="feedback-drawer" class="hidden p-5 sm:p-6 bg-black/55 border-t border-white/10">
+            <div class="flex items-start gap-3">
+                <div id="feedback-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-sm flex-shrink-0"></div>
+                <div class="flex-1 min-w-0">
+                    <h3 id="feedback-title" class="font-extrabold text-sm mb-1"></h3>
+                    <p id="feedback-correct-line" class="hidden text-xs font-bold text-emerald-300 mb-1"></p>
+                    <p id="feedback-text" class="text-white/85 text-xs sm:text-[13px] leading-relaxed"></p>
                 </div>
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <button id="btn-next" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-black text-xs md:text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-amber-500/20 flex items-center gap-2">
-                    <span>Question Suivante</span>
-                    <i class="fas fa-arrow-right"></i>
+            <div class="mt-4 flex justify-end">
+                <button type="button" id="btn-next" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black font-black text-xs sm:text-sm active:scale-98 transition-all shadow-lg flex items-center justify-center gap-2">
+                    <span id="btn-next-lbl">Question suivante</span>
+                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Écran de Fin de Session -->
-        <div id="end-screen" class="hidden p-8 md:p-12 text-center">
-            <div class="rub-el-hizb-badge text-amber-400 text-3xl mx-auto mb-4 shadow-xl shadow-amber-500/20">
-                <span>۞</span>
+        <!-- Écran de Fin : Note /20 + Bilan à revoir + Rejouer -->
+        <div id="end-screen" class="hidden p-6 sm:p-8 text-center space-y-5">
+            <div>
+                <p class="tzq-arabic text-2xl text-gold-300/95 mb-1" dir="rtl">ٱلْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ</p>
+                <div id="final-stars" class="text-3xl tracking-widest mb-1">⭐⭐⭐</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    Note : <span id="final-note" class="text-gold-300 tabular-nums">20/20</span>
+                </h2>
+                <p id="final-subtitle" class="text-xs sm:text-sm text-white/65 mt-1 max-w-md mx-auto">
+                    {% if mode_entrainement %}
+                        Bravo ! Tes notions réussies sont retirées des erreurs à revoir et tes cœurs sont rechargés.
+                    {% else %}
+                        {% if is_revision %}Révision intensive terminée !{% else %}Quiz de leçon terminé !{% endif %} Consulte le bilan ou rejoue pour ancrer ta maîtrise.
+                    {% endif %}
+                </p>
             </div>
-            <p class="arabic-calligraphy text-2xl text-amber-400 mb-1" dir="rtl">ٱلْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ</p>
-            
-            <h2 class="text-2xl md:text-3xl font-black text-white mb-2">
-                {% if mode_entrainement %}
-                    Entraînement Validé · Al-Ḥamdulillāh !
-                {% elif is_revision %}
-                    Révision Validée · Mâ shâ' Allâh !
-                {% else %}
-                    Leçon Validée · Mâ shâ' Allâh !
-                {% endif %}
-            </h2>
-            <p class="text-xs md:text-sm text-white/60 mb-6 max-w-sm mx-auto">
-                {% if mode_entrainement %}
-                    Bravo ! Tu as consolidé tes connaissances et tes vies ont été rechargées.
-                {% else %}
-                    Excellente progression dans l'assimilation des versets du livre.
-                {% endif %}
-            </p>
 
-            <!-- Score Summary Card -->
-            <div class="p-4 rounded-2xl bg-black/40 border border-white/5 max-w-xs mx-auto mb-8 space-y-2 text-xs">
-                <div class="flex justify-between text-white/60">
-                    <span>Score obtenu :</span>
-                    <strong class="text-amber-400 text-sm" id="final-score">0 pts</strong>
+            <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
+                <div class="p-3 rounded-2xl bg-black/40 border border-emerald-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-emerald-300 block">Réussite</span>
+                    <strong class="text-white text-base sm:text-lg font-black tabular-nums" id="final-stats">0/0</strong>
                 </div>
-                <div class="flex justify-between text-white/60">
-                    <span>Bonnes réponses :</span>
-                    <strong class="text-emerald-400 text-sm" id="final-stats">0/0</strong>
+                <div class="p-3 rounded-2xl bg-black/40 border border-gold-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-gold-300 block">Points</span>
+                    <strong class="text-gold-300 text-base sm:text-lg font-black tabular-nums" id="final-score">0 pts</strong>
                 </div>
-                <div class="flex justify-between text-white/60">
-                    <span>Vies restantes :</span>
-                    <strong class="text-white text-sm" id="final-lives">❤️❤️❤️</strong>
+                <div class="p-3 rounded-2xl bg-black/40 border border-white/10">
+                    <span class="text-[9.5px] font-bold uppercase text-white/60 block">Cœurs</span>
+                    <strong class="text-white text-sm sm:text-base" id="final-lives">❤️❤️❤️</strong>
                 </div>
             </div>
 
-            <!-- Actions -->
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <button id="btn-finish" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs md:text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-                    <i class="fas fa-check"></i> Continuer le parcours
+            <!-- Liste des choses à revoir -->
+            <div id="tzq-review-wrap" class="hidden text-left space-y-2.5 max-w-lg mx-auto">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Choses à revoir (<span id="tzq-review-count">0</span>)</span>
+                    </h3>
+                    <span class="text-[10px] text-white/45">Sauvegardé dans ton carnet</span>
+                </div>
+                <div id="tzq-review-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div id="tzq-perfect-box" class="hidden max-w-lg mx-auto rounded-2xl bg-emerald-500/12 border border-emerald-400/35 p-3.5 text-xs text-emerald-100">
+                <strong class="text-emerald-300 block mb-0.5">۞ Sans faute · Maîtrise complète !</strong>
+                Toutes les réponses sont justes. Qu'Allah accroisse ta science utile.
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="space-y-2.5 max-w-md mx-auto pt-1">
+                <button type="button" id="btn-replay-wrong"
+                        class="hidden w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 tap-card">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span id="btn-replay-wrong-lbl">Rejouer mes erreurs</span>
                 </button>
-                <a href="{% url 'tazawwud_dashboard' %}" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center gap-2">
-                    <i class="fas fa-chart-pie"></i> Tableau de bord
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-replay-all"
+                            class="py-3 px-4 rounded-2xl bg-gold-500/18 hover:bg-gold-500/25 border border-gold-400/45 text-gold-200 font-extrabold text-xs flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>Rejouer le quiz</span>
+                    </button>
+                    {% if lecon %}
+                    <a href="{% url 'tazawwud_lecon' lecon.id %}"
+                       class="py-3 px-4 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5 tap-card"
+                       style="text-decoration:none;">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Relire la leçon</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'tazawwud_entrainement' %}"
+                       class="py-3 px-4 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5 tap-card"
+                       style="text-decoration:none;">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Nouvelle série</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if next_lecon %}
+                <a href="{% url 'tazawwud_lecon' next_lecon.id %}"
+                   class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 tap-card"
+                   style="text-decoration:none;">
+                    <span>Leçon suivante : {{ next_lecon.titre|truncatechars:26 }}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
                 </a>
+                {% endif %}
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-finish"
+                            class="py-2.5 px-4 rounded-2xl bg-white/6 hover:bg-white/12 border border-white/10 text-white/85 font-bold text-xs flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-route"></i> Parcours
+                    </button>
+                    <a href="{% url 'tazawwud_dashboard' %}"
+                       class="py-2.5 px-4 rounded-2xl bg-white/6 hover:bg-white/12 border border-white/10 text-white/85 font-bold text-xs flex items-center justify-center gap-1.5"
+                       style="text-decoration:none;">
+                        <i class="fa-solid fa-chart-pie"></i> Carnet
+                    </a>
+                </div>
             </div>
         </div>
 
     </div>
-
 </div>
 
+<script id="sdm-tz-quiz-data" type="application/json">{{ questions_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-    const questions = JSON.parse('{{ questions_json|escapejs }}');
+(function initTazawwudQuiz() {
+    const appEl = document.getElementById('quiz-app');
+    if (!appEl) return;
+
+    const SOURCE_QUESTIONS = (() => {
+        try { return JSON.parse(document.getElementById('sdm-tz-quiz-data')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
     const isRevision = {{ is_revision|yesno:"true,false" }};
-    const isEntrainement = {{ mode_entrainement|yesno:"true,false" }};
+    const baseEntrainement = {{ mode_entrainement|yesno:"true,false" }};
     const csrfToken = '{{ csrf_token }}';
     const leconId = {% if lecon %}{{ lecon.id }}{% else %}null{% endif %};
-    
+    const returnUrl = "{% if module %}{% url 'tazawwud_module' module.id %}{% else %}{% url 'tazawwud_home' %}{% endif %}";
+    const apiReponseUrl = "{% url 'api_tazawwud_reponse' %}";
+    const apiSaveUrl = "{% url 'api_tazawwud_save_score' %}";
+
+    let questions = [];
+    let isReplayWrong = false;
     let currentIdx = 0;
     let scoreTotal = 0;
     let correctCount = 0;
+    let locked = false;
+    let missedItems = [];
     let currentLives = {{ progression.vies_actuelles|default:3 }};
     const maxLives = {{ progression.vies_max|default:3 }};
 
-    // Pour le mode association
     let assocSelection = { gauche: null, droite: null };
-    let assocMatches = {}; // { gauche: droite }
+    let assocMatches = {};
 
     const ui = {
         counter: document.getElementById('q-counter'),
+        liveOk: document.getElementById('q-live-ok'),
         typeBadge: document.getElementById('q-type-badge'),
         question: document.getElementById('question-text'),
         inputArea: document.getElementById('dynamic-input-area'),
         submitArea: document.getElementById('submit-action-area'),
         btnValider: document.getElementById('btn-valider-reponse'),
+        btnResetAssoc: document.getElementById('btn-reset-assoc'),
         feedbackDrawer: document.getElementById('feedback-drawer'),
         feedbackIcon: document.getElementById('feedback-icon'),
         feedbackTitle: document.getElementById('feedback-title'),
+        feedbackCorrectLine: document.getElementById('feedback-correct-line'),
         feedbackText: document.getElementById('feedback-text'),
         btnNext: document.getElementById('btn-next'),
+        btnNextLbl: document.getElementById('btn-next-lbl'),
         progressBar: document.getElementById('progress-bar'),
         livesIcons: document.getElementById('lives-icons'),
         livesText: document.getElementById('lives-text'),
+        replayBanner: document.getElementById('tzq-replay-banner'),
+        replayBadge: document.getElementById('tzq-replay-badge'),
         qArea: document.getElementById('question-area'),
         endScreen: document.getElementById('end-screen'),
+        finalStars: document.getElementById('final-stars'),
+        finalNote: document.getElementById('final-note'),
         finalScore: document.getElementById('final-score'),
         finalStats: document.getElementById('final-stats'),
         finalLives: document.getElementById('final-lives'),
+        reviewWrap: document.getElementById('tzq-review-wrap'),
+        reviewCount: document.getElementById('tzq-review-count'),
+        reviewList: document.getElementById('tzq-review-list'),
+        perfectBox: document.getElementById('tzq-perfect-box'),
+        btnReplayWrong: document.getElementById('btn-replay-wrong'),
+        btnReplayWrongLbl: document.getElementById('btn-replay-wrong-lbl'),
+        btnReplayAll: document.getElementById('btn-replay-all'),
         btnFinish: document.getElementById('btn-finish'),
     };
+
+    function esc(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function shuffleCopy(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+    }
+
+    function cloneQuestion(q, shuffleChoices) {
+        return Object.assign({}, q, {
+            choix: shuffleChoices ? shuffleCopy(q.choix || []) : (q.choix || []).slice()
+        });
+    }
 
     function updateLivesUI(lost = false) {
         let html = '';
         for (let i = 1; i <= maxLives; i++) {
-            if (i <= currentLives) {
-                html += '<span class="text-red-500">❤️</span>';
-            } else if (lost && i === currentLives + 1) {
-                html += '<span class="heart-lost inline-block text-red-500">💔</span>';
-            } else {
-                html += '<span class="text-white/20">🤍</span>';
-            }
+            if (i <= currentLives) html += '<span>❤️</span>';
+            else if (lost && i === currentLives + 1) html += '<span class="heart-lost inline-block">💔</span>';
+            else html += '<span class="opacity-25">🤍</span>';
         }
         ui.livesIcons.innerHTML = html;
-        ui.livesText.innerText = currentLives + '/' + maxLives;
+        ui.livesText.textContent = `${currentLives}/${maxLives}`;
+    }
+
+    function startRound(list, replayWrongMode, shuffleAll) {
+        isReplayWrong = Boolean(replayWrongMode);
+        const cloned = (list || []).map(q => cloneQuestion(q, shuffleAll || replayWrongMode));
+        questions = (shuffleAll || replayWrongMode) ? shuffleCopy(cloned) : cloned;
+        currentIdx = 0;
+        scoreTotal = 0;
+        correctCount = 0;
+        locked = false;
+        missedItems = [];
+
+        ui.endScreen.classList.add('hidden');
+        ui.qArea.classList.remove('hidden');
+        ui.feedbackDrawer.classList.add('hidden');
+
+        if (isReplayWrong) {
+            ui.replayBanner.classList.remove('hidden');
+            ui.replayBadge.textContent = `${questions.length} question(s)`;
+        } else {
+            ui.replayBanner.classList.add('hidden');
+        }
+
+        if (!questions.length) {
+            ui.question.textContent = "Aucune question disponible pour cette session.";
+            ui.counter.textContent = "0 / 0";
+            ui.inputArea.innerHTML = `<a href="${returnUrl}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gold-400 text-black font-black text-xs" style="text-decoration:none;">Retour au parcours</a>`;
+            return;
+        }
+        renderQuestion();
     }
 
     function renderQuestion() {
@@ -267,199 +405,261 @@
             return;
         }
 
+        locked = false;
         const q = questions[currentIdx];
         ui.feedbackDrawer.classList.add('hidden');
+        ui.feedbackCorrectLine.classList.add('hidden');
         ui.submitArea.classList.add('hidden');
+        ui.btnResetAssoc.classList.add('hidden');
         ui.inputArea.innerHTML = '';
-        
-        ui.counter.innerText = `Question ${currentIdx + 1} / ${questions.length}`;
-        ui.progressBar.style.width = `${((currentIdx) / questions.length) * 100}%`;
-        ui.question.innerText = q.texte;
+
+        ui.counter.textContent = `Question ${currentIdx + 1} / ${questions.length}`;
+        ui.liveOk.textContent = `⚡ ${correctCount} bonne${correctCount > 1 ? 's' : ''}`;
+        ui.progressBar.style.width = `${Math.max(4, Math.round((currentIdx / questions.length) * 100))}%`;
+        ui.question.textContent = q.texte;
 
         const typeLabels = {
-            'qcm': 'Choix Multiple',
-            'vrai_faux': 'Vrai ou Faux',
-            'association': 'Association de paires',
-            'texte_court': 'Réponse Courte'
+            qcm: '۞ Choix multiple',
+            vrai_faux: '۞ Vrai ou Faux',
+            association: '۞ Association de paires',
+            texte_court: '۞ Réponse courte',
         };
-        ui.typeBadge.innerText = typeLabels[q.type_question] || 'Quiz';
+        ui.typeBadge.textContent = typeLabels[q.type_question] || '۞ Quiz';
 
-        // ── FORMAT 1 : QCM ──
         if (q.type_question === 'qcm') {
-            q.choix.forEach((c, idx) => {
+            const allBtns = [];
+            (q.choix || []).forEach((c, idx) => {
                 const btn = document.createElement('button');
-                btn.className = "card-choice w-full p-4 rounded-2xl border border-white/10 bg-white/[0.03] text-left text-xs md:text-sm font-semibold text-white/90 flex items-center justify-between";
-                btn.innerHTML = `<span>${c.texte}</span> <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-[10px] text-white/40">${String.fromCharCode(65 + idx)}</span>`;
-                btn.onclick = () => submitAnswer(c.id, [btn]);
+                btn.type = 'button';
+                btn.dataset.choiceId = String(c.id);
+                btn.dataset.isCorrect = c.est_correct ? '1' : '0';
+                btn.className = 'tzq-choice w-full p-4 rounded-2xl border border-white/12 bg-white/[0.04] text-left text-[13px] sm:text-sm font-semibold text-white/95 flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 font-black text-xs flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span><span class="flex-1 leading-snug">${esc(c.texte)}</span>`;
+                btn.onclick = () => submitAnswer(c.id, c.texte, btn, allBtns);
+                allBtns.push(btn);
                 ui.inputArea.appendChild(btn);
             });
-        }
-        
-        // ── FORMAT 2 : VRAI / FAUX ──
-        else if (q.type_question === 'vrai_faux') {
+        } else if (q.type_question === 'vrai_faux') {
             const grid = document.createElement('div');
-            grid.className = "grid grid-cols-2 gap-3";
-
-            const btnVrai = document.createElement('button');
-            btnVrai.className = "card-choice p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-bold text-sm md:text-base flex flex-col items-center justify-center gap-2";
-            btnVrai.innerHTML = '<i class="fas fa-check-circle text-2xl"></i><span>VRAI</span>';
-            btnVrai.onclick = () => submitAnswer("Vrai", [btnVrai, btnFaux]);
-
-            const btnFaux = document.createElement('button');
-            btnFaux.className = "card-choice p-5 rounded-2xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold text-sm md:text-base flex flex-col items-center justify-center gap-2";
-            btnFaux.innerHTML = '<i class="fas fa-times-circle text-2xl"></i><span>FAUX</span>';
-            btnFaux.onclick = () => submitAnswer("Faux", [btnVrai, btnFaux]);
-
-            grid.appendChild(btnVrai);
-            grid.appendChild(btnFaux);
+            grid.className = 'grid grid-cols-2 gap-3';
+            const btns = [];
+            [
+                { val: 'Vrai', icon: 'fa-check-circle', cls: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300' },
+                { val: 'Faux', icon: 'fa-times-circle', cls: 'border-rose-500/35 bg-rose-500/10 text-rose-300' },
+            ].forEach(opt => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.vf = opt.val.toLowerCase();
+                b.className = `tzq-choice p-5 rounded-2xl border ${opt.cls} font-black text-sm sm:text-base flex flex-col items-center justify-center gap-2`;
+                b.innerHTML = `<i class="fa-solid ${opt.icon} text-2xl"></i><span>${opt.val.toUpperCase()}</span>`;
+                b.onclick = () => submitAnswer(opt.val, opt.val, b, btns);
+                btns.push(b);
+                grid.appendChild(b);
+            });
             ui.inputArea.appendChild(grid);
-        }
-
-        // ── FORMAT 3 : RÉPONSE COURTE ──
-        else if (q.type_question === 'texte_court') {
-            const inputContainer = document.createElement('div');
-            inputContainer.className = "space-y-3";
-            inputContainer.innerHTML = `
-                <input type="text" id="short-answer-input" 
-                       placeholder="Tapez le mot ou le chiffre clé..." 
-                       class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-white placeholder-white/30 text-sm focus:outline-none focus:border-amber-400 transition-colors"
+        } else if (q.type_question === 'texte_court') {
+            ui.inputArea.innerHTML = `
+                <input type="text" id="short-answer-input"
+                       placeholder="Tapez le mot ou le chiffre clé..."
+                       class="w-full p-4 rounded-2xl bg-black/35 border border-white/15 text-white placeholder-white/35 text-sm focus:outline-none focus:border-gold-400 transition-colors"
                        autocomplete="off" />
+                <p id="short-answer-hint" class="hidden text-[11px] text-amber-300 px-1">Saisis une réponse avant de valider.</p>
             `;
-            ui.inputArea.appendChild(inputContainer);
             ui.submitArea.classList.remove('hidden');
-
             const inputEl = document.getElementById('short-answer-input');
+            const hintEl = document.getElementById('short-answer-hint');
             inputEl.focus();
-            inputEl.onkeydown = (e) => {
-                if (e.key === 'Enter') {
-                    submitAnswer(inputEl.value.trim(), []);
+            const trySend = () => {
+                const val = inputEl.value.trim();
+                if (!val) {
+                    hintEl.classList.remove('hidden');
+                    inputEl.focus();
+                    return;
                 }
+                hintEl.classList.add('hidden');
+                inputEl.disabled = true;
+                submitAnswer(val, val, null, []);
             };
-            ui.btnValider.onclick = () => submitAnswer(inputEl.value.trim(), []);
-        }
-
-        // ── FORMAT 4 : ASSOCIATION DE PAIRES ──
-        else if (q.type_question === 'association') {
-            assocSelection = { gauche: null, droite: null };
-            assocMatches = {};
-
-            const paires = q.donnees_extra.paires || [];
-            const gauches = paires.map(p => p.gauche);
-            const droites = [...paires.map(p => p.droite)].sort(() => Math.random() - 0.5);
-
-            const container = document.createElement('div');
-            container.className = "grid grid-cols-2 gap-3 text-xs md:text-sm";
-
-            const colGauche = document.createElement('div');
-            colGauche.className = "space-y-2";
-            gauches.forEach(g => {
-                const btn = document.createElement('button');
-                btn.className = "assoc-btn w-full p-3 rounded-xl bg-white/[0.03] border border-white/10 text-left text-white/90 font-medium";
-                btn.innerText = g;
-                btn.dataset.item = g;
-                btn.onclick = () => selectAssocItem('gauche', g, btn);
-                colGauche.appendChild(btn);
-            });
-
-            const colDroite = document.createElement('div');
-            colDroite.className = "space-y-2";
-            droites.forEach(d => {
-                const btn = document.createElement('button');
-                btn.className = "assoc-btn w-full p-3 rounded-xl bg-white/[0.03] border border-white/10 text-left text-white/90 font-medium";
-                btn.innerText = d;
-                btn.dataset.item = d;
-                btn.onclick = () => selectAssocItem('droite', d, btn);
-                colDroite.appendChild(btn);
-            });
-
-            container.appendChild(colGauche);
-            container.appendChild(colDroite);
-            ui.inputArea.appendChild(container);
-
-            ui.submitArea.classList.remove('hidden');
-            ui.btnValider.onclick = () => submitAnswer(assocMatches, []);
+            inputEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); trySend(); } };
+            ui.btnValider.onclick = trySend;
+        } else if (q.type_question === 'association') {
+            renderAssociation(q);
         }
     }
 
-    function selectAssocItem(cote, valeur, btnElement) {
-        // Déselectionner anciens sur ce côté
-        const col = btnElement.parentElement;
-        col.querySelectorAll('.assoc-btn').forEach(b => b.classList.remove('selected'));
+    function renderAssociation(q) {
+        assocSelection = { gauche: null, droite: null };
+        assocMatches = {};
+        ui.inputArea.innerHTML = '';
 
-        assocSelection[cote] = valeur;
-        btnElement.classList.add('selected');
+        const paires = (q.donnees_extra && q.donnees_extra.paires) || [];
+        const gauches = paires.map(p => p.gauche);
+        const droites = shuffleCopy(paires.map(p => p.droite));
 
-        // Si les deux côtés sont sélectionnés -> créer le lien
-        if (assocSelection.gauche && assocSelection.droite) {
+        const hint = document.createElement('p');
+        hint.className = 'text-[11px] text-white/55 mb-2';
+        hint.textContent = 'Associe chaque élément de gauche avec sa correspondance à droite :';
+        ui.inputArea.appendChild(hint);
+
+        const container = document.createElement('div');
+        container.className = 'grid grid-cols-2 gap-2.5 text-xs sm:text-sm';
+
+        const colG = document.createElement('div');
+        colG.className = 'space-y-2';
+        const gButtons = [];
+        gauches.forEach(g => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tzq-assoc-btn w-full p-3 rounded-xl bg-white/[0.04] border border-white/12 text-left text-white/90 font-medium';
+            b.textContent = g;
+            b.dataset.side = 'gauche';
+            b.dataset.item = g;
+            b.onclick = () => selectAssoc('gauche', g, b, gButtons, dButtons, paires.length);
+            gButtons.push(b);
+            colG.appendChild(b);
+        });
+
+        const colD = document.createElement('div');
+        colD.className = 'space-y-2';
+        const dButtons = [];
+        droites.forEach(d => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'tzq-assoc-btn w-full p-3 rounded-xl bg-white/[0.04] border border-white/12 text-left text-white/90 font-medium';
+            b.textContent = d;
+            b.dataset.side = 'droite';
+            b.dataset.item = d;
+            b.onclick = () => selectAssoc('droite', d, b, gButtons, dButtons, paires.length);
+            dButtons.push(b);
+            colD.appendChild(b);
+        });
+
+        container.appendChild(colG);
+        container.appendChild(colD);
+        ui.inputArea.appendChild(container);
+
+        ui.submitArea.classList.remove('hidden');
+        ui.btnResetAssoc.classList.remove('hidden');
+        ui.btnValider.disabled = true;
+        ui.btnValider.style.opacity = '0.45';
+        ui.btnResetAssoc.onclick = () => renderAssociation(q);
+        ui.btnValider.onclick = () => {
+            const summary = Object.entries(assocMatches).map(([k, v]) => `${k} → ${v}`).join(' · ');
+            submitAnswer(assocMatches, summary, null, [...gButtons, ...dButtons]);
+        };
+    }
+
+    function selectAssoc(side, val, btnEl, gButtons, dButtons, totalPairs) {
+        if (locked) return;
+        const colList = side === 'gauche' ? gButtons : dButtons;
+        colList.forEach(b => b.classList.remove('selected'));
+        assocSelection[side] = val;
+        btnEl.classList.add('selected');
+
+        if (assocSelection.gauche !== null && assocSelection.droite !== null) {
             assocMatches[assocSelection.gauche] = assocSelection.droite;
-
-            // Marquer comme matché
-            const gBtn = document.querySelector(`.assoc-btn[data-item="${assocSelection.gauche}"]`);
-            const dBtn = document.querySelector(`.assoc-btn[data-item="${assocSelection.droite}"]`);
+            const gBtn = gButtons.find(b => b.dataset.item === assocSelection.gauche);
+            const dBtn = dButtons.find(b => b.dataset.item === assocSelection.droite);
             if (gBtn) { gBtn.classList.add('matched'); gBtn.classList.remove('selected'); }
             if (dBtn) { dBtn.classList.add('matched'); dBtn.classList.remove('selected'); }
-
             assocSelection = { gauche: null, droite: null };
+            const done = Object.keys(assocMatches).length >= totalPairs;
+            ui.btnValider.disabled = !done;
+            ui.btnValider.style.opacity = done ? '1' : '0.45';
         }
     }
 
-    function submitAnswer(reponseUser, activeButtons) {
+    function submitAnswer(reponseUser, userLabel, clickedBtn, allButtons) {
+        if (locked) return;
+        locked = true;
         const q = questions[currentIdx];
+        const safeEntrainement = baseEntrainement || isReplayWrong;
 
-        // Désactiver les boutons
-        activeButtons.forEach(b => b.disabled = true);
-        if (ui.submitArea) ui.submitArea.classList.add('hidden');
+        (allButtons || []).forEach(b => { b.disabled = true; });
+        ui.submitArea.classList.add('hidden');
+        ui.btnValider.disabled = false;
+        ui.btnValider.style.opacity = '1';
 
-        fetch("{% url 'api_tazawwud_reponse' %}", {
+        fetch(apiReponseUrl, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken
-            },
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
             body: JSON.stringify({
                 question_id: q.id,
                 reponse: reponseUser,
-                mode_entrainement: isEntrainement
-            })
+                mode_entrainement: safeEntrainement,
+            }),
         })
         .then(r => r.json())
         .then(data => {
-            const isCorrect = data.est_correct;
-            const explication = data.explication;
-            const newLives = data.vies_restantes;
+            const isCorrect = Boolean(data.est_correct);
+            const explication = data.explication || q.explication || '';
+            const bonneReponse = data.bonne_reponse || '';
+            const bonneId = data.bonne_reponse_id != null ? String(data.bonne_reponse_id) : null;
+
+            if (q.type_question === 'qcm') {
+                (allButtons || []).forEach(b => {
+                    if ((bonneId && b.dataset.choiceId === bonneId) || b.dataset.isCorrect === '1') {
+                        b.classList.add('correct');
+                    }
+                });
+                if (!isCorrect && clickedBtn) clickedBtn.classList.add('wrong');
+            } else if (q.type_question === 'vrai_faux') {
+                if (isCorrect && clickedBtn) clickedBtn.classList.add('correct');
+                else {
+                    if (clickedBtn) clickedBtn.classList.add('wrong');
+                    const rightVf = (bonneReponse || '').trim().toLowerCase();
+                    (allButtons || []).forEach(b => {
+                        if (b.dataset.vf === rightVf) b.classList.add('correct');
+                    });
+                }
+            }
 
             if (isCorrect) {
                 correctCount++;
                 scoreTotal += (q.points || 10);
-                activeButtons.forEach(b => b.classList.add('correct'));
-
-                ui.feedbackIcon.className = "w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg";
-                ui.feedbackIcon.innerHTML = '<i class="fas fa-check"></i>';
-                ui.feedbackTitle.className = "font-bold text-base text-emerald-400";
-                ui.feedbackTitle.innerText = "Mâ shâ' Allâh ! Excellente réponse ۞";
+                ui.liveOk.textContent = `⚡ ${correctCount} bonne${correctCount > 1 ? 's' : ''}`;
+                ui.feedbackIcon.className = 'w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 flex items-center justify-center text-sm flex-shrink-0';
+                ui.feedbackIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                ui.feedbackTitle.className = 'font-extrabold text-sm text-emerald-300 mb-1';
+                ui.feedbackTitle.textContent = isReplayWrong
+                    ? 'Maîtrisée ! Retirée des erreurs à revoir ✅'
+                    : `Mâ shâ' Allâh ! +${q.points || 10} pts`;
             } else {
-                activeButtons.forEach(b => b.classList.add('wrong'));
+                missedItems.push({
+                    q,
+                    texte: q.texte,
+                    userLabel: userLabel || String(reponseUser),
+                    bonneReponse,
+                    explication,
+                });
+                ui.feedbackIcon.className = 'w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/35 flex items-center justify-center text-sm flex-shrink-0';
+                ui.feedbackIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                ui.feedbackTitle.className = 'font-extrabold text-sm text-rose-300 mb-1';
+                ui.feedbackTitle.textContent = safeEntrainement
+                    ? 'À revoir — prenons le temps de comprendre'
+                    : 'À revoir · -1 cœur 💔';
 
-                ui.feedbackIcon.className = "w-10 h-10 rounded-2xl bg-red-500/20 text-red-400 border border-red-500/30 flex items-center justify-center text-lg";
-                ui.feedbackIcon.innerHTML = '<i class="fas fa-times"></i>';
-                ui.feedbackTitle.className = "font-bold text-base text-red-400";
-                ui.feedbackTitle.innerText = isEntrainement ? "Sabr & Persévérance... Méditons l'explication :" : "Sabr & Persévérance... (-1 cœur 💔)";
-
-                if (!isEntrainement && newLives < currentLives) {
-                    currentLives = newLives;
+                if (bonneReponse) {
+                    ui.feedbackCorrectLine.textContent = `Bonne réponse : ${bonneReponse}`;
+                    ui.feedbackCorrectLine.classList.remove('hidden');
+                }
+                if (!safeEntrainement && typeof data.vies_restantes === 'number' && data.vies_restantes < currentLives) {
+                    currentLives = data.vies_restantes;
                     updateLivesUI(true);
                 }
             }
 
-            ui.feedbackText.innerText = explication;
+            ui.feedbackText.textContent = explication;
+            ui.btnNextLbl.textContent = currentIdx + 1 >= questions.length ? 'Voir mon bilan 🏆' : 'Question suivante';
             ui.feedbackDrawer.classList.remove('hidden');
-
-            // Scroll fluide vers le tiroir de feedback sur mobile
             ui.feedbackDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         })
-        .catch(err => {
-            console.error(err);
-            ui.feedbackText.innerText = q.explication;
+        .catch(() => {
+            ui.feedbackIcon.className = 'w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/35 flex items-center justify-center text-sm flex-shrink-0';
+            ui.feedbackIcon.innerHTML = '<i class="fa-solid fa-wifi"></i>';
+            ui.feedbackTitle.className = 'font-extrabold text-sm text-amber-300 mb-1';
+            ui.feedbackTitle.textContent = 'Connexion instable — explication :';
+            ui.feedbackText.textContent = q.explication || '';
             ui.feedbackDrawer.classList.remove('hidden');
         });
     }
@@ -472,41 +672,71 @@
     function finishSession() {
         ui.qArea.classList.add('hidden');
         ui.feedbackDrawer.classList.add('hidden');
+        ui.replayBanner.classList.add('hidden');
         ui.endScreen.classList.remove('hidden');
 
+        const total = Math.max(1, questions.length);
+        const noteRaw = (correctCount / total) * 20;
+        const note20 = Number.isInteger(noteRaw) ? noteRaw : Number(noteRaw.toFixed(1));
+        const stars = note20 >= 16 ? 3 : (note20 >= 12 ? 2 : (note20 >= 8 ? 1 : 0));
+
         ui.progressBar.style.width = '100%';
-        ui.finalScore.innerText = `${scoreTotal} pts`;
-        ui.finalStats.innerText = `${correctCount} / ${questions.length}`;
+        ui.finalStars.textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
+        ui.finalNote.textContent = `${note20}/20`;
+        ui.finalScore.textContent = `${scoreTotal} pts`;
+        ui.finalStats.textContent = `${correctCount}/${questions.length}`;
+        ui.finalLives.textContent = currentLives > 0 ? '❤️'.repeat(currentLives) : '🤍';
 
-        let hearts = '';
-        for (let i = 0; i < currentLives; i++) hearts += '❤️';
-        ui.finalLives.innerText = hearts || '🤍';
+        if (missedItems.length > 0) {
+            ui.reviewWrap.classList.remove('hidden');
+            ui.perfectBox.classList.add('hidden');
+            ui.btnReplayWrong.classList.remove('hidden');
+            ui.reviewCount.textContent = String(missedItems.length);
+            ui.btnReplayWrongLbl.textContent = `Rejouer mes erreurs (${missedItems.length})`;
+            ui.reviewList.innerHTML = missedItems.map((m, i) => `
+                <div class="rounded-2xl bg-black/40 border border-rose-400/25 p-3.5 space-y-1 text-[11.5px]">
+                    <p class="font-bold text-white leading-snug">${i + 1}. ${esc(m.texte)}</p>
+                    <p class="text-rose-300/90"><span class="opacity-70">Ta réponse :</span> ${esc(m.userLabel)}</p>
+                    ${m.bonneReponse ? `<p class="text-emerald-300 font-bold"><span class="opacity-80 font-semibold">Bonne réponse :</span> ${esc(m.bonneReponse)}</p>` : ''}
+                    ${m.explication ? `<p class="text-white/65 italic leading-snug pt-1 border-t border-white/8">💡 ${esc(m.explication)}</p>` : ''}
+                </div>
+            `).join('');
+        } else {
+            ui.reviewWrap.classList.add('hidden');
+            ui.perfectBox.classList.remove('hidden');
+            ui.btnReplayWrong.classList.add('hidden');
+        }
 
-        // Sauvegarde de score final en BDD
-        fetch("{% url 'api_tazawwud_save_score' %}", {
+        fetch(apiSaveUrl, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken
-            },
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
             body: JSON.stringify({
-                lecon_id: leconId,
+                lecon_id: isReplayWrong ? null : leconId,
                 score: scoreTotal,
-                mode_entrainement: isEntrainement
-            })
-        });
+                mode_entrainement: baseEntrainement || isReplayWrong,
+            }),
+        }).then(() => {
+            if (baseEntrainement) {
+                currentLives = maxLives;
+                updateLivesUI(false);
+                ui.finalLives.textContent = '❤️'.repeat(maxLives);
+            }
+        }).catch(() => {});
     }
 
-    ui.btnFinish.onclick = () => {
-        {% if module %}
-            window.location.href = "{% url 'tazawwud_module' module.id %}";
-        {% else %}
-            window.location.href = "{% url 'tazawwud_home' %}";
-        {% endif %}
+    ui.btnReplayWrong.onclick = () => {
+        if (!missedItems.length) return;
+        startRound(missedItems.map(m => m.q), true, true);
     };
 
-    // Initialisation
-    updateLivesUI();
-    renderQuestion();
+    ui.btnReplayAll.onclick = () => {
+        startRound(SOURCE_QUESTIONS, false, true);
+    };
+
+    ui.btnFinish.onclick = () => { window.location.href = returnUrl; };
+
+    updateLivesUI(false);
+    startRound(SOURCE_QUESTIONS, false, false);
+})();
 </script>
 {% endblock %}

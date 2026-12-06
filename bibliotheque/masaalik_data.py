@@ -5,11 +5,22 @@ Organisation : 4 Grandes Portes, 32 Chapitres & Sous-chapitres, passages courts 
 petit résumé objectif avant les questions intermédiaires, et plus de 200 questions fidèles au texte.
 """
 
+MASAALIK_EDITION_META = {
+    "titre_ar": "مَسَالِكُ الْجِنَانِ فِي جَمْعِ مَا فَرَّقَهُ الدَّيْمَانِي",
+    "titre_fr": "Masaalikul Jinaan — Les Itinéraires du Paradis",
+    "auteur": "Cheikh Ahmadou Bamba (Khâdimu-r-Rasûl)",
+    "traducteur_fr": "Serigne Same M'Baye",
+    "edition": "Dar El Kitab (1984) · Fondazione Cheikh Ahmadou Bamba",
+    "source_url": "https://cheikhibrafall.com/khassaide/massalik_ar_fr/index.html",
+    "wolof_audio_prevu": True,
+}
+
 MASAALIK_PORTES = [
     {
         "id": 1,
         "code": "porte-1",
         "titre": "Porte I · Introduction & Préambule",
+        "arabe": "الْمُقَدِّمَةُ وَالْبَدَايَةُ",
         "sous_titre": "11 leçons · Introduction, Fiqh & Soufisme, Science, Oraison, Jeûne, Wird, Dhikr, Fikr, Aumône & Coran (v.1–601)",
         "icone": "fa-compass",
         "couleur": "from-emerald-600 to-teal-700",
@@ -275,7 +286,8 @@ MASAALIK_PORTES = [
         "id": 2,
         "code": "porte-2",
         "titre": "Porte II · Chapitre 1 — La Mystique & L'Ascétisme",
-        "sous_titre": "5 sous-chapitres du Sommaire · Les 4 obstacles (Satan, Âme charnelle, Bas-monde, Créatures) et l'Action dévote (v.602–872)",
+        "arabe": "الْبَابُ الْأَوَّلُ · التَّصَوُّفُ وَالزُّهْدُ",
+        "sous_titre": "5 sous-chapitres du Sommaire · La Mystique & les 4 obstacles (Satan, Âme charnelle, Bas-monde, Créatures) + Action dévote (v.602–872)",
         "icone": "fa-shield-halved",
         "couleur": "from-teal-700 to-cyan-800",
         "accent": "#2DD4BF",
@@ -283,8 +295,8 @@ MASAALIK_PORTES = [
             {
                 "num": 12,
                 "slug": "mystique-satan",
-                "titre": "Ch.1 (1) : Connaître et Combattre Satan",
-                "versets": "v.667 – v.684",
+                "titre": "Ch.1 (1) : La Mystique & Combattre Satan",
+                "versets": "v.602 – v.684",
                 "duree": "4 min",
                 "icone": "fa-shield",
                 "resume": "Premier des quatre obstacles de la voie spirituelle dans le Sommaire de Masaalikul Jinaan : identifier les ruses de Satan (insouciance, ajournement, division) et s'en protéger par le refuge en Allah, le dhikr constant et la science.",
@@ -396,7 +408,8 @@ MASAALIK_PORTES = [
         "id": 3,
         "code": "porte-3",
         "titre": "Porte III · Chapitre 2 — Les Vices Graves & Remèdes",
-        "sous_titre": "10 sous-chapitres du Sommaire · Vices apparents/cachés, Orgueil, Riyâ, Hasad, Hiqd, Pleurnicherie, Kasb & Tawakkul, Colère (v.886–1087)",
+        "arabe": "الْبَابُ الثَّانِي · الْعُيُوبُ وَمُدَاوَاتُهَا",
+        "sous_titre": "10 sous-chapitres du Sommaire · Vices apparents/cachés, Orgueil, Riyâ, Hasad, Hiqd, Pleurnicherie, Kasb & Tawakkul, Colère (v.873–1087)",
         "icone": "fa-shield-heart",
         "couleur": "from-rose-700 to-amber-800",
         "accent": "#FB7185",
@@ -405,7 +418,7 @@ MASAALIK_PORTES = [
                 "num": 17,
                 "slug": "vices-apparents-caches",
                 "titre": "Ch.2 (1) : Les Vices Apparents & Cachés",
-                "versets": "v.886 – v.920",
+                "versets": "v.873 – v.920",
                 "duree": "4 min",
                 "icone": "fa-magnifying-glass",
                 "resume": "Ouverture du Chapitre 2 : distinguer les vices apparents des organes (langue, regard, mains, ventre) et les vices cachés du cœur (plus dangereux car invisibles), qui tous dessèchent le cœur et bloquent la lumière.",
@@ -626,6 +639,7 @@ MASAALIK_PORTES = [
         "id": 4,
         "code": "porte-4",
         "titre": "Porte IV · Chapitre 3 — Qualités, Adab & Secrets",
+        "arabe": "الْبَابُ الثَّالِثُ · الْفَضَائِلُ وَالْآدَابُ",
         "sous_titre": "6 grands chapitres · Adab extérieur, Adab intérieur & Prière de nuit, Shukr, Sabr, Invocation, Saints & Sourates (v.1088–1562)",
         "icone": "fa-crown",
         "couleur": "from-amber-600 to-emerald-800",
@@ -801,20 +815,151 @@ import os
 import re
 
 _MASAALIK_VERSETS_CACHE = None
+_MASAALIK_BILINGUE_CACHE = None
+_MASAALIK_TITRES_CACHE = None
+
+
+def reload_masaalik_cache():
+    """Réinitialise le cache mémoire des versets (utile après mise à jour JSON)."""
+    global _MASAALIK_VERSETS_CACHE, _MASAALIK_BILINGUE_CACHE, _MASAALIK_TITRES_CACHE
+    _MASAALIK_VERSETS_CACHE = None
+    _MASAALIK_BILINGUE_CACHE = None
+    _MASAALIK_TITRES_CACHE = None
+
+
+def load_masaalik_versets_bilingue():
+    """
+    Charge les 1 562 versets bilingues Arabe vocalisé (h1/h2/ar) + Français (fr)
+    depuis masaalik_versets_bilingue.json (avec repli automatique sur masaalik_versets.json).
+    Structure extensible : champs optionnels 'wo' et 'audio_wo' prêts pour l'audio wolof.
+    """
+    global _MASAALIK_BILINGUE_CACHE, _MASAALIK_TITRES_CACHE
+    if _MASAALIK_BILINGUE_CACHE is not None:
+        return _MASAALIK_BILINGUE_CACHE
+
+    base_dir = os.path.dirname(__file__)
+    bilingue_path = os.path.join(base_dir, "masaalik_versets_bilingue.json")
+    fr_path = os.path.join(base_dir, "masaalik_versets.json")
+
+    merged = {}
+    titres = {}
+
+    if os.path.exists(fr_path):
+        try:
+            with open(fr_path, "r", encoding="utf-8") as f:
+                raw_fr = json.load(f)
+            for k, txt in raw_fr.items():
+                n = int(k)
+                merged[n] = {
+                    "num": n,
+                    "h1": "",
+                    "h2": "",
+                    "ar": "",
+                    "fr": str(txt or "").strip(),
+                    "texte": str(txt or "").strip(),
+                    "wo": "",
+                    "audio_wo": "",
+                }
+        except Exception:
+            pass
+
+    if os.path.exists(bilingue_path):
+        try:
+            with open(bilingue_path, "r", encoding="utf-8") as f:
+                raw_bi = json.load(f)
+            vdict = raw_bi.get("versets", raw_bi) if isinstance(raw_bi, dict) else {}
+            titres_raw = raw_bi.get("titres", {}) if isinstance(raw_bi, dict) else {}
+            for k, tinfo in titres_raw.items():
+                if isinstance(tinfo, dict):
+                    titres[int(k)] = tinfo
+            for k, v in vdict.items():
+                if not isinstance(v, dict):
+                    continue
+                n = int(v.get("n", k))
+                h1 = str(v.get("h1") or "").strip()
+                h2 = str(v.get("h2") or "").strip()
+                ar = str(v.get("ar") or (f"{h1}   ۞   {h2}" if (h1 and h2) else (h1 or h2))).strip()
+                fr = str(v.get("fr") or (merged.get(n, {}).get("fr") or "")).strip()
+                merged[n] = {
+                    "num": n,
+                    "h1": h1,
+                    "h2": h2,
+                    "ar": ar,
+                    "fr": fr,
+                    "texte": fr,
+                    "wo": str(v.get("wo") or "").strip(),
+                    "audio_wo": str(v.get("audio_wo") or "").strip(),
+                }
+        except Exception:
+            pass
+
+    for n, tinfo in titres.items():
+        if n in merged:
+            if tinfo.get("ar"):
+                merged[n]["titre_ar"] = tinfo["ar"]
+            if tinfo.get("fr"):
+                merged[n]["titre_fr"] = tinfo["fr"]
+
+    _MASAALIK_BILINGUE_CACHE = merged
+    _MASAALIK_TITRES_CACHE = titres
+    return _MASAALIK_BILINGUE_CACHE
 
 
 def load_masaalik_versets():
-    """Charge une seule fois les 1 195 versets intégraux extraits du PDF Masaalik-ul Jinaan."""
+    """Charge le dictionnaire rétrocompatible {num: texte_fr} de tous les versets."""
     global _MASAALIK_VERSETS_CACHE
     if _MASAALIK_VERSETS_CACHE is None:
-        p = os.path.join(os.path.dirname(__file__), "masaalik_versets.json")
-        try:
-            with open(p, "r", encoding="utf-8") as f:
-                raw = json.load(f)
-            _MASAALIK_VERSETS_CACHE = {int(k): v for k, v in raw.items()}
-        except Exception:
-            _MASAALIK_VERSETS_CACHE = {}
+        bi = load_masaalik_versets_bilingue()
+        _MASAALIK_VERSETS_CACHE = {n: v["fr"] for n, v in bi.items() if v.get("fr")}
     return _MASAALIK_VERSETS_CACHE
+
+
+def get_masaalik_stats():
+    """Retourne les compteurs réels de couverture AR/FR."""
+    bi = load_masaalik_versets_bilingue()
+    return {
+        "total_versets": len(bi),
+        "arabic_count": sum(1 for v in bi.values() if v.get("ar")),
+        "french_count": sum(1 for v in bi.values() if v.get("fr")),
+        "bilingual_count": sum(1 for v in bi.values() if v.get("ar") and v.get("fr")),
+    }
+
+
+def _build_verse_to_chapter_map():
+    m = {}
+    for ch in get_all_chapitres():
+        for lo, hi in _parse_verse_ranges(ch.get("versets", "")):
+            for n in range(lo, hi + 1):
+                m.setdefault(n, (ch["num"], ch["slug"], ch["titre"]))
+    return m
+
+
+def get_all_masaalik_bilingue_list():
+    """Retourne la liste ordonnée de tous les versets (1..1562) enrichis du chapitre."""
+    bi = load_masaalik_versets_bilingue()
+    ch_map = _build_verse_to_chapter_map()
+    out = []
+    for n in sorted(bi.keys()):
+        v = bi[n]
+        ch_num, ch_slug, ch_titre = ch_map.get(n, (0, "", ""))
+        entry = {
+            "n": n,
+            "h1": v["h1"],
+            "h2": v["h2"],
+            "fr": v["fr"],
+            "ch": ch_num,
+            "slug": ch_slug,
+        }
+        if v.get("titre_ar"):
+            entry["tar"] = v["titre_ar"]
+        if v.get("titre_fr"):
+            entry["tfr"] = v["titre_fr"]
+        if v.get("wo"):
+            entry["wo"] = v["wo"]
+        if v.get("audio_wo"):
+            entry["awo"] = v["audio_wo"]
+        out.append(entry)
+    return out
 
 
 def _parse_verse_ranges(versets_str):
@@ -830,168 +975,116 @@ def _parse_verse_ranges(versets_str):
 
 
 def get_chapitre_verbatim_versets(chapitre):
-    """Retourne tous les versets authentiques numérotés [(num, texte), ...] couverts par ce chapitre."""
-    vmap = load_masaalik_versets()
+    """Retourne TOUS les versets bilingues numérotés (AR vocalisé + FR) couverts par ce chapitre."""
+    bi = load_masaalik_versets_bilingue()
     out = []
     seen = set()
     for lo, hi in _parse_verse_ranges(chapitre.get("versets", "")):
         for n in range(lo, hi + 1):
-            if n in vmap and n not in seen:
+            if n in bi and n not in seen:
                 seen.add(n)
-                out.append({"num": n, "texte": vmap[n]})
+                out.append(bi[n])
     return out
 
 
 def build_masaalik_deck(chapitre):
     """
-    Parcours fluide étape par étape avec les VRAIS VERSETS AUTHENTIQUES du livre :
-      1. Vue d'ensemble du chapitre (plan & nombre de versets authentiques)
-      2. Cartes de lecture contenant les VRAIS VERSETS numérotés (3 à 4 versets courts par écran mobile)
-         entrecoupés de questions intermédiaires régulières
-      3. Petit résumé objectif (« L'essentiel de ce que dit le livre ») AVANT les questions finales
-      4. Questions de validation avec explications fidèles au texte
+    Parcours bilingue 1 verset Arabe = 1 verset Français :
+      1. Carte d'ouverture claire (plan, nombre total de versets AR/FR & questions)
+      2. TOUS les versets du chapitre, 1 verset AR/FR par carte de lecture (aucun verset sauté !)
+         entrelacés harmonieusement avec des questions intermédiaires fidèles au livre
+      3. Synthèse objective avant les dernières questions de validation
+      4. Questions finales (chaque question inclut une clé stable pour le suivi 'À revoir')
     """
     deck = []
     passages = chapitre.get("passages", [])
     questions = chapitre.get("questions", [])
     verbatim = get_chapitre_verbatim_versets(chapitre)
+    slug = chapitre["slug"]
+    ch_label = f"Ch.{chapitre['num']} · {chapitre['titre']}"
 
-    # Construire les cartes de lecture : vrais versets numérotés si présents dans le PDF,
-    # sinon passages fidèles (pour v.602-968 absents du PDF source)
-    reading_cards = []
-    if verbatim:
-        # 1) Regrouper par blocs de 3 ou 4 versets pour tenir confortablement sur un petit écran mobile
-        #    Si le chapitre a <= 36 versets : 100% de TOUS les versets sont affichés étape par étape.
-        #    Si le chapitre est très long (> 36 versets) : on affiche les versets exacts correspondant
-        #    à chaque repère du chapitre (4 versets autour de chaque passage) + accès intégral en 1 clic.
-        if len(verbatim) <= 36:
-            chunk_size = 3 if len(verbatim) <= 15 else 4
-            for i in range(0, len(verbatim), chunk_size):
-                chunk = verbatim[i:i + chunk_size]
-                ref = f"v.{chunk[0]['num']} – v.{chunk[-1]['num']}" if len(chunk) > 1 else f"v.{chunk[0]['num']}"
-                # Associer un titre thématique si un passage couvre ce verset
-                card_title = chapitre["titre"]
-                for p in passages:
-                    p_ranges = _parse_verse_ranges(p.get("ref", ""))
-                    if p_ranges and any(lo <= chunk[0]["num"] <= hi or lo <= chunk[-1]["num"] <= hi for lo, hi in p_ranges):
-                        card_title = p["titre"]
-                        break
-                reading_cards.append({
-                    "ref": ref,
-                    "titre": card_title,
-                    "versets": chunk,
-                    "texte": "",
-                })
-        else:
-            # Chapitre long (>36 versets) : extraire pour chaque passage thématique les vrais versets du PDF
-            # (4 versets authentiques par carte, sans doublon) + couvrir début, milieu et fin
-            vmap = {v["num"]: v for v in verbatim}
-            used_nums = set()
-            for p in passages:
-                p_ranges = _parse_verse_ranges(p.get("ref", ""))
-                chunk = []
-                for lo, hi in p_ranges:
-                    for n in range(lo, hi + 1):
-                        if n in vmap and n not in used_nums and len(chunk) < 4:
-                            chunk.append(vmap[n])
-                            used_nums.add(n)
-                if chunk:
-                    ref = f"v.{chunk[0]['num']} – v.{chunk[-1]['num']}" if len(chunk) > 1 else f"v.{chunk[0]['num']}"
-                    reading_cards.append({
-                        "ref": ref,
-                        "titre": p["titre"],
-                        "versets": chunk,
-                        "texte": "",
-                    })
-            # Ajouter 2 cartes complémentaires si le chapitre a encore beaucoup de versets non couverts
-            remaining = [v for v in verbatim if v["num"] not in used_nums]
-            if len(remaining) >= 4 and len(reading_cards) < 8:
-                mid_idx = len(remaining) // 2
-                for start_i in (0, max(4, mid_idx)):
-                    extra = remaining[start_i:start_i + 4]
-                    if extra and len(reading_cards) < 8:
-                        ref = f"v.{extra[0]['num']} – v.{extra[-1]['num']}" if len(extra) > 1 else f"v.{extra[0]['num']}"
-                        reading_cards.append({
-                            "ref": ref,
-                            "titre": f"Suite des versets ({ref})",
-                            "versets": extra,
-                            "texte": "",
-                        })
-            reading_cards.sort(key=lambda c: c["versets"][0]["num"])
-    else:
+    def _theme_for_verse(vnum):
         for p in passages:
-            reading_cards.append({
-                "ref": p["ref"],
-                "titre": p["titre"],
-                "versets": [],
-                "texte": p["texte"],
-            })
+            for lo, hi in _parse_verse_ranges(p.get("ref", "")):
+                if lo <= vnum <= hi:
+                    return p["titre"]
+        return chapitre["titre"]
 
-    total_read = len(reading_cards)
+    def _make_q_card(q_idx_zero, q_obj):
+        return {
+            "type": "question",
+            "key": f"{slug}:q{q_idx_zero + 1}",
+            "slug": slug,
+            "chapitre": ch_label,
+            "q_num": q_idx_zero + 1,
+            "q_total": len(questions),
+            "question": q_obj["q"],
+            "options": list(q_obj["options"]),
+            "answer": int(q_obj["answer"]),
+            "explication": q_obj["explication"],
+        }
 
     # 1. Carte d'ouverture avec plan clair de la leçon
+    ar_ok = sum(1 for v in verbatim if v.get("ar"))
     deck.append({
         "type": "intro",
         "tag": f"Leçon {chapitre['num']} · {chapitre['versets']}",
         "titre": chapitre["titre"],
-        "texte": (
-            f"Lis les versets authentiques de Cheikh Ahmadou Bamba étape par étape ({len(verbatim)} versets dans ce chapitre), "
-            f"puis valide ta compréhension avec {len(questions)} questions intermédiaires."
-            if verbatim else chapitre["resume"]
+        "texte": chapitre["resume"],
+        "etapes_titres": [f"{p['ref']} · {p['titre']}" for p in passages[:6]],
+        "meta": (
+            f"{len(verbatim)} versets ({ar_ok} en arabe vocalisé + français) · 1 verset par carte · {len(questions)} questions"
+            if verbatim else f"{len(passages)} repères · {len(questions)} questions"
         ),
-        "etapes_titres": [f"{c['ref']} · {c['titre']}" for c in reading_cards[:6]],
-        "meta": f"{total_read} étapes de versets · 1 petit résumé · {len(questions)} questions",
         "verbatim_total": len(verbatim),
+        "arabic_total": ar_ok,
     })
 
-    # 2. Entrelacer les cartes de versets et les questions intermédiaires de façon naturelle
-    mid_q_count = max(1, len(questions) // 2) if len(questions) >= 3 else (1 if questions else 0)
-    q_cursor = 0
-    interval = max(1, total_read // (mid_q_count + 1)) if mid_q_count else total_read + 1
+    if verbatim:
+        total_v = len(verbatim)
+        mid_q_count = max(1, len(questions) // 2) if len(questions) >= 3 else (1 if questions else 0)
+        q_cursor = 0
+        interval = max(1, total_v // (mid_q_count + 1)) if mid_q_count else total_v + 1
 
-    for idx_r, rc in enumerate(reading_cards, 1):
-        deck.append({
-            "type": "passage",
-            "tag": f"Versets {idx_r}/{total_read} · {rc['ref']}",
-            "titre": rc["titre"],
-            "texte": rc["texte"],
-            "versets": rc["versets"],
-        })
-        if q_cursor < mid_q_count and idx_r < total_read and (idx_r % interval == 0):
-            q = questions[q_cursor]
-            q_cursor += 1
+        for idx_v, v in enumerate(verbatim, 1):
             deck.append({
-                "type": "question",
-                "q_num": q_cursor,
-                "q_total": len(questions),
-                "question": q["q"],
-                "options": q["options"],
-                "answer": q["answer"],
-                "explication": q["explication"],
+                "type": "verse",
+                "tag": f"Verset {v['num']} · ({idx_v}/{total_v})",
+                "titre": _theme_for_verse(v["num"]),
+                "v_index": idx_v,
+                "v_total": total_v,
+                "verset": v,
             })
+            if q_cursor < mid_q_count and idx_v < total_v and (idx_v % interval == 0):
+                deck.append(_make_q_card(q_cursor, questions[q_cursor]))
+                q_cursor += 1
+    else:
+        q_cursor = 0
+        for idx_p, p in enumerate(passages, 1):
+            deck.append({
+                "type": "passage",
+                "tag": f"Passage {idx_p}/{len(passages)} · {p['ref']}",
+                "titre": p["titre"],
+                "texte": p["texte"],
+                "versets": [],
+            })
+            if q_cursor < len(questions) // 2 and idx_p < len(passages):
+                deck.append(_make_q_card(q_cursor, questions[q_cursor]))
+                q_cursor += 1
 
     # 3. Petit résumé objectif AVANT les questions finales
     deck.append({
         "type": "resume",
-        "tag": f"Petit Résumé · {chapitre['versets']}",
-        "titre": "L'essentiel à retenir avant les questions finales",
+        "tag": f"Synthèse · {chapitre['versets']}",
+        "titre": "L'essentiel à retenir avant la validation",
         "texte": chapitre["resume"],
         "points": [f"{p['ref']} — {p['titre']}" for p in passages],
     })
 
     # 4. Questions finales de validation
     while q_cursor < len(questions):
-        q = questions[q_cursor]
+        deck.append(_make_q_card(q_cursor, questions[q_cursor]))
         q_cursor += 1
-        deck.append({
-            "type": "question",
-            "q_num": q_cursor,
-            "q_total": len(questions),
-            "question": q["q"],
-            "options": q["options"],
-            "answer": q["answer"],
-            "explication": q["explication"],
-        })
 
     return deck
 
@@ -1010,8 +1103,11 @@ def get_masaalik_exam(exam_slug):
             ch = all_ch[min(len(all_ch) - 1, int(i * step))]
             qs = ch.get("questions") or []
             if qs:
-                q = qs[i % len(qs)]
+                q_i = i % len(qs)
+                q = qs[q_i]
                 questions.append({
+                    "key": f"{ch['slug']}:q{q_i + 1}",
+                    "slug": ch["slug"],
                     "chapitre": f"Ch.{ch['num']} · {ch['titre']}",
                     "question": q["q"],
                     "options": q["options"],
@@ -1041,6 +1137,8 @@ def get_masaalik_exam(exam_slug):
             if round_i < len(qs) and len(questions) < target_n:
                 q = qs[round_i]
                 questions.append({
+                    "key": f"{ch['slug']}:q{round_i + 1}",
+                    "slug": ch["slug"],
                     "chapitre": f"Ch.{ch['num']} · {ch['titre']}",
                     "question": q["q"],
                     "options": q["options"],
