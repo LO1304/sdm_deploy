@@ -53,7 +53,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=29">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=30">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -521,8 +521,8 @@
     </script>
 
     <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=29" defer></script>
-    <script src="{% static 'js/sdm_notifications.js' %}" defer></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=30" defer></script>
+    <script src="{% static 'js/sdm_notifications.js' %}?v=30" defer></script>
     <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
     <script src="{% static 'js/sdm_audio_engine.js' %}"></script>
     <script src="{% static 'js/sdm_main.js' %}" defer></script>
@@ -538,7 +538,7 @@
                 });
                 navigator.serviceWorker.addEventListener('message', function(ev) {
                     if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
-                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v29');
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v30');
                         if (!sessionStorage.getItem(flag)) {
                             sessionStorage.setItem(flag, '1');
                             window.location.reload();

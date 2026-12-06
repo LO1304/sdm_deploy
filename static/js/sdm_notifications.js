@@ -505,7 +505,12 @@
         if ('serviceWorker' in navigator) {
             try {
                 let reg = await navigator.serviceWorker.getRegistration();
-                if (!reg) reg = await navigator.serviceWorker.ready;
+                if (!reg) {
+                    reg = await Promise.race([
+                        navigator.serviceWorker.ready,
+                        new Promise((resolve) => setTimeout(() => resolve(null), 1500))
+                    ]);
+                }
                 if (reg && typeof reg.showNotification === 'function') {
                     await reg.showNotification(title, notifOpts);
                     return true;
@@ -817,6 +822,81 @@
                 }
             }
         }
+        schedulePrecisionTimers(prefs, feed);
+    }
+
+    const scheduledTimerIds = [];
+    let lastCheckTs = 0;
+
+    function clearScheduledTimers() {
+        while (scheduledTimerIds.length) {
+            try { clearTimeout(scheduledTimerIds.pop()); } catch (e) {}
+        }
+    }
+
+    function schedulePrecisionTimers(prefs, feed) {
+        clearScheduledTimers();
+        if (!prefs || !prefs.enabled) return;
+
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const nowSec = now.getSeconds();
+        const targetMinutes = [];
+
+        if (prefs.prayerEnabled) {
+            const prayers = getLivePrayers() || (feed && feed.prayers) || [];
+            const lead = parseInt(prefs.prayerLeadMin || 5, 10);
+            prayers.forEach((p) => {
+                const pm = toMin(p.time);
+                if (pm >= 0) targetMinutes.push(pm - lead);
+            });
+        }
+        if (prefs.wirdEnabled) {
+            targetMinutes.push(toMin(prefs.wirdMorningTime || '06:30'));
+            targetMinutes.push(toMin(prefs.wirdEveningTime || '17:00'));
+        }
+        if (prefs.verseEnabled) targetMinutes.push(toMin(prefs.verseTime || '07:30'));
+        if (prefs.citationEnabled) targetMinutes.push(toMin(prefs.citationTime || '13:30'));
+        if (prefs.studyEnabled) targetMinutes.push(toMin(prefs.studyTime || '19:30'));
+
+        targetMinutes.forEach((tm) => {
+            if (tm > nowMin) {
+                const deltaMs = ((tm - nowMin) * 60 - nowSec) * 1000 + 800;
+                if (deltaMs > 0 && deltaMs <= 6 * 3600 * 1000) {
+                    const tid = setTimeout(() => {
+                        runNotificationChecks(true);
+                    }, deltaMs);
+                    scheduledTimerIds.push(tid);
+                }
+            }
+        });
+    }
+
+    async function getDiagnostics() {
+        const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+        const prayers = getLivePrayers() || [];
+        let pushSubscribed = false;
+        let pushDomain = '';
+        try {
+            if ('serviceWorker' in navigator && 'PushManager' in window) {
+                const reg = await Promise.race([
+                    navigator.serviceWorker.ready,
+                    new Promise((r) => setTimeout(() => r(null), 1500))
+                ]);
+                const sub = reg ? await reg.pushManager.getSubscription() : null;
+                if (sub && sub.endpoint) {
+                    pushSubscribed = true;
+                    try { pushDomain = new URL(sub.endpoint).hostname; } catch (e) {}
+                }
+            }
+        } catch (e) {}
+        return {
+            permission: perm,
+            pushSubscribed,
+            pushDomain,
+            prayersCount: prayers.length,
+            prayersSample: prayers.map((p) => `${p.name.split(' ')[0]} ${p.time}`).join(' · '),
+        };
     }
 
     function updateOfflinePill() {
@@ -847,6 +927,7 @@
         getCustomSoundUrl,
         speakNotificationText,
         ensurePushSubscribed,
+        getDiagnostics,
         previewSound(url, opts = {}) {
             playNotificationSound(url || getPrefs().reminderSoundUrl, opts.durationMs || 25000, true, opts);
         },
@@ -914,6 +995,7 @@
             const d = event.data || {};
             if (d.type === 'SDM_PUSH_RECEIVED') {
                 addHistoryEntry(d.title, d.body, d.url, d.kind || 'push');
+                showInAppBanner(d.title, d.body, d.url);
                 const prefs = getPrefs();
                 const isP = d.kind === 'prayer';
                 const mode = isP ? (prefs.prayerSoundMode || prefs.soundMode || 'sound') : (prefs.soundMode || 'sound');
@@ -925,19 +1007,32 @@
         });
     }
 
-    window.addEventListener('online', () => { updateOfflinePill(); runNotificationChecks(true); });
+    function guardedCheck(force) {
+        const nowTs = Date.now();
+        if (!force && (nowTs - lastCheckTs) < 20000) return;
+        lastCheckTs = nowTs;
+        runNotificationChecks(Boolean(force));
+    }
+
+    window.addEventListener('online', () => { updateOfflinePill(); guardedCheck(true); });
     window.addEventListener('offline', updateOfflinePill);
+    window.addEventListener('focus', () => guardedCheck(false));
+    window.addEventListener('pageshow', () => guardedCheck(false));
+    window.addEventListener('popstate', () => guardedCheck(false));
     window.addEventListener('DOMContentLoaded', () => {
         updateOfflinePill();
+        if (window.__sdmPendingLivePrayers) {
+            saveLivePrayers(window.__sdmPendingLivePrayers);
+        }
         syncPrefsToSwCache(getPrefs());
         if ('Notification' in window && Notification.permission === 'granted') {
             registerPeriodicBgSync();
             setTimeout(() => ensurePushSubscribed(false), 1200);
         }
-        setTimeout(() => runNotificationChecks(false), 1800);
-        setInterval(() => runNotificationChecks(false), 45000);
+        setTimeout(() => guardedCheck(false), 1200);
+        setInterval(() => guardedCheck(false), 45000);
     });
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) runNotificationChecks(true);
+        if (!document.hidden) guardedCheck(true);
     });
 })();

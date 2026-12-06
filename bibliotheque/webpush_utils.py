@@ -227,6 +227,36 @@ def process_due_webpushes():
         today = local_dt.strftime('%Y-%m-%d')
         now_min = local_dt.hour * 60 + local_dt.minute
 
+        # Si l'appareil n'a pas encore synchronisé ses horaires locaux, tenter le profil GPS via AlAdhan (en cache 24h)
+        if (not isinstance(sub.prayers_json, list) or len(sub.prayers_json) < 5) and sub.user_id:
+            try:
+                prof = getattr(sub.user, 'profile', None)
+                if prof and prof.latitude is not None and prof.longitude is not None:
+                    ckey = f"sdm_aladhan_{today}_{round(prof.latitude, 2)}_{round(prof.longitude, 2)}"
+                    cached_p = cache.get(ckey)
+                    if cached_p is None:
+                        import requests as _req
+                        r_ala = _req.get(
+                            f"https://api.aladhan.com/v1/timings?latitude={prof.latitude}&longitude={prof.longitude}&method=3",
+                            timeout=6,
+                        )
+                        if r_ala.status_code == 200:
+                            t_map = ((r_ala.json() or {}).get('data') or {}).get('timings') or {}
+                            if all(k in t_map for k in ('Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha')):
+                                cached_p = [
+                                    {'name': 'Fajr (Subh)', 'time': str(t_map['Fajr'])[:5]},
+                                    {'name': 'Tisbar (Dhuhr)', 'time': str(t_map['Dhuhr'])[:5]},
+                                    {'name': 'Takussan (Asr)', 'time': str(t_map['Asr'])[:5]},
+                                    {'name': 'Timiss (Maghrib)', 'time': str(t_map['Maghrib'])[:5]},
+                                    {'name': 'Guéwé (Isha)', 'time': str(t_map['Isha'])[:5]},
+                                ]
+                                cache.set(ckey, cached_p, 43200)
+                    if cached_p:
+                        sub.prayers_json = cached_p
+                        sub.save(update_fields=['prayers_json', 'updated_at'])
+            except Exception:
+                pass
+
         fired = dict(sub.fired_json or {})
         dirty = False
         rem_silent = (prefs.get('soundMode') == 'silent')
@@ -285,7 +315,7 @@ def process_due_webpushes():
             for p in prayers:
                 pm = _to_min(p.get('time'))
                 key = f"prayer_{today}_{p.get('name')}"
-                if pm >= 0 and not fired.get(key) and (pm - lead) <= now_min <= (pm + 15):
+                if pm >= 0 and not fired.get(key) and (pm - lead) <= now_min <= (pm + 25):
                     fired[key] = int(time.time())
                     dirty = True
                     msg = f"La prière de {p.get('name')} est prévue à {p.get('time')}. Préparez vos ablutions." if lead > 0 else f"Il est l'heure de la prière de {p.get('name')} ({p.get('time')})."
@@ -308,7 +338,7 @@ def process_due_webpushes():
             wm = _to_min(prefs.get('wirdMorningTime', '06:30'))
             we = _to_min(prefs.get('wirdEveningTime', '17:00'))
             k_m = f"wird_m_{today}"
-            if wm >= 0 and not fired.get(k_m) and wm <= now_min <= (wm + 20):
+            if wm >= 0 and not fired.get(k_m) and wm <= now_min <= (wm + 60):
                 fired[k_m] = int(time.time())
                 dirty = True
                 ok, _ = send_webpush(
@@ -324,7 +354,7 @@ def process_due_webpushes():
                 if ok:
                     sent_count += 1
             k_e = f"wird_e_{today}"
-            if we >= 0 and not fired.get(k_e) and we <= now_min <= (we + 20):
+            if we >= 0 and not fired.get(k_e) and we <= now_min <= (we + 60):
                 fired[k_e] = int(time.time())
                 dirty = True
                 ok, _ = send_webpush(
@@ -344,7 +374,7 @@ def process_due_webpushes():
         if prefs.get('verseEnabled', True):
             vm = _to_min(prefs.get('verseTime', '07:30'))
             kv = f"verse_{today}"
-            if vm >= 0 and not fired.get(kv) and vm <= now_min <= (vm + 20):
+            if vm >= 0 and not fired.get(kv) and vm <= now_min <= (vm + 60):
                 fired[kv] = int(time.time())
                 dirty = True
                 ok, _ = send_webpush(
@@ -364,7 +394,7 @@ def process_due_webpushes():
         if prefs.get('citationEnabled', True):
             cm = _to_min(prefs.get('citationTime', '13:30'))
             kc = f"citation_{today}"
-            if cm >= 0 and not fired.get(kc) and cm <= now_min <= (cm + 20):
+            if cm >= 0 and not fired.get(kc) and cm <= now_min <= (cm + 60):
                 fired[kc] = int(time.time())
                 dirty = True
                 ok, _ = send_webpush(
@@ -384,7 +414,7 @@ def process_due_webpushes():
         if prefs.get('studyEnabled', True):
             sm = _to_min(prefs.get('studyTime', '19:30'))
             ks = f"study_{today}"
-            if sm >= 0 and not fired.get(ks) and sm <= now_min <= (sm + 20):
+            if sm >= 0 and not fired.get(ks) and sm <= now_min <= (sm + 60):
                 fired[ks] = int(time.time())
                 dirty = True
                 ok, _ = send_webpush(
