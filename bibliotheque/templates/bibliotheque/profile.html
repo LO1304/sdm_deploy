@@ -68,22 +68,32 @@
         </div>
 
         <!-- User Info -->
-        <div class="flex items-center justify-center gap-2 flex-wrap mb-1 px-2">
+        <div class="flex items-center justify-center gap-1.5 flex-wrap mb-1 px-2">
             <h1 class="text-xl font-bold text-white truncate">{{ request.user.username }}</h1>
+            {% if profile.est_certifie or request.user.is_superuser %}
+            <i class="fa-solid fa-circle-check text-[#38BDF8] text-base" title="Compte Certifié SDM"></i>
+            {% endif %}
             <span class="sdm-name-audio-widget"></span>
         </div>
         <p class="text-white/60 text-sm mb-3 truncate px-2">{{ request.user.email }}</p>
 
-        <!-- Premium Badge -->
-        {% if profile.est_premium %}
-        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-yellow-600/30 to-yellow-500/20 text-yellow-400 border border-yellow-500/30">
-            <i class="fas fa-crown text-yellow-400"></i> Premium ✨
-        </span>
-        {% else %}
-        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-white/50 border border-white/10">
-            <i class="fas fa-user"></i> Gratuit
-        </span>
-        {% endif %}
+        <!-- Certified & Premium Badges -->
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+            {% if profile.est_certifie or request.user.is_superuser %}
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/45">
+                <i class="fa-solid fa-circle-check text-sky-400"></i> Compte Certifié
+            </span>
+            {% endif %}
+            {% if profile.est_premium %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-yellow-600/30 to-yellow-500/20 text-yellow-400 border border-yellow-500/30">
+                <i class="fas fa-crown text-yellow-400"></i> Premium ✨
+            </span>
+            {% elif not profile.est_certifie and not request.user.is_superuser %}
+            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-white/5 text-white/50 border border-white/10">
+                <i class="fas fa-user"></i> Gratuit
+            </span>
+            {% endif %}
+        </div>
 
         <!-- Member Since -->
         <p class="text-white/40 text-xs mt-3">

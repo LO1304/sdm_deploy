@@ -3,7 +3,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
-from bibliotheque import views, firebase_auth_view, tazawwud_views, masaalik_views
+from bibliotheque import views, firebase_auth_view, tazawwud_views, masaalik_views, dolli_views
 
 urlpatterns = [
     # Accueil et Authentification
@@ -116,6 +116,12 @@ urlpatterns = [
     path('masaalik/examen/<slug:exam_slug>/', masaalik_views.masaalik_examen, name='masaalik_examen'),
     path('api/masaalik/versets/', masaalik_views.api_masaalik_versets, name='api_masaalik_versets'),
     path('api/masaalik/save-progress/', masaalik_views.masaalik_save_progress, name='masaalik_save_progress'),
+    path('masaalik/debloquer/', masaalik_views.masaalik_debloquer, name='masaalik_debloquer'),
+    path('masaalik/paiement/initier/', masaalik_views.masaalik_initier_paiement, name='masaalik_initier_paiement'),
+    path('masaalik/paiement/callback/', masaalik_views.masaalik_paiement_callback, name='masaalik_paiement_callback'),
+    path('masaalik/paiement/verifier/<str:reference>/', masaalik_views.masaalik_verifier_paiement, name='masaalik_verifier_paiement'),
+    path('masaalik/paiement/webhook/', masaalik_views.masaalik_paiement_webhook, name='masaalik_paiement_webhook'),
+    path('masaalik/paiement/simulation/<str:reference>/', masaalik_views.masaalik_paiement_simulation, name='masaalik_paiement_simulation'),
 
     # ── TAZAWWUDU-Ç-ÇIGHÂR ──
     path('tazawwud/', tazawwud_views.tazawwud_home, name='tazawwud_home'),
@@ -143,6 +149,10 @@ urlpatterns = [
     path('api/tazawwud/compagnon/ajouter/', tazawwud_views.api_tazawwud_ajouter_compagnon, name='api_tazawwud_ajouter_compagnon'),
     path('api/tazawwud/compagnon/repondre/', tazawwud_views.api_tazawwud_repondre_compagnon, name='api_tazawwud_repondre_compagnon'),
     path('api/tazawwud/visibilite/toggle/', tazawwud_views.tazawwud_toggle_visibilite, name='api_tazawwud_toggle_visibilite'),
+
+    # ── DOLLI (FUSION DE KHASSIDAS EN 1 PDF & RÉPÉTITIONS) ──
+    path('dolli/', dolli_views.dolli_home, name='dolli_home'),
+    path('api/dolli/merge-pdf/', dolli_views.api_dolli_merge_pdf, name='api_dolli_merge_pdf'),
 ]
 
 

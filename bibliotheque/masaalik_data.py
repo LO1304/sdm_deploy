@@ -793,6 +793,7 @@ def get_all_chapitres():
         for ch in porte["chapitres"]:
             item = dict(ch)
             item["porte_id"] = porte["id"]
+            item["porte_code"] = porte["code"]
             item["porte_titre"] = porte["titre"]
             item["porte_couleur"] = porte["couleur"]
             item["porte_accent"] = porte["accent"]

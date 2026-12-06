@@ -53,7 +53,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=27">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=29">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -84,8 +84,11 @@
                         {% if user.is_authenticated %}{{ user.username|slice:":1"|upper }}{% else %}۞{% endif %}
                     </div>
                     <div class="min-w-0">
-                        <span class="text-[12.5px] font-extrabold tracking-tight text-white block truncate leading-tight">
-                            {% if user.is_authenticated %}{{ user.username|title }}{% else %}SDM Mouride{% endif %}
+                        <span class="text-[12.5px] font-extrabold tracking-tight text-white flex items-center gap-1 truncate leading-tight">
+                            {% if user.is_authenticated %}
+                            <span class="truncate">{{ user.username|title }}</span>
+                            {% if user_is_certified %}<i class="fa-solid fa-circle-check text-[#38BDF8] text-[11px] flex-shrink-0" title="Compte Certifié SDM"></i>{% endif %}
+                            {% else %}SDM Mouride{% endif %}
                         </span>
                     </div>
                 </a>
@@ -518,7 +521,7 @@
     </script>
 
     <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=27" defer></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=29" defer></script>
     <script src="{% static 'js/sdm_notifications.js' %}" defer></script>
     <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
     <script src="{% static 'js/sdm_audio_engine.js' %}"></script>
@@ -535,7 +538,7 @@
                 });
                 navigator.serviceWorker.addEventListener('message', function(ev) {
                     if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
-                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v27');
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v29');
                         if (!sessionStorage.getItem(flag)) {
                             sessionStorage.setItem(flag, '1');
                             window.location.reload();

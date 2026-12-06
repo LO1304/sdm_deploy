@@ -180,6 +180,30 @@
             <span id="mjl-more-lbl">Afficher plus de versets</span>
         </button>
     </div>
+
+    {% if is_partial_lock %}
+    <!-- VERROU SUITE DU LIVRE (PORTES II À IV) -->
+    <div class="rounded-[24px] p-5 border-2 border-gold-400/55 shadow-xl text-center space-y-3"
+         style="background:radial-gradient(circle at top, rgba(250,204,21,0.16), transparent 60%), linear-gradient(155deg, rgba(6,36,24,0.97), rgba(4,12,9,0.99));">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-gold-400/45 text-[10px] font-black uppercase tracking-widest text-gold-300">
+            🔒 Suite du Livre (Portes suivantes jusqu'à v.{{ book_total_versets }})
+        </span>
+        <h2 class="text-base font-black text-white">Vous avez lu jusqu'au verset {{ total_versets }} (Portes débloquées)</h2>
+        <p class="text-xs text-white/75 max-w-md mx-auto leading-relaxed">
+            Pour continuer au-delà du verset {{ total_versets }} et passer les Tests Finaux, débloquez le test suivant par Wave (<strong>{{ unit_price }} FCFA</strong>) ou profitez du <strong>Pack Complet -15% ({{ access_summary.pack_price }} FCFA)</strong>.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+            <a href="{% url 'masaalik_debloquer' %}?target={{ next_unlock_target }}"
+               class="px-5 py-3 rounded-2xl bg-sky-500 text-white text-xs font-black tap-card" style="text-decoration:none;">
+                Payer {{ unit_price }} FCFA (Wave)
+            </a>
+            <a href="{% url 'masaalik_debloquer' %}?target=COMPLET"
+               class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black text-xs font-black tap-card" style="text-decoration:none;">
+                Tout débloquer · {{ access_summary.pack_price }} FCFA (-15%)
+            </a>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
 

@@ -236,6 +236,9 @@
 
         <!-- Raccourcis secondaires glissants au pouce -->
         <div class="m-snap-row mt-2 px-0.5">
+            <a href="{% url 'dolli_home' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
+                <i class="fa-solid fa-layer-group text-[11px] text-gold-300"></i> Dolli (Fusion &amp; Répétitions)
+            </a>
             <a href="{% url 'favoris' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
                 <i class="fa-solid fa-star text-[11px]"></i> Mes Favoris
             </a>
@@ -252,6 +255,21 @@
                 <i class="fa-solid fa-crown text-[11px]"></i> SDM Premium
             </a>
         </div>
+
+        <!-- Bannière dédiée Catégorie DOLLI -->
+        <a href="{% url 'dolli_home' %}" class="mt-2.5 rounded-2xl p-3 border border-gold-400/45 flex items-center justify-between gap-2.5 shadow-lg tap-card"
+           style="background:linear-gradient(135deg, rgba(16,185,129,0.20), rgba(212,175,55,0.16), rgba(4,16,11,0.92)); text-decoration:none;">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-700 text-white flex items-center justify-center text-sm flex-shrink-0 shadow">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <div class="min-w-0">
+                    <span class="text-[9.5px] font-black uppercase tracking-widest text-gold-300 block">Catégorie Dolli · Khassidas</span>
+                    <p class="text-[11.5px] font-extrabold text-white truncate">Fusionner vos Khassidas en 1 PDF &amp; choisir les répétitions</p>
+                </div>
+            </div>
+            <span class="px-2.5 py-1.5 rounded-xl bg-gold-400 text-black text-[10px] font-black flex-shrink-0">Ouvrir ›</span>
+        </a>
     </section>
 
     <!-- 3B. GRAND PÔLE APPRENTISSAGE (TOUT EN HAUT DE L'ACCUEIL : MASAALIKUL JINAAN, TAZAWWUDU-Ç-ÇIGHÂR & ŒUVRES À VENIR) -->

@@ -55,55 +55,63 @@ def _normalize_public_url(url_str, fallback_path='/tazawwud/paiement/callback/')
     return url_str
 
 
-def creer_transaction_fedapay(achat, customer_data, callback_url, webhook_url=None):
+def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_url=None, simulation_url=None, default_callback_path='/tazawwud/paiement/callback/', default_webhook_path='/tazawwud/paiement/webhook/', metadata_extra=None):
     """
-    Crée une session de paiement auprès de l'API officielle DexPay
-    (POST /api/v1/checkout-sessions) et retourne le lien de paiement (payment_url).
+    Helper générique partagé créant une session de paiement DexPay Africa
+    (POST /api/v1/checkout-sessions), compatible Wave, Orange Money, Free Money et Carte.
     """
     api_key, api_secret = get_dexpay_keys()
+    env = getattr(settings, 'DEXPAY_ENVIRONMENT', 'production').lower()
+    is_sandbox_missing_keys = (not api_key or not api_secret or 'demo' in api_secret or 'mock' in api_secret)
 
-    # Fallback simulation si aucune clé DexPay n'est configurée
-    if not api_key or not api_secret or 'demo' in api_secret or 'mock' in api_secret:
+    # Fallback simulation uniquement en l'absence de clés live (ou clé démo/mock explicite en local)
+    if is_sandbox_missing_keys and env in ['test', 'sandbox', 'local', 'dev']:
         logger.warning("DexPay: Clés absentes ou démo, utilisation du mode simulation.")
         achat.fedapay_transaction_id = f"sim_{achat.reference}"
-        achat.metadata_json = {
+        meta = {
             'provider': 'dexpay_simulation',
             'simulated_at': timezone.now().isoformat(),
         }
+        if metadata_extra:
+            meta.update(metadata_extra)
+        achat.metadata_json = meta
         achat.save()
         return {
             'success': True,
             'is_simulation': True,
-            'checkout_url': f"/tazawwud/paiement/simulation/{achat.reference}/",
+            'checkout_url': simulation_url or f"/tazawwud/paiement/simulation/{achat.reference}/",
             'transaction_id': achat.fedapay_transaction_id,
         }
 
+    if not api_key or not api_secret:
+        return {
+            'success': False,
+            'error': "Configuration DexPay manquante sur le serveur. Paiement indisponible.",
+        }
+
     base_url = get_dexpay_base_url()
-    clean_callback = _normalize_public_url(callback_url, '/tazawwud/paiement/callback/')
+    clean_callback = _normalize_public_url(callback_url, default_callback_path)
     sep = '&' if '?' in clean_callback else '?'
     success_url = f"{clean_callback}{sep}reference={achat.reference}&status=success"
     failure_url = f"{clean_callback}{sep}reference={achat.reference}&status=failed"
 
     if not webhook_url:
         webhook_url = clean_callback.replace('/callback/', '/webhook/')
-    clean_webhook = _normalize_public_url(webhook_url, '/tazawwud/paiement/webhook/')
-
-    if achat.type_achat == 'COMPLET':
-        item_name = "Tazawwudu-ç-Çighâr — Forfait Complet Révisions (Tout le Livre)"
-    elif achat.module:
-        item_name = f"Tazawwudu-ç-Çighâr — Révision Partie {achat.module.numero} ({achat.module.titre})"
-    else:
-        item_name = f"Tazawwudu-ç-Çighâr — {achat.get_type_achat_display()}"
+    clean_webhook = _normalize_public_url(webhook_url, default_webhook_path)
 
     payload = {
         "reference": achat.reference,
-        "item_name": item_name[:120],
+        "item_name": str(item_name)[:120],
         "amount": int(achat.montant),
         "currency": "XOF",
         "success_url": success_url,
         "failure_url": failure_url,
         "webhook_url": clean_webhook,
     }
+    if customer_data and isinstance(customer_data, dict):
+        phone = str(customer_data.get('phone') or '').strip()
+        if phone and phone != '00000000':
+            payload["customer_phone"] = phone
 
     try:
         url = f"{base_url}/checkout-sessions"
@@ -120,10 +128,13 @@ def creer_transaction_fedapay(achat, customer_data, callback_url, webhook_url=No
             tx_ref = session_data.get('reference') or session_data.get('id') or achat.reference
 
             achat.fedapay_transaction_id = str(tx_ref)
-            achat.metadata_json = {
+            meta = {
                 'provider': 'dexpay',
                 'session': session_data,
             }
+            if metadata_extra:
+                meta.update(metadata_extra)
+            achat.metadata_json = meta
             achat.save()
 
             return {
@@ -145,6 +156,46 @@ def creer_transaction_fedapay(achat, customer_data, callback_url, webhook_url=No
             'success': False,
             'error': str(e),
         }
+
+
+def creer_transaction_fedapay(achat, customer_data, callback_url, webhook_url=None):
+    """
+    Crée une session de paiement auprès de l'API officielle DexPay pour Tazawwudu-ç-Çighâr.
+    """
+    if achat.type_achat == 'COMPLET':
+        item_name = "Tazawwudu-ç-Çighâr — Forfait Complet Révisions (Tout le Livre)"
+    elif achat.module:
+        item_name = f"Tazawwudu-ç-Çighâr — Révision Partie {achat.module.numero} ({achat.module.titre})"
+    else:
+        item_name = f"Tazawwudu-ç-Çighâr — {achat.get_type_achat_display()}"
+
+    return creer_session_dexpay(
+        achat=achat,
+        item_name=item_name,
+        customer_data=customer_data,
+        callback_url=callback_url,
+        webhook_url=webhook_url,
+        simulation_url=f"/tazawwud/paiement/simulation/{achat.reference}/",
+        default_callback_path='/tazawwud/paiement/callback/',
+        default_webhook_path='/tazawwud/paiement/webhook/',
+    )
+
+
+def creer_transaction_masaalik(achat, item_name, customer_data, callback_url, webhook_url=None):
+    """
+    Crée une session de paiement Wave / Mobile Money via DexPay pour Masaalikul Jinaan.
+    """
+    return creer_session_dexpay(
+        achat=achat,
+        item_name=item_name,
+        customer_data=customer_data,
+        callback_url=callback_url,
+        webhook_url=webhook_url,
+        simulation_url=f"/masaalik/paiement/simulation/{achat.reference}/",
+        default_callback_path='/masaalik/paiement/callback/',
+        default_webhook_path='/masaalik/paiement/webhook/',
+        metadata_extra={'preferred_method': 'wave', 'module': 'masaalik'},
+    )
 
 
 def verifier_transaction_fedapay(transaction_id_or_ref):

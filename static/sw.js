@@ -1,15 +1,16 @@
-const CACHE_NAME = 'sdm-premium-v27';
+const CACHE_NAME = 'sdm-premium-v29';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
   '/apprentissage/',
+  '/dolli/',
   '/masaalik/',
   '/masaalik/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=27',
+  '/static/css/sdm_theme.css?v=29',
   '/static/js/sdm_main.js',
-  '/static/js/sdm_instant_nav.js?v=27',
+  '/static/js/sdm_instant_nav.js?v=29',
   '/static/js/sdm_offline_vault.js',
   '/static/js/sdm_audio_engine.js',
   '/static/js/sdm_notifications.js',
@@ -28,6 +29,7 @@ const SHELL_ASSETS = [
 const INSTANT_SHELL_PATHS = new Set([
   '/',
   '/apprentissage/',
+  '/dolli/',
   '/masaalik/',
   '/masaalik/livre/',
   '/collection/son/',

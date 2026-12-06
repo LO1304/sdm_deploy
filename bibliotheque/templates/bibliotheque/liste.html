@@ -592,6 +592,22 @@
             </div>
         </div>
 
+        {% if khassidas_json %}
+        <!-- RACCOURCI CATÉGORIE DOLLI (FUSION PDF + RÉPÉTITIONS) -->
+        <a href="{% url 'dolli_home' %}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(16,185,129,0.18),rgba(212,175,55,0.14));border:1px solid rgba(212,175,55,0.45);text-decoration:none;color:var(--text);">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <span style="width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#10B981,#065F46);color:#FFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <div style="min-width:0;">
+                    <div style="font-size:12px;font-weight:900;color:var(--gold-lt);line-height:1.25;">Catégorie Dolli · Fusion PDF &amp; Répétitions</div>
+                    <div style="font-size:10.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Réunir plusieurs Khassidas en 1 PDF et choisir le nombre de répétitions</div>
+                </div>
+            </div>
+            <span style="padding:7px 11px;border-radius:11px;background:var(--gold-lt);color:#050806;font-size:10.5px;font-weight:900;flex-shrink:0;">Ouvrir ›</span>
+        </a>
+        {% endif %}
+
         <!-- BARRE DE RECHERCHE INSTANTANÉE + SERVEUR -->
         <form method="GET" action="" onsubmit="return true;">
             <div class="search-wrap">
@@ -1007,6 +1023,7 @@
                     `<div style="display:flex; gap:5px;">` +
                         `<button type="button" class="fav-btn" onclick="openFirstPageQuickLook(this.closest('.item-card').querySelector('.first-page-miniature'))" title="Voir la 1re page"><i class="fa-regular fa-eye"></i></button>` +
                         `<button type="button" class="fav-btn" data-fav-id="${k.id}" onclick="toggleKhassidaFav(event, '${cat}', ${k.id}, this)" ${isFav ? 'style="color:#FDE047;border-color:#FDE047;background:rgba(250,204,21,0.18);"' : ''} title="${isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}"><i class="fa-${isFav ? 'solid' : 'regular'} fa-star"></i></button>` +
+                        `<a href="/dolli/?add=${k.id}" class="fav-btn" title="Ajouter à un recueil Dolli"><i class="fa-solid fa-layer-group"></i></a>` +
                         `<button type="button" class="fav-btn btn-offline-save" onclick="saveCardOffline(event, this)" ${isSaved ? 'style="color:#10B981;border-color:#10B981;"' : ''} title="Enregistrer hors-ligne"><i class="fa-solid ${isSaved ? 'fa-check' : 'fa-cloud-arrow-down'}"></i></button>` +
                     `</div>` +
                     `<a href="${readUrl}" class="read-pill-btn"><i class="fa-solid fa-book-open"></i><span>Lire</span></a>` +

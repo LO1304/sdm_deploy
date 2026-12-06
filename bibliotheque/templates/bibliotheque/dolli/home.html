@@ -1,0 +1,1138 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Dolli · Fusion PDF & Répétition de Khassidas — SDM Mouride{% endblock %}
+{% block wrapper_classes %}max-w-[900px] mx-auto pt-3 px-3.5{% endblock %}
+
+{% block content %}
+<style>
+    .dolli-glass {
+        background: rgba(6, 26, 18, 0.88);
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    .dolli-tab-btn {
+        flex: 1;
+        padding: 9px 10px;
+        border-radius: 13px;
+        font-size: 11px;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.65);
+        background: transparent;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .dolli-tab-btn.active {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(16, 185, 129, 0.22));
+        border-color: rgba(212, 175, 55, 0.55);
+        color: #FDE047;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .dolli-chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.78);
+        cursor: pointer;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .dolli-chip.active, .dolli-chip:hover {
+        background: rgba(212, 175, 55, 0.2);
+        border-color: rgba(250, 204, 21, 0.6);
+        color: #FDE047;
+    }
+    .dolli-scroll-box {
+        max-height: 540px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 2px;
+    }
+    .dolli-scroll-box::-webkit-scrollbar {
+        width: 5px;
+    }
+    .dolli-scroll-box::-webkit-scrollbar-thumb {
+        background: rgba(212, 175, 55, 0.35);
+        border-radius: 99px;
+    }
+    @media (max-width: 767px) {
+        .dolli-mobile-hidden {
+            display: none !important;
+        }
+        .dolli-scroll-box {
+            max-height: none;
+            overflow-y: visible;
+        }
+    }
+</style>
+
+<div class="space-y-3.5 pb-20">
+
+    <!-- 1. EN-TÊTE CATÉGORIE DOLLI -->
+    <section class="relative rounded-[24px] overflow-hidden border border-gold-400/50 p-4 shadow-2xl"
+             style="background:radial-gradient(circle at top right, rgba(250,204,21,0.20), transparent 55%), linear-gradient(155deg, rgba(6,44,30,0.96), rgba(4,14,10,0.98));">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <a href="{% url 'home' %}" class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white/85 hover:text-gold-300 tap-card" title="Accueil" style="text-decoration:none;">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </a>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-[9.5px] font-black uppercase tracking-widest text-gold-300">
+                        <i class="fa-solid fa-layer-group"></i> Catégorie Dolli
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[9.5px] font-extrabold text-emerald-200">
+                        {{ total_khassidas }} Khassidas
+                    </span>
+                </div>
+
+                <h1 class="text-lg sm:text-xl font-black text-white mt-2.5 leading-tight">
+                    Dolli · Fusion PDF &amp; Répétition
+                </h1>
+                <p class="text-[11.5px] text-emerald-100/85 mt-1 leading-relaxed">
+                    Œuvres de <strong class="text-gold-300">Cheikh Ahmadou Bamba (KLM)</strong> · Sélectionnez vos Khassidas, choisissez combien de fois répéter chaque œuvre, fusionnez-les en <strong>1 seul PDF</strong> et révisez avec le compteur de répétition.
+                </p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-amber-500 text-black flex items-center justify-center flex-shrink-0 shadow-lg text-xl">
+                <i class="fa-solid fa-file-pdf"></i>
+            </div>
+        </div>
+
+        <!-- Résumé instantané -->
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/10">
+            <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 text-center">
+                <span class="block text-[9px] font-extrabold uppercase tracking-wider text-white/55">Khassidas</span>
+                <span id="stat-selected-count" class="text-base font-black text-gold-300 tabular-nums">0</span>
+            </div>
+            <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 text-center">
+                <span class="block text-[9px] font-extrabold uppercase tracking-wider text-white/55">Répétitions</span>
+                <span id="stat-total-reps" class="text-base font-black text-emerald-300 tabular-nums">0x</span>
+            </div>
+            <div class="rounded-xl bg-black/35 border border-white/10 px-2.5 py-2 text-center">
+                <span class="block text-[9px] font-extrabold uppercase tracking-wider text-white/55">Enregistrés</span>
+                <span id="stat-saved-count" class="text-base font-black text-amber-200 tabular-nums">0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. RECUEILS DOLLI ENREGISTRÉS LOCALEMENT -->
+    <section class="dolli-glass rounded-[20px] p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid fa-bookmark text-gold-400 text-xs"></i>
+                <h2 class="text-[11.5px] font-black uppercase tracking-wider text-white/90 truncate">Mes Recueils Dolli</h2>
+            </div>
+            <button type="button" onclick="DolliApp.newCompilation()" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-extrabold text-gold-300 hover:bg-white/15">
+                + Nouveau
+            </button>
+        </div>
+        <div id="saved-packs-row" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <!-- Rempli en JS depuis localStorage -->
+        </div>
+    </section>
+
+    <!-- 3. ONGLETS NAVIGATION -->
+    <div class="flex items-center gap-1.5 p-1 rounded-2xl bg-black/45 border border-white/10" role="tablist">
+        <button type="button" id="tab-btn-builder" class="dolli-tab-btn active" onclick="DolliApp.switchMode('builder')">
+            <i class="fa-solid fa-sliders"></i>
+            <span class="hidden md:inline">Composer &amp; Fusionner PDF</span>
+            <span class="md:hidden">Choisir (<span id="mob-cat-count">{{ total_khassidas }}</span>)</span>
+        </button>
+        <button type="button" id="tab-btn-program" class="dolli-tab-btn md:hidden" onclick="DolliApp.switchMode('program')">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Programme (<span id="mob-sel-count">0</span>)</span>
+        </button>
+        <button type="button" id="tab-btn-practice" class="dolli-tab-btn" onclick="DolliApp.switchMode('practice')">
+            <i class="fa-solid fa-repeat"></i>
+            <span>Mode Répétition</span>
+        </button>
+    </div>
+
+    <!-- 4. ZONE COMPOSER + PROGRAMME (DESKTOP CÔTE À CÔTE, MOBILE ONGLETS) -->
+    <div id="dolli-builder-wrap" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
+
+        <!-- COLONNE GAUCHE : CATALOGUE DES KHASSIDAS -->
+        <section id="dolli-catalog-col" class="md:col-span-6 dolli-glass rounded-[22px] p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xs font-black uppercase tracking-wider text-gold-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open"></i> Catalogue Khassidas
+                </h2>
+                <a href="{% url 'liste' 'khassida' %}" class="text-[10px] font-bold text-emerald-300 hover:text-gold-300" style="text-decoration:none;">
+                    Voir miniatures ›
+                </a>
+            </div>
+
+            <!-- Recherche -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-400 text-xs pointer-events-none"></i>
+                <input type="text" id="dolli-search" oninput="DolliApp.renderCatalog(true)"
+                       placeholder="Rechercher un Khassida (ex: Sindidi, Matlabul...)"
+                       class="w-full rounded-xl bg-black/45 border border-gold-400/30 pl-9 pr-8 py-2.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-gold-400">
+                <button type="button" id="dolli-search-clear" onclick="DolliApp.clearSearch()"
+                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-xs px-1.5 py-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Filtres rapides -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <button type="button" class="dolli-chip active" data-cat-filter="all" onclick="DolliApp.setCatalogFilter('all', this)">Tous ({{ total_khassidas }})</button>
+                <button type="button" class="dolli-chip" data-cat-filter="favs" onclick="DolliApp.setCatalogFilter('favs', this)">Favoris</button>
+                <button type="button" class="dolli-chip" data-cat-filter="selected" onclick="DolliApp.setCatalogFilter('selected', this)">Dans mon Dolli</button>
+            </div>
+
+            <!-- Liste scrollable -->
+            <div id="dolli-catalog-list" class="dolli-scroll-box space-y-2">
+                <!-- Généré en JS -->
+            </div>
+
+            <div id="dolli-load-more-wrap" class="hidden pt-1 text-center">
+                <button type="button" onclick="DolliApp.loadMoreCatalog()"
+                        class="px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-[11px] font-extrabold text-gold-300 hover:bg-white/15">
+                    Afficher plus de Khassidas…
+                </button>
+            </div>
+        </section>
+
+        <!-- COLONNE DROITE : PROGRAMME DOLLI & FUSION PDF -->
+        <section id="dolli-program-col" class="md:col-span-6 dolli-glass rounded-[22px] p-3.5 space-y-3 dolli-mobile-hidden">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group"></i> Mon Programme Dolli
+                </h2>
+                <button type="button" onclick="DolliApp.clearSelection()" class="text-[10px] font-bold text-rose-300/85 hover:text-rose-200">
+                    Tout vider
+                </button>
+            </div>
+
+            <!-- Titre personnalisé du PDF -->
+            <div>
+                <label for="dolli-pack-title" class="block text-[10px] font-extrabold uppercase tracking-wider text-white/60 mb-1">
+                    Titre du recueil / PDF Dolli
+                </label>
+                <input type="text" id="dolli-pack-title" maxlength="90" value="Mon Programme Dolli"
+                       oninput="DolliApp.persistCurrentDraft()"
+                       placeholder="Ex: Dolli Matin · Sindidi &amp; Jazaou"
+                       class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-2 text-xs font-bold text-white placeholder-white/40 focus:outline-none focus:border-gold-400">
+            </div>
+
+            <!-- Contrôle global du nombre de répétitions -->
+            <div class="rounded-2xl bg-black/35 border border-gold-400/25 p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10.5px] font-extrabold text-gold-300">
+                        <i class="fa-solid fa-repeat mr-1"></i> Répéter tous les Khassidas :
+                    </span>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="dolli-global-reps" min="1" max="{{ max_reps_per_item }}" value="3"
+                               class="w-12 rounded-lg bg-black/60 border border-white/20 px-1.5 py-1 text-center text-xs font-black text-white focus:outline-none focus:border-gold-400">
+                        <button type="button" onclick="DolliApp.applyGlobalReps()"
+                                class="px-2.5 py-1 rounded-lg bg-gold-400 text-black text-[10px] font-black tap-card">
+                            Appliquer
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" onclick="DolliApp.applyPresetReps(1)" class="dolli-chip">1×</button>
+                    <button type="button" onclick="DolliApp.applyPresetReps(2)" class="dolli-chip">2×</button>
+                    <button type="button" onclick="DolliApp.applyPresetReps(3)" class="dolli-chip">3×</button>
+                    <button type="button" onclick="DolliApp.applyPresetReps(5)" class="dolli-chip">5×</button>
+                    <button type="button" onclick="DolliApp.applyPresetReps(7)" class="dolli-chip">7×</button>
+                    <button type="button" onclick="DolliApp.applyPresetReps(10)" class="dolli-chip">10×</button>
+                </div>
+            </div>
+
+            <!-- Liste ordonnée des Khassidas choisis -->
+            <div id="dolli-selected-list" class="space-y-2">
+                <!-- Rempli en JS -->
+            </div>
+
+            <!-- Options du PDF fusionné -->
+            <div class="rounded-2xl bg-black/35 border border-white/10 p-3 space-y-2.5">
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                    <span class="text-[11px] font-bold text-white/85">Page de garde &amp; Sommaire Dolli</span>
+                    <input type="checkbox" id="dolli-opt-cover" checked onchange="DolliApp.persistCurrentDraft()"
+                           class="w-4 h-4 accent-amber-400 rounded">
+                </label>
+
+                <div>
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-white/60 mb-1.5">
+                        Séparation entre les répétitions
+                    </span>
+                    <select id="dolli-opt-divider" onchange="DolliApp.persistCurrentDraft()"
+                            class="w-full rounded-xl bg-[#04140D] border border-white/15 px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold-400">
+                        <option value="section">1 page titre avant chaque Khassida</option>
+                        <option value="each">1 page « Répétition k/N » avant chaque lecture</option>
+                        <option value="none">Fusion directe (sans pages intercalaires)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Message erreur / info -->
+            <div id="dolli-status-banner" class="hidden rounded-xl p-3 text-xs font-bold"></div>
+
+            <!-- Actions principales -->
+            <div class="space-y-2 pt-1">
+                <button type="button" id="btn-merge-download" onclick="DolliApp.generatePdf('download')"
+                        class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-gold-400 to-yellow-500 text-black font-black text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 tap-card disabled:opacity-50">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>Fusionner &amp; Télécharger le PDF</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="btn-merge-preview" onclick="DolliApp.generatePdf('inline')"
+                            class="py-2.5 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 font-extrabold text-[11px] flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Lire le PDF fusionné</span>
+                    </button>
+                    <button type="button" onclick="DolliApp.saveCurrentPack()"
+                            class="py-2.5 px-3 rounded-xl bg-white/10 border border-white/20 text-white font-extrabold text-[11px] flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-floppy-disk text-gold-300"></i>
+                        <span>Enregistrer ce Dolli</span>
+                    </button>
+                </div>
+
+                <button type="button" onclick="DolliApp.switchMode('practice')"
+                        class="w-full py-2.5 px-3 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 font-extrabold text-[11px] flex items-center justify-center gap-1.5 tap-card">
+                    <i class="fa-solid fa-repeat"></i>
+                    <span>Suivre mes répétitions en direct</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 5. MODE RÉPÉTITION EN DIRECT -->
+    <section id="dolli-practice-wrap" class="hidden dolli-glass rounded-[22px] p-4 space-y-4">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+                <h2 class="text-base font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-repeat text-gold-400"></i>
+                    <span>Session Répétition · <span id="practice-pack-title">Mon Programme Dolli</span></span>
+                </h2>
+                <p class="text-[11px] text-white/70 mt-0.5">
+                    Cochez chaque lecture terminée (`1/N`, `2/N`…) ou ouvrez directement le Khassida pendant votre séance.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="DolliApp.resetPractice()" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10.5px] font-extrabold text-amber-200 hover:bg-white/15">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Recommencer
+                </button>
+                <button type="button" onclick="DolliApp.switchMode('builder')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-[10.5px] font-extrabold text-emerald-200">
+                    Modifier le Dolli
+                </button>
+            </div>
+        </div>
+
+        <!-- Barre progression globale -->
+        <div class="rounded-2xl bg-black/40 border border-white/10 p-3">
+            <div class="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+                <span class="text-white/80">Progression totale de la séance</span>
+                <span id="practice-global-label" class="text-gold-300 tabular-nums">0 / 0 répétitions</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-black/60 overflow-hidden">
+                <div id="practice-global-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-gold-400 transition-all duration-300" style="width:0%;"></div>
+            </div>
+        </div>
+
+        <div id="practice-items-list" class="space-y-2.5">
+            <!-- Rempli en JS -->
+        </div>
+    </section>
+
+    <!-- BARRE FLOTTANTE MOBILE QUAND DES KHASSIDAS SONT CHOISIS -->
+    <div id="dolli-mobile-bar" class="hidden md:hidden fixed bottom-20 left-3 right-3 z-40 rounded-2xl p-2.5 border border-gold-400/55 shadow-2xl flex items-center justify-between gap-2"
+         style="background:rgba(4,22,15,0.96);backdrop-filter:blur(12px);">
+        <div class="min-w-0">
+            <span id="mob-bar-summary" class="text-xs font-black text-white block truncate">0 Khassida · 0x</span>
+            <span class="text-[9.5px] font-bold text-gold-300/90">Prêt pour la fusion PDF</span>
+        </div>
+        <button type="button" onclick="DolliApp.switchMode('program')"
+                class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-[11px] font-black flex-shrink-0">
+            Fusionner PDF ›
+        </button>
+    </div>
+
+    <!-- MODAL LECTEUR PDF FUSIONNÉ INTÉGRÉ -->
+    <div id="dolli-pdf-modal" class="hidden fixed inset-0 z-[10050] bg-black/85 flex flex-col p-2 sm:p-4" style="backdrop-filter:blur(8px);">
+        <div class="flex items-center justify-between gap-2 pb-2.5 px-1">
+            <div class="min-w-0">
+                <h3 id="dolli-modal-title" class="text-sm font-black text-gold-300 truncate">PDF Dolli Fusionné</h3>
+                <p id="dolli-modal-meta" class="text-[10.5px] text-white/70 truncate">Prêt à lire</p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <a id="dolli-modal-open-tab" href="#" target="_blank" rel="noopener" data-no-pjax="1"
+                   class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[11px] font-black flex items-center gap-1.5" style="text-decoration:none;">
+                    <i class="fa-solid fa-up-right-from-square"></i> Onglet
+                </a>
+                <a id="dolli-modal-download" href="#" download="Dolli_Khassidas.pdf" data-no-pjax="1"
+                   class="px-3 py-1.5 rounded-xl bg-gold-400 text-black text-[11px] font-black flex items-center gap-1.5" style="text-decoration:none;">
+                    <i class="fa-solid fa-download"></i> Télécharger
+                </a>
+                <button type="button" onclick="DolliApp.closePdfModal()"
+                        class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center hover:bg-white/25">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 rounded-2xl overflow-hidden border border-gold-400/35 bg-[#121614]">
+            <iframe id="dolli-pdf-iframe" title="Aperçu PDF Dolli" class="w-full h-full border-0"></iframe>
+        </div>
+    </div>
+
+</div>
+
+<script id="sdm-dolli-catalog" type="application/json">{{ khassidas_json|safe }}</script>
+<script id="sdm-dolli-favs" type="application/json">{{ favoris_ids_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const STORAGE_DRAFT_KEY = 'sdm_dolli_draft_v1';
+    const STORAGE_PACKS_KEY = 'sdm_dolli_packs_v1';
+    const STORAGE_PROGRESS_KEY = 'sdm_dolli_progress_v1';
+    const MAX_ITEMS = {{ max_dolli_items|default:30 }};
+    const MAX_REPS = {{ max_reps_per_item|default:100 }};
+    const MERGE_URL = "{% url 'api_dolli_merge_pdf' %}";
+    const PRESELECT_ID = {{ preselect_id|default:"null" }};
+    const USER_IS_PREMIUM = {{ user_is_premium|yesno:"true,false" }};
+
+    function readJsonScript(id, fallback) {
+        try {
+            const el = document.getElementById(id);
+            return el ? JSON.parse(el.textContent || '[]') : fallback;
+        } catch (e) {
+            return fallback;
+        }
+    }
+
+    const RAW_CATALOG = readJsonScript('sdm-dolli-catalog', []);
+    const FAV_SET = new Set(readJsonScript('sdm-dolli-favs', []).map(Number));
+
+    const CATALOG = RAW_CATALOG.map((r) => ({
+        id: Number(r[0]),
+        titre: r[1] || 'Khassida',
+        auteur: r[2] || 'Cheikh Ahmadou Bamba (KLM)',
+        premium: Boolean(r[3]),
+        cover: r[4] || '',
+        searchKey: ((r[1] || '') + ' ' + (r[2] || '')).toLowerCase(),
+    }));
+    const CATALOG_MAP = new Map(CATALOG.map((item) => [item.id, item]));
+
+    function esc(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function clampReps(val) {
+        const n = parseInt(val, 10);
+        if (isNaN(n) || n < 1) return 1;
+        return Math.min(MAX_REPS, n);
+    }
+
+    const state = {
+        mode: 'builder', // 'builder' | 'program' | 'practice'
+        catFilter: 'all',
+        catLimit: 40,
+        title: 'Mon Programme Dolli',
+        includeCover: true,
+        dividerMode: 'section',
+        items: [], // [{id, reps}]
+        packs: [], // [{packId, title, items, includeCover, dividerMode, updatedAt}]
+        progress: {}, // { khassidaIdOrOrderKey: completedCount }
+        activeBlobUrl: null,
+    };
+
+    function loadLocalState() {
+        try {
+            const draftRaw = localStorage.getItem(STORAGE_DRAFT_KEY);
+            if (draftRaw) {
+                const draft = JSON.parse(draftRaw);
+                if (draft && typeof draft === 'object') {
+                    state.title = String(draft.title || 'Mon Programme Dolli').slice(0, 90);
+                    state.includeCover = draft.includeCover !== false;
+                    state.dividerMode = ['section', 'each', 'none'].includes(draft.dividerMode) ? draft.dividerMode : 'section';
+                    if (Array.isArray(draft.items)) {
+                        state.items = draft.items
+                            .filter((x) => x && CATALOG_MAP.has(Number(x.id)))
+                            .slice(0, MAX_ITEMS)
+                            .map((x) => ({ id: Number(x.id), reps: clampReps(x.reps) }));
+                    }
+                }
+            }
+        } catch (e) {}
+
+        try {
+            const packsRaw = localStorage.getItem(STORAGE_PACKS_KEY);
+            if (packsRaw) {
+                const parsed = JSON.parse(packsRaw);
+                if (Array.isArray(parsed)) state.packs = parsed;
+            }
+        } catch (e) {}
+
+        try {
+            const progRaw = localStorage.getItem(STORAGE_PROGRESS_KEY);
+            if (progRaw) {
+                const parsed = JSON.parse(progRaw);
+                if (parsed && typeof parsed === 'object') state.progress = parsed;
+            }
+        } catch (e) {}
+
+        if (PRESELECT_ID && CATALOG_MAP.has(PRESELECT_ID)) {
+            const already = state.items.some((x) => x.id === PRESELECT_ID);
+            if (!already && state.items.length < MAX_ITEMS) {
+                state.items.push({ id: PRESELECT_ID, reps: 3 });
+                persistDraft();
+            }
+        }
+    }
+
+    function persistDraft() {
+        const titleInput = document.getElementById('dolli-pack-title');
+        const coverInput = document.getElementById('dolli-opt-cover');
+        const dividerInput = document.getElementById('dolli-opt-divider');
+        if (titleInput) state.title = (titleInput.value || 'Mon Programme Dolli').trim().slice(0, 90) || 'Mon Programme Dolli';
+        if (coverInput) state.includeCover = Boolean(coverInput.checked);
+        if (dividerInput) state.dividerMode = dividerInput.value || 'section';
+
+        try {
+            localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify({
+                title: state.title,
+                includeCover: state.includeCover,
+                dividerMode: state.dividerMode,
+                items: state.items,
+            }));
+        } catch (e) {}
+    }
+
+    function persistPacks() {
+        try {
+            localStorage.setItem(STORAGE_PACKS_KEY, JSON.stringify(state.packs));
+        } catch (e) {}
+    }
+
+    function persistProgress() {
+        try {
+            localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(state.progress));
+        } catch (e) {}
+    }
+
+    function getCookie(name) {
+        const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return match ? decodeURIComponent(match[2]) : '';
+    }
+
+    function showStatus(msg, kind) {
+        const box = document.getElementById('dolli-status-banner');
+        if (!box) return;
+        box.classList.remove('hidden', 'bg-rose-500/20', 'border-rose-400/50', 'text-rose-200', 'bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-200', 'bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
+        box.classList.add('border');
+        if (kind === 'error') {
+            box.classList.add('bg-rose-500/20', 'border-rose-400/50', 'text-rose-200');
+        } else if (kind === 'success') {
+            box.classList.add('bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-200');
+        } else {
+            box.classList.add('bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
+        }
+        box.innerHTML = msg;
+    }
+
+    function hideStatus() {
+        const box = document.getElementById('dolli-status-banner');
+        if (box) box.classList.add('hidden');
+    }
+
+    function syncInputsFromState() {
+        const titleInput = document.getElementById('dolli-pack-title');
+        const coverInput = document.getElementById('dolli-opt-cover');
+        const dividerInput = document.getElementById('dolli-opt-divider');
+        if (titleInput) titleInput.value = state.title;
+        if (coverInput) coverInput.checked = state.includeCover;
+        if (dividerInput) dividerInput.value = state.dividerMode;
+    }
+
+    function updateStats() {
+        const count = state.items.length;
+        const totalReps = state.items.reduce((acc, x) => acc + x.reps, 0);
+
+        const elCount = document.getElementById('stat-selected-count');
+        const elReps = document.getElementById('stat-total-reps');
+        const elSaved = document.getElementById('stat-saved-count');
+        const elMobSel = document.getElementById('mob-sel-count');
+        const elMobBar = document.getElementById('dolli-mobile-bar');
+        const elMobSummary = document.getElementById('mob-bar-summary');
+
+        if (elCount) elCount.textContent = String(count);
+        if (elReps) elReps.textContent = `${totalReps}x`;
+        if (elSaved) elSaved.textContent = String(state.packs.length);
+        if (elMobSel) elMobSel.textContent = String(count);
+
+        if (elMobBar && elMobSummary) {
+            elMobSummary.textContent = `${count} Khassida${count > 1 ? 's' : ''} · ${totalReps} répétition${totalReps > 1 ? 's' : ''}`;
+            if (count > 0 && state.mode === 'builder') {
+                elMobBar.classList.remove('hidden');
+            } else {
+                elMobBar.classList.add('hidden');
+            }
+        }
+    }
+
+    function getSelectedCountsById() {
+        const map = new Map();
+        state.items.forEach((item) => {
+            map.set(item.id, (map.get(item.id) || 0) + item.reps);
+        });
+        return map;
+    }
+
+    function renderCatalog(resetLimit) {
+        if (resetLimit) state.catLimit = 40;
+        const listEl = document.getElementById('dolli-catalog-list');
+        const searchEl = document.getElementById('dolli-search');
+        const clearBtn = document.getElementById('dolli-search-clear');
+        const moreWrap = document.getElementById('dolli-load-more-wrap');
+        if (!listEl) return;
+
+        const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+        if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+
+        const selectedMap = getSelectedCountsById();
+        let filtered = CATALOG.filter((item) => {
+            if (q && !item.searchKey.includes(q)) return false;
+            if (state.catFilter === 'favs' && !FAV_SET.has(item.id)) return false;
+            if (state.catFilter === 'selected' && !selectedMap.has(item.id)) return false;
+            return true;
+        });
+
+        const totalMatches = filtered.length;
+        const visible = filtered.slice(0, state.catLimit);
+
+        if (!visible.length) {
+            listEl.innerHTML = `<div class="rounded-2xl bg-black/30 border border-white/10 p-6 text-center text-xs text-white/60">
+                Aucun Khassida trouvé pour ce filtre.
+            </div>`;
+            if (moreWrap) moreWrap.classList.add('hidden');
+            return;
+        }
+
+        listEl.innerHTML = visible.map((k) => {
+            const totalReps = selectedMap.get(k.id);
+            const inList = Boolean(totalReps);
+            const locked = k.premium && !USER_IS_PREMIUM;
+            return `
+            <div class="rounded-2xl p-2.5 bg-black/35 border ${inList ? 'border-gold-400/55 bg-emerald-950/35' : 'border-white/10'} flex items-center justify-between gap-2.5 transition-all">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-extrabold text-white truncate">${esc(k.titre)}</span>
+                        ${k.premium ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">Premium</span>' : ''}
+                    </div>
+                    <p class="text-[10px] text-white/55 truncate mt-0.5">${esc(k.auteur)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <a href="/lire/khassida/${k.id}/" class="w-8 h-8 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-white/75 hover:text-gold-300" title="Lire ce Khassida" style="text-decoration:none;">
+                        <i class="fa-solid fa-book-open text-[11px]"></i>
+                    </a>
+                    ${inList
+                        ? `<span class="px-2 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-black text-emerald-200 tabular-nums">${totalReps}×</span>
+                           <button type="button" onclick="DolliApp.addKhassida(${k.id})" class="px-2.5 py-1.5 rounded-xl bg-gold-400/20 border border-gold-400/50 text-gold-300 text-[10.5px] font-black hover:bg-gold-400/30" title="Ajouter une autre entrée">
+                               +1
+                           </button>`
+                        : `<button type="button" onclick="DolliApp.addKhassida(${k.id})"
+                                   class="px-2.5 py-1.5 rounded-xl ${locked ? 'bg-amber-500/15 border-amber-400/35 text-amber-200' : 'bg-gold-400 text-black'} border text-[10.5px] font-black tap-card">
+                               ${locked ? 'Premium' : '+ Ajouter'}
+                           </button>`
+                    }
+                </div>
+            </div>`;
+        }).join('');
+
+        if (moreWrap) {
+            moreWrap.classList.toggle('hidden', totalMatches <= state.catLimit);
+        }
+    }
+
+    function renderSelectedProgram() {
+        const listEl = document.getElementById('dolli-selected-list');
+        if (!listEl) return;
+
+        if (!state.items.length) {
+            listEl.innerHTML = `
+            <div class="rounded-2xl bg-black/30 border border-dashed border-gold-400/30 p-5 text-center space-y-1.5">
+                <i class="fa-solid fa-layer-group text-gold-400/70 text-xl"></i>
+                <p class="text-xs font-extrabold text-white/85">Votre programme Dolli est vide</p>
+                <p class="text-[11px] text-white/55">Ajoutez les Khassidas depuis le catalogue, définissez le nombre de répétitions puis téléchargez votre PDF fusionné.</p>
+            </div>`;
+            return;
+        }
+
+        listEl.innerHTML = state.items.map((entry, idx) => {
+            const k = CATALOG_MAP.get(entry.id);
+            if (!k) return '';
+            return `
+            <div class="rounded-2xl bg-black/40 border border-gold-400/30 p-2.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-lg bg-gold-400/20 border border-gold-400/45 text-gold-300 text-[10px] font-black flex items-center justify-center flex-shrink-0 mt-0.5">
+                            ${idx + 1}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-extrabold text-white leading-snug break-words">${esc(k.titre)}</p>
+                            <p class="text-[10px] text-white/55 truncate">${esc(k.auteur)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button type="button" onclick="DolliApp.moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                                class="w-7 h-7 rounded-lg bg-white/10 text-white/80 text-[10px] disabled:opacity-30" title="Monter">
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+                        <button type="button" onclick="DolliApp.moveItem(${idx}, 1)" ${idx === state.items.length - 1 ? 'disabled' : ''}
+                                class="w-7 h-7 rounded-lg bg-white/10 text-white/80 text-[10px] disabled:opacity-30" title="Descendre">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </button>
+                        <button type="button" onclick="DolliApp.removeItem(${idx})"
+                                class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-300 text-[10px]" title="Retirer">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 flex-wrap">
+                    <div class="flex items-center gap-1">
+                        ${[1, 3, 5, 7].map((n) => `
+                            <button type="button" onclick="DolliApp.setItemReps(${idx}, ${n})"
+                                    class="px-2 py-0.5 rounded-md text-[10px] font-black border ${entry.reps === n ? 'bg-gold-400 text-black border-gold-400' : 'bg-white/5 text-white/75 border-white/15'}">
+                                ${n}×
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="DolliApp.stepItemReps(${idx}, -1)"
+                                class="w-7 h-7 rounded-lg bg-white/10 border border-white/15 text-white font-black text-xs">-</button>
+                        <input type="number" min="1" max="${MAX_REPS}" value="${entry.reps}"
+                               onchange="DolliApp.setItemReps(${idx}, this.value)"
+                               class="w-12 rounded-lg bg-black/55 border border-gold-400/35 py-1 text-center text-xs font-black text-gold-300 focus:outline-none">
+                        <button type="button" onclick="DolliApp.stepItemReps(${idx}, 1)"
+                                class="w-7 h-7 rounded-lg bg-white/10 border border-white/15 text-white font-black text-xs">+</button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderSavedPacks() {
+        const row = document.getElementById('saved-packs-row');
+        if (!row) return;
+        if (!state.packs.length) {
+            row.innerHTML = `<span class="text-[11px] text-white/50">Aucun recueil enregistré pour le moment — composez un Dolli et cliquez sur « Enregistrer ».</span>`;
+            return;
+        }
+        row.innerHTML = state.packs.map((p, idx) => {
+            const totalR = (p.items || []).reduce((acc, x) => acc + clampReps(x.reps), 0);
+            return `
+            <div class="flex-shrink-0 rounded-xl bg-black/45 border border-gold-400/35 px-3 py-1.5 flex items-center gap-2">
+                <button type="button" onclick="DolliApp.loadPack(${idx})" class="text-left">
+                    <span class="block text-[11px] font-black text-gold-300 max-w-[170px] truncate">${esc(p.title)}</span>
+                    <span class="block text-[9.5px] text-white/60">${(p.items || []).length} Khassida · ${totalR}×</span>
+                </button>
+                <button type="button" onclick="DolliApp.deletePack(${idx})" class="text-white/40 hover:text-rose-300 text-xs px-1" title="Supprimer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>`;
+        }).join('');
+    }
+
+    function renderPractice() {
+        const listEl = document.getElementById('practice-items-list');
+        const titleEl = document.getElementById('practice-pack-title');
+        const globalLabel = document.getElementById('practice-global-label');
+        const globalBar = document.getElementById('practice-global-bar');
+        if (!listEl) return;
+
+        if (titleEl) titleEl.textContent = state.title || 'Mon Programme Dolli';
+
+        if (!state.items.length) {
+            if (globalLabel) globalLabel.textContent = '0 / 0 répétitions';
+            if (globalBar) globalBar.style.width = '0%';
+            listEl.innerHTML = `<div class="rounded-2xl bg-black/30 border border-white/10 p-6 text-center space-y-2">
+                <p class="text-xs font-extrabold text-white/85">Ajoutez d'abord des Khassidas dans votre programme Dolli.</p>
+                <button type="button" onclick="DolliApp.switchMode('builder')" class="px-4 py-2 rounded-xl bg-gold-400 text-black text-xs font-black">
+                    Choisir des Khassidas
+                </button>
+            </div>`;
+            return;
+        }
+
+        let targetSum = 0;
+        let doneSum = 0;
+        listEl.innerHTML = state.items.map((entry, idx) => {
+            const k = CATALOG_MAP.get(entry.id);
+            if (!k) return '';
+            const pKey = `${idx}_${k.id}`;
+            const target = entry.reps;
+            const done = Math.min(target, Math.max(0, parseInt(state.progress[pKey] || '0', 10) || 0));
+            targetSum += target;
+            doneSum += Math.min(target, done);
+            const pct = Math.round((done / Math.max(1, target)) * 100);
+            const isComplete = done >= target;
+
+            return `
+            <div class="rounded-2xl p-3.5 bg-black/40 border ${isComplete ? 'border-emerald-400/55 bg-emerald-950/35' : 'border-gold-400/30'} space-y-2.5">
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md bg-white/10 text-[9.5px] font-black text-white/80">#${idx + 1}</span>
+                            <h3 class="text-sm font-black text-white leading-snug">${esc(k.titre)}</h3>
+                            ${isComplete ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 text-[9.5px] font-black">Terminé</span>' : ''}
+                        </div>
+                        <p class="text-[10.5px] text-white/60 mt-0.5">${esc(k.auteur)}</p>
+                    </div>
+                    <a href="/lire/khassida/${k.id}/" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[10.5px] font-black text-gold-300 flex-shrink-0" style="text-decoration:none;">
+                        <i class="fa-solid fa-book-open mr-1"></i> Lire
+                    </a>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+                        <span class="text-white/75">Répétitions</span>
+                        <span class="tabular-nums ${isComplete ? 'text-emerald-300' : 'text-gold-300'}">${done} / ${target}</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-black/60 overflow-hidden">
+                        <div class="h-full rounded-full ${isComplete ? 'bg-emerald-400' : 'bg-gold-400'} transition-all duration-200" style="width:${pct}%;"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <button type="button" onclick="DolliApp.stepPractice('${pKey}', -1, ${target})" ${done <= 0 ? 'disabled' : ''}
+                            class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-black text-white/80 disabled:opacity-35">
+                        -1
+                    </button>
+                    <button type="button" onclick="DolliApp.stepPractice('${pKey}', 1, ${target})"
+                            class="flex-1 py-2.5 px-4 rounded-xl ${isComplete ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200' : 'bg-gradient-to-r from-gold-400 to-amber-500 text-black'} border font-black text-xs tap-card">
+                        ${isComplete ? 'Objectif atteint ✓' : `+1 Répétition (${done + 1}/${target})`}
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+
+        const pctAll = targetSum ? Math.round((doneSum / targetSum) * 100) : 0;
+        if (globalLabel) globalLabel.textContent = `${doneSum} / ${targetSum} répétitions (${pctAll}%)`;
+        if (globalBar) globalBar.style.width = `${pctAll}%`;
+    }
+
+    function renderAll() {
+        syncInputsFromState();
+        updateStats();
+        renderSavedPacks();
+        renderCatalog(false);
+        renderSelectedProgram();
+        renderPractice();
+    }
+
+    function switchMode(mode) {
+        state.mode = mode;
+        const btnBuilder = document.getElementById('tab-btn-builder');
+        const btnProgram = document.getElementById('tab-btn-program');
+        const btnPractice = document.getElementById('tab-btn-practice');
+        const builderWrap = document.getElementById('dolli-builder-wrap');
+        const catalogCol = document.getElementById('dolli-catalog-col');
+        const programCol = document.getElementById('dolli-program-col');
+        const practiceWrap = document.getElementById('dolli-practice-wrap');
+
+        [btnBuilder, btnProgram, btnPractice].forEach((b) => b && b.classList.remove('active'));
+        if (mode === 'practice') {
+            if (btnPractice) btnPractice.classList.add('active');
+            if (builderWrap) builderWrap.classList.add('hidden');
+            if (practiceWrap) practiceWrap.classList.remove('hidden');
+            renderPractice();
+        } else {
+            if (builderWrap) builderWrap.classList.remove('hidden');
+            if (practiceWrap) practiceWrap.classList.add('hidden');
+            if (mode === 'program') {
+                if (btnProgram) btnProgram.classList.add('active');
+                if (catalogCol) catalogCol.classList.add('dolli-mobile-hidden');
+                if (programCol) programCol.classList.remove('dolli-mobile-hidden');
+            } else {
+                if (btnBuilder) btnBuilder.classList.add('active');
+                if (catalogCol) catalogCol.classList.remove('dolli-mobile-hidden');
+                if (programCol) programCol.classList.add('dolli-mobile-hidden');
+            }
+        }
+        updateStats();
+    }
+
+    async function generatePdf(outputMode) {
+        hideStatus();
+        persistDraft();
+
+        if (!state.items.length) {
+            showStatus('Sélectionnez au moins un Khassida avant de générer le PDF.', 'error');
+            return;
+        }
+
+        const btnDl = document.getElementById('btn-merge-download');
+        const btnPr = document.getElementById('btn-merge-preview');
+        const origDl = btnDl ? btnDl.innerHTML : '';
+        const origPr = btnPr ? btnPr.innerHTML : '';
+
+        if (btnDl) {
+            btnDl.disabled = true;
+            btnDl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Fusion des Khassidas en cours…</span>';
+        }
+        if (btnPr) btnPr.disabled = true;
+
+        try {
+            const resp = await fetch(MERGE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify({
+                    title: state.title,
+                    include_cover: state.includeCover,
+                    divider_mode: state.dividerMode,
+                    output_mode: outputMode,
+                    items: state.items,
+                }),
+            });
+
+            const ctype = (resp.headers.get('Content-Type') || '').toLowerCase();
+            if (!resp.ok || !ctype.includes('application/pdf')) {
+                let errMsg = 'Impossible de fusionner les PDF pour le moment.';
+                let requiresPremium = false;
+                try {
+                    const errJson = await resp.json();
+                    if (errJson && errJson.error) errMsg = errJson.error;
+                    if (errJson && errJson.requires_premium) requiresPremium = true;
+                } catch (e) {}
+                if (requiresPremium) {
+                    errMsg += ' <a href="{% url "abonnement" %}" class="underline text-gold-300 ml-1">Découvrir SDM Premium ›</a>';
+                }
+                showStatus(errMsg, 'error');
+                return;
+            }
+
+            const blob = await resp.blob();
+            const totalPages = resp.headers.get('X-Dolli-Total-Pages') || '?';
+            if (state.activeBlobUrl) {
+                try { URL.revokeObjectURL(state.activeBlobUrl); } catch (e) {}
+            }
+            const blobUrl = URL.createObjectURL(blob);
+            state.activeBlobUrl = blobUrl;
+
+            const safeName = (state.title || 'Dolli_Khassidas').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Dolli_Khassidas';
+            const filename = safeName + '.pdf';
+
+            if (outputMode === 'inline') {
+                const modal = document.getElementById('dolli-pdf-modal');
+                const iframe = document.getElementById('dolli-pdf-iframe');
+                const mTitle = document.getElementById('dolli-modal-title');
+                const mMeta = document.getElementById('dolli-modal-meta');
+                const mOpenTab = document.getElementById('dolli-modal-open-tab');
+                const mDl = document.getElementById('dolli-modal-download');
+                if (mTitle) mTitle.textContent = state.title;
+                if (mMeta) mMeta.textContent = `${state.items.length} Khassidas · ${totalPages} pages générées`;
+                if (mOpenTab) mOpenTab.href = blobUrl;
+                if (mDl) {
+                    mDl.href = blobUrl;
+                    mDl.setAttribute('download', filename);
+                }
+                if (iframe) iframe.src = blobUrl;
+                if (modal) modal.classList.remove('hidden');
+                showStatus(`PDF Dolli prêt (${totalPages} pages).`, 'success');
+            } else {
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => a.remove(), 400);
+                showStatus(`PDF « ${esc(filename)} » téléchargé (${totalPages} pages).`, 'success');
+            }
+        } catch (err) {
+            showStatus('Erreur réseau lors de la fusion PDF. Vérifiez votre connexion et réessayez.', 'error');
+        } finally {
+            if (btnDl) {
+                btnDl.disabled = false;
+                btnDl.innerHTML = origDl;
+            }
+            if (btnPr) {
+                btnPr.disabled = false;
+                btnPr.innerHTML = origPr;
+            }
+        }
+    }
+
+    window.DolliApp = {
+        switchMode,
+        renderCatalog,
+        clearSearch() {
+            const el = document.getElementById('dolli-search');
+            if (el) el.value = '';
+            renderCatalog(true);
+        },
+        setCatalogFilter(filterName, btn) {
+            state.catFilter = filterName;
+            document.querySelectorAll('[data-cat-filter]').forEach((b) => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderCatalog(true);
+        },
+        loadMoreCatalog() {
+            state.catLimit += 40;
+            renderCatalog(false);
+        },
+        addKhassida(id) {
+            hideStatus();
+            if (state.items.length >= MAX_ITEMS) {
+                showStatus(`Maximum ${MAX_ITEMS} Khassidas par programme Dolli.`, 'error');
+                return;
+            }
+            const defaultReps = clampReps((document.getElementById('dolli-global-reps') || {}).value || 3);
+            state.items.push({ id: Number(id), reps: defaultReps });
+            persistDraft();
+            renderAll();
+            if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+        },
+        removeItem(idx) {
+            state.items.splice(idx, 1);
+            persistDraft();
+            renderAll();
+        },
+        moveItem(idx, delta) {
+            const next = idx + delta;
+            if (next < 0 || next >= state.items.length) return;
+            const tmp = state.items[idx];
+            state.items[idx] = state.items[next];
+            state.items[next] = tmp;
+            persistDraft();
+            renderAll();
+        },
+        setItemReps(idx, val) {
+            if (!state.items[idx]) return;
+            state.items[idx].reps = clampReps(val);
+            persistDraft();
+            renderAll();
+        },
+        stepItemReps(idx, delta) {
+            if (!state.items[idx]) return;
+            state.items[idx].reps = clampReps(state.items[idx].reps + delta);
+            persistDraft();
+            renderAll();
+        },
+        applyGlobalReps() {
+            const gEl = document.getElementById('dolli-global-reps');
+            const n = clampReps(gEl ? gEl.value : 3);
+            if (gEl) gEl.value = String(n);
+            state.items.forEach((x) => { x.reps = n; });
+            persistDraft();
+            renderAll();
+        },
+        applyPresetReps(n) {
+            const gEl = document.getElementById('dolli-global-reps');
+            if (gEl) gEl.value = String(clampReps(n));
+            this.applyGlobalReps();
+        },
+        clearSelection() {
+            state.items = [];
+            persistDraft();
+            renderAll();
+        },
+        newCompilation() {
+            state.title = 'Mon Programme Dolli';
+            state.items = [];
+            state.includeCover = true;
+            state.dividerMode = 'section';
+            state.progress = {};
+            persistDraft();
+            persistProgress();
+            renderAll();
+            hideStatus();
+        },
+        persistCurrentDraft() {
+            persistDraft();
+        },
+        saveCurrentPack() {
+            persistDraft();
+            if (!state.items.length) {
+                showStatus('Ajoutez au moins un Khassida avant d\'enregistrer votre Dolli.', 'error');
+                return;
+            }
+            const cleanTitle = state.title || 'Mon Programme Dolli';
+            const existingIdx = state.packs.findIndex((p) => (p.title || '').toLowerCase() === cleanTitle.toLowerCase());
+            const entry = {
+                title: cleanTitle,
+                includeCover: state.includeCover,
+                dividerMode: state.dividerMode,
+                items: state.items.map((x) => ({ id: x.id, reps: x.reps })),
+                updatedAt: new Date().toISOString(),
+            };
+            if (existingIdx >= 0) {
+                state.packs[existingIdx] = entry;
+            } else {
+                state.packs.unshift(entry);
+            }
+            state.packs = state.packs.slice(0, 15);
+            persistPacks();
+            renderSavedPacks();
+            updateStats();
+            showStatus(`Recueil « ${esc(cleanTitle)} » enregistré dans Mes Recueils Dolli.`, 'success');
+        },
+        loadPack(idx) {
+            const p = state.packs[idx];
+            if (!p) return;
+            state.title = p.title || 'Mon Programme Dolli';
+            state.includeCover = p.includeCover !== false;
+            state.dividerMode = ['section', 'each', 'none'].includes(p.dividerMode) ? p.dividerMode : 'section';
+            state.items = (p.items || [])
+                .filter((x) => CATALOG_MAP.has(Number(x.id)))
+                .slice(0, MAX_ITEMS)
+                .map((x) => ({ id: Number(x.id), reps: clampReps(x.reps) }));
+            persistDraft();
+            renderAll();
+            showStatus(`Recueil « ${esc(state.title)} » chargé.`, 'success');
+        },
+        deletePack(idx) {
+            state.packs.splice(idx, 1);
+            persistPacks();
+            renderSavedPacks();
+            updateStats();
+        },
+        stepPractice(pKey, delta, target) {
+            const cur = parseInt(state.progress[pKey] || '0', 10) || 0;
+            const next = Math.max(0, Math.min(target, cur + delta));
+            state.progress[pKey] = next;
+            persistProgress();
+            renderPractice();
+            if (navigator.vibrate) try { navigator.vibrate(next >= target ? [18, 30, 22] : 10); } catch (e) {}
+        },
+        resetPractice() {
+            state.progress = {};
+            persistProgress();
+            renderPractice();
+        },
+        generatePdf,
+        closePdfModal() {
+            const modal = document.getElementById('dolli-pdf-modal');
+            const iframe = document.getElementById('dolli-pdf-iframe');
+            if (iframe) iframe.src = 'about:blank';
+            if (modal) modal.classList.add('hidden');
+        },
+    };
+
+    loadLocalState();
+    renderAll();
+})();
+</script>
+{% endblock %}
