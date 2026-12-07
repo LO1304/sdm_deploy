@@ -25,32 +25,49 @@
         }
     } catch (e) {}
 
-    // Injecter les styles du micro-widget ultra-compact à côté du nom
+    // Injecter les styles du micro-widget audio (inline compact ou barre dédiée sous le nom)
     const styleEl = document.createElement('style');
     styleEl.setAttribute('data-sdm-global-style', '1');
     styleEl.textContent = `
         .sdm-name-audio-widget {
             display: none;
             align-items: center;
-            gap: 5px;
-            height: 22px;
-            max-width: 195px;
-            padding: 0 7px 0 6px;
+            gap: 6px;
+            height: 24px;
+            max-width: min(100%, 240px);
+            min-width: 0;
+            padding: 0 8px 0 7px;
             border-radius: 999px;
             background: linear-gradient(135deg, rgba(12, 34, 25, 0.94), rgba(4, 11, 8, 0.96));
-            border: 1px solid rgba(212, 175, 55, 0.48);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
             vertical-align: middle;
             user-select: none;
-            flex-shrink: 0;
+            flex-shrink: 1;
+            overflow: hidden;
         }
         .sdm-name-audio-widget.visible { display: inline-flex; }
+        .sdm-name-audio-widget.sdm-appbar-audio-widget {
+            max-width: 100%;
+            width: 100%;
+            height: 30px;
+            margin-top: 6px;
+            padding: 0 8px 0 10px;
+            border-radius: 12px;
+            justify-content: space-between;
+            gap: 8px;
+            border-color: rgba(212, 175, 55, 0.36);
+            background: linear-gradient(90deg, rgba(10, 32, 23, 0.95), rgba(5, 15, 11, 0.96));
+        }
+        .sdm-name-audio-widget.sdm-appbar-audio-widget.visible {
+            display: flex;
+        }
         .sdm-mini-eq {
             display: inline-flex;
             align-items: flex-end;
             gap: 1.5px;
             width: 10px;
-            height: 9px;
+            height: 10px;
             flex-shrink: 0;
         }
         .sdm-mini-eq span {
@@ -72,20 +89,48 @@
             to   { transform: scaleY(1); }
         }
         .sdm-mini-track-link {
-            font-size: 9.5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            min-width: 0;
+            text-decoration: none;
+            line-height: 1.15;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .sdm-mini-track-title {
+            font-size: 10px;
             font-weight: 800;
             color: #FDE047;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 108px;
-            text-decoration: none;
-            line-height: 1;
-            cursor: pointer;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .sdm-appbar-audio-widget .sdm-mini-track-title {
+            font-size: 11px;
+        }
+        .sdm-mini-track-author {
+            font-size: 9.5px;
+            font-weight: 600;
+            color: rgba(167, 243, 208, 0.78);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 0 1 auto;
+            max-width: 38%;
+        }
+        .sdm-mini-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
         }
         .sdm-mini-btn {
-            width: 15px;
-            height: 15px;
+            width: 17px;
+            height: 17px;
             border-radius: 50%;
             border: none;
             background: rgba(212, 175, 55, 0.22);
@@ -93,10 +138,19 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 7.5px;
+            font-size: 8px;
             cursor: pointer;
             padding: 0;
             flex-shrink: 0;
+        }
+        .sdm-appbar-audio-widget .sdm-mini-btn {
+            width: 21px;
+            height: 21px;
+            font-size: 9px;
+        }
+        .sdm-mini-btn.sdm-mini-close {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.7);
         }
     `;
     document.head.appendChild(styleEl);
@@ -263,13 +317,20 @@
                 w.classList.remove('visible');
                 return;
             }
+            const isAppbarBar = w.classList.contains('sdm-appbar-audio-widget');
             if (!w.dataset.hydrated) {
                 w.dataset.hydrated = '1';
                 w.innerHTML = `
-                    <span class="sdm-mini-eq" title="En cours d'écoute"><span></span><span></span><span></span></span>
-                    <a href="/collection/son/" class="sdm-mini-track-link" title="Ouvrir l'Audiothèque"></a>
-                    <button type="button" class="sdm-mini-btn sdm-mini-toggle" title="Lecture / Pause"><i class="fa-solid fa-play"></i></button>
-                    <button type="button" class="sdm-mini-btn sdm-mini-next" title="Son suivant"><i class="fa-solid fa-forward-step"></i></button>
+                    <span class="sdm-mini-eq" title="Son en lecture"><span></span><span></span><span></span></span>
+                    <a href="/collection/son/" class="sdm-mini-track-link" title="Ouvrir l'Audiothèque">
+                        <span class="sdm-mini-track-title"></span>
+                        ${isAppbarBar ? '<span class="sdm-mini-track-author"></span>' : ''}
+                    </a>
+                    <span class="sdm-mini-controls">
+                        <button type="button" class="sdm-mini-btn sdm-mini-toggle" title="Lecture / Pause"><i class="fa-solid fa-play"></i></button>
+                        <button type="button" class="sdm-mini-btn sdm-mini-next" title="Son suivant"><i class="fa-solid fa-forward-step"></i></button>
+                        ${isAppbarBar ? '<button type="button" class="sdm-mini-btn sdm-mini-close" title="Fermer le lecteur"><i class="fa-solid fa-xmark"></i></button>' : ''}
+                    </span>
                 `;
                 w.querySelector('.sdm-mini-toggle').addEventListener('click', (e) => {
                     e.preventDefault();
@@ -281,13 +342,35 @@
                     e.stopPropagation();
                     window.SDMAudioEngine.next();
                 });
+                const closeBtn = w.querySelector('.sdm-mini-close');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        window.SDMAudioEngine.clear();
+                    });
+                }
             }
             w.classList.add('visible');
             w.classList.toggle('is-paused', !isPlaying);
-            const titleEl = w.querySelector('.sdm-mini-track-link');
+            const linkEl = w.querySelector('.sdm-mini-track-link');
+            const titleEl = w.querySelector('.sdm-mini-track-title');
+            const authorEl = w.querySelector('.sdm-mini-track-author');
             if (titleEl) {
                 titleEl.textContent = currentTrack.titre;
-                titleEl.title = `${currentTrack.titre} (${currentTrack.auteur || 'SDM'})`;
+            }
+            if (authorEl) {
+                const au = (currentTrack.auteur || '').trim();
+                if (au && au !== 'Kourel' && au !== 'Audio SDM') {
+                    authorEl.textContent = `· ${au}`;
+                    authorEl.style.display = 'inline';
+                } else {
+                    authorEl.textContent = '';
+                    authorEl.style.display = 'none';
+                }
+            }
+            if (linkEl) {
+                linkEl.title = `${currentTrack.titre} (${currentTrack.auteur || 'SDM'})`;
             }
             const iconEl = w.querySelector('.sdm-mini-toggle i');
             if (iconEl) iconEl.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
@@ -573,6 +656,23 @@
             }, true);
             updateMediaSession();
             renderMiniWidgets(isPlaying);
+        },
+
+        clear() {
+            anotherTabIsPlaying = false;
+            try { sessionStorage.removeItem(TAB_PLAYING_KEY); } catch (e) {}
+            if (aud) {
+                try { aud.pause(); } catch (e) {}
+                try { aud.removeAttribute('src'); aud.load(); } catch (e) {}
+            }
+            currentTrack = null;
+            try {
+                localStorage.removeItem(STATE_KEY);
+                localStorage.removeItem(LEGACY_KEY);
+            } catch (e) {}
+            if (bus) bus.postMessage({ type: 'CMD_PAUSE', tabId: TAB_ID });
+            renderMiniWidgets(false);
+            window.dispatchEvent(new CustomEvent('sdm-audio-state', { detail: { isPlaying: false, track: null } }));
         },
 
         refreshWidgets() {

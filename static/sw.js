@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v33';
+const CACHE_NAME = 'sdm-premium-v34';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -10,12 +10,12 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=33',
-  '/static/js/sdm_main.js',
-  '/static/js/sdm_instant_nav.js?v=33',
-  '/static/js/sdm_offline_vault.js',
-  '/static/js/sdm_audio_engine.js',
-  '/static/js/sdm_notifications.js?v=33',
+  '/static/css/sdm_theme.css?v=34',
+  '/static/js/sdm_main.js?v=34',
+  '/static/js/sdm_instant_nav.js?v=34',
+  '/static/js/sdm_offline_vault.js?v=34',
+  '/static/js/sdm_audio_engine.js?v=34',
+  '/static/js/sdm_notifications.js?v=34',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/serigne_touba_splash.jpg',
@@ -144,11 +144,11 @@ self.addEventListener('fetch', (event) => {
   let parsedUrl = null;
   try { parsedUrl = new URL(url); } catch (e) {}
 
-  // 3. Écrans principaux de l'app mobile : Network-First (4s) puis repli Cache Hors-Ligne (garantit de voir chaque mise à jour !)
+  // 3. Écrans principaux de l'app mobile : Network-First (6s) puis repli Cache Hors-Ligne (garantit de voir chaque mise à jour !)
   if (parsedUrl && parsedUrl.origin === self.location.origin && INSTANT_SHELL_PATHS.has(parsedUrl.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
-        fetchWithTimeout(event.request, 4000)
+        fetchWithTimeout(event.request, 6000)
           .then((networkRes) => {
             if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
               cache.put(event.request, networkRes.clone());
@@ -165,10 +165,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Autres pages HTML (/tazawwud/, /quiz/, /lire/, /profile/, etc.) : Network (timeout 4s) puis Cache Hors-Ligne
+  // 4. Autres pages HTML (/tazawwud/, /quiz/, /lire/, /profile/, etc.) : Network (timeout 6s) puis Cache Hors-Ligne
   if (event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetchWithTimeout(event.request, 4200)
+      fetchWithTimeout(event.request, 6000)
         .then((networkRes) => {
           if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
             const clone = networkRes.clone();
