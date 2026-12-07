@@ -1,0 +1,3338 @@
+{
+  "source": "https://khassidaenpdf.net/",
+  "repairs": [
+    {
+      "id": 528,
+      "titre": "Allahu Mouhamadu",
+      "url": "https://khassidaenpdf.net/BOOKS/Allahu%20Mouhamadu.pdf"
+    },
+    {
+      "id": 530,
+      "titre": "Alkhouran-Caligraphie Darou Minan",
+      "url": "https://khassidaenpdf.net/BOOKS/Al-quran-Caligraphie_Darou_Minan.pdf"
+    },
+    {
+      "id": 531,
+      "titre": "Azhaba bakhine",
+      "url": "https://khassidaenpdf.net/BOOKS/Azxaba%20BAAQIN.pdf"
+    },
+    {
+      "id": 532,
+      "titre": "Asma-u Alhli badrine Kiram",
+      "url": "https://khassidaenpdf.net/BOOKS/Asma-u_Alhli_badrine_Kiram_1.pdf"
+    },
+    {
+      "id": 538,
+      "titre": "Diwan moukhadimatoul khidma",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%82%D8%B5%D8%A7%D9%8A%D9%94%D8%AF%20%D9%85%D8%AA%D9%86%D9%88%D8%B9%D8%A9.pdf"
+    },
+    {
+      "id": 539,
+      "titre": "Diiwaan1-Diiwaanul Qur aaniyyati",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan1-Diiwaanul%20Qur_aaniyyati.pdf"
+    },
+    {
+      "id": 540,
+      "titre": "Diiwaan2-Diiwaanul amdahin nubawiyyati",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan2-Diiwaanul%20amdahin%20nubawiyyati.pdf"
+    },
+    {
+      "id": 541,
+      "titre": "Diiwaan3-Diiwaanu maraaqiil amri was sahaadah",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan3-Diiwaanu%20maraaqiil%20amri%20was%20sahaadah.pdf"
+    },
+    {
+      "id": 542,
+      "titre": "Diiwaan4-Diiwaanul Fuyodaatir Rabbaaniyyati",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan4-Diiwaanul%20Fuyodaatir%20Rabbaaniyyati.pdf"
+    },
+    {
+      "id": 543,
+      "titre": "Diiwaan5-Diiwaanul qacaaidil mutarrazati",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan5-Diiwaanul%20qacaaidil%20mutarrazati.pdf"
+    },
+    {
+      "id": 544,
+      "titre": "Diiwaan6-Diiwaanul Fuyodaatir Rabbaaniyyati Fi Zikri Wa Choukri Wa t Tahadduthi Bin Nihami",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan6-Diiwaanul%20Fuyodaatir%20Rabbaaniyyati%20Fi%20Zikri%20Wa%20Choukri%20Wa%20t%20Tahadduthi%20Bin%20Nihami.pdf"
+    },
+    {
+      "id": 545,
+      "titre": "Diiwaan7-Madjmohati",
+      "url": "https://khassidaenpdf.net/BOOKS/Diiwaan7-Madjmohati.pdf"
+    },
+    {
+      "id": 547,
+      "titre": "Diwaan qur-aaniyati",
+      "url": "https://khassidaenpdf.net/BOOKS/Diwan_qur-aaniyati.pdf"
+    },
+    {
+      "id": 548,
+      "titre": "Diwaane Tursi",
+      "url": "https://khassidaenpdf.net/BOOKS/Diwan_Tursi.pdf"
+    },
+    {
+      "id": 549,
+      "titre": "Diwan Rabiihil Awwal",
+      "url": "https://khassidaenpdf.net/BOOKS/Diwan-Rabiihil-Awwal-ar.pdf"
+    },
+    {
+      "id": 550,
+      "titre": "Diwan wainakalahla",
+      "url": "https://khassidaenpdf.net/BOOKS/diwan-wainakalahla_1.pdf"
+    },
+    {
+      "id": 552,
+      "titre": "faman shaa'a falyoumin",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%81%D9%85%D9%86%20%D8%B4%D8%A7%D8%A1%20%D9%81%D9%84%D9%8A%D9%88%D9%85%D9%86%20_.pdf"
+    },
+    {
+      "id": 555,
+      "titre": "Fathul Ghafar",
+      "url": "https://khassidaenpdf.net/BOOKS/Fathoul%20Ghafar.pdf"
+    },
+    {
+      "id": 559,
+      "titre": "Fulkul mashun-1",
+      "url": "https://khassidaenpdf.net/BOOKS/Fulkul_mashun-1.pdf"
+    },
+    {
+      "id": 560,
+      "titre": "Fulkul mashun-2",
+      "url": "https://khassidaenpdf.net/BOOKS/Fulkul_mashun-2.pdf"
+    },
+    {
+      "id": 564,
+      "titre": "Hasbounallaha wa nihmal wakil - Hamidtu Man Yuhsimuni",
+      "url": "https://khassidaenpdf.net/BOOKS/Hamidtu_Man_Yuhsimuni_1.pdf"
+    },
+    {
+      "id": 565,
+      "titre": "Protection des gens vertueux",
+      "url": "https://khassidaenpdf.net/BOOKS/Hisnul_Abrar_2.pdf"
+    },
+    {
+      "id": 571,
+      "titre": "jamsashouna boushrana boushrana jamsashouna",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D8%AC%D9%85%D8%B3%D8%B4%D9%86%D8%A7_%D8%A8%D8%B4%D8%B1%D8%A7%D9%86%D8%A7%D8%8C_%D8%A8%D8%B4%D8%B1%D8%A7%D9%86%D8%A7_%D8%AC%D9%85%D8%B3%D8%B4%D9%86%D8%A7__.pdf"
+    },
+    {
+      "id": 572,
+      "titre": "Jannatul haajila",
+      "url": "https://khassidaenpdf.net/BOOKS/Janatul_haajila_1.pdf"
+    },
+    {
+      "id": 575,
+      "titre": "Jotaayu Texe Tome 1",
+      "url": "https://khassidaenpdf.net/BOOKS/S%20Aladji%20Mbacke-Jotaayu%20Texe%20Tome%201.pdf"
+    },
+    {
+      "id": 576,
+      "titre": "Jotaayu Texe Tome 2",
+      "url": "https://khassidaenpdf.net/BOOKS/S%20Aladji%20Mbacke-Jotaayu%20Texe%20Tome%202.pdf"
+    },
+    {
+      "id": 577,
+      "titre": "Jotaayu Texe Tome 3",
+      "url": "https://khassidaenpdf.net/BOOKS/S%20Aladji%20Mbacke-Jotaayu%20Texe%20Tome%203.pdf"
+    },
+    {
+      "id": 578,
+      "titre": "Jotaayu Texe Tome 4",
+      "url": "https://khassidaenpdf.net/BOOKS/S%20Aladji%20Mbacke-Jotaayu%20Texe%20Tome%204.pdf"
+    },
+    {
+      "id": 579,
+      "titre": "Jotaayu Texe Tome 5",
+      "url": "https://khassidaenpdf.net/BOOKS/S%20Aladji%20Mbacke-Jotaayu%20Texe%20Tome%205.pdf"
+    },
+    {
+      "id": 580,
+      "titre": "Kaamil mbindum Sëñ Jëmbu",
+      "url": "https://khassidaenpdf.net/BOOKS/Alxuraan.pdf"
+    },
+    {
+      "id": 581,
+      "titre": "Kaamil mbindum Sëñ Samba Jaañ ",
+      "url": "https://khassidaenpdf.net/BOOKS/kaamil.pdf"
+    },
+    {
+      "id": 582,
+      "titre": "Kaamil S AbdouLahad Souhibu Mbacke",
+      "url": "https://khassidaenpdf.net/BOOKS/Kaamil%20S%20AbdouLahad%20Souhibu%20Mbacke.pdf"
+    },
+    {
+      "id": 583,
+      "titre": "Kaamil S Hamidun LO",
+      "url": "https://khassidaenpdf.net/BOOKS/Kamil%20S.%20Amidou%20Lo-866.pdf"
+    },
+    {
+      "id": 584,
+      "titre": "Kaamil warch",
+      "url": "https://khassidaenpdf.net/BOOKS/Kaamil%20warch.pdf"
+    },
+    {
+      "id": 585,
+      "titre": "Kanzul Muhtadine",
+      "url": "https://khassidaenpdf.net/BOOKS/Kanzoul%20Mouhtadine%20(Edition%20Che%CC%81rif%20Abdoulaye%20Thiaw%20Laye).pdf"
+    },
+    {
+      "id": 586,
+      "titre": "Khassida Mawlidi Nabii",
+      "url": "https://khassidaenpdf.net/BOOKS/Khassida_Mawlidi_Nabii.pdf"
+    },
+    {
+      "id": 588,
+      "titre": "Khouratu ayni",
+      "url": "https://khassidaenpdf.net/BOOKS/Khouratu%20ayni%20(arabe).pdf"
+    },
+    {
+      "id": 590,
+      "titre": "kulliyati habidah wa kulliyati khalisah",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%83%D9%84%D9%8A%D8%AA%D9%8A%20%D8%B9%D8%A7%D8%A8%D8%AF%D8%A9%20%D9%88%20%D9%83%D9%84%D9%8A%D8%AA%D9%8A%20%D8%AE%D8%A7%D9%84%D8%B5%D9%87_.pdf"
+    },
+    {
+      "id": 591,
+      "titre": "kulliyati habidah",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%83%D9%84%D9%8A%D8%AA%D9%8A%20%D8%B9%D8%A7%D8%A8%D8%AF%D8%A9_.pdf"
+    },
+    {
+      "id": 592,
+      "titre": "kulliyati khalisah",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%83%D9%84%D9%8A%D8%AA%D9%8A%20%D8%AE%D8%A7%D9%84%D8%B5%D9%87_%20(2).pdf"
+    },
+    {
+      "id": 593,
+      "titre": "Laa shaka an-nal Muntaqa",
+      "url": "https://khassidaenpdf.net/BOOKS/La%20shaka%20xassida%20.pdf"
+    },
+    {
+      "id": 622,
+      "titre": "Madjmoatun Li Ahwaali Shaykhil Khadim",
+      "url": "https://khassidaenpdf.net/BOOKS/Madjmoatun_Li_Ahwaali_Shaykhil_Khadim_1.pdf"
+    },
+    {
+      "id": 623,
+      "titre": "Madjmoatun Li Ahwaali Shaykhil Khadim et fin",
+      "url": "https://khassidaenpdf.net/BOOKS/Madjmoatun_Li_Ahwaali_Shaykhil_Khadim_4_et_fin.pdf"
+    },
+    {
+      "id": 624,
+      "titre": "Mafaatihul Jinaan",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul_Jinaan_1.pdf"
+    },
+    {
+      "id": 627,
+      "titre": "Majmahou Noreyni",
+      "url": "https://khassidaenpdf.net/BOOKS/Majmahou%20Noreyni.pdf"
+    },
+    {
+      "id": 628,
+      "titre": "MajmahunNoreyni",
+      "url": "https://khassidaenpdf.net/BOOKS/MajmahunNoreyni.pdf"
+    },
+    {
+      "id": 629,
+      "titre": "Majmohun norayni fii fawaidu daarayni",
+      "url": "https://khassidaenpdf.net/BOOKS/Majmohun-norayni-ar.pdf"
+    },
+    {
+      "id": 630,
+      "titre": "Majmuatul Mubaraka",
+      "url": "https://khassidaenpdf.net/BOOKS/Sass%20bi%20-%20Majmouatou%20Moubaraka.pdf"
+    },
+    {
+      "id": 634,
+      "titre": "Mimiya",
+      "url": "https://khassidaenpdf.net/BOOKS/Mimiya_1.pdf"
+    },
+    {
+      "id": 635,
+      "titre": "Mudda xayaatii (1)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mudda%20xayaatii%20(1).pdf"
+    },
+    {
+      "id": 636,
+      "titre": "Muhammadun - Mawlidu hayril mursaliina Ahmadaa",
+      "url": "https://khassidaenpdf.net/BOOKS/MUHAMMADUN%20(2).pdf"
+    },
+    {
+      "id": 637,
+      "titre": "Muhammadun muhammad",
+      "url": "https://khassidaenpdf.net/BOOKS/MUHAMMADUN%20MUHAMMAD%20(2).pdf"
+    },
+    {
+      "id": 638,
+      "titre": "Mulayyinus Suduur",
+      "url": "https://khassidaenpdf.net/BOOKS/Mulayyinus-Sudoor-ar.pdf"
+    },
+    {
+      "id": 639,
+      "titre": "Mulkul lezi",
+      "url": "https://khassidaenpdf.net/BOOKS/Mulkul_lezi_1.pdf"
+    },
+    {
+      "id": 641,
+      "titre": "Muntaxabaat 1",
+      "url": "https://khassidaenpdf.net/BOOKS/Muntaxabaat.pdf"
+    },
+    {
+      "id": 642,
+      "titre": "Muntaxabaat 2",
+      "url": "https://khassidaenpdf.net/BOOKS/Mountakhabat.pdf"
+    },
+    {
+      "id": 644,
+      "titre": "Muqadamaatul Amdah",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_1.pdf"
+    },
+    {
+      "id": 645,
+      "titre": "Muxaddamatul Kubraa",
+      "url": "https://khassidaenpdf.net/BOOKS/Moukhadimatoul%20Koubra.pdf"
+    },
+    {
+      "id": 646,
+      "titre": "Muxaddamatul Xidma",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadamatul_Xidma_1.pdf"
+    },
+    {
+      "id": 649,
+      "titre": "Nuru Maraakhib Fawzeyni",
+      "url": "https://khassidaenpdf.net/BOOKS/Nourou%20Marakhib%20Fawzeyni.pdf"
+    },
+    {
+      "id": 650,
+      "titre": "Nourou Darayni",
+      "url": "https://khassidaenpdf.net/BOOKS/Nuru_Dareyni_1.pdf"
+    },
+    {
+      "id": 653,
+      "titre": "Qurratul Ayni",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni-1.pdf"
+    },
+    {
+      "id": 654,
+      "titre": "Safarass bakkaar",
+      "url": "https://khassidaenpdf.net/BOOKS/S%20Aladji_Mbacke-Safarass_bakkaar.pdf"
+    },
+    {
+      "id": 655,
+      "titre": "Safiinatul amane",
+      "url": "https://khassidaenpdf.net/BOOKS/Safinatoul-amane.pdf"
+    },
+    {
+      "id": 657,
+      "titre": "Silkul Jaawahir",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_1_OS.pdf"
+    },
+    {
+      "id": 658,
+      "titre": "Silkul Jawahiri",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_1.pdf"
+    },
+    {
+      "id": 659,
+      "titre": "zul Qihda",
+      "url": "https://khassidaenpdf.net/BOOKS/Zul%20Qihda_zallat.pdf"
+    },
+    {
+      "id": 669,
+      "titre": "Wassiilatur Ruboh",
+      "url": "https://khassidaenpdf.net/BOOKS/Wassiilatur-Ruboh-ar.pdf"
+    },
+    {
+      "id": 672,
+      "titre": "Poème de  Serigne Mbaye DIAKHATE",
+      "url": "https://khassidaenpdf.net/BOOKS/Wolofal_S_Mbaye%20DIAKHATE.pdf"
+    },
+    {
+      "id": 676,
+      "titre": "Yaa rabbana inni zanantu",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20RABBANAA%20innii%20zanantu.pdf"
+    },
+    {
+      "id": 677,
+      "titre": "yaa rabbi innii taa-ibun",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20RABBI%20innii.pdf"
+    }
+  ],
+  "adds": [
+    {
+      "titre": "Afdalou Ziara wa afdalou hadiyah · أفضل الزياره أو أفضل الهديه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A7%D9%94%D9%81%D8%B6%D9%84%20%D8%A7%D9%84%D8%B2%D9%8A%D8%A7%D8%B1%D9%87%20%D8%A7%D9%94%D9%88%20%D8%A7%D9%94%D9%81%D8%B6%D9%84%20%D8%A7%D9%84%D9%87%D8%AF%D9%8A%D9%87.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahazanil bakhi · Ahazani baaxi 2 · أعاذني الباقي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahazani_baaxi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahmadou Moukhniyan · Ahmadu Muhniyan 2 · أحمد مغنيا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahmadu_Muhniyan_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahmadou Moukhniyan · Ahmadu Muhniyan 3 · أحمد مغنيا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahmadu_Muhniyan_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahmadou Moukhniyan · أحمد مغنيا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A7%D9%94%D8%AD%D9%85%D8%AF%20%D9%85%D8%BA%D9%86%D9%8A%D8%A7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahmadou Moukhniyan · Ahmadou Moughniyane Serigne abdou Rahmane Mbacké · أحمد مغنيا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahmadou%20Moughniyane%20Serigne%20abdou%20Rahmane%20Mback%C3%A9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahonzou Billahi Min Mayli · Ahonzu Bilahi Min Mayli 2 · أعوذبالله من ميلي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahonzu_Bilahi_Min_Mayli_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahonzou Billahi Min Mayli · Ahonzu Bilahi Min Mayli 3 · أعوذبالله من ميلي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahonzu_Bilahi_Min_Mayli_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahonzou Billahi Min Mayli · أعوذ بالله من ميلي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A7%D9%94%D8%B9%D9%88%D8%B0%20%D8%A8%D8%A7%D9%84%D9%84%D9%87%20%D9%85%D9%86%20%D9%85%D9%8A%D9%84%D9%8A.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahonzou billahi zil woujoudi · Ahonzu bilahi 2 · أعوذ بالله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahonzu_bilahi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ahonzou billahi zil woujoudi · Ahonzu bilahi 3 · أعوذ بالله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ahonzu_bilahi_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Adiabani Rabboussama · Ajabani Raboussama 2 · أجابني رب السماء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ajabani_Raboussama_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Adiabani Rabboussama · Ajabani Raboussama 3 · أجابني رب السماء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ajabani_Raboussama_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Adiabani khayrou bakhin · Ajabani xayru baaqin 2 · أجابني خير باق",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ajabani_xayru_baaqin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Adiabani khayrou bakhin · yaa mane bi ame adjabani khayrou bahine · أجابني خير باق",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/yaa%20mane%20bi%20ame_adjabani%20khayrou%20bahine.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ala Innani Ousni - Ala Innani Ardio · Alaa Innanii Uznii 1 · ألا إنني أثني و ألا إنني أرجو",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alaa%20Innanii%20Uznii%201.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ala Innani Ousni - Ala Innani Ardio · Ala inani ousni- Ala inani arjo · ألا إنني أثني و ألا إنني أرجو",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ala%20inani%20ousni-%20Ala%20inani%20arjo.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ala Innani Ousni - Ala Innani Ardio · Alaa Innanii Uznii · ألا إنني أثني و ألا إنني أرجو",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alaa%20Innanii%20Uznii.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ala Innani Ousni - Ala Innani Ardio · Alaa Inani Ousni Alaa Inani Arju Ed Srn Saliou Mbacke · ألا إنني أثني و ألا إنني أرجو",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alaa_Inani_Ousni_Alaa_Inani_Arju_Ed_Srn_Saliou_Mbacke.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Alhamdou Lillahi wahdaho · Alhamdulilaahi wahdaxo 3 · الحمد لله وحده",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alhamdulilaahi_wahdaxo_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Allahou koun fayakoun Ousni Hala · Alaahu kun fayakun Usni Hala 2 · الله كن فيكون",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alaahu_kun_fayakun_Usni_Hala_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Allahou koun fayakoun Ousni Hala · Alaahu kun fayakun Usni Hala 3 · الله كن فيكون",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alaahu_kun_fayakun_Usni_Hala_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Allaahu min kulli kariimin · Allaahu min kulli kariimin 2 · الله من كل كريم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Allaahu_min_kulli_kariimin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Allaahu min kulli kariimin · ألم إنما السبيل ولا تجادلوا · الله من كل كريم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A3%D9%84%D9%85%20%D8%A5%D9%86%D9%85%D8%A7%20%D8%A7%D9%84%D8%B3%D8%A8%D9%8A%D9%84%20%D9%88%D9%84%D8%A7%20%D8%AA%D8%AC%D8%A7%D8%AF%D9%84%D9%88%D8%A7%20.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Allahou · الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Allahou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Anta nabiyyunaa faqat · anta nabiyuna faqat · أنت نبينا فقط",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/anta_nabiyuna_faqat.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Anta Rabbi · Anta Rabbii 2 · انت ربٌ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Anta_Rabbii_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ashinu muhjamatan · Ashinu muhjamatan 2 · الشين معجمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ashinu%20muhjamatan_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Asma-u Alhli badrine Kiram · Asma-u Alhli badrine Kiram 2 · أسماء أهل بدر الكرام",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Asma-u_Alhli_badrine_Kiram_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Asma-u Alhli badrine Kiram · Asma-u Alhli badrine Kiram 3 · أسماء أهل بدر الكرام",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Asma-u_Alhli_badrine_Kiram_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Asma-u Alhli badrine Kiram · Asma-u Alhli badrine Kiram 4 · أسماء أهل بدر الكرام",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Asma-u_Alhli_badrine_Kiram_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Asma-ul lahi husnaa · Asma-ul lahi husnaa 2 · أسماء الله الحسنى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Asma-ul_lahi_husnaa_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Asma-ul lahi husnaa · Asma-ul lahi husnaa 3 · أسماء الله الحسنى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Asma-ul_lahi_husnaa_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Asmaou tahlil · Asmaou tahlil 2 · أسماء التهليل",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Asmaou_tahlil_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Assiiru mahal abrari · Assiiru 2 · أسير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Assiiru_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Assiiru mahal abrari · Assiiru 3 · أسير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Assiiru_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 10 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 2 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 3 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 4 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 5 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 6 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 7 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 8 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astahfirul laha bihi 9 · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astahfirul_laha_bihi_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · astaghfiroulah · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/astaghfiroulah.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · أستغفر الله به ٢ بخط المنصور التاجر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A3%D8%B3%D8%AA%D8%BA%D9%81%D8%B1_%D8%A7%D9%84%D9%84%D9%87_%D8%A8%D9%87_%D9%A2_%D8%A8%D8%AE%D8%B7_%D8%A7%D9%84%D9%85%D9%86%D8%B5%D9%88%D8%B1_%D8%A7%D9%84%D8%AA%D8%A7%D8%AC%D8%B1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · Astaghfiroulaha bihi Wolof · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astaghfiroulaha%20bihi%20Wolof.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Astaxfirul Laaha bihii · أستغفر الله به",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Astaxfirul%20Laaha%20Bihii.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Atlubu minka · Xasida Allaah · أطلب منك",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Xasida_Allaah.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Attaaba · Attaaba 2 · أطاب لي الممر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Attaaba_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Attaaba · Xasida Ataaba Lil mamarra · أطاب لي الممر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Xasida%20Ataaba%20Lil%20mamarra.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Certes tu n'as aucun pouvoir sur mes serviteurs · Ayassa Minilahu 2 · إن عبادي ليس لك عليهم سلطان أيس مني الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ayassa_Minilahu_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Certes tu n'as aucun pouvoir sur mes serviteurs · Ayassa Minilahu 3 · إن عبادي ليس لك عليهم سلطان أيس مني الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ayassa_Minilahu_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Certes tu n'as aucun pouvoir sur mes serviteurs · Ayassa Minilahu 4 · إن عبادي ليس لك عليهم سلطان أيس مني الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ayassa_Minilahu_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Baayahtu Xayral Waraa · Baayahtou khayra · بايعت خير الورى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Baayahtou%20khayra.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bakh Bakhaa · Bakh Bakhaa 2 · بخ بخا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bakh_Bakhaa_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Barakatu lazil wujoodu · Barakatu lazil wujoodu 2 · بركة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Barakatu_lazil_wujoodu_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Barakatu lazil wujoodu · Barakatul Lezii · بركة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Barakatul_Lezii.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bihaqi · Bihaqi 2 · بالله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bihaqi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bishahri ramadaana masashin · Bisaxri ramadaani masasin 2 · بشهر رمضان مسش",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bisaxri_ramadaani_masasin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bishahri ramadaana masashin · بشهر رمضان مسش",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A8%D8%B4%D9%87%D8%B1%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%20%D9%85%D8%B3%D8%B4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bismil ilaahi ikfini · Bismil ilaahi ikfini 2 · بسم الإله اكفني",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bismil_ilaahi_ikfini_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bismil ilaahi ikfini · Bismil ilaahi ikfini 3 · بسم الإله اكفني",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bismil_ilaahi_ikfini_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bismil ilaahi ikfini · Bismil ilaahi ikfini 4 · بسم الإله اكفني",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bismil_ilaahi_ikfini_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bismil ilahi-ibtida'i · بسم الله ابتدائي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A8%D8%B3%D9%85%20%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D9%8A%D9%94%D9%8A.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bismilaahil lezi · Bismilaahil lezi 2 · بسم الله الرحمن الرحيم _ بسم الله الذى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bismilaahil_lezi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bouchraa lana · Bouchraa lana 2 · بشرى لنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bouchraa_lana_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bouchraa lana · Bouchraa lana 3 · بشرى لنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bouchraa_lana_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Bouchraa lana · Bouchraa lana 4 · بشرى لنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Bouchraa_lana_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Diwan wainakalahla · diwan-wainakalahla 2 · ديوان وإنك لعلى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/diwan-wainakalahla_2.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · Dol1 · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dol1.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · Dol2 · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dol2.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · Dol3 · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dol3.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · Dol4 · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dol4.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · Dol5 · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dol5.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · Dol6 · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dol6.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Recueil de Qacaïds · منتخبات من قصائد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dolu%20xassaides.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Dua ul Kabir · Dua ul Kabir 2 · الدعاء الكبير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Dua_ul_Kabir_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Durrussamin · Durrussamin 2 · الدر الثمين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Durrussamin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fa inna mahal husri yusran inna mahal husri yusran · فإن مع العسر يسرا إن مع العسر يسرا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%81%D8%A7%D9%95%D9%86%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%B9%D8%B3%D8%B1%20%D9%8A%D8%B3%D8%B1%D8%A7%20%D8%A7%D9%95%D9%86%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%B9%D8%B3%D8%B1%20%D9%8A%D8%B3%D8%B1%D8%A7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Faakha diamiha · faqad jaa a kum Basiirun · فاق جميع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/faqad%20jaa%20a%20kum%20Basiirun.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Faazal laziina · Faazal laziina 2 · فاز الذين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Faazal_laziina_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Faazat qilaami · Faazat qilaami 2 · فاز ت قلامي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Faazat_qilaami_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fabuhital lazii kafara · Fabuhital lazii kafara 2 · فبهت الذي كفر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Fabuhital_lazii_kafara_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fabuhital lazii kafara · قصيدة فبهت الذي كفر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%82%D8%B5%D9%8A%D8%AF%D8%A9%20%D9%81%D8%A8%D9%87%D8%AA%20%D8%A7%D9%84%D8%B0%D9%8A%20%D9%83%D9%81%D8%B1%20.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Farrij Bijaahil Mustafa · Farij Bijahil Mustafa 2 · فاستجاب لهم ربّهم ـ فرّج بجاه المصطف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Farij_Bijahil_Mustafa_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Farrij Bijaahil Mustafa · farrij bijahi mustafa · فاستجاب لهم ربّهم ـ فرّج بجاه المصطف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/farrij_bijahi_mustafa.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Farrij Bijaahil Mustafa · Farij Bijahil Mustafa 4 · فاستجاب لهم ربّهم ـ فرّج بجاه المصطف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Farij_Bijahil_Mustafa_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Farrij Bijaahil Mustafa · حسبنا الله و نعم الوكيل · فاستجاب لهم ربّهم ـ فرّج بجاه المصطف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%AD%D8%B3%D8%A8%D9%86%D8%A7%20%D8%A7%D9%84%D9%84%D9%87%20%D9%88%20%D9%86%D8%B9%D9%85%20%D8%A7%D9%84%D9%88%D9%83%D9%8A%D9%84%20.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fathil fattah fi madhil miftah · فتح الفتاح في مدح المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%81%D8%AA%D8%AD%20%D8%A7%D9%84%D9%81%D8%AA%D8%A7%D8%AD%20%D9%81%D9%8A%20%D9%85%D8%AF%D8%AD%20%D8%A7%D9%84%D9%85%D9%81%D8%AA%D8%A7%D8%AD.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fathul Ghafar · fathul gahfar · فتح الغفار في الصلاة علي الماحي الأوزا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/fathul_gahfar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Inspiration du BIENFAISANT · Fathulmanan-fr · فتح المنن",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Fathulmanan-fr.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fihi shifa un lin naas · Fihi shifa un lin naas 2 · فيه شفاء للناس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Fihi_shifa_un_lin_naas_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fihi shifa un lin naas · Fihi shifa un lin naas 3 · فيه شفاء للناس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Fihi_shifa_un_lin_naas_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Fusti · fuzti · فزت بظرف الحسنات",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/fuzti.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Foutouhoul Moukarrim fi amdahil moukarram · فتوح المكرم في أمداح المكرَّم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%81%D8%AA%D9%88%D8%AD%20%D8%A7%D9%84%D9%85%D9%83%D8%B1%D9%85%20%D9%81%D9%8A%20%D8%A7%D9%94%D9%85%D8%AF%D8%A7%D8%AD%20%D8%A7%D9%84%D9%85%D9%83%D8%B1%D9%8E%D9%91%D9%85.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Haama Daksashin · HAMA DAKSACHIN20170125160137487 · عام دكسش",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/HAMA%20DAKSACHIN20170125160137487.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Haama Saxidnaa bikaram · Haama Saxidnaa bikaramin 2 · عام شهدنا بِكرم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Haama_Saxidnaa_bikaramin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Haama Saxidnaa bikaram · Hama shahidnaa bi karam  honzu birabbikum · عام شهدنا بِكرم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hama%20shahidnaa%20bi%20karam_%20honzu%20birabbikum.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hada ihul Fada il · Hada ihul Fada il 2 · حدائق الفضائل",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hada_ihul_Fada_il_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hamdi wa shukri · Hamdi-wa-choukri · حمد و شكر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hamdi-wa-choukri.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hammat Sulayma · Hamat Sulayma 2 · جالبة المزيّات ودافعة الرّزيّات ـ همّت سليمى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hamat_Sulayma_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hammat Sulayma · Hamat Sulayma 3 · جالبة المزيّات ودافعة الرّزيّات ـ همّت سليمى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hamat_Sulayma_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hammat Sulayma · جالبة المزيّات ودافعة الرّزيّات ـ همّت سليمى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/hammat_sulayma.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hasbounallaha wa nihmal wakil - Hamidtu Man Yuhsimuni · Hamidtu Man Yuhsimuni 2 · حسبنا الله ونعم الوكيل",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hamidtu_Man_Yuhsimuni_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hasbounallaha wa nihmal wakil - Hamidtu Man Yuhsimuni · Hamidtu Man Yuhsimuni 3 · حسبنا الله ونعم الوكيل",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hamidtu_Man_Yuhsimuni_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Haynu rahmati · Alhamdulilaahi wahdaxo 2 · عين الرّحمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alhamdulilaahi_wahdaxo_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hijabou daarayni · Ijabou Dareyni · حجاب الدارين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ijabou%20Dareyni.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Hijabou daarayni · Hijaabu daarayni · حجاب الدارين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hijaabu%20daarayni.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Protection des gens vertueux · Hisnul Abrar 3 · حصن الأبرار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hisnul_Abrar_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Protection des gens vertueux · Hisnoul Abrar · حصن الأبرار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Hisnoul%20Abrar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Protection des gens vertueux · hisnul abrar · حصن الأبرار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/hisnul_abrar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Protection des gens vertueux · حصن الأبرار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%AD%D8%B5%D9%86%20%D8%A7%D9%84%D8%A7%D9%94%D8%A8%D8%B1%D8%A7%D8%B1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Houqal Boukaa u · Huqqal Bukaa u 2 · حقّ البكاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Huqqal_Bukaa_u_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Houqal Boukaa u · huqa · حقّ البكاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/huqa.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ihdi jami hana · Ihdi jami 2 · اهد جميعنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ihdi_jami_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ihdi jami hana · اهد جميعنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ihdi%20jamihaanas%20wolof.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ila hayrina qad wajahal · ila khayrina · إلى غيرنا قد وجّه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/ila_khayrina.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ilal mustapha wajahtu madhan mahal qurbi · Ilal Mustafaa · إلى المصطفى وجّهت مدحا مع القرب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ilal%20Mustafaa.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ilhaamul illah - Wajaba hamdu xaaliqil rahmani · وجب حمد الخالق · إلهام الاله ـ وجب حمد الخالق الرٌحمان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%88%D8%AC%D8%A8%20%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AE%D8%A7%D9%84%D9%82.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Inspiration de l’AFFECTUEUX · InspirationAFFECTUEUX · إلهام الودود",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/InspirationAFFECTUEUX.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Innabni Habdillahi · Inabni Abdillahi · إنّ ابن عبد الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Inabni%20Abdillahi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Innabni Habdillahi · قصيدة إن ابن عبد الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%82%D8%B5%D9%8A%D8%AF%D8%A9%20%D8%A5%D9%86%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%84%D9%87_.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Innanii Huztu · inani houstou · إنّني عذت",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/inani_houstou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Innanii Huztu · إنّني عذت",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A5%D9%86%D9%91%D9%86%D9%8A%20%D8%B9%D8%B0%D8%AA.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Inni aqulu · Inni-Akholou · إنّي أقول",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Inni-Akholou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Inni uqatibun nasaaraa turra · Innii-Ukhaatibu-ar · إنّي أخاطب النصارى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Innii-Ukhaatibu-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Abreuvoir du commensal · Irwaou nadim-fr · إروان نديم",
+      "auteur": "Cheikh Mouhamadou Lamine Diop (Dagana)",
+      "url": "https://khassidaenpdf.net/BOOKS/Irwaou%20nadim-fr.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Abreuvoir du commensal · Irwanu-Nadim · إروان نديم",
+      "auteur": "Cheikh Mouhamadou Lamine Diop (Dagana)",
+      "url": "https://khassidaenpdf.net/BOOKS/Irwanu-Nadim.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Abreuvoir du commensal · إروان نديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Irwaawun_naddym.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Islaahud daarayni · إصلاح الدارين (3)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A7%D9%95%D8%B5%D9%84%D8%A7%D8%AD%20%D8%A7%D9%84%D8%AF%D8%A7%D8%B1%D9%8A%D9%86%20(3).pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Ixlaas · قل هو الله أحد · الإخلاص",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%82%D9%84%20%D9%87%D9%88%20%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%94%D8%AD%D8%AF.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatu massarah · jalibatul massarah · جالبة المسرّاه ودافعة الضرّه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/jalibatul_massarah.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Burur · Jaalibatul Burur 2 · جالبة البرورودافعة الغرور",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Burur_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Burur · jalibatul burur · جالبة البرورودافعة الغرور",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/jalibatul_burur.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 2 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 3 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 5 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 6 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 7 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 8 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 9 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib 4 · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul_Maraaxib_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jaalibatul Maraaxib · Jaalibatul Maraaxib Sr Mansuur Njaay · جالبة المراغب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jaalibatul%20Maraaxib%20Sr%20Mansuur%20Njaay.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jannatul haajila · Janatul haajila 2 · الجنّة العاجلة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Janatul_haajila_2.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Jannatul haajila · janatul hajilah · الجنّة العاجلة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/janatul_hajilah.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Jannatul haajila · jannatu haajila Seugn Abdu Rahmaan · الجنّة العاجلة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/jannatu%20haajila%20Seugn%20Abdu%20Rahmaan.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · Jazbul Xulub 1 · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazbul_Xulub_1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · Jazbul Xulub 3 · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazbul_Xulub_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · Jazbul Xulub 4 · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazbul_Xulub_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · Jazbul Xulub 5 · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazbul_Xulub_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · Jazbul Xulub 6 · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazbul_Xulub_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · Jazbul Xulub 7 · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazbul_Xulub_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · jazbu · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/jazbu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · جذب القلوب · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%AC%D8%B0%D8%A8%20%D8%A7%D9%84%D9%82%D9%84%D9%88%D8%A8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L’attirance des cœurs vers la connaissance des mystères · jazbul qulóob · جذب القلوب لعلَّام الغيوب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/jazbul%20qulo%CC%81ob.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 10 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 2 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 3 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 4 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 5 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 6 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 7 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 8 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · Jawartul Laha 9 · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawartul_Laha_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawartul Laha · jawartou · جاورت الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/jawartou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jawharun nafis · Jeuwharoune nafis · الجوهر النّفيس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jeuwharoune%20nafis.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Le Joyau Precieux · Jawharou-n-nafis-fr · الجوهر النّفيس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jawharou-n-nafis-fr.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Jazaahul ihsaan lil xuddaami - alhamdulilaahi lazi · Jazaa ul Lihsaani Lil Xuddaami · جزاء الإحسان للخدّام",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Jazaa%20ul%20Lihsaani%20Lil%20Xuddaami.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "L'attirance des Mourides vers le service des Guides Spirituel · JazbulMurid · جذب المريد",
+      "auteur": "Mame Cheikh Ibrahima Fall",
+      "url": "https://khassidaenpdf.net/BOOKS/JazbulMurid.pdf",
+      "type": "autre"
+    },
+    {
+      "titre": "Kanzul Muhtadine · Kanzul-ar · كنزل المهتدين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Kanzul-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Kawine liyal · Kawine liyal 2 · كوّن لي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Kawine_liyal_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Kawine liyal · Kawine liyal 3 · كوّن لي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Kawine_liyal_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Kawine liyal · Kawine liyal 4 · كوّن لي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Kawine_liyal_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Kufitu · Kufiitu · كفيتُ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Kufiitu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "La in sakartum La aziidan nakum · La-in Shakartum · لإن شكرتم لأزيدنّكم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/La-in%20Shakartum.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Laa taxaf · Laa-Takhaf · لا تخف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Laa-Takhaf.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lam yabdu mislul mustafa · لم يبد. الله · لم يبد مثل المصطفى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%84%D9%85%20%D9%8A%D8%A8%D8%AF.%20%D8%A7%D9%84%D9%84%D9%87_.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lam yabdu mislul mustafa · Lam yabdu Mislul MUSTAFAA · لم يبد مثل المصطفى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lam%20yabdu%20Mislul%20MUSTAFAA.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lillahi kouli yati · LAHAWLA WALA HUWATA · لله كلّيتي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/LAHAWLA%20WALA%20HUWATA.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lillahi Rabbil Lazii · Lil-Lahi Rabil leuzi · لله ربّي الذي قد جادلي بهدى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lil-Lahi%20Rabil%20leuzi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lillahi Rabbil Lazii · Lillahi Rabbil Leuzi · لله ربّي الذي قد جادلي بهدى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lillahi%20Rabbil%20Leuzi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Limaahin Bashiirin · limahin-bachiri-ar · لماحٍ بشيرٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/limahin-bachiri-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Limaahin Bashiirin · limahine bashirine · لماحٍ بشيرٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/limahine_bashirine.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lirabin kariimin · Lirabin kariimin 2 · لربٍّ كريمٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lirabin_kariimin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lirabin kariimin · Lainchakartum-ar · لربٍّ كريمٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lainchakartum-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lirabin kariimin · Li Rabbin Kariimine · لربٍّ كريمٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Li%20Rabbin%20Kariimine.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lirabin khaforin · Lirabin khaforin 2 · لربٍّ غفورٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lirabin_khaforin_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lirabin khaforin · Lirabbin Qaffour · لربٍّ غفورٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lirabbin%20Qaffour.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Lirabin khaforin · Lirabbin Ghaforin · لربٍّ غفورٍ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Lirabbin%20Ghaforin.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Liyahlaman naaziru · ليعلم الناظر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%84%D9%8A%D8%B9%D9%84%D9%85%20%D8%A7%D9%84%D9%86%D8%A7%D8%B8%D8%B1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Liyane Qaada · Liyan-Qaada-ar · لي انقاد ممّن",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Liyan-Qaada-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Liyane Qaada · Liyane Qaada mimmane Bil Leuzi · لي انقاد ممّن",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Liyane%20Qaada%20mimmane%20Bil%20Leuzi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Madal Xabiru-Lissanu Chukri · Maddal habirou-Lissanou · مدّ الخبيرـ لسان شكر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Maddal%20habirou-Lissanou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Madal Xabiru-Lissanu Chukri · maddal-khabirou-ar · مدّ الخبيرـ لسان شكر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/maddal-khabirou-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Madjmoatun Li Ahwaali Shaykhil Khadim · Madjmoatun Li Ahwaali Shaykhil Khadim 2 · مجموعة تشتمل على بعض أجوبة الشّيخ الخديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Madjmoatun_Li_Ahwaali_Shaykhil_Khadim_2.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Madjmoatun Li Ahwaali Shaykhil Khadim · Madjmoatun Li Ahwaali Shaykhil Khadim 3 · مجموعة تشتمل على بعض أجوبة الشّيخ الخديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Madjmoatun_Li_Ahwaali_Shaykhil_Khadim_3.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Mafaatihul Jinaan · Mafaatihul Jinaan 3 · مفاتح الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul_Jinaan_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafaatihul Jinaan · Mafaatihul Jinaan 4 · مفاتح الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul_Jinaan_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafaatihul Jinaan · Mafaatihul Jinaan 5 · مفاتح الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul_Jinaan_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafaatihul Jinaan · Mafaatihul Jinaan 6 · مفاتح الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul_Jinaan_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 10 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 11 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_11.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 2 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 3 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 4 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 5 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 6 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 7 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 8 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafatihul Bichri 9 · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafatihul_Bichri_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafaatihul Bishri · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul%20Bishri.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mafatihul Bichri wal amni wal Janna · Mafaatihul Bichri Sr Mansuur Njaay · مفاتح البشروالاٌمن ولجنٌه",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mafaatihul%20Bichri%20Sr%20Mansuur%20Njaay.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Maghalihul Niiran wa mafaatihul jinan · maghaliqu niraan · مغالق النّيران ومفا تح الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/maghaliqu_niraan.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Majmoha haleyka yaa muriidu · مجموعة عليك يامريد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/alayka_yaa_muridu.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Mane Zannanii · manezanani · من ظنّني",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/manezanani.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mashrabu Saafi · Mashrabu Saafi 2 · هذا المشرب الصَّافي في مدح المصطفى الكافي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mashrabu_Saafi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mashrabu Saafi · Mashrabu Saafi 3 · هذا المشرب الصَّافي في مدح المصطفى الكافي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mashrabu_Saafi_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mashrabu Saafi · المشرب الصافي بخط منصور جاي ندر · هذا المشرب الصَّافي في مدح المصطفى الكافي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D8%A8%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A%20%D8%A8%D8%AE%D8%B7%20%D9%85%D9%86%D8%B5%D9%88%D8%B1%20%D8%AC%D8%A7%D9%8A%20%D9%86%D8%AF%D8%B1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Massalikul Jinane · Masalikul-Jinaan-ar · مسالك الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Masalikul-Jinaan-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "LES ITINÉRAIRES DU PARADIS · massalik-ul jinnan · مسالك الجنان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/massalik-ul%20jinnan.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul fawzayni · Matlabul Fawzeyni 2 · مطلب الفوزين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabul_Fawzeyni_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul fawzayni · Matlabul Fawzeyni 3 · مطلب الفوزين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabul_Fawzeyni_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul fawzayni · Matlabul Fawzeyni 4 · مطلب الفوزين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabul_Fawzeyni_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul fawzayni · Matlabul Fawzeyni 5 · مطلب الفوزين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabul_Fawzeyni_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul fawzayni · Matlabul Fawzeyni 6 · مطلب الفوزين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabul_Fawzeyni_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Haafiya · Matlabul Haafiya 2 · مطلب العافية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabul_Haafiya_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Haafiya · مطلب العافيه · مطلب العافية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%85%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D8%B9%D8%A7%D9%81%D9%8A%D9%87.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Haafiya · xasida matlabul hanfiyati · مطلب العافية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/xasida%20matlabul%20hanfiyati.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Magharil Asna · مطلب المقر الأسنى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%85%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D9%85%D9%82%D8%B1%20%D8%A7%D9%84%D8%A7%D9%94%D8%B3%D9%86%D9%89.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Magharil Asna · matlabul maqaril asnaa مطلب المقر الأسنى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/matlabul%20maqaril%20asnaa%20%D9%85%D8%B7%D9%84%D8%A8%20%D8%A7%D9%84%D9%85%D9%82%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B3%D9%86%D9%89.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Taqabuli · matlabu taqabul · مطلب التّقبّل",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/matlabu_taqabul.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabul Taqabuli · Matlabu taqabbuli · مطلب التّقبّل",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabu%20taqabbuli.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 2 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 3 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 4 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 5 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 6 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 7 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 8 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · Matlabush Shifa-i 9 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabush_Shifa-i_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Matlabush Shifa-i · matlabu shifa · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/matlabu_shifa.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "La Recherche du remède · Matlabus Shifa-i fr 2 · مطلب الشِّفاء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Matlabus_Shifa-i_fr_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 2 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 3 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 4 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 5 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 6 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 7 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 8 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · Mawahibu nafih 9 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibu nafih · mawahibu · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/mawahibu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "LES DONS DU SEIGNEUR BIENFAISANT ou l'Eloge du Prophète Intercesseur · Mawahibu nafih fr 2 · مواهب النافع في مدائح الشافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_nafih_fr_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibul quduss · Mawahibu xudoss 2 · مواهب القدُّوس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mawahibu_xudoss_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mawahibul quduss · mawahibul qudos · مواهب القدُّوس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/mawahibul_qudos.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "LES DONS DU TRES-SAINT · LES-DONS-DU-TR S-SAINT · مواهب القدُّوس",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/LES-DONS-DU-TR_S-SAINT.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Midaadi wa aqlaami · midadi · مدادي وأقلامي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/midadi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mon encre et mes plumes · Midaadi fr 2 · مدادي وأقلامي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Midaadi_fr_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mon encre et mes plumes · Midaadi fr 3 · مدادي وأقلامي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Midaadi_fr_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Miftahun nasri · Miftahun nasri 3 · مفتاح النصر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Miftahun_nasri_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Miftahun nasri · Miftahun nasri 4 · مفتاح النصر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Miftahun_nasri_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Miftahun nasri · Miftahun nasri 5 · مفتاح النصر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Miftahun_nasri_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Miftahun nasri · Miftahun nasri 6 · مفتاح النصر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Miftahun_nasri_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Miftahun nasri · Miftahun nasri 7 · مفتاح النصر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Miftahun_nasri_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mimiya · Mimiya 2 · القصيدة الميمية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mimiya_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mimiya · Mimiya 3 · القصيدة الميمية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mimiya_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mimiya · Mimiya 4 · القصيدة الميمية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mimiya_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mimiya · القصيدة الميمية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/mimiya.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mimiya · وجهت كلي = ميمية · القصيدة الميمية",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%88%D8%AC%D9%87%D8%AA%20%D9%83%D9%84%D9%8A%20%3D%20%D9%85%D9%8A%D9%85%D9%8A%D8%A9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minal Lawhil Mahfuuzi · من اللوح المحفظ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Minal%20lawhil%20Mahfuuzi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minal Lawhil Mahfuuzi · minal lawhil mahfuuz  من اللوح المحفوظ · من اللوح المحفظ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/minal%20lawhil%20mahfuuz%20%20%D9%85%D9%86%20%D8%A7%D9%84%D9%84%D9%88%D8%AD%20%D8%A7%D9%84%D9%85%D8%AD%D9%81%D9%88%D8%B8%20.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minanul Baaqil Qadiim · Minanul Baaqil Qadiim 2 · منن الباقي القديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Minanul_Baaqil_Qadiim_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minanul Baaqil Qadiim · Minanul Baaqil Qadiim 3 · منن الباقي القديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Minanul_Baaqil_Qadiim_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minanul Baaqil Qadiim · Minanul Baaqil Qadiim 4 · منن الباقي القديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Minanul_Baaqil_Qadiim_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minanul Baaqil Qadiim · Minanul Baaqil Qadiim 5 · منن الباقي القديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Minanul_Baaqil_Qadiim_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Minanul Baaqil Qadiim · minan · منن الباقي القديم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/minan.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mouhammad - Abu Bakr - Umar - haliyun · محمّدٌ- أبو بكر -  عمرو - علي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muhamad_AbuBakr_Umar_Aliune.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "MUHAMMAD · Muhammad 1 · محمّد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muhammad_1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muhammad · Muhammad midaadii · محمّدٌ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muhammad_midaadii.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mulkul lezi · Mulkul lezi 2 · مُلكُ الذي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mulkul_lezi_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mumittu kuffa · Mumiitu-ar · مميت كف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Mumiitu-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Mumittu kuffa · Man kaana handuwan LILAAXI Mumiitu · مميت كف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Man%20kaana%20handuwan%20LILAAXI_Mumiitu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Muqadammatul Amdah 2 · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Muqadammatul Amdah 3 · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Muqadammatul Amdah 4 · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Muqadammatul Amdah 5 · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Muqadammatul Amdah 6 · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Muqadammatul Amdah 7 · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_Amdah_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · Moukhadimatoul Amdah · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Moukhadimatoul%20Amdah.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muqadamaatul Amdah · muqadimat · مقدّمات الأمداح في مزايا المفتاح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/muqadimat.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Kubraa · kubra · مقدّمة الكبرى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/kubra.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Kubraa · مقدمة الكبرى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%85%D9%82%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · Muqadamatul Xidma 2 · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadamatul_Xidma_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · Muqadamatul Xidma 3 · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadamatul_Xidma_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · Muqadammatul xidma 1 · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_xidma_1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · Muqadammatul xidma 2 · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Muqadammatul_xidma_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · Xidma · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Xidma.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · qidmah · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/qidmah.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Muxaddamatul Xidma · مقدمة الخدمة بيد سرج عبد الرحمن · مقدّماة الخدمة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%85%D9%82%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A8%D9%8A%D8%AF%20%D8%B3%D8%B1%D8%AC%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "La voie de la satisfaction des besoins · Nahdjou-fr · نهج قضاء الحاج",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Nahdjou-fr.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "La voie de la satisfaction des besoins · nahju qadahil haaj · نهج قضاء الحاج",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/nahju_qadahil_haaj.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "La voie de la satisfaction des besoins · نهج قضاء الحاج",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Nahjul-Xadaail-Haaji-wolof.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Nasrun Minal Lahi Fathun qariibun · Nasrun minal LAAHI wa fathun qariib · نصر مّن الله و فتح قريب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Nasrun%20minal%20LAAHI%20wa%20fathun%20qariib.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Nourou Darayni · Nuru Dareyni 3 · نور الدّارين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Nuru_Dareyni_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Nourou Darayni · نور الدارين في خدمة الحامي عن العارين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%86%D9%88%D8%B1_%D8%A7%D9%84%D8%AF%D8%A7%D8%B1%D9%8A%D9%86_%D9%81%D9%8A_%D8%AE%D8%AF%D9%85%D8%A9_%D8%A7%D9%84%D8%AD%D8%A7%D9%85%D9%8A_%D8%B9%D9%86_%D8%A7%D9%84%D8%B9%D8%A7%D8%B1%D9%8A%D9%86.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Nourou Darayni · nuru · نور الدّارين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/nuru.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Nourou Darayni · نورالدارين S Abdu Rahmaan",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%86%D9%88%D8%B1%D8%A7%D9%84%D8%AF%D8%A7%D8%B1%D9%8A%D9%86%20S%20Abdu%20Rahmaan.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Quad aaqani · Qad-Hakhani-ar · قد عاقني",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Qad-Hakhani-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Quad aaqani · qad akhani-NB · قد عاقني",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/qad%20akhani-NB.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Qurratul Ayni · QurratulAyni-2 · قرّة العين",
+      "auteur": "Serigne Souhaibou Mbacké",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni-2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Qurratul Ayni · QurratulAyni-3 · قرّة العين",
+      "auteur": "Serigne Souhaibou Mbacké",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni-3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Qurratul Ayni · QurratulAyni-4 · قرّة العين",
+      "auteur": "Serigne Souhaibou Mbacké",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni-4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Qurratul Ayni · QurratulAyni-5 · قرّة العين",
+      "auteur": "Serigne Souhaibou Mbacké",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni-5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Qurratul Ayni · QurratulAyni-6 · قرّة العين",
+      "auteur": "Serigne Souhaibou Mbacké",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni-6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Qurratul Ayni · قرّة العين",
+      "auteur": "Serigne Souhaibou Mbacké",
+      "url": "https://khassidaenpdf.net/BOOKS/QurratulAyni.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sahandatu muridiina fi amdahi xayrul mursalina · Ra-i-Ya 2 · ربّي - (سعادات المريدين في أمداح خير المرسلين)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ra-i-Ya_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sahandatu muridiina fi amdahi xayrul mursalina · Ra-i-Ya 3 · ربّي - (سعادات المريدين في أمداح خير المرسلين)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ra-i-Ya_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sahandatu muridiina fi amdahi xayrul mursalina · Ra-i-Ya 4 · ربّي - (سعادات المريدين في أمداح خير المرسلين)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ra-i-Ya_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rabbi Karimun · Rabbi Kariimine · ربّي كريم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Rabbi_Kariimine.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rabbii bimaa yasrahu · Rabbi · يارحمان يارحيم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Rabbi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rabbii bimaa yasrahu · Rabbii 1 · يارحمان يارحيم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Rabbii%201.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rabbiya ahmadu · Rabiya-ahmadou 2 · ربّي أحمد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Rabiya-ahmadou_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rabbiya ahmadu · قصيدة رب إني لما أنزلت · ربّي أحمد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%82%D8%B5%D9%8A%D8%AF%D8%A9%20%D8%B1%D8%A8%20%D8%A5%D9%86%D9%8A%20%D9%84%D9%85%D8%A7%20%D8%A3%D9%86%D8%B2%D9%84%D8%AA.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Radiitu · Radiitu 2 · رضيت",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Radiitu_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Radiitu · Radiitu 3 · رضيت",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Radiitu_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rumnaa shukur · Rumnaa shukur 2 · رمنا شكور",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Rumnaa_shukur_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rumnaa shukur · Rumnaa shukur 3 · رمنا شكور",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Rumnaa_shukur_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Rumnaa shukur · rumna · رمنا شكور",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/rumna.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Les Septs choses · Sabhun tahi-fr 2 · سبع تقي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sabhun_tahi-fr_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Safaru Bamsachin Junnatun · Safaru Bamsashine Junatun par S Abdu Rahman Mbacke · صفر بمسش جُنّة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Safaru%20Bamsashine%20Junatun%20par%20S%20Abdu%20Rahman%20Mbacke.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Safaru Bamsachin Junnatun · safaru bamsashin · صفر بمسش جُنّة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/safaru%20bamsashin.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Safaru Hamsashine · Safaru Hamsachine 2 · صفر همسش صفر به،",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Safaru_Hamsachine_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Safiinatul amane · Safinatoul amane · سفينة الأمان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Safinatoul%20amane.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sahadatu tulab · sahandatu tulaab · سعادة الطٌلاب وراحة طالب الإعراب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/sahandatu%20tulaab.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sahadatu tulab · sahadatu tulaab · سعادة الطٌلاب وراحة طالب الإعراب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/sahadatu_tulaab.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakourou rafihou · Chakuru raafihu 2 · شكور رافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Chakuru_raafihu_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakourou rafihou · Shakourou Rafi-ou · شكور رافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Shakourou%20Rafi-ou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakourou rafihou · Sakuuru raafihu · شكور رافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sakuuru%20raafihu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakourou rafihou · Shakuru Raafihu wa sulamul hufrani par S Abdu Rahman Mbacke · شكور رافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Shakuru%20Raafihu%20wa%20sulamul%20hufrani%20par%20S%20Abdu%20Rahman%20Mbacke.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakourou rafihou · شكور رافع بخط المنصور التاجر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%B4%D9%83%D9%88%D8%B1%20%D8%B1%D8%A7%D9%81%D8%B9%20%D8%A8%D8%AE%D8%B7%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D9%88%D8%B1%20%D8%A7%D9%84%D8%AA%D8%A7%D8%AC%D8%B1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakourou rafihou · شكور رافع",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sakuuru%20Raafihu%20Wolof.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Salaatul Awliyaahi · Salaatul awliyaa i · صلاة الأولياء",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Salaatul%20awliyaa%20i.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sanuqriuka falaa tansaa zikru man mahi · Sanuqri-uka · سنقرئك فلا تسنى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sanuqri-uka.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sanuqriuka falaa tansaa - Dafhul huyob wa kashful huyob · Sanukhri-uka · سنقرئك فلا تسنى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sanukhri-uka.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sayajhalal lahu · سيجعل الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%B3%D9%8A%D8%AC%D8%B9%D9%84%20%D8%A7%D9%84%D9%84%D9%87.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shahbaan · Sahbaan · شعبان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sahbaan.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shahru Ramadan siriya · قصيدة  شهر رمضان سري",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%82%D8%B5%D9%8A%D8%AF%D8%A9%20%20%D8%B4%D9%87%D8%B1%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%20%D8%B3%D8%B1%D9%8A.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shahru Ramadan siriya · khassida chahrou RAMADAN SIRRIYA · شهر رمضان سرّ ي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/khassida%20chahrou%20RAMADAN%20SIRRIYA.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shahru Ramadan siriya · ‎Sans titre · شهر رمضان سرّ ي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%E2%80%8ESans%20titre.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shahru Ramadan siriya · CHAHRU RAMADAAN SIRRIYA MBINDUM SERIGNE ABDOU RAHMAN MBACKE · شهر رمضان سرّ ي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/CHAHRU%20RAMADAAN%20SIRRIYA%20MBINDUM%20SERIGNE%20ABDOU%20RAHMAN%20MBACKE.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shakawtu Umuuri · Shakawtu 2 · شكوت امور",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Shakawtu_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shaqa Halaa · Shaqa Halaa 2 · شاق على",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Shaqa_Halaa_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shaqa Halaa · Shaqa Halaa 3 · شاق على",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Shaqa_Halaa_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shaqa Halaa · Shaqa Halaa 4 · شاق على",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Shaqa_Halaa_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Shaqa Halaa · shayaatiinal unaasi · شاق على",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/shayaatiinal%20unaasi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sifaatu saadixil muriid · Sifaatu Saadiqil Murid · صفات صادق المريد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sifaatu%20Saadiqil%20Murid.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Silkul Jaawahir · Silkoul Jawahir 2 OS · سلك الجواهر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_2_OS.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Silkul Jaawahir · Silkoul Jawahir 3 OS · سلك الجواهر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_3_OS.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Silkul Jawahiri · Silkoul Jawahir 2 · سلك الجواهر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_2.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Silkul Jawahiri · Silkoul Jawahir 3 · سلك الجواهر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_3.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Silkul Jawahiri · Silkoul Jawahir 4 · سلك الجواهر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_4.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Silkul Jawahiri · Silkoul Jawahir 5 · سلك الجواهر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silkoul%20Jawahir_5.pdf",
+      "type": "diwaane"
+    },
+    {
+      "titre": "Silsilatul Xaadiriya · Silsilatou Xaadiriya  السلسلة القادريةا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Silsilatou%20Xaadiriya%20%20%D8%A7%D9%84%D8%B3%D9%84%D8%B3%D9%84%D8%A9%20%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%D9%8A%D8%A9%D8%A7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 10 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 11 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_11.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 3 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 4 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 5 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 7 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 8 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · Sindidi 9 · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sindidi_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sindidi · الصّنديد",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/sindidi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Bushar · Sullamul Bushar سُلَّمُ الْبُشَرْ · سلّم البشر فى الصٌلاة على خير البشر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sullamul%20Bushar%20%D8%B3%D9%8F%D9%84%D9%8E%D9%91%D9%85%D9%8F%20%D8%A7%D9%84%D9%92%D8%A8%D9%8F%D8%B4%D9%8E%D8%B1%D9%92.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Bushar · سلّم البشر فى الصٌلاة على خير البشر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/sullamul_bushar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Fathi · Sulumul Fat-hi · سلّم الفتح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sulumul%20Fat-hi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Fathi · Souloumoul Fathi · سلّم الفتح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Souloumoul%20Fathi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Wusuul - Halaaman · Alamane-ar · سلّم الوصول في الثناء على النّبيِّ الرّسول - على من",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Alamane-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Wusuul - Halaaman · Sullamul Wusuul · سلّم الوصول في الثناء على النّبيِّ الرّسول - على من",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Sullamul%20Wusuul.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Sullamul Wusuul - Halaaman · alaman · سلّم الوصول في الثناء على النّبيِّ الرّسول - على من",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/alaman.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tanwiirus suduur · تقريب الأقصى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tanwiirus_suduur.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tanwiirus suduur · Tanwiirussudor-ar · تقريب الأقصى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tanwiirussudor-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tanwiirus suduur · Tanwiiru-s-sudur · تقريب الأقصى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tanwiiru-s-sudur.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · Tawbatun nasuuh 10 · التّوبة النّصوح الجالبة للانواروالفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · Tawbatun nasuuh 3 · التّوبة النّصوح الجالبة للانواروالفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · Tawbatun nasuuh 4 · التّوبة النّصوح الجالبة للانواروالفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · Tawbatun nasuuh 5 · التّوبة النّصوح الجالبة للانواروالفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · Tawbatun nasuuh 7 · التّوبة النّصوح الجالبة للانواروالفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · Tawbatun nasuuh 8 · التّوبة النّصوح الجالبة للانواروالفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh Al jaalibatu lil an wari wal futuh · التوبة النصوح الجالبة للأنوار والفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/_%D8%A7%D9%84%D8%AA%D9%88%D8%A8%D8%A9_%D8%A7%D9%84%D9%86%D8%B5%D9%88%D8%AD_%D8%A7%D9%84%D8%AC%D8%A7%D9%84%D8%A8%D8%A9_%D9%84%D9%84%D8%A3%D9%86%D9%88%D8%A7%D8%B1_%D9%88%D8%A7%D9%84%D9%81%D8%AA%D9%88%D8%AD_.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tawbatun nasuuh al jaalibatu lil futuh · Tawbatun nasuuh 9 · التّوبة النّصوح الجالبة للفتوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tawbatun_nasuuh_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · Taysirul Assir 2 · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Taysirul_Assir_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · Taysirul Assir 3 · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Taysirul_Assir_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · Taysirul Assir 4 · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Taysirul_Assir_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · Taysirul Assir 5 · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Taysirul_Assir_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · Taysirul Assir 6 · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Taysirul_Assir_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · taysir · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/taysir.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Taysirul Asir · تيسير العسير في الصلاة على البشير النذير · تيسير العسير فى الصّلاة والتّسليم على البشيروالنّذير",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%AA%D9%8A%D8%B3%D9%8A%D8%B1_%D8%A7%D9%84%D8%B9%D8%B3%D9%8A%D8%B1_%D9%81%D9%8A_%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D8%A8%D8%B4%D9%8A%D8%B1_%D8%A7%D9%84%D9%86%D8%B0%D9%8A%D8%B1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s Shubbaan · tazawwudou-sh-subban · تزوّد الشّبّان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/tazawwudou-sh-subban.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s Shubbaan · Tazawoudou Choubane · تزوّد الشّبّان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tazawoudou%20Choubane.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s Shubbaan · tazawudu shubban · تزوّد الشّبّان",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/tazawudu_shubban.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s sighar · tazawudu ss sikhar · تزوّد الصّغار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/tazawudu%20ss%20sikhar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s sighar · Tazawudussikhar · تزوّد الصّغار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tazawudussikhar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s sighar · tazawwud-ss-sighar · تزوّد الصّغار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/tazawwud-ss-sighar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tazawudu-s sighar · tazawudu shighar · تزوّد الصّغار",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/tazawudu_shighar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · Tuhfatul awaa Taxmiss 2 · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_awaa_Taxmiss_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · Tuhfatul awaa Taxmiss 3 · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_awaa_Taxmiss_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · Tuhfatul awaa Taxmiss 4 · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_awaa_Taxmiss_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · Tuhfatul awaa Taxmiss 5 · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_awaa_Taxmiss_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · Taxmiis · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Taxmiis.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · Tahmiis Tuhfatul Awwah · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tahmiis_Tuhfatul%20Awwah.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul awwaah (Taxmiis) · taxmis · تحفة الأوّاه (تخميس)",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/taxmis.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 10 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 11 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_11.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 12 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_12.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 2 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 3 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 4 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 5 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 6 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 7 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 8 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · Tuhfatul Mutadarihina 9 · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Tuhfatul_Mutadarihina_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · tuhfatu · تحفة المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/tuhfatu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Tuhfatul Mutadarihina · تحفة  المتضرعين",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D8%AA%D8%AD%D9%81%D8%A9%20%20%D8%A7%D9%84%D9%85%D8%AA%D8%B6%D8%B1%D8%B9%D9%8A%D9%86_.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Touba lahum wahousnou ma'abin · طوبى لهم وحسن مئاب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%B7%D9%88%D8%A8%D9%89%20%D9%84%D9%87%D9%85%20%D9%88%D8%AD%D8%B3%D9%86%20%D9%85%D8%A7%D9%93%D8%A8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wa alkhaytu halayka · Wa alkhaytu halayka 1 · وألقيت عليك محبّة منّي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wa%20alkhaytu%20halayka_1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wa Innahoo lakitaabun hanziizun · WA INNAHO · وإنّه لكتاب عزيز",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/WA%20INNAHO.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wa innaka lahalaa xuluxin hasiim ( Wajhun-nabiyyil muntaxaa) · Wajhou nabiyil mountakha · وإنّك لعلى خلق عظيم",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wajhou_nabiyil%20mountakha.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wa Lillaahi Asmaa-ul husnaa faadhuuhu bihaa · ولله الاسماء الحسنىٰ فاد عوه بها",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%82%D8%B5%D9%8A%D8%AF%D8%A9%20%D9%88%D9%8E%D9%84%D9%90%D9%84%D9%91%D9%8E%D9%87%D9%90%20%D8%A7%D9%84%D9%92%D8%A3%D9%8E%D8%B3%D9%92%D9%85%D9%8E%D8%A7%D8%A1%D9%8F%20%D8%A7%D9%84%D9%92%D8%AD%D9%8F%D8%B3%D9%92%D9%86%D9%8E%D9%89%D9%B0%20%D9%81%D9%8E%D8%A7%D8%AF%D9%92%D8%B9%D9%8F%D9%88%D9%87%D9%8F%20%D8%A8%D9%90%D9%87%D9%8E%D8%A7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waa jahtu Rabbii bil-asaamiil husnaa · واجهت ربى بالأسامى الحسنٰ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%88%D9%8E%D8%A7%D8%AC%D9%8E%D9%87%D9%92%D8%AA%D9%8F%20%D8%B1%D9%8E%D8%A8%D9%91%D9%90%D9%8A%20%D8%A8%D8%A7%D9%84%D8%A3%D9%8E%D8%B3%D8%A7%D9%85%D9%90%D9%8A%20%D8%A7%D9%84%D9%92%D8%AD%D9%8F%D8%B3%D9%92%D9%86%D9%8E%D9%89%20.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wadieuhtou wadjhiya · wazkuruu LAAHA fii Ayyaamin Mahduudaatin (1) · وجهّت وجهي",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/wazkuruu%20LAAHA%20fii%20Ayyaamin%20Mahduudaatin%20(1).pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wahul Rabbi zidna hilman · Wa qul RABBI zidnii Hilman · وقل ربّ زدني علما",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wa%20qul%20RABBI%20zidnii%20Hilman.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wahul Rabbi zidna hilman · Wahul Rabi Zidni Hilman · وقل ربّ زدني علما",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wahul%20Rabi%20Zidni%20Hilman.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 10 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_10.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 11 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_11.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 2 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 3 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 4 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 5 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 6 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 7 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 8 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Wakaana haqan haleyna 9 · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakaana_haqan_haleyna_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · Waqana Haqqane · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Waqana%20Haqqane.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wakaana haqan halaynaa · wakana · وكان حقّا علينا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/wakana.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wal Baladou Tayib · Wal baladu tayyibu · والبلد الطّيب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wal%20baladu%20tayyibu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wal Baladou Tayib · wal baladou · والبلد الطّيب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/wal_baladou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wal Baladou Tayib · Walbaladou-Tayibou-ar · والبلد الطّيب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walbaladou-Tayibou-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wal Baladou Tayib · walbaladu · والبلد الطّيب",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/walbaladu.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 2 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 3 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 4 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 5 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_5.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 6 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_6.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 7 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_7.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 8 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_8.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · Walaqad karamna 9 · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Walaqad_karamna_9.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · karamna · ولقد كرّمنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/karamna.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Walakhad karamna bani adama · ولقد كرمنا 1",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%88%D9%84%D9%82%D8%AF%20%D9%83%D8%B1%D9%85%D9%86%D8%A7%201.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waqaanii hafizun · waqaani · وقاني حفيظ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/waqaani.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waqaanii hafizun · Waqani par S Abdu Rahman Mbacke · وقاني حفيظ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Waqani%20par%20S%20Abdu%20Rahman%20Mbacke.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waqaanii hafizun · Wallaahu yahsimuka minan naasi Waqaanii · وقاني حفيظ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wallaahu%20yahsimuka%20minan%20naasi_Waqaanii.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waqaanii hafizun · waqani hafizun · وقاني حفيظ",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/waqani_hafizun.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wassiilatur Ruboh · Wassilatoul Roubouh · وسيلة الرّبوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wassilatoul%20Roubouh.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wassiilatur Ruboh · wasilatu rubohi · وسيلة الرّبوح",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/wasilatu_rubohi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wawassaynal Inssana Biwaalidayhi Husnan · Wa wasaynaal Insaana bi waalidayxi husnan · ووصّينا الانسان بوالديه حسنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wa%20wasaynaal%20Insaana%20bi%20waalidayxi%20husnan.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wawassaynal Inssana Biwaalidayhi Husnan · Wawasaynaal-insaana-ar · ووصّينا الانسان بوالديه حسنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wawasaynaal-insaana-ar.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wawassaynal Inssana Biwaalidayhi Husnan · wawasayna linsana · ووصّينا الانسان بوالديه حسنا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/wawasayna_linsana.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waxaani Midaadi Yasurru · Waxaani Midaadi Yasurru 2 · وقاني-مدادي-يسر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Waxaani_Midaadi_Yasurru_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waxaani Midaadi Yasurru · Waxaani Midaadi Yasurru 3 · وقاني-مدادي-يسر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Waxaani_Midaadi_Yasurru_3.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waxaani Midaadi Yasurru · Waxaani Midaadi Yasurru 4 · وقاني-مدادي-يسر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Waxaani_Midaadi_Yasurru_4.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waxaani Midaadi Yasurru · Wakhani-Madadii-Yassourrou · وقاني-مدادي-يسر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Wakhani-Madadii-Yassourrou.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Waxaani Midaadi Yasurru · وقاني حفيظ مدادي وأقلامي يسر رسول الله · وقاني-مدادي-يسر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/__%D9%88%D9%82%D8%A7%D9%86%D9%8A_%D8%AD%D9%81%D9%8A%D8%B8_%D9%85%D8%AF%D8%A7%D8%AF%D9%8A_%D9%88%D8%A3%D9%82%D9%84%D8%A7%D9%85%D9%8A_%D9%8A%D8%B3%D8%B1_%D8%B1%D8%B3%D9%88%D9%84_%D8%A7%D9%84%D9%84%D9%87_.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Wird Mahuz- Al hafif · الورد المأخوذ · ورد المأخوذ الخفيف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D8%A7%D9%84%D9%88%D8%B1%D8%AF%20%D8%A7%D9%84%D9%85%D8%A7%D9%94%D8%AE%D9%88%D8%B0.pdf",
+      "type": "autre"
+    },
+    {
+      "titre": "Xarnu BI · قرن بي",
+      "auteur": "Serigne Moussa KA",
+      "url": "https://khassidaenpdf.net/BOOKS/Xarnu%20BI.pdf",
+      "type": "autre"
+    },
+    {
+      "titre": "Yaa jumlatan · YA JOUMLATAN · يا جملة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/YA%20JOUMLATAN.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa jumlatan · Yaa Joumlatane 2 · يا جملة",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20Joumlatane_2.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa Khayra Dayfine · Ya khayra dayfin · يا خير ضيف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ya_khayra_dayfin.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa moukrima dayfine - Yaa khayra dayfine · Yaa Moukrimaa-Yaa Khayra · يا مكرم الضّيف -يا خير ضيف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20Moukrimaa-Yaa%20Khayra.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa Mukrimad Dayfine · Yaa mukrimad dayfi · يا مكرم الضّيف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20mukrimad%20dayfi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa Mukrimad Dayfine · Yaa Mukrimaa · يا مكرم الضّيف",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20Mukrimaa.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa rabbi bil Mustafaa · Ya rabbi bil moustapha · يا ربّ بالمصطفى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Ya%20rabbi%20bil%20moustapha.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa rabbi bil Mustafaa · Yaa rabbi bil mustapha par S Abdu Rahman Mbacke · يا ربّ بالمصطفى",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20rabbi%20bil%20mustapha%20par%20S%20Abdu%20Rahman%20Mbacke.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa zal busharaati · yaa zal busharati · يا ذا البشارات",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/yaa_zal_busharati.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa zal busharaati · Yazal-Boucharati · يا ذا البشارات",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yazal-Boucharati.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa zal busharaati · Yaa-Zal bussarati · يا ذا البشارات",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa-Zal_bussarati.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa zal busharaati · BOUCHRA · يا ذا البشارات",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/BOUCHRA.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa zal wujuudi · Yazal Woudiodi · يا ذا الوجود",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yazal%20Woudiodi.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yaa zal wujuudi · Yaa zal wujuudi 1 · يا ذا الوجود",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yaa%20zal%20wujuudi_1.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yallaahou ya man laa illaaha khayrouhou · يالله يامن لاإله غيره",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/%D9%8A%D8%A7%D9%84%D9%84%D9%87%20%D9%8A%D8%A7%20%D9%85%D9%86%20%D9%84%D8%A7%D8%A7%D9%95%D9%84%D9%87%20%D8%BA%D9%8A%D8%B1%D9%87.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yassurru rassulal laahi · yasurru · يسرّ رسول الله",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/yasurru.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yawma mawlidhii Haazaa · Yawma Mawlidi haaza · يوم مولده هذا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yawma%20Mawlidi%20haaza.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Yawma mawlidhii Haazaa · Yawma-Mawlidihi-Haaza · يوم مولده هذا",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Yawma-Mawlidihi-Haaza.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Zaadul mussafir · Zaadul musafiri · زاد المسافر",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/Zaadul%20musafiri.pdf",
+      "type": "khassida"
+    },
+    {
+      "titre": "Zallat · zalat · ذلّت",
+      "auteur": "Cheikh Ahmadou Bamba (KLM)",
+      "url": "https://khassidaenpdf.net/BOOKS/zalat.pdf",
+      "type": "khassida"
+    }
+  ]
+}

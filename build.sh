@@ -14,6 +14,11 @@ if [ -f "data_dump.json" ]; then
     python manage.py loaddata data_dump.json
 fi
 
+echo "═══ Synchronisation catalogue Khassidaenpdf.net ═══"
+if [ -f "sync_khassidaenpdf.py" ]; then
+    python sync_khassidaenpdf.py
+fi
+
 echo "═══ Enrichissement pédagogique Tazawwudu-ç-Çighâr ═══"
 if [ -f "enrich_grandes_etapes.py" ]; then
     python enrich_grandes_etapes.py

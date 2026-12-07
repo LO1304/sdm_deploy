@@ -715,6 +715,22 @@ def liste_dynamique(request, categorie):
         'query': query
     })
 
+def _resolve_pdf_url(document):
+    """Retourne l'URL directe d'un PDF (externe HTTPS ou Cloudinary/média local)."""
+    if not document or not getattr(document, 'fichier_pdf', None):
+        return ''
+    raw_name = str(document.fichier_pdf).strip()
+    if raw_name.startswith(('http://', 'https://')):
+        return raw_name
+    if raw_name.startswith('//'):
+        return 'https:' + raw_name
+    try:
+        raw_url = document.fichier_pdf.url
+        return ('https:' + raw_url) if raw_url.startswith('//') else raw_url
+    except (ValueError, Exception):
+        return ''
+
+
 def lire_pdf(request, categorie, id):
     """Lecteur PDF pour le Coran et les Khassidas."""
     if categorie == 'coran':
@@ -746,16 +762,7 @@ def lire_pdf(request, categorie, id):
     sons = Son.objects.only('id', 'titre', 'auteur_voix', 'categorie', 'lien_audio_externe', 'fichier_audio').order_by('-date_ajout')[:60]
 
     # Préparer l'URL directe du PDF comme fallback rapide (sans appel API synchrone bloquant)
-    direct_pdf_url = ''
-    try:
-        if document.fichier_pdf:
-            raw_url = document.fichier_pdf.url
-            if raw_url.startswith('//'):
-                direct_pdf_url = 'https:' + raw_url
-            else:
-                direct_pdf_url = raw_url
-    except (ValueError, Exception):
-        direct_pdf_url = ''
+    direct_pdf_url = _resolve_pdf_url(document)
 
     return render(request, 'bibliotheque/lecteur.html', {
         'document': document,
@@ -792,13 +799,25 @@ def _get_pdf_bytes_cached(categorie, document):
         except Exception:
             pass
 
-    try:
-        pdf_url = document.fichier_pdf.url
-        pdf_name = str(document.fichier_pdf)
-    except (ValueError, Exception):
+    pdf_name = str(document.fichier_pdf).strip()
+    pdf_url = _resolve_pdf_url(document)
+    if not pdf_url and not pdf_name:
         return None
 
-    # 1. Fichier local dans MEDIA_ROOT
+    # 1. URL externe directe (ex: https://khassidaenpdf.net/BOOKS/...) — ne jamais passer par Cloudinary
+    if pdf_name.startswith(('http://', 'https://', '//')):
+        ext_url = ('https:' + pdf_name) if pdf_name.startswith('//') else pdf_name
+        try:
+            r_ext = requests.get(ext_url, timeout=25)
+            if r_ext.status_code == 200 and len(r_ext.content) > 500 and (r_ext.content[:4] == b'%PDF' or b'%PDF' in r_ext.content[:1024]):
+                with open(cache_file, 'wb') as f:
+                    f.write(r_ext.content)
+                return r_ext.content
+        except Exception as e:
+            print(f"[_get_pdf_bytes_cached] External fetch failed ({ext_url}): {e}")
+        return None
+
+    # 2. Fichier local dans MEDIA_ROOT
     if pdf_url.startswith('/') and not pdf_url.startswith('//'):
         file_path = os.path.join(conf_settings.MEDIA_ROOT, pdf_name)
         if os.path.exists(file_path):

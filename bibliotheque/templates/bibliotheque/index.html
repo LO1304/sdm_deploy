@@ -218,7 +218,7 @@
                 <div class="tile-icon" style="background:linear-gradient(135deg,#F59E0B,#065F46); color:#FFF7ED; border:1.5px solid rgba(250,204,21,0.55);">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <span class="tile-title">Apprentissage</span>
+                <span class="tile-title">Xam Xam</span>
                 <span class="tile-sub">Œuvres · Cours</span>
             </a>
 
@@ -238,13 +238,13 @@
                 <span class="tile-sub">Collectif</span>
             </a>
 
-            <a href="{% url 'liste' 'wird' %}" class="app-launcher-tile">
-                <div class="tile-icon" style="background:linear-gradient(135deg,#4F46E5,#312E81); color:#E0E7FF;">
-                    <i class="fa-solid fa-hands-praying"></i>
+            <button type="button" onclick="openHomeRappels()" class="app-launcher-tile border-0 bg-transparent cursor-pointer">
+                <div class="tile-icon" style="background:linear-gradient(135deg,#D97706,#064E3B); color:#FEF08A; border:1.5px solid rgba(250,204,21,0.55);">
+                    <i class="fa-solid fa-moon"></i>
                 </div>
-                <span class="tile-title">Wirds</span>
-                <span class="tile-sub">Pratique</span>
-            </a>
+                <span class="tile-title">Rappels</span>
+                <span class="tile-sub">Du jour · SDM</span>
+            </button>
 
             <a href="{% url 'telechargements' %}" class="app-launcher-tile">
                 <div class="tile-icon" style="background:linear-gradient(135deg,#14B8A6,#134E4A); color:#CCFBF1;">
@@ -257,17 +257,14 @@
 
         <!-- Raccourcis secondaires glissants au pouce -->
         <div class="m-snap-row mt-2 px-0.5">
-            <a href="{% url 'dolli_home' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
-                <i class="fa-solid fa-layer-group text-[11px] text-gold-300"></i> Dolli (Fusion &amp; Répétitions)
+            <a href="{% url 'liste' 'wird' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
+                <i class="fa-solid fa-hands-praying text-[11px]"></i> Wirds
             </a>
             <a href="{% url 'favoris' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
                 <i class="fa-solid fa-star text-[11px]"></i> Mes Favoris
             </a>
             <a href="{% url 'zikr_communaute_list' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
                 <i class="fa-solid fa-users text-[11px]"></i> Zikr Communautaire
-            </a>
-            <a href="{% url 'liste' 'wird' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
-                <i class="fa-solid fa-hands-praying text-[11px]"></i> Wirds
             </a>
             <a href="{% url 'voir_historique' %}" class="tap-card flex-shrink-0 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-200 text-[10.5px] font-extrabold flex items-center gap-1.5" style="text-decoration:none;">
                 <i class="fa-solid fa-chart-simple text-[11px]"></i> Historique ({{ total_zikr_user }})
@@ -277,23 +274,39 @@
             </a>
         </div>
 
-        <!-- Bannière dédiée Catégorie DOLLI -->
-        <a href="{% url 'dolli_home' %}" class="mt-2.5 rounded-2xl p-3 border border-gold-400/45 flex items-center justify-between gap-2.5 shadow-lg tap-card"
-           style="background:linear-gradient(135deg, rgba(16,185,129,0.20), rgba(212,175,55,0.16), rgba(4,16,11,0.92)); text-decoration:none;">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-700 text-white flex items-center justify-center text-sm flex-shrink-0 shadow">
-                    <i class="fa-solid fa-layer-group"></i>
-                </span>
-                <div class="min-w-0">
-                    <span class="text-[9.5px] font-black uppercase tracking-widest text-gold-300 block">Catégorie Dolli · Khassidas</span>
-                    <p class="text-[11.5px] font-extrabold text-white truncate">Fusionner vos Khassidas en 1 PDF &amp; choisir les répétitions</p>
+        <!-- 3A. RAPPEL DU JOUR BIEN VISIBLE DIRECTEMENT SOUS LES CATÉGORIES -->
+        <div id="sdm-rappel-jour-home"
+             onclick="{% if rappel_du_jour_sdm %}openCitationById('{{ rappel_du_jour_sdm.id|default:''|escapejs }}'){% else %}openHomeRappels(){% endif %}"
+             class="mt-3 relative rounded-[22px] overflow-hidden border border-gold-400/55 p-4 cursor-pointer tap-card shadow-xl">
+            <img src="{% if rappel_du_jour_sdm and rappel_du_jour_sdm.theme_image %}{{ rappel_du_jour_sdm.theme_image }}{% else %}/static/images/sdm_rappels/sdm_touba_emerald.jpg{% endif %}" alt="Rappel du Jour SDM" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-35 z-0">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#04110B]/92 via-[#061A11]/84 to-[#040B08]/95 z-0"></div>
+            <div class="relative z-10 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
+                        ۞ Rappel du Jour · {% if rappel_du_jour_sdm %}{{ rappel_du_jour_sdm.badge|default:"SDM" }}{% else %}Sagesse SDM{% endif %}
+                    </span>
+                    <button type="button" onclick="event.stopPropagation(); openHomeRappels();"
+                            class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-gold-200 text-[10px] font-extrabold flex items-center gap-1 flex-shrink-0">
+                        <i class="fa-solid fa-moon text-[9px]"></i> Studio Rappels ›
+                    </button>
+                </div>
+                {% if rappel_du_jour_sdm and rappel_du_jour_sdm.arabe %}
+                <p class="font-arabic text-lg text-amber-200 leading-relaxed text-right" dir="rtl">{{ rappel_du_jour_sdm.arabe }}</p>
+                {% endif %}
+                <p class="text-[12.5px] font-bold text-white leading-snug line-clamp-3">
+                    {% if rappel_du_jour_sdm %}{{ rappel_du_jour_sdm.texte }}{% else %}{{ contenu.rappel.francais|default:"La constance dans le Zikr et la recherche du savoir illuminent le cœur." }}{% endif %}
+                </p>
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10 text-[10px]">
+                    <span class="text-emerald-300 font-bold truncate">
+                        {% if rappel_du_jour_sdm %}{% if rappel_du_jour_sdm.oeuvre %}{{ rappel_du_jour_sdm.oeuvre }}{% elif rappel_du_jour_sdm.badge %}{{ rappel_du_jour_sdm.badge }}{% else %}Cheikh Ahmadou Bamba (KLM){% endif %}{% else %}{{ contenu.rappel.ref|default:"Cheikh Ahmadou Bamba (KLM)" }}{% endif %}
+                    </span>
+                    <span class="text-gold-300 font-extrabold flex-shrink-0">Personnaliser / Partager →</span>
                 </div>
             </div>
-            <span class="px-2.5 py-1.5 rounded-xl bg-gold-400 text-black text-[10px] font-black flex-shrink-0">Ouvrir ›</span>
-        </a>
+        </div>
     </section>
 
-    <!-- 3B. GRAND PÔLE APPRENTISSAGE (TOUT EN HAUT DE L'ACCUEIL : MASAALIKUL JINAAN, TAZAWWUDU-Ç-ÇIGHÂR & ŒUVRES À VENIR) -->
+    <!-- 3B. GRAND PÔLE XAM XAM (MASAALIKUL JINAAN, TAZAWWUDU-Ç-ÇIGHÂR & ŒUVRES DE CHEIKH AHMADOU BAMBA) -->
     <section class="mb-3.5 rounded-[22px] p-3.5 border border-gold-400/45 shadow-xl"
              style="background:radial-gradient(circle at top right, rgba(250,204,21,0.16), transparent 55%), linear-gradient(155deg, rgba(6,38,26,0.94), rgba(4,14,10,0.97));">
         <div class="flex items-center justify-between mb-2.5 px-0.5">
@@ -302,8 +315,8 @@
                     <i class="fa-solid fa-graduation-cap"></i>
                 </span>
                 <div class="min-w-0">
-                    <h2 class="text-[12.5px] font-black text-white leading-tight truncate">Apprentissage & Enseignements</h2>
-                    <p class="text-[9.5px] font-bold text-gold-300/90 truncate">Tazawwudu-ç-Çighâr · Masaalik-ul Jinaan · Œuvres à venir</p>
+                    <h2 class="text-[12.5px] font-black text-white leading-tight truncate">Xam Xam · Cheikh Ahmadou Bamba (KLM)</h2>
+                    <p class="text-[9.5px] font-bold text-gold-300/90 truncate">Masaalikul Jinaan (1 562 v.) · Tazawwudu-ç-Çighâr (308 v.)</p>
                 </div>
             </div>
             <a href="{% url 'apprentissage_home' %}" class="px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-[10px] font-black text-gold-300 flex-shrink-0 tap-card" style="text-decoration:none;">
@@ -325,12 +338,12 @@
 
             <a href="{% url 'tazawwud_home' %}" class="rounded-2xl p-3 bg-gradient-to-br from-amber-900/75 to-yellow-950/90 border border-amber-400/45 flex flex-col justify-between gap-1.5 tap-card" style="text-decoration:none;">
                 <div class="flex items-center justify-between gap-1">
-                    <span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-[8.5px] font-black uppercase text-amber-200">5 Étapes</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-[8.5px] font-black uppercase text-amber-200">308 v. AR/FR</span>
                     <i class="fa-solid fa-book-open-reader text-amber-300 text-xs"></i>
                 </div>
                 <div>
                     <h3 class="text-[13px] font-black text-white leading-tight">Tazawwudu-ç-Çighâr</h3>
-                    <p class="text-[10px] text-amber-100/80 mt-0.5 leading-snug">Lecture propre, révision erreurs &amp; quiz rejouable</p>
+                    <p class="text-[10px] text-amber-100/80 mt-0.5 leading-snug">25 leçons bilingues AR=FR, révision &amp; quiz</p>
                 </div>
             </a>
         </div>
@@ -381,7 +394,7 @@
         <div class="grid grid-cols-2 gap-2.5">
             <a href="{% url 'masaalik_home' %}" class="glass rounded-2xl p-3 border border-emerald-400/35 block tap-card" style="text-decoration:none;">
                 <div class="flex items-center justify-between">
-                    <span class="text-[9px] font-black uppercase tracking-wider text-emerald-300">📚 Études SDM</span>
+                    <span class="text-[9px] font-black uppercase tracking-wider text-emerald-300">📚 Xam Xam · SDM</span>
                     <span id="hw-mj-streak" class="text-[10px] font-black text-orange-300">🔥 0j</span>
                 </div>
                 <div class="mt-1.5 flex items-baseline justify-between">
@@ -407,24 +420,6 @@
                 <span class="text-[9.5px] text-white/55 font-bold mt-1 block truncate">Wird Mahuz & Rappels ›</span>
             </a>
         </div>
-
-        <!-- Aperçu Rappel du Jour SDM (1 toucher -> Ouvre DIRECTEMENT cette citation dans le Studio) -->
-        {% if rappel_du_jour_sdm %}
-        <div onclick="openCitationById('{{ rappel_du_jour_sdm.id|default:''|escapejs }}')" class="relative rounded-2xl overflow-hidden border border-gold-500/40 p-3.5 flex items-center gap-3 cursor-pointer tap-card shadow-lg">
-            <img src="{{ rappel_du_jour_sdm.theme_image|default:'/static/images/sdm_rappels/sdm_touba_emerald.jpg' }}" alt="Rappel SDM" loading="eager" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-45 z-0">
-            <div class="absolute inset-0 bg-gradient-to-r from-[#040B08]/92 via-[#040B08]/78 to-[#040B08]/65 z-0"></div>
-            <div class="relative z-10 w-11 h-11 rounded-xl border border-gold-400/50 overflow-hidden flex-shrink-0 shadow">
-                <img src="/static/images/sdm_rappels/thumbs/sdm_touba_emerald.jpg" alt="SDM" class="w-full h-full object-cover">
-            </div>
-            <div class="relative z-10 flex-1 min-w-0">
-                <span class="text-[9px] font-extrabold uppercase tracking-widest text-gold-400 block">۞ {{ rappel_du_jour_sdm.badge|default:"Citation du Jour SDM" }}</span>
-                <p class="text-[11.5px] font-bold text-white line-clamp-2 leading-snug mt-0.5">{{ rappel_du_jour_sdm.texte }}</p>
-            </div>
-            <span class="relative z-10 px-2.5 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[9.5px] font-extrabold flex-shrink-0">
-                Ouvrir ›
-            </span>
-        </div>
-        {% endif %}
 
         <!-- Dossiers Audio existants avec leurs profils Kourels -->
         {% if audio_folders %}
@@ -847,6 +842,11 @@
         });
     }
     window.switchHomeTab = switchHomeTab;
+    window.openHomeRappels = function() {
+        switchHomeTab('spirit');
+        const el = document.getElementById('sdm-rappel-studio-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     let deferredPwaPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {

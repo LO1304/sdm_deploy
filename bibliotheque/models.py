@@ -12,7 +12,7 @@ import uuid
 class Khassida(models.Model):
     titre = models.CharField(max_length=255, db_index=True)
     auteur = models.CharField(max_length=255, default="Cheikh Ahmadou Bamba")
-    fichier_pdf = models.FileField(upload_to='khassidas/')
+    fichier_pdf = models.FileField(upload_to='khassidas/', max_length=500)
     image_couverture = models.ImageField(upload_to='couvertures/', blank=True, null=True)
     est_premium = models.BooleanField(default=False, help_text="Cocher pour réserver ce contenu aux utilisateurs Premium")
 

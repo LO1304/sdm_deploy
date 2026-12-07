@@ -308,29 +308,57 @@ def tazawwud_home(request):
     active_erreurs, nb_erreurs_maitrisees = _get_active_erreurs(request.user)
     nb_erreurs = len(active_erreurs)
     erreurs_par_module = {}
+    erreurs_par_lecon = {}
     for err in active_erreurs:
+        lid = err.question.lecon_id if err.question else None
         mid = err.question.lecon.module_id if err.question and err.question.lecon else None
+        if lid:
+            erreurs_par_lecon[lid] = erreurs_par_lecon.get(lid, 0) + 1
         if mid:
             erreurs_par_module[mid] = erreurs_par_module.get(mid, 0) + 1
 
+    bab_gradients = {
+        1: 'from-emerald-600 to-teal-700',
+        2: 'from-amber-600 to-yellow-700',
+        3: 'from-sky-600 to-teal-700',
+        4: 'from-teal-600 to-emerald-800',
+        5: 'from-yellow-600 to-amber-700',
+    }
+
     modules_data = []
     for m in modules:
-        m_lecons = m.lecons.exclude(numero=99).order_by('numero')
-        m_ord = m_lecons.filter(est_revision_finale=False)
-        m_total = m_ord.count()
-        m_done = m_ord.filter(id__in=terminees_ids).count()
+        m_lecons = list(m.lecons.exclude(numero=99).order_by('numero'))
+        m_ord = [l for l in m_lecons if not l.est_revision_finale]
+        m_rev = next((l for l in m_lecons if l.est_revision_finale), None)
+        m_total = len(m_ord)
+        m_done = sum(1 for l in m_ord if l.id in terminees_ids)
         m_pct = int((m_done / m_total * 100) if m_total > 0 else 0)
         is_unlocked = a_forfait_complet or (m.id in modules_payes_ids)
         meta = GRANDES_ETAPES_META.get(m.numero, {})
         nb_questions_mod = TazawwudQuestion.objects.filter(lecon__module=m).exclude(lecon__numero=99).count()
+        ord_items = []
+        for l in m_ord:
+            l_done = l.id in terminees_ids
+            l_errs = erreurs_par_lecon.get(l.id, 0)
+            ord_items.append({
+                'lecon': l,
+                'done': l_done,
+                'nb_erreurs': l_errs,
+                'nb_questions': l.questions.count(),
+                'vers_label': f"v.{l.vers_debut}–{l.vers_fin}" if (l.vers_debut and l.vers_fin) else '',
+                'status': 'errors' if l_errs > 0 else ('done' if l_done else 'todo'),
+            })
         modules_data.append({
             'module': m,
+            'couleur': bab_gradients.get(m.numero, 'from-emerald-600 to-teal-700'),
             'total_lecons': m_total,
             'lecons_terminees': m_done,
             'pourcentage': m_pct,
             'revision_payee': is_unlocked,
             'meta': meta,
             'lecons_list': m_lecons,
+            'ord_items': ord_items,
+            'revision_lecon': m_rev,
             'nb_questions': nb_questions_mod,
             'nb_erreurs': erreurs_par_module.get(m.id, 0),
         })
@@ -746,37 +774,75 @@ def _build_duolingo_lesson_deck(lecon):
 
     all_questions = db_questions + generated_qs
 
-    # 3. Construire la liste des cartes de lecture (versets bilingues AR + FR propres)
+    # 3. Construire la liste des cartes de lecture (1 verset bilingue AR = FR par carte, comme Masaalikul Jinaan !)
     parsed_verses = get_versets_for_lecon(lecon) or _parse_tazawwud_verses(lecon.texte_source or '')
-    read_cards = []
+    deck = []
+    q_idx = 0
+
     if parsed_verses:
-        step_v = 1 if len(parsed_verses) <= 14 else 2
-        total_v_cards = (len(parsed_verses) + step_v - 1) // step_v
-        for ci in range(0, len(parsed_verses), step_v):
-            pair = parsed_verses[ci:ci + step_v]
-            card_num = (ci // step_v) + 1
-            ref_lbl = f"v.{pair[0]['num']}" if len(pair) == 1 else f"v.{pair[0]['num']}–{pair[-1]['num']}"
-            read_cards.append({
+        vers_span = f"v.{parsed_verses[0]['num']}" if len(parsed_verses) == 1 else f"v.{parsed_verses[0]['num']}–{parsed_verses[-1]['num']}"
+        deck.append({
+            'kind': 'intro',
+            'badge': f"Bâb {lecon.module.numero if lecon.module else 1} · Dars {lecon.numero} · {vers_span}",
+            'ref': vers_span,
+            'title': lecon.titre,
+            'texte': lecon.description or "Étude bilingue Arabe vocalisé et Français fidèle à Tazawwudu-ç-Çighâr.",
+            'points': summary_lines[:4],
+            'meta': f"{len(parsed_verses)} vers Arabe & Français · {len(all_questions)} questions interactives",
+        })
+
+        v_cards = []
+        total_v = len(parsed_verses)
+        for vi, v in enumerate(parsed_verses, 1):
+            v_cards.append({
                 'kind': 'book',
-                'badge': f'Versets · {ref_lbl} ({card_num}/{total_v_cards})',
-                'ref': ref_lbl,
+                'badge': f"v.{v['num']} ({vi}/{total_v})",
+                'ref': f"v.{v['num']}",
+                'v_index': vi,
+                'v_total': total_v,
                 'title': lecon.titre,
-                'versets': pair,
-                'texte': '\n\n'.join(f"{v['num']}. {v.get('fr') or v.get('texte', '')}" for v in pair),
-                'footer': f'Tazawwudu-ç-Çighâr · {ref_lbl}',
+                'versets': [v],
+                'texte': v.get('fr') or v.get('texte', ''),
+                'footer': f"Tazawwudu-ç-Çighâr · v.{v['num']}",
             })
-    else:
-        cleaned_source_cards = _chunk_text_for_small_screen(_clean_tazawwud_text(lecon.texte_source or ''), max_chars=240)
-        for i, sc in enumerate(cleaned_source_cards[:10], 1):
-            read_cards.append({
-                'kind': 'book',
-                'badge': f'Texte du Livre · Passage {i}/{min(len(cleaned_source_cards), 10)}',
-                'ref': f'Passage {i}',
-                'title': lecon.titre,
-                'versets': [],
-                'texte': sc,
-                'footer': 'Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)',
+
+        half_qs = max(1, len(all_questions) // 2) if len(all_questions) > 1 else len(all_questions)
+        gap = max(2, len(v_cards) // (half_qs + 1)) if len(v_cards) >= 4 else 2
+        for idx_v, vc in enumerate(v_cards):
+            deck.append(vc)
+            if q_idx < half_qs and (idx_v + 1) % gap == 0:
+                deck.append(all_questions[q_idx])
+                q_idx += 1
+
+        if summary_lines or lecon.explication:
+            deck.append({
+                'kind': 'summary',
+                'badge': f'Synthèse · {vers_span}',
+                'title': "L'essentiel à retenir avant la validation",
+                'points': summary_lines[:6],
+                'texte': _clean_tazawwud_text(lecon.explication or '') or '\n\n'.join(f'۞ {p}' for p in summary_lines[:5]),
+                'footer': f'Dars {lecon.numero} · {lecon.titre}',
             })
+
+        while q_idx < len(all_questions):
+            deck.append(all_questions[q_idx])
+            q_idx += 1
+
+        return deck, len(all_questions)
+
+    # Repli pour les révisions sans découpage par versets
+    read_cards = []
+    cleaned_source_cards = _chunk_text_for_small_screen(_clean_tazawwud_text(lecon.texte_source or ''), max_chars=240)
+    for i, sc in enumerate(cleaned_source_cards[:10], 1):
+        read_cards.append({
+            'kind': 'book',
+            'badge': f'Texte du Livre · Passage {i}/{min(len(cleaned_source_cards), 10)}',
+            'ref': f'Passage {i}',
+            'title': lecon.titre,
+            'versets': [],
+            'texte': sc,
+            'footer': 'Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)',
+        })
 
     cleaned_expl = _chunk_text_for_small_screen(_clean_tazawwud_text(lecon.explication or ''), max_chars=260)
     for i, ec in enumerate(cleaned_expl[:4], 1):
@@ -799,16 +865,12 @@ def _build_duolingo_lesson_deck(lecon):
                 'footer': f'Leçon : {lecon.titre}',
             })
 
-    # 4. INTERCALER lecture courte (2 cartes) + question intermédiaire (façon Duolingo !)
-    deck = []
-    q_idx = 0
     for idx_r, rcard in enumerate(read_cards):
         deck.append(rcard)
         if q_idx < len(all_questions) and ((idx_r + 1) % 2 == 0 or idx_r == len(read_cards) - 1):
             deck.append(all_questions[q_idx])
             q_idx += 1
 
-    # Ajouter les questions restantes en fin de parcours (défi de validation du chapitre)
     while q_idx < len(all_questions):
         deck.append(all_questions[q_idx])
         q_idx += 1
@@ -847,6 +909,14 @@ def tazawwud_lecon(request, lecon_id):
         module__numero__gt=lecon.module.numero, est_revision_finale=False
     ).order_by('module__numero', 'numero').first()
 
+    req_mode = (request.GET.get('mode') or '').strip().lower()
+    if req_mode in ('full', ''):
+        start_mode = 'guided'
+    elif req_mode in ('guided', 'reader', 'quiz'):
+        start_mode = req_mode
+    else:
+        start_mode = 'guided'
+
     context = {
         'lecon': lecon,
         'progression': progression,
@@ -865,7 +935,8 @@ def tazawwud_lecon(request, lecon_id):
         'clean_source_text': _clean_tazawwud_text(lecon.texte_source or ''),
         'clean_explication': _clean_tazawwud_text(lecon.explication or ''),
         'a_retenir_list': a_retenir_list,
-        'start_quiz_only': request.GET.get('mode') == 'quiz',
+        'start_mode': start_mode,
+        'start_quiz_only': (start_mode == 'quiz'),
         'prev_lecon': prev_lecon,
         'next_lecon': next_lecon,
     }

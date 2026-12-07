@@ -1,501 +1,468 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}{{ lecon.titre }} — Tazawwudu-ç-Çighâr{% endblock %}
-{% block wrapper_classes %}max-w-[760px] mx-auto pt-3 px-3.5{% endblock %}
+{% block title %}Dars {{ lecon.numero }} · {{ lecon.titre }} · Tazawwudu-ç-Çighâr{% endblock %}
+{% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
 {% block bottom_nav %}{% endblock %}
 
 {% block content %}
 <style>
-    .tz-stage {
+    .tz-stage-wrap {
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
     }
-    .tz-anim-next { animation: tzSlideNext 0.28s cubic-bezier(.22,1,.36,1) both; }
-    .tz-anim-prev { animation: tzSlidePrev 0.28s cubic-bezier(.22,1,.36,1) both; }
-    .tz-card-enter { animation: tzSlideIn 0.24s cubic-bezier(.22,1,.36,1) both; }
-    @keyframes tzSlideNext {
-        from { opacity: 0; transform: translateX(16px); }
-        to   { opacity: 1; transform: translateX(0); }
+    .tz-card-stage {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.12), transparent 52%),
+                    radial-gradient(circle at 12% 95%, rgba(16, 185, 129, 0.10), transparent 55%),
+                    linear-gradient(168deg, rgba(8, 33, 24, 0.97), rgba(4, 13, 10, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.30);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    @keyframes tzSlidePrev {
-        from { opacity: 0; transform: translateX(-16px); }
-        to   { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes tzSlideIn {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    .tz-surface {
-        background: linear-gradient(165deg, rgba(8, 30, 22, 0.96), rgba(4, 13, 10, 0.98));
-        border: 1px solid rgba(250, 204, 21, 0.26);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    .tz-card-stage::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 16%;
+        right: 16%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.65), rgba(52, 211, 153, 0.55), transparent);
+        pointer-events: none;
     }
     .tz-parchment {
-        background: linear-gradient(165deg, #FCF7EA, #F3E6C8) !important;
+        background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 50%),
+                    linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
         border-color: #C79A2C !important;
         color: #1D150A !important;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.30) !important;
     }
-    .tz-parchment .tz-verse-row {
-        background: rgba(120, 82, 16, 0.06) !important;
-        border-color: rgba(168, 124, 28, 0.25) !important;
+    .tz-parchment .tz-ar-box {
+        background: rgba(168, 124, 28, 0.065) !important;
+        border-color: rgba(168, 124, 28, 0.28) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
     }
-    .tz-parchment .tz-verse-num {
-        background: rgba(168, 124, 28, 0.16) !important;
-        color: #6E4D0E !important;
-        border-color: rgba(168, 124, 28, 0.35) !important;
-    }
-    .tz-parchment .tz-body-txt { color: #1E160A !important; }
-    .tz-parchment .tz-muted-txt { color: #6B5120 !important; }
-    .tz-parchment .tz-arabic-hdr { color: #8A6112 !important; }
+    .tz-parchment .tz-ar-text { color: #161006 !important; }
+    .tz-parchment .tz-fr-text { color: #241A0C !important; }
+    .tz-parchment .tz-muted { color: #6B5120 !important; }
+    .tz-parchment .tz-heading-ar { color: #8A5A0A !important; }
     .tz-parchment .tz-tool-btn {
         background: rgba(120, 82, 16, 0.12) !important;
-        color: #3D2B0B !important;
-        border-color: rgba(120, 82, 16, 0.22) !important;
+        border-color: rgba(120, 82, 16, 0.24) !important;
+        color: #3B2809 !important;
     }
-    .tz-choice {
+    .tz-parchment .tz-divider { border-color: rgba(168, 124, 28, 0.25) !important; }
+    .tz-parchment .tz-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
+    .tz-parchment .tz-bayt-orn { color: #9A6B12 !important; }
+
+    .tz-ar-box {
+        background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.06), transparent 65%),
+                    rgba(3, 14, 10, 0.62);
+        border: 1px solid rgba(250, 204, 21, 0.22);
+        box-shadow: inset 0 1px 16px rgba(0, 0, 0, 0.35);
+    }
+    .tz-ar-text {
+        font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+        direction: rtl;
+        font-weight: 500;
+        line-height: 2.2;
+        letter-spacing: 0;
+        word-spacing: 0.04em;
+        font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+        text-rendering: optimizeLegibility;
+    }
+    .tz-ar-text.font-amiri {
+        font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+        font-weight: 400;
+        line-height: 2.3;
+    }
+
+    .tz-bayt-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        direction: rtl;
         width: 100%;
-        text-align: left;
-        padding: 13px 15px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.045);
-        border: 1.5px solid rgba(255, 255, 255, 0.12);
-        border-bottom-width: 3px;
-        color: #F8FAFC;
-        font-size: 13px;
-        font-weight: 600;
+    }
+    .tz-bayt-grid .tz-h1 { text-align: right; padding-inline-end: 0.25rem; }
+    .tz-bayt-grid .tz-h2 { text-align: left; padding-inline-start: 0.25rem; }
+    .tz-bayt-sep {
         display: flex;
         align-items: center;
-        gap: 12px;
-        transition: all 0.14s ease;
-        cursor: pointer;
+        justify-content: center;
+        gap: 0.65rem;
+        user-select: none;
     }
-    .tz-choice:hover:not(:disabled) {
+    .tz-bayt-sep-line { height: 1px; flex: 1; max-width: 72px; background: rgba(250, 204, 21, 0.25); }
+    @media (min-width: 640px) {
+        .tz-bayt-grid.two-col {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .tz-bayt-grid.two-col .tz-h1,
+        .tz-bayt-grid.two-col .tz-h2 {
+            text-align: center;
+            padding-inline: 0.25rem;
+            text-wrap: balance;
+        }
+        .tz-bayt-grid.two-col .tz-bayt-sep-line { display: none; }
+    }
+
+    .tz-anim-next { animation: tzSlideNext 0.30s cubic-bezier(.22, 1, .36, 1) both; }
+    .tz-anim-prev { animation: tzSlidePrev 0.30s cubic-bezier(.22, 1, .36, 1) both; }
+    .tz-anim-fade { animation: tzFadeUp 0.28s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes tzSlideNext { from { opacity: 0; transform: translateX(18px) scale(0.99); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes tzSlidePrev { from { opacity: 0; transform: translateX(-18px) scale(0.99); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes tzFadeUp    { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes tzShimmer   { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+    .tz-bar-shimmer {
+        background: linear-gradient(90deg, #34D399, #FACC15, #F59E0B, #34D399);
+        background-size: 200% 100%;
+        animation: tzShimmer 3.2s linear infinite;
+    }
+
+    .tz-opt-btn {
+        transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        border-bottom-width: 3px;
+    }
+    .tz-opt-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
         background: rgba(250, 204, 21, 0.08);
-        border-color: rgba(250, 204, 21, 0.4);
+        border-color: rgba(250, 204, 21, 0.48);
     }
-    .tz-choice:active:not(:disabled) { transform: translateY(1px); }
-    .tz-choice.selected {
-        background: rgba(250, 204, 21, 0.16);
-        border-color: #FACC15;
-        color: #FEF08A;
-    }
-    .tz-choice.correct {
-        background: rgba(16, 185, 129, 0.20) !important;
-        border-color: #34D399 !important;
-        color: #D1FAE5 !important;
-    }
-    .tz-choice.wrong {
-        background: rgba(244, 63, 94, 0.20) !important;
-        border-color: #FB7185 !important;
-        color: #FFE4E6 !important;
-    }
-    .tz-cta {
-        padding: 14px 18px;
-        border-radius: 16px;
-        font-weight: 800;
-        font-size: 13px;
-        letter-spacing: 0.02em;
-        border: none;
-        border-bottom: 3px solid rgba(0, 0, 0, 0.25);
-        cursor: pointer;
-        transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    .tz-cta:active:not(:disabled) { transform: translateY(1px); }
-    .tz-cta:disabled { opacity: 0.42; cursor: not-allowed; }
-    .tz-cta-gold { background: linear-gradient(135deg, #FDE047, #D4AF37); color: #05110C; }
-    .tz-cta-green { background: linear-gradient(135deg, #34D399, #10B981); color: #04130D; }
-    .tz-cta-rose { background: linear-gradient(135deg, #FB7185, #E11D48); color: #FFFFFF; }
-    .tz-arabic { font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-weight: 500; }
-    .tz-pill-tab.active {
-        background: rgba(250, 204, 21, 0.2);
-        border-color: rgba(250, 204, 21, 0.55);
-        color: #FEF08A;
-    }
+    .tz-opt-btn.correct { background: rgba(16, 185, 129, 0.22) !important; border-color: #34D399 !important; color: #D1FAE5 !important; }
+    .tz-opt-btn.wrong   { background: rgba(244, 63, 94, 0.22) !important; border-color: #FB7185 !important; color: #FFE4E6 !important; }
+    .tz-tab-btn.active  { background: rgba(250, 204, 21, 0.2); border-color: rgba(250, 204, 21, 0.55); color: #FEF08A; }
+    .tz-lang-btn.active,
+    .tz-font-btn.active { background: rgba(16, 185, 129, 0.22); border-color: rgba(52, 211, 153, 0.55); color: #A7F3D0; }
 </style>
 
-<div class="pb-6 tz-stage">
+<div class="pb-8 tz-stage-wrap" id="tz-lesson-root">
 
-    <!-- ══ BARRE SUPÉRIEURE ÉPURÉE ══ -->
-    <div class="space-y-2.5 pt-1">
+    <!-- ══ BARRE SUPÉRIEURE PROPRE (IDENTIQUE À MASAALIKUL JINAAN) ══ -->
+    <div class="space-y-2.5">
         <div class="flex items-center gap-2.5">
-            <a href="{% url 'tazawwud_module' lecon.module.id %}"
+            <a href="{% url 'tazawwud_home' %}"
                class="w-9 h-9 rounded-xl bg-white/8 border border-white/12 text-white/80 hover:text-white flex items-center justify-center flex-shrink-0 tap-card"
-               style="text-decoration:none;" title="Retour au chapitre">
+               style="text-decoration:none;" title="Retour au parcours">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </a>
-
             <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between text-[10.5px] font-bold text-white/70 mb-1">
-                    <span class="truncate pr-2">Dars {{ lecon.numero }} · {{ lecon.titre }}</span>
-                    <span id="tz-step-label" class="tabular-nums text-gold-300 flex-shrink-0">1 / {{ total_steps }}</span>
+                <div class="flex items-center justify-between text-[11px] font-bold text-white/75 mb-1 gap-2">
+                    <span class="truncate">Dars {{ lecon.numero }} · {{ lecon.titre }}</span>
+                    <span class="text-gold-300 tabular-nums flex-shrink-0" id="tz-top-meta">
+                        <span id="tz-step-counter">1/{{ total_steps }}</span> · ⚡<span id="tz-live-score">0</span>/{{ total_questions }}
+                    </span>
                 </div>
-                <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
-                    <div id="tz-progress-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-300 transition-all duration-300" style="width: 6%;"></div>
+                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                    <div id="tz-step-bar" class="h-full rounded-full tz-bar-shimmer transition-all duration-300" style="width:4%;"></div>
                 </div>
             </div>
-
             <div class="flex items-center gap-1 px-2.5 h-9 rounded-xl bg-rose-500/12 border border-rose-400/25 text-xs font-extrabold text-rose-300 flex-shrink-0" title="Cœurs de persévérance">
                 <span>❤️</span>
                 <span id="tz-hearts" class="tabular-nums">{{ progression.vies_actuelles }}</span>
             </div>
         </div>
 
-        <!-- Sélecteur rapide de mode (Parcours · Quiz seul · Fiche complète) -->
-        <div class="flex items-center gap-1.5 text-[10.5px] font-bold">
-            <button type="button" id="tz-tab-full" onclick="tzSwitchMode('full')"
-                    class="tz-pill-tab active flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+        <!-- Sélecteur de mode : 1 v. AR=FR | Intégral | Quiz -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <button type="button" id="tz-mode-guided" onclick="tzSetMode('guided')"
+                    class="tz-tab-btn active py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-layer-group text-[10px]"></i>
+                <span class="truncate">1 v. AR = FR</span>
+            </button>
+            <button type="button" id="tz-mode-reader" onclick="tzSetMode('reader')"
+                    class="tz-tab-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
                 <i class="fa-solid fa-book-open text-[10px]"></i>
-                <span>Lecture &amp; Quiz</span>
+                <span class="truncate">Intégral ({{ parsed_verses|length|default:"1" }})</span>
             </button>
-            <button type="button" id="tz-tab-quiz" onclick="tzSwitchMode('quiz')"
-                    class="tz-pill-tab flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+            <button type="button" id="tz-mode-quiz" onclick="tzSetMode('quiz')"
+                    class="tz-tab-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
                 <i class="fa-solid fa-bolt text-[10px]"></i>
-                <span>Quiz seul (<span id="tz-q-count">{{ total_questions }}</span>)</span>
-            </button>
-            <button type="button" onclick="tzOpenSheet()"
-                    class="py-1.5 px-3 rounded-xl bg-gold-500/12 border border-gold-400/30 text-gold-300 flex items-center justify-center gap-1.5 hover:bg-gold-500/20 transition-all flex-shrink-0"
-                    title="Consulter tout le texte et les points clés">
-                <i class="fa-solid fa-scroll text-[10px]"></i>
-                <span>Fiche</span>
+                <span class="truncate">Quiz ({{ total_questions }})</span>
             </button>
         </div>
 
-        <!-- Indicateur discret si mode Révision d'erreurs actif -->
+        <!-- Barre d'outils lecture compacte (Langue · Police Naskh/Amiri · Saut verset · Papier/Nuit · A-/A+) -->
+        <div id="tz-reader-toolbar" class="flex items-center justify-between gap-1.5 flex-wrap text-[10px] font-bold">
+            <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-lang="both" onclick="tzSetLang('both')" class="tz-lang-btn active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
+                <button type="button" data-lang="ar" onclick="tzSetLang('ar')" class="tz-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
+                <button type="button" data-lang="fr" onclick="tzSetLang('fr')" class="tz-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                <span class="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" data-font="naskh" onclick="tzSetArFont('naskh')" class="tz-font-btn active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Police Naskh claire">Naskh</button>
+                <button type="button" data-font="amiri" onclick="tzSetArFont('amiri')" class="tz-font-btn px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Calligraphie Amiri">Amiri</button>
+            </div>
+            <div class="flex items-center gap-1">
+                {% if parsed_verses %}
+                <select id="tz-jump-verse" onchange="tzJumpToVerse(this.value)"
+                        class="h-7 px-2 rounded-lg bg-black/45 border border-white/15 text-gold-200 text-[10px] font-bold focus:outline-none focus:border-gold-400"
+                        title="Aller directement à un vers">
+                    <option value="">Aller au v…</option>
+                    {% for v in parsed_verses %}
+                    <option value="{{ v.num }}">v.{{ v.num }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <button type="button" onclick="tzToggleParchment()" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 flex items-center justify-center" title="Mode papier / nuit">
+                    <i class="fa-solid fa-sun text-[10px]"></i>
+                </button>
+                <button type="button" onclick="tzStepFont(-1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white font-bold" title="Réduire">A-</button>
+                <button type="button" onclick="tzStepFont(1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white font-bold" title="Agrandir">A+</button>
+            </div>
+        </div>
+
+        <!-- Bandeau mode révision d'erreurs -->
         <div id="tz-replay-banner" class="hidden rounded-xl px-3 py-1.5 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center justify-between">
-            <span><i class="fa-solid fa-rotate-left mr-1.5"></i><span id="tz-replay-label">Révision ciblée des erreurs</span></span>
-            <button type="button" onclick="tzSwitchMode('full')" class="text-[10px] underline text-amber-300">Quitter</button>
+            <span><i class="fa-solid fa-bullseye mr-1.5"></i><span id="tz-replay-lbl">Révision ciblée</span></span>
+            <button type="button" onclick="tzSetMode('guided')" class="text-[10px] underline text-amber-300">Quitter</button>
         </div>
     </div>
 
-    <!-- ══ SCÈNE CENTRALE ══ -->
-    <div id="tz-card-stage"></div>
+    <!-- ══ VUE 1 : PARCOURS GUIDÉ (1 VERSET AR=FR PAR ÉCRAN + QUIZ) ══ -->
+    <div id="tz-player-box">
+        <div id="tz-card-surface" class="tz-card-stage rounded-[26px] p-5 sm:p-7 space-y-4">
+            <div id="tz-card-content" class="tz-anim-fade"></div>
 
-    <!-- ══ ÉCRAN DE FIN : NOTE /20, BILAN DES ERREURS & REJOUER ══ -->
-    <div id="tz-victory-screen" class="hidden my-auto py-3 space-y-4 tz-card-enter">
-        <div class="tz-surface rounded-[26px] p-5 sm:p-6 text-center space-y-4">
-            <div id="tz-vic-stars" class="text-3xl tracking-widest">⭐⭐⭐</div>
+            <!-- Options question -->
+            <div id="tz-options-wrap" class="space-y-2.5 hidden"></div>
+
+            <!-- Feedback question -->
+            <div id="tz-feedback-box" class="rounded-2xl p-3.5 text-xs leading-relaxed hidden tz-anim-fade"></div>
+        </div>
+    </div>
+
+    <!-- ══ VUE 2 : LECTURE INTÉGRALE DE LA LEÇON (TOUS LES VERSETS AR=FR + FICHE) ══ -->
+    <div id="tz-reader-box" class="hidden space-y-3">
+        <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="tz-reader-search" oninput="tzFilterReader()"
+                       placeholder="Chercher un mot (français, عربي) ou n° vers…"
+                       class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <button type="button" id="tz-reader-bm-only" onclick="tzToggleReaderBmOnly()"
+                    class="px-3 py-2.5 rounded-xl bg-white/8 border border-white/12 text-white/75 text-[11px] font-bold flex items-center gap-1 flex-shrink-0"
+                    title="Filtrer mes vers à revoir">
+                <i class="fa-regular fa-bookmark"></i>
+                <span class="hidden sm:inline">À revoir</span>
+            </button>
+        </div>
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2 text-[11px] text-white/75 flex items-center justify-between gap-2 flex-wrap">
+            <span><strong class="text-gold-300">۞ Tazawwudu-ç-Çighâr</strong> · Cheikh Ahmadou Bamba (KLM)</span>
+            <a href="{% url 'tazawwud_livre' %}" class="text-emerald-300 text-[10.5px] font-extrabold hover:underline" style="text-decoration:none;">Livre entier (308 v.) →</a>
+        </div>
+        <div id="tz-reader-list" class="space-y-3"></div>
+        {% if a_retenir_list or clean_explication %}
+        <div class="rounded-2xl bg-black/40 border border-gold-400/25 p-4 space-y-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-gold-300">۞ Points Clés &amp; Explication</h3>
+            {% if clean_explication %}
+            <p class="text-xs text-white/85 leading-relaxed">{{ clean_explication }}</p>
+            {% endif %}
+            {% if a_retenir_list %}
+            <ul class="space-y-1 pt-1">
+                {% for pt in a_retenir_list %}
+                <li class="text-xs text-emerald-200/90 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[10px]"></i><span>{{ pt }}</span></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endif %}
+        <div class="pt-2 flex flex-col sm:flex-row gap-2">
+            <button type="button" onclick="tzSetMode('quiz')"
+                    class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card">
+                <i class="fa-solid fa-bolt"></i> Lancer le quiz de la leçon ({{ total_questions }} Q)
+            </button>
+            {% if next_lecon %}
+            <a href="{% url 'tazawwud_lecon' next_lecon.id %}?mode=reader"
+               class="py-3.5 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
+               style="text-decoration:none;">
+                Dars {{ next_lecon.numero }} <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ══ VUE 3 : ÉCRAN FINAL (NOTE /20 · CHOSES À REVOIR · REJOUER) ══ -->
+    <div id="tz-finish-box" class="hidden tz-anim-fade">
+        <div class="tz-card-stage rounded-[26px] p-5 sm:p-7 text-center space-y-4">
+            <div class="text-3xl tracking-widest" id="tz-finish-stars">⭐⭐⭐</div>
             <div>
-                <span id="tz-vic-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold uppercase tracking-widest">
-                    Leçon validée · Maîtrise
+                <span id="tz-finish-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
+                    Dars {{ lecon.numero }} terminé
                 </span>
-                <h2 class="text-2xl font-black text-white mt-2">
-                    Note : <span id="tz-vic-note" class="text-gold-300 tabular-nums">20/20</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">
+                    Note : <span id="tz-final-note" class="text-gold-300 tabular-nums">20/20</span>
                 </h2>
-                <p id="tz-vic-sub" class="text-xs text-white/70 mt-1 leading-relaxed"></p>
+                <p class="text-xs font-bold text-emerald-300 mt-1" id="tz-final-xp">+20 XP · Parcours mis à jour</p>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <div class="p-3 rounded-2xl bg-black/35 border border-emerald-400/25">
-                    <span class="text-[9.5px] font-bold uppercase text-emerald-300/90 block">Précision</span>
-                    <span id="tz-vic-acc" class="text-lg font-black text-white tabular-nums">100%</span>
+                <div class="p-2.5 rounded-2xl bg-black/35 border border-emerald-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-emerald-300 block">Réussite</span>
+                    <span id="tz-final-ratio" class="text-base font-black text-white tabular-nums">0/0</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-black/35 border border-gold-400/25">
-                    <span class="text-[9.5px] font-bold uppercase text-gold-300/90 block">Score</span>
-                    <span id="tz-vic-ratio" class="text-lg font-black text-white tabular-nums">0/0</span>
+                <div class="p-2.5 rounded-2xl bg-black/35 border border-gold-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-gold-300 block">Précision</span>
+                    <span id="tz-final-acc" class="text-base font-black text-white tabular-nums">100%</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-black/35 border border-sky-400/25">
-                    <span class="text-[9.5px] font-bold uppercase text-sky-300/90 block">XP gagnés</span>
-                    <span id="tz-vic-xp" class="text-lg font-black text-white tabular-nums">+20</span>
+                <div class="p-2.5 rounded-2xl bg-black/35 border border-rose-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-rose-300 block">Cœurs</span>
+                    <span id="tz-final-hearts" class="text-base font-black text-white tabular-nums">❤️ 3</span>
                 </div>
             </div>
 
+            <div class="rounded-2xl bg-black/40 border border-gold-400/30 p-3.5 text-left">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gold-300 block mb-1">
+                    ۞ Enseignement de Cheikh Ahmadou Bamba (KLM)
+                </span>
+                <p id="tz-final-merci" class="text-xs text-white/90 leading-relaxed"></p>
+            </div>
+
             <!-- BILAN : CHOSES À REVOIR -->
-            <div id="tz-review-wrap" class="hidden text-left space-y-2.5 pt-1">
+            <div id="tz-review-wrap" class="hidden text-left space-y-2">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
                         <i class="fa-solid fa-rotate-left"></i>
                         <span>Choses à revoir (<span id="tz-review-count">0</span>)</span>
                     </h3>
-                    <span class="text-[10px] text-white/50">Relis avant de rejouer</span>
+                    <span class="text-[10px] text-white/45">Relis avant de rejouer</span>
                 </div>
                 <div id="tz-review-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- MESSAGE MAÎTRISE PARFAITE -->
-            <div id="tz-perfect-box" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/35 p-3.5 text-xs text-emerald-100 leading-relaxed">
+            <div id="tz-perfect-box" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/35 p-3.5 text-xs text-emerald-100">
                 <strong class="text-emerald-300 block mb-0.5">۞ Maîtrise parfaite · 0 erreur !</strong>
-                Tu as assimilé chaque point de cette leçon. Qu'Allah bénisse ton savoir.
+                Alhamdoulillah ! Tous les enseignements de cette leçon sont validés.
             </div>
 
-            <!-- ACTIONS REJOUER / CONTINUER -->
+            <!-- ACTIONS -->
             <div class="space-y-2 pt-1">
-                <button type="button" id="tz-btn-replay-wrong" onclick="tzReplayMistakes()"
-                        class="hidden w-full tz-cta tz-cta-rose flex items-center justify-center gap-2">
+                <button type="button" id="tz-btn-replay-wrong" onclick="tzReplayWrong()"
+                        class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card">
                     <i class="fa-solid fa-bullseye"></i>
                     <span id="tz-btn-replay-wrong-lbl">Rejouer mes erreurs</span>
                 </button>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="tzReplayQuiz()"
-                            class="py-3 px-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/25 border border-gold-400/45 text-gold-200 text-xs font-extrabold flex items-center justify-center gap-1.5 tap-card">
-                        <i class="fa-solid fa-shuffle"></i>
-                        <span>Rejouer le quiz</span>
+                    <button type="button" onclick="tzSetMode('quiz')"
+                            class="py-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/26 border border-gold-400/45 text-gold-200 text-xs font-extrabold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-shuffle"></i> Rejouer le quiz
                     </button>
-                    <button type="button" onclick="tzSwitchMode('full')"
-                            class="py-3 px-3 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card">
-                        <i class="fa-solid fa-book-open"></i>
-                        <span>Relire la leçon</span>
+                    <button type="button" onclick="tzSetMode('reader')"
+                            class="py-3 rounded-2xl bg-white/8 hover:bg-white/14 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-book-open"></i> Relire AR/FR
                     </button>
                 </div>
-
-                {% if db_questions_count > 0 %}
-                <a href="{% url 'tazawwud_quiz' lecon.id %}?shuffle=1"
-                   class="block w-full py-2.5 px-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 text-[11.5px] font-bold text-center"
-                   style="text-decoration:none;">
-                    <i class="fa-solid fa-clipboard-check mr-1 text-gold-300"></i> Quiz officiel du chapitre ({{ db_questions_count }} Q)
-                </a>
-                {% endif %}
 
                 {% if next_lecon %}
                 <a href="{% url 'tazawwud_lecon' next_lecon.id %}"
-                   class="tz-cta tz-cta-green block w-full text-center" style="text-decoration:none;">
-                    Leçon suivante : {{ next_lecon.titre|truncatechars:28 }} <i class="fa-solid fa-arrow-right ml-1"></i>
-                </a>
-                {% endif %}
-
-                <a href="{% url 'tazawwud_module' lecon.module.id %}"
-                   class="block w-full py-2.5 rounded-2xl text-white/60 hover:text-white text-xs font-bold"
+                   class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
                    style="text-decoration:none;">
-                    ← Retour au chapitre {{ lecon.module.numero }}
+                    Suivant : Dars {{ next_lecon.numero }} · {{ next_lecon.titre|truncatechars:26 }} <i class="fa-solid fa-arrow-right"></i>
                 </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- ══ BARRE INFÉRIEURE : FEEDBACK + PRÉCÉDENT / CONTINUER ══ -->
-    <div id="tz-bottom-bar" class="space-y-2.5 pt-2">
-        <div id="tz-feedback-sheet" class="hidden rounded-2xl p-3.5 border text-xs leading-relaxed">
-            <div class="flex items-start gap-2.5">
-                <span id="tz-fb-icon" class="text-lg flex-shrink-0 mt-0.5">✅</span>
-                <div class="flex-1 min-w-0">
-                    <p id="tz-fb-title" class="font-extrabold text-[13px]"></p>
-                    <p id="tz-fb-expl" class="text-white/85 mt-1 leading-relaxed"></p>
-                </div>
-            </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <button type="button" id="tz-prev-btn" onclick="tzPrevStep()"
-                    class="hidden w-12 h-[50px] rounded-2xl bg-white/8 hover:bg-white/12 border border-white/15 text-white flex items-center justify-center flex-shrink-0 tap-card"
-                    title="Étape précédente (←)">
-                <i class="fa-solid fa-arrow-left text-sm"></i>
-            </button>
-            <button type="button" id="tz-main-btn" onclick="tzMainAction()" class="flex-1 tz-cta tz-cta-gold">
-                J'ai lu · Continuer →
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- ══ TIROIR FICHE COMPLÈTE (TEXTE INTÉGRAL + EXPLICATION + POINTS CLÉS + FAVORIS) ══ -->
-<div id="tz-sheet-modal" onclick="if(event.target===this)tzCloseSheet()"
-     class="hidden fixed inset-0 z-[10050] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-xl rounded-t-3xl sm:rounded-3xl bg-[#071B13] border border-gold-400/35 p-5 max-h-[86vh] flex flex-col shadow-2xl">
-        <div class="flex items-center justify-between pb-3 border-b border-white/10 gap-3">
-            <div class="min-w-0">
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-300 block">
-                    Fiche intégrale · Dars {{ lecon.numero }}{% if lecon.vers_debut and lecon.vers_fin %} · v.{{ lecon.vers_debut }}–{{ lecon.vers_fin }}{% endif %}
-                </span>
-                <h3 class="text-sm sm:text-base font-black text-white truncate">{{ lecon.titre }}</h3>
-            </div>
-            <button type="button" onclick="tzCloseSheet()"
-                    class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center flex-shrink-0">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <!-- Onglets de la fiche -->
-        <div class="flex gap-1.5 pt-3 pb-2 text-[11px] font-bold">
-            <button type="button" data-sheet-tab="texte" onclick="tzSheetTab('texte')"
-                    class="tz-sheet-tab active px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/45 text-gold-200">
-                Texte ({{ parsed_verses|length|default:"1" }})
-            </button>
-            {% if a_retenir_list %}
-            <button type="button" data-sheet-tab="retenir" onclick="tzSheetTab('retenir')"
-                    class="tz-sheet-tab px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/70">
-                À retenir ({{ a_retenir_list|length }})
-            </button>
-            {% endif %}
-            {% if clean_explication %}
-            <button type="button" data-sheet-tab="expl" onclick="tzSheetTab('expl')"
-                    class="tz-sheet-tab px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/70">
-                Explication
-            </button>
-            {% endif %}
-        </div>
-
-        <div class="overflow-y-auto pt-2 space-y-2.5 pr-1 flex-1">
-            <!-- Onglet Texte -->
-            <style id="tz-bayt-styles">
-                .tz-ar-box {
-                    background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.06), transparent 68%), rgba(3, 14, 10, 0.62);
-                    border: 1px solid rgba(250, 204, 21, 0.22);
-                    box-shadow: inset 0 1px 14px rgba(0, 0, 0, 0.32);
-                }
-                .tz-ar-text {
-                    font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
-                    direction: rtl;
-                    font-weight: 500;
-                    line-height: 2.22;
-                    letter-spacing: 0;
-                    word-spacing: 0.05em;
-                    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-                    text-rendering: optimizeLegibility;
-                }
-                .tz-ar-text.font-amiri {
-                    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
-                    font-weight: 400;
-                    line-height: 2.32;
-                }
-                .tz-bayt-grid {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.55rem;
-                    direction: rtl;
-                    width: 100%;
-                }
-                .tz-bayt-grid .tz-h1 { text-align: right; padding-inline-end: 0.25rem; }
-                .tz-bayt-grid .tz-h2 { text-align: left; padding-inline-start: 0.25rem; }
-                .tz-bayt-sep {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 0.65rem;
-                    user-select: none;
-                }
-                .tz-bayt-sep-line { height: 1px; flex: 1; max-width: 72px; background: rgba(250, 204, 21, 0.25); }
-                @media (min-width: 640px) {
-                    .tz-bayt-grid.two-col {
-                        display: grid;
-                        grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
-                        align-items: center;
-                        gap: 0.75rem;
-                    }
-                    .tz-bayt-grid.two-col .tz-h1,
-                    .tz-bayt-grid.two-col .tz-h2 {
-                        text-align: center;
-                        padding-inline: 0.25rem;
-                        text-wrap: balance;
-                    }
-                    .tz-bayt-grid.two-col .tz-bayt-sep-line { display: none; }
-                }
-                .tz-parchment .tz-ar-box {
-                    background: rgba(168, 124, 28, 0.065) !important;
-                    border-color: rgba(168, 124, 28, 0.28) !important;
-                }
-                .tz-parchment .tz-ar-text { color: #161006 !important; }
-                .tz-parchment .tz-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
-                .tz-parchment .tz-bayt-orn { color: #9A6B12 !important; }
-                .tz-parchment .tz-verse-row {
-                    background: rgba(255, 252, 242, 0.72) !important;
-                    border-color: rgba(168, 124, 28, 0.28) !important;
-                }
-                .tz-parchment .tz-verse-num {
-                    background: rgba(168, 124, 28, 0.14) !important;
-                    border-color: rgba(168, 124, 28, 0.38) !important;
-                    color: #6B4405 !important;
-                }
-                .tz-pill-active {
-                    background: rgba(245, 158, 11, 0.25) !important;
-                    border-color: rgba(251, 191, 36, 0.6) !important;
-                    color: #FDE68A !important;
-                }
-            </style>
-            <div id="tz-pane-texte" class="space-y-2.5">
-                <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[10.5px] text-white/75 flex items-center justify-between gap-2 flex-wrap">
-                    <span><i class="fa-solid fa-book text-gold-300 mr-1.5"></i> Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)</span>
-                    <a href="{% url 'tazawwud_livre' %}" class="text-gold-300 font-extrabold hover:underline" style="text-decoration:none;">Livre intégral AR/FR →</a>
-                </div>
-                {% if parsed_verses %}
-                    {% for v in parsed_verses %}
-                    {% if v.section_ar or v.section_fr %}
-                    <div class="pt-2 pb-0.5 text-center space-y-0.5">
-                        {% if v.section_ar %}<p class="tz-ar-text text-gold-300 text-base leading-normal" dir="rtl">۞ {{ v.section_ar }} ۞</p>{% endif %}
-                        {% if v.section_fr %}<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 whitespace-pre-line">{{ v.section_fr }}</p>{% endif %}
-                    </div>
-                    {% endif %}
-                    <div class="rounded-2xl bg-black/35 border border-white/10 p-3.5 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-black tabular-nums">v.{{ v.num }}</span>
-                            <span class="text-[9.5px] font-bold text-white/45">Arabe vocalisé · Français</span>
-                        </div>
-                        {% if v.h1 and v.h2 %}
-                        <div class="tz-ar-box rounded-xl px-3.5 py-2.5">
-                            <div class="tz-bayt-grid two-col tz-ar-text text-[18px] text-[#FEF9E7]">
-                                <span class="tz-h1">{{ v.h1 }}</span>
-                                <span class="tz-bayt-sep" aria-hidden="true"><span class="tz-bayt-sep-line"></span><span class="tz-bayt-orn text-gold-400/80 text-xs">۞</span><span class="tz-bayt-sep-line"></span></span>
-                                <span class="tz-h2">{{ v.h2 }}</span>
-                            </div>
-                        </div>
-                        {% endif %}
-                        <p class="text-[13.5px] text-white/95 leading-relaxed">{{ v.fr|default:v.texte }}</p>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="rounded-2xl bg-black/35 border border-white/10 p-4 text-[13.5px] text-white/90 leading-relaxed whitespace-pre-line">{{ clean_source_text }}</div>
                 {% endif %}
-            </div>
 
-            <!-- Onglet À retenir -->
-            {% if a_retenir_list %}
-            <div id="tz-pane-retenir" class="hidden space-y-2">
-                {% for pt in a_retenir_list %}
-                <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-2.5 text-[13px] text-emerald-50 leading-relaxed">
-                    <span class="text-emerald-400 font-black mt-0.5 flex-shrink-0">۞</span>
-                    <span>{{ pt }}</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="shareTazawwudGrade()"
+                            class="py-2.5 rounded-2xl bg-[#25D366]/18 border border-[#25D366]/40 text-[#4ADE80] text-[11px] font-extrabold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Partager
+                    </button>
+                    <a href="{% url 'tazawwud_home' %}"
+                       class="py-2.5 rounded-2xl bg-white/8 border border-white/12 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 tap-card"
+                       style="text-decoration:none;">
+                        <i class="fa-solid fa-route"></i> Parcours
+                    </a>
                 </div>
-                {% endfor %}
             </div>
-            {% endif %}
-
-            <!-- Onglet Explication -->
-            {% if clean_explication %}
-            <div id="tz-pane-expl" class="hidden rounded-2xl bg-black/35 border border-white/10 p-4 text-[13.5px] text-white/90 leading-relaxed whitespace-pre-line">{{ clean_explication }}</div>
-            {% endif %}
         </div>
     </div>
+
+    <!-- ══ BARRE NAVIGATION BAS (GUIDÉ / QUIZ) ══ -->
+    <div id="tz-nav-bar" class="pt-1 flex items-center gap-2">
+        <button type="button" id="tz-prev-btn" onclick="prevTazawwudStep()"
+                class="hidden w-12 h-[50px] rounded-2xl bg-white/8 hover:bg-white/14 border border-white/15 text-white flex items-center justify-center flex-shrink-0 tap-card"
+                title="Précédent (←)">
+            <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <button type="button" id="tz-main-btn" onclick="nextTazawwudStep()"
+                class="flex-1 h-[50px] rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black uppercase tracking-wider shadow-lg tap-card">
+            Continuer <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+    </div>
+
 </div>
 
 <script id="sdm-tazawwud-deck" type="application/json">{{ deck_json|safe }}</script>
+<script id="sdm-tazawwud-versets" type="application/json">{{ parsed_verses_json|default:"[]"|safe }}</script>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-(function initTazawwudLecon() {
-    const stageEl = document.getElementById('tz-card-stage');
-    if (!stageEl) return;
+(function initTazawwudPlayer() {
+    const root = document.getElementById('tz-lesson-root');
+    if (!root) return;
 
     const FULL_DECK = (() => {
         try { return JSON.parse(document.getElementById('sdm-tazawwud-deck')?.textContent || '[]'); }
         catch (e) { return []; }
     })();
+    const ALL_VERSETS = (() => {
+        try { return JSON.parse(document.getElementById('sdm-tazawwud-versets')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
+
     const LECON_ID = {{ lecon.id }};
+    const LECON_NUM = {{ lecon.numero }};
     const LECON_TITRE = '{{ lecon.titre|escapejs }}';
     const CSRF = '{{ csrf_token }}';
-    const START_QUIZ_ONLY = {{ start_quiz_only|yesno:"true,false" }};
-    const PREF_KEY = 'sdm_tz_reader_prefs_v1';
-    const BM_KEY = 'sdm_tazawwud_bookmarks_v1';
+    const START_MODE = '{{ start_mode|default:"guided"|escapejs }}';
+    const START_VERSE = Number('{{ initial_verse|default:"0" }}') || 0;
 
-    let prefs = { parchment: false, fontPx: 15.5 };
+    const PREF_KEY = 'sdm_tz_reader_prefs_v2';
+    const BM_KEY = 'sdm_tz_bookmarks_v1';
+    const RESUME_KEY = 'sdm_tz_resume_v1';
+
+    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
     try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
 
     let bookmarks = {};
     try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
 
-    let mode = START_QUIZ_ONLY ? 'quiz' : 'full'; // 'full' | 'quiz' | 'replay_wrong'
+    let mode = START_MODE; // 'guided' | 'reader' | 'quiz' | 'replay_wrong'
     let activeDeck = [];
     let stepIdx = 0;
-    let tzNavDir = 'in';
+    let navDir = 'fade';
     let hearts = {{ progression.vies_actuelles|default:3 }};
+    let correctCount = 0;
+    let totalQuestionsInRound = 0;
     let xpEarned = 0;
-    let qTotal = 0;
-    let qCorrect = 0;
-    let selectedChoiceIdx = -1;
-    let questionChecked = false;
+    let answeredCurrent = false;
+    let answeredMap = {};
     let missedItems = [];
-    let answeredSteps = {}; // stepIdx -> { chosenIdx, isRight }
+    let lastNote20 = 20;
+    let readerBmOnly = false;
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function stripArabicDiacritics(s) {
+        return String(s || '')
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[إأآٱ]/g, 'ا')
+            .replace(/ى/g, 'ي')
+            .toLowerCase();
+    }
+
+    function normalizeSearch(s) {
+        return stripArabicDiacritics(
+            String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+        ).trim();
+    }
 
     function savePrefs() {
         try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
@@ -505,513 +472,667 @@
         try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {}
     }
 
+    function saveResumeVerse(vnum) {
+        if (!vnum) return;
+        try {
+            const r = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {};
+            r[String(LECON_ID)] = Number(vnum);
+            localStorage.setItem(RESUME_KEY, JSON.stringify(r));
+        } catch (e) {}
+    }
+
+    function getResumeVerse() {
+        try {
+            const r = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {};
+            return Number(r[String(LECON_ID)] || 0);
+        } catch (e) { return 0; }
+    }
+
     function shuffleCopy(arr) {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
+            [c[i], c[j]] = [c[j], c[i]];
         }
-        return copy;
+        return c;
     }
 
     function cloneQuestionShuffled(q) {
         return Object.assign({}, q, { choix: shuffleCopy(q.choix || []) });
     }
 
-    function esc(s) {
-        return String(s || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+    function arFontClass() {
+        return prefs.arFont === 'amiri' ? 'font-amiri' : '';
     }
 
-    function bmKeyForCard(item) {
-        return `L${LECON_ID}:${item.ref || item.badge || item.title}`;
+    function computeDynamicArPx(v, basePx) {
+        const maxLen = Math.max((v.h1 || '').length, (v.h2 || '').length);
+        if (maxLen >= 42) return Math.max(17, basePx - 2.5);
+        if (maxLen >= 37) return Math.max(18, basePx - 1.5);
+        return basePx;
     }
 
-    function buildDeckForMode(targetMode, customQuestions) {
-        mode = targetMode;
-        stepIdx = 0;
-        xpEarned = 0;
-        qTotal = 0;
-        qCorrect = 0;
-        selectedChoiceIdx = -1;
-        questionChecked = false;
-        missedItems = [];
-        answeredSteps = {};
+    function renderArabicBaytHtml(v, baseSizePx) {
+        const h1 = (v.h1 || '').trim();
+        const h2 = (v.h2 || '').trim();
+        const ar = (v.ar || '').trim();
+        const fCls = arFontClass();
+        const px = computeDynamicArPx(v, baseSizePx);
 
-        const tabFull = document.getElementById('tz-tab-full');
-        const tabQuiz = document.getElementById('tz-tab-quiz');
-        const banner = document.getElementById('tz-replay-banner');
-
-        if (targetMode === 'quiz') {
-            const qs = FULL_DECK.filter(it => it.kind === 'question').map(cloneQuestionShuffled);
-            activeDeck = shuffleCopy(qs);
-            if (!activeDeck.length) activeDeck = FULL_DECK.slice();
-            if (tabFull) tabFull.classList.remove('active');
-            if (tabQuiz) tabQuiz.classList.add('active');
-            if (banner) banner.classList.add('hidden');
-        } else if (targetMode === 'replay_wrong') {
-            activeDeck = (customQuestions || []).map(cloneQuestionShuffled);
-            if (tabFull) tabFull.classList.remove('active');
-            if (tabQuiz) tabQuiz.classList.add('active');
-            if (banner) {
-                banner.classList.remove('hidden');
-                const lbl = document.getElementById('tz-replay-label');
-                if (lbl) lbl.textContent = `Révision ciblée · ${activeDeck.length} erreur(s) à maîtriser`;
-            }
-        } else {
-            activeDeck = FULL_DECK.map(it => it.kind === 'question' ? cloneQuestionShuffled(it) : it);
-            if (tabFull) tabFull.classList.add('active');
-            if (tabQuiz) tabQuiz.classList.remove('active');
-            if (banner) banner.classList.add('hidden');
+        if (h1 && h2) {
+            return `
+                <div class="tz-bayt-grid two-col tz-ar-text ${fCls} text-[#FEF9E7]" style="font-size:${px}px;">
+                    <span class="tz-h1">${esc(h1)}</span>
+                    <span class="tz-bayt-sep" aria-hidden="true">
+                        <span class="tz-bayt-sep-line"></span>
+                        <span class="tz-bayt-orn text-gold-400/80 text-sm">۞</span>
+                        <span class="tz-bayt-sep-line"></span>
+                    </span>
+                    <span class="tz-h2">${esc(h2)}</span>
+                </div>
+            `;
         }
-
-        document.getElementById('tz-victory-screen').classList.add('hidden');
-        stageEl.classList.remove('hidden');
-        document.getElementById('tz-bottom-bar').classList.remove('hidden');
-        renderStep();
+        const single = h1 || h2 || ar;
+        if (!single) return '';
+        return `<p class="tz-ar-text ${fCls} text-[#FEF9E7] text-center" style="font-size:${px}px;">${esc(single)}</p>`;
     }
 
-    window.tzSwitchMode = function(targetMode) {
-        buildDeckForMode(targetMode);
+    function isBookmarked(vnum) {
+        return Boolean(bookmarks[`v:${vnum}`] || bookmarks[String(vnum)]);
+    }
+
+    function syncToolbarUI() {
+        document.querySelectorAll('.tz-lang-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-lang') === prefs.lang);
+        });
+        document.querySelectorAll('.tz-font-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-font') === prefs.arFont);
+        });
+        const surf = document.getElementById('tz-card-surface');
+        if (surf) {
+            const card = activeDeck[stepIdx];
+            const isReading = card && (card.kind === 'book' || card.kind === 'summary');
+            surf.classList.toggle('tz-parchment', Boolean(prefs.parchment && isReading && mode === 'guided'));
+        }
+    }
+
+    function triggerCardAnim(el) {
+        if (!el) return;
+        el.classList.remove('tz-anim-next', 'tz-anim-prev', 'tz-anim-fade');
+        void el.offsetWidth;
+        const cls = navDir === 'next' ? 'tz-anim-next' : (navDir === 'prev' ? 'tz-anim-prev' : 'tz-anim-fade');
+        el.classList.add(cls);
+        navDir = 'fade';
+    }
+
+    window.tzSetLang = function(lang) {
+        prefs.lang = lang;
+        savePrefs();
+        syncToolbarUI();
+        if (mode === 'reader') renderReaderList();
+        else if (mode === 'guided') renderStep();
     };
 
-    window.tzReplayQuiz = function() {
-        buildDeckForMode('quiz');
-    };
-
-    window.tzReplayMistakes = function() {
-        if (!missedItems.length) {
-            buildDeckForMode('quiz');
-            return;
-        }
-        const toReplay = missedItems.map(m => m.item);
-        buildDeckForMode('replay_wrong', toReplay);
+    window.tzSetArFont = function(fontName) {
+        prefs.arFont = fontName;
+        savePrefs();
+        syncToolbarUI();
+        if (mode === 'reader') renderReaderList();
+        else if (mode === 'guided') renderStep();
     };
 
     window.tzToggleParchment = function() {
         prefs.parchment = !prefs.parchment;
         savePrefs();
-        const box = document.getElementById('tz-book-box');
-        if (box) box.classList.toggle('tz-parchment', prefs.parchment);
+        syncToolbarUI();
+        if (mode === 'reader') renderReaderList();
     };
 
     window.tzStepFont = function(delta) {
-        prefs.fontPx = Math.max(13, Math.min(22, Number(prefs.fontPx || 15.5) + delta));
+        prefs.arPx = Math.max(16, Math.min(32, Number(prefs.arPx || 21) + delta * 1.5));
+        prefs.frPx = Math.max(12, Math.min(20, Number(prefs.frPx || 14.5) + delta * 0.8));
         savePrefs();
-        document.querySelectorAll('.tz-body-txt').forEach(el => {
-            el.style.fontSize = prefs.fontPx + 'px';
-        });
+        if (mode === 'reader') renderReaderList();
+        else renderStep();
     };
 
-    window.tzToggleBookmark = function() {
-        const item = activeDeck[stepIdx];
-        if (!item) return;
-        const k = bmKeyForCard(item);
-        if (bookmarks[k]) {
-            delete bookmarks[k];
+    window.tzToggleBookmarkVerse = function(vnum, btnEl) {
+        const key = `v:${vnum}`;
+        if (bookmarks[key] || bookmarks[String(vnum)]) {
+            delete bookmarks[key];
+            delete bookmarks[String(vnum)];
         } else {
-            bookmarks[k] = {
-                lecon_id: LECON_ID,
-                lecon_titre: LECON_TITRE,
-                ref: item.ref || item.badge || '',
-                extrait: String(item.texte || '').slice(0, 180),
-                saved_at: new Date().toISOString().slice(0, 10),
-            };
+            const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
+            if (v) {
+                bookmarks[key] = {
+                    num: Number(v.num),
+                    lecon_id: LECON_ID,
+                    lecon_titre: LECON_TITRE,
+                    ref: `v.${v.num}`,
+                    h1: v.h1 || '',
+                    h2: v.h2 || '',
+                    fr: v.fr || v.texte || '',
+                    saved_at: new Date().toISOString().slice(0, 10),
+                };
+            }
         }
         saveBookmarks();
-        const btn = document.getElementById('tz-bm-btn');
-        if (btn) {
-            const on = Boolean(bookmarks[k]);
-            btn.className = on
+        const on = isBookmarked(vnum);
+        if (btnEl) {
+            btnEl.className = on
                 ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold flex items-center gap-1'
-                : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/75 text-[10px] font-bold flex items-center gap-1';
-            btn.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+                : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold flex items-center gap-1';
+            btnEl.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+        }
+        if (mode === 'reader' && readerBmOnly) renderReaderList();
+    };
+
+    window.tzCopyVerse = function(vnum, btnEl) {
+        const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
+        if (!v) return;
+        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || v.ar || '');
+        const txt = `۞ Tazawwudu-ç-Çighâr · v.${v.num}\n${arLine ? arLine + '\n' : ''}${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (KLM)`;
+        try {
+            navigator.clipboard.writeText(txt);
+            if (btnEl) {
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1100);
+            }
+        } catch (e) {}
+    };
+
+    window.tzJumpToVerse = function(val) {
+        const vnum = Number(val);
+        if (!vnum) return;
+        if (mode === 'reader') {
+            const el = document.getElementById('tz-rv-' + vnum);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        if (mode !== 'guided') tzSetMode('guided');
+        const idx = activeDeck.findIndex(c => c.kind === 'book' && Array.isArray(c.versets) && c.versets.some(v => Number(v.num) === vnum));
+        if (idx >= 0) {
+            navDir = idx >= stepIdx ? 'next' : 'prev';
+            stepIdx = idx;
+            renderStep();
         }
     };
 
-    window.tzOpenSheet = function() {
-        const m = document.getElementById('tz-sheet-modal');
-        if (m) m.classList.remove('hidden');
+    window.tzSetMode = function(targetMode, customWrongList) {
+        mode = targetMode;
+        navDir = 'fade';
+        ['guided', 'reader', 'quiz'].forEach(m => {
+            const b = document.getElementById('tz-mode-' + m);
+            if (b) b.classList.toggle('active', m === (targetMode === 'replay_wrong' ? 'quiz' : targetMode));
+        });
+
+        const playerBox = document.getElementById('tz-player-box');
+        const readerBox = document.getElementById('tz-reader-box');
+        const finishBox = document.getElementById('tz-finish-box');
+        const navBar = document.getElementById('tz-nav-bar');
+        const toolbar = document.getElementById('tz-reader-toolbar');
+        const replayBanner = document.getElementById('tz-replay-banner');
+
+        finishBox.classList.add('hidden');
+
+        if (targetMode === 'reader') {
+            playerBox.classList.add('hidden');
+            navBar.classList.add('hidden');
+            replayBanner.classList.add('hidden');
+            toolbar.classList.remove('hidden');
+            readerBox.classList.remove('hidden');
+            document.getElementById('tz-step-bar').style.width = '100%';
+            syncToolbarUI();
+            renderReaderList();
+            return;
+        }
+
+        readerBox.classList.add('hidden');
+        playerBox.classList.remove('hidden');
+        navBar.classList.remove('hidden');
+
+        stepIdx = 0;
+        correctCount = 0;
+        xpEarned = 0;
+        answeredMap = {};
+        missedItems = [];
+
+        if (targetMode === 'quiz') {
+            const qs = FULL_DECK.filter(c => c.kind === 'question').map(cloneQuestionShuffled);
+            activeDeck = shuffleCopy(qs).map((q, i) => Object.assign({}, q, { q_num: i + 1, q_total: qs.length }));
+            totalQuestionsInRound = activeDeck.length;
+            toolbar.classList.add('hidden');
+            replayBanner.classList.add('hidden');
+        } else if (targetMode === 'replay_wrong') {
+            const qs = (customWrongList || []).map(cloneQuestionShuffled);
+            activeDeck = shuffleCopy(qs).map((q, i) => Object.assign({}, q, { q_num: i + 1, q_total: qs.length }));
+            totalQuestionsInRound = activeDeck.length;
+            toolbar.classList.add('hidden');
+            replayBanner.classList.remove('hidden');
+            document.getElementById('tz-replay-lbl').textContent = `Révision ciblée · ${activeDeck.length} question(s)`;
+        } else {
+            let qCursor = 0;
+            const totalQs = FULL_DECK.filter(c => c.kind === 'question').length;
+            activeDeck = FULL_DECK.map(c => {
+                if (c.kind === 'question') {
+                    qCursor += 1;
+                    return Object.assign({}, cloneQuestionShuffled(c), { q_num: qCursor, q_total: totalQs });
+                }
+                return c;
+            });
+            totalQuestionsInRound = totalQs;
+            toolbar.classList.remove('hidden');
+            replayBanner.classList.add('hidden');
+        }
+        renderStep();
     };
 
-    window.tzCloseSheet = function() {
-        const m = document.getElementById('tz-sheet-modal');
-        if (m) m.classList.add('hidden');
+    window.tzReplayWrong = function() {
+        if (!missedItems.length) {
+            tzSetMode('quiz');
+            return;
+        }
+        tzSetMode('replay_wrong', missedItems.map(m => m.item));
     };
 
-    window.tzSheetTab = function(tab) {
-        ['texte', 'retenir', 'expl'].forEach(id => {
-            const pane = document.getElementById('tz-pane-' + id);
-            if (pane) pane.classList.toggle('hidden', id !== tab);
-        });
-        document.querySelectorAll('.tz-sheet-tab').forEach(b => {
-            const active = b.getAttribute('data-sheet-tab') === tab;
-            b.className = active
-                ? 'tz-sheet-tab active px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400/45 text-gold-200'
-                : 'tz-sheet-tab px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/70';
-        });
+    window.tzToggleReaderBmOnly = function() {
+        readerBmOnly = !readerBmOnly;
+        const btn = document.getElementById('tz-reader-bm-only');
+        if (btn) {
+            btn.className = readerBmOnly
+                ? 'px-3 py-2.5 rounded-xl bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[11px] font-extrabold flex items-center gap-1 flex-shrink-0'
+                : 'px-3 py-2.5 rounded-xl bg-white/8 border border-white/12 text-white/75 text-[11px] font-bold flex items-center gap-1 flex-shrink-0';
+        }
+        renderReaderList();
     };
+
+    window.tzFilterReader = function() {
+        renderReaderList();
+    };
+
+    function renderReaderList() {
+        const listEl = document.getElementById('tz-reader-list');
+        if (!listEl) return;
+        const qRaw = document.getElementById('tz-reader-search')?.value || '';
+        const qNorm = normalizeSearch(qRaw);
+        const filtered = ALL_VERSETS.filter(v => {
+            if (readerBmOnly && !isBookmarked(v.num)) return false;
+            if (!qNorm) return true;
+            if (String(v.num) === qNorm || `v.${v.num}` === qNorm) return true;
+            return normalizeSearch(v.fr || v.texte).includes(qNorm)
+                || normalizeSearch((v.h1 || '') + ' ' + (v.h2 || '') + ' ' + (v.ar || '')).includes(qNorm);
+        });
+
+        if (!filtered.length) {
+            listEl.innerHTML = `<div class="rounded-2xl bg-black/35 border border-white/10 p-6 text-center text-xs text-white/60">${readerBmOnly ? 'Aucun vers marqué « À revoir » dans cette leçon.' : 'Aucun vers ne correspond à cette recherche.'}</div>`;
+            return;
+        }
+
+        const parch = prefs.parchment ? 'tz-parchment' : '';
+        const fCls = arFontClass();
+        listEl.innerHTML = filtered.map(v => {
+            const on = isBookmarked(v.num);
+            const showAr = prefs.lang !== 'fr';
+            const showFr = prefs.lang !== 'ar';
+            const headingHtml = (v.section_ar || v.section_fr) ? `
+                <div class="pt-2 pb-1 text-center space-y-0.5">
+                    ${v.section_ar ? `<p class="tz-ar-text ${fCls} text-gold-300 text-lg leading-normal">۞ ${esc(v.section_ar)} ۞</p>` : ''}
+                    ${v.section_fr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300/90 whitespace-pre-line">${esc(v.section_fr)}</p>` : ''}
+                </div>
+            ` : '';
+            const basmala = Number(v.num) === 1 && showAr
+                ? `<p class="tz-ar-text ${fCls} text-gold-300 text-center text-xl mb-2">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+
+            return headingHtml + `
+                <article id="tz-rv-${v.num}" class="tz-card-stage ${parch} rounded-2xl p-4 sm:p-5 space-y-3 tz-anim-fade">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10.5px] font-black tabular-nums">Verset ${v.num}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="tzCopyVerse(${v.num}, this)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/65 text-[10px] flex items-center justify-center" title="Copier AR + FR">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button type="button" onclick="tzToggleBookmarkVerse(${v.num}, this)"
+                                    class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold' : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1">
+                                <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
+                            </button>
+                        </div>
+                    </div>
+                    ${basmala}
+                    ${showAr && (v.h1 || v.h2 || v.ar) ? `<div class="tz-ar-box rounded-xl px-4 py-3.5">${renderArabicBaytHtml(v, prefs.arPx)}</div>` : ''}
+                    ${showFr ? `<p class="tz-fr-text text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr || v.texte || '')}</p>` : ''}
+                </article>
+            `;
+        }).join('');
+    }
 
     function renderStep() {
         if (!activeDeck.length || stepIdx >= activeDeck.length) {
             finishLesson();
             return;
         }
+        const card = activeDeck[stepIdx];
+        const prevAns = answeredMap[stepIdx] || null;
+        answeredCurrent = (card.kind !== 'question') || Boolean(prevAns);
 
-        const item = activeDeck[stepIdx];
-        const prevState = answeredSteps[stepIdx] || null;
-        selectedChoiceIdx = prevState ? prevState.chosenIdx : -1;
-        questionChecked = Boolean(prevState);
-
-        const pct = Math.max(5, Math.round(((stepIdx + 1) / activeDeck.length) * 100));
-        document.getElementById('tz-progress-fill').style.width = pct + '%';
-        document.getElementById('tz-step-label').textContent = `${stepIdx + 1} / ${activeDeck.length}`;
+        document.getElementById('tz-top-meta').innerHTML =
+            `<span id="tz-step-counter">${stepIdx + 1}/${activeDeck.length}</span> · ⚡<span id="tz-live-score">${correctCount}</span>/${Math.max(0, totalQuestionsInRound)}`;
+        document.getElementById('tz-step-bar').style.width = `${Math.max(4, Math.round(((stepIdx + 1) / activeDeck.length) * 100))}%`;
 
         const prevBtn = document.getElementById('tz-prev-btn');
         if (prevBtn) prevBtn.classList.toggle('hidden', stepIdx === 0);
 
-        const fb = document.getElementById('tz-feedback-sheet');
-        fb.classList.add('hidden');
+        const contentEl = document.getElementById('tz-card-content');
+        const optsWrap = document.getElementById('tz-options-wrap');
+        const fbBox = document.getElementById('tz-feedback-box');
+        const nextBtn = document.getElementById('tz-main-btn');
+        const jumpSel = document.getElementById('tz-jump-verse');
 
-        const btn = document.getElementById('tz-main-btn');
+        optsWrap.innerHTML = '';
+        optsWrap.classList.add('hidden');
+        fbBox.classList.add('hidden');
+        syncToolbarUI();
+        triggerCardAnim(contentEl);
 
-        if (item.kind === 'book' || item.kind === 'summary') {
-            const isBook = item.kind === 'book';
-            const isBm = Boolean(bookmarks[bmKeyForCard(item)]);
+        if (card.kind === 'intro') {
+            const resumeV = getResumeVerse();
+            const resumeHtml = (resumeV && ALL_VERSETS.some(x => Number(x.num) === resumeV))
+                ? `<button type="button" onclick="tzJumpToVerse(${resumeV})" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/18 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-center gap-2 tap-card"><i class="fa-solid fa-play"></i> Reprendre au verset ${resumeV}</button>`
+                : '';
+            const ptsHtml = (card.points || []).length
+                ? `<ul class="space-y-1.5 pt-1">` + card.points.map((pt, i) =>
+                    `<li class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-[11.5px] text-white/85 font-semibold flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-gold-500/22 text-gold-300 text-[10px] font-black flex items-center justify-center flex-shrink-0">${i + 1}</span><span>${esc(pt)}</span></li>`
+                  ).join('') + `</ul>` : '';
 
-            let tzBiPrefs = { lang: 'both', arFont: 'naskh' };
-            try { tzBiPrefs = Object.assign(tzBiPrefs, JSON.parse(localStorage.getItem('sdm_tz_reader_prefs_v2') || '{}')); } catch (e) {}
-            const saveBiPrefs = () => { try { localStorage.setItem('sdm_tz_reader_prefs_v2', JSON.stringify(tzBiPrefs)); } catch (e) {} };
-            window.tzSetBiLang = function(l) { tzBiPrefs.lang = l; saveBiPrefs(); renderStep(); };
-            window.tzSetArFont = function(f) { tzBiPrefs.arFont = f; saveBiPrefs(); renderStep(); };
-            window.tzCopyBayt = function(num, btn) {
-                const cur = activeDeck[stepIdx] || {};
-                const v = (cur.versets || []).find(x => Number(x.num) === Number(num)) || {};
-                const h1 = (v.h1 || '').trim();
-                const h2 = (v.h2 || '').trim();
-                const fr = (v.fr || v.texte || '').trim();
-                const arLine = (h1 && h2) ? `${h1}  ۞  ${h2}` : (h1 || h2 || v.ar || '');
-                const txt = `۞ Tazawwudu-ç-Çighâr · v.${num}\n${arLine ? arLine + '\n' : ''}${fr}\n— Cheikh Ahmadou Bamba (KLM)`;
-                try {
-                    navigator.clipboard.writeText(txt);
-                    if (btn) {
-                        const o = btn.innerHTML;
-                        btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
-                        setTimeout(() => { btn.innerHTML = o; }, 1000);
-                    }
-                } catch (e) {}
-            };
+            contentEl.innerHTML = `
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider">📖 ${esc(card.badge)}</span>
+                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Cheikh Ahmadou Bamba (KLM)</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-black text-white leading-snug">${esc(card.title)}</h2>
+                    <p class="text-[13px] text-white/85 leading-relaxed">${esc(card.texte)}</p>
+                    ${ptsHtml}
+                    <p class="text-[11px] font-bold text-emerald-300/95">✨ ${esc(card.meta)}</p>
+                    <p class="text-[10.5px] text-white/50">Tazawwudu-ç-Çighâr · Œuvre de Cheikh Ahmadou Bamba (KLM)</p>
+                    ${resumeHtml}
+                </div>
+            `;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '1';
+            nextBtn.innerHTML = 'Commencer la lecture AR/FR <i class="fa-solid fa-play ml-1.5"></i>';
+        } else if (card.kind === 'book' && Array.isArray(card.versets) && card.versets.length) {
+            const v = card.versets[0];
+            saveResumeVerse(v.num);
+            if (jumpSel) jumpSel.value = String(v.num);
+            const on = isBookmarked(v.num);
+            const showAr = prefs.lang !== 'fr';
+            const showFr = prefs.lang !== 'ar';
+            const fCls = arFontClass();
 
-            let innerHtml = '';
-            if (isBook && Array.isArray(item.versets) && item.versets.length) {
-                const baseArPx = Math.max(18, Math.min(30, Math.round(Number(prefs.fontPx || 15) * 1.42)));
-                const fCls = tzBiPrefs.arFont === 'amiri' ? 'font-amiri' : '';
-                const showAr = tzBiPrefs.lang !== 'fr';
-                const showFr = tzBiPrefs.lang !== 'ar';
+            const headingHtml = (v.section_ar || v.section_fr) ? `
+                <div class="rounded-xl bg-gold-500/10 border border-gold-400/25 px-3 py-2 text-center space-y-0.5">
+                    ${v.section_ar ? `<p class="tz-ar-text ${fCls} tz-heading-ar text-gold-300 text-lg leading-normal">۞ ${esc(v.section_ar)} ۞</p>` : ''}
+                    ${v.section_fr ? `<p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300 tz-muted whitespace-pre-line">${esc(v.section_fr)}</p>` : ''}
+                </div>
+            ` : '';
+            const basmala = Number(v.num) === 1 && showAr
+                ? `<p class="tz-ar-text ${fCls} tz-heading-ar text-gold-300 text-center text-xl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
 
-                innerHtml = `<div class="space-y-3">` + item.versets.map(v => {
-                    const frTxt = v.fr || v.texte || '';
-                    const h1 = (v.h1 || '').trim();
-                    const h2 = (v.h2 || '').trim();
-                    const maxL = Math.max(h1.length, h2.length);
-                    const arPx = maxL >= 42 ? Math.max(17, baseArPx - 2) : (maxL >= 36 ? Math.max(18, baseArPx - 1) : baseArPx);
-                    const secHdr = (v.section_ar || v.section_fr) ? `
-                        <div class="rounded-xl bg-gold-500/10 border border-gold-400/25 px-3 py-2 text-center space-y-0.5 mb-2">
-                            ${v.section_ar ? `<p class="tz-ar-text ${fCls} text-gold-300 text-base leading-normal" dir="rtl">۞ ${esc(v.section_ar)} ۞</p>` : ''}
-                            ${v.section_fr ? `<p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 tz-muted-txt whitespace-pre-line">${esc(v.section_fr)}</p>` : ''}
-                        </div>` : '';
-                    const basmala = (Number(v.num) === 1 && showAr)
-                        ? `<p class="tz-ar-text ${fCls} text-gold-300 text-center text-xl pb-1" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
-                    const baytHtml = (h1 && h2)
-                        ? `<div class="tz-bayt-grid two-col tz-ar-text ${fCls} text-[#FEF9E7]" style="font-size:${arPx}px;">
-                               <span class="tz-h1">${esc(h1)}</span>
-                               <span class="tz-bayt-sep" aria-hidden="true"><span class="tz-bayt-sep-line"></span><span class="tz-bayt-orn text-gold-400/80 text-sm">۞</span><span class="tz-bayt-sep-line"></span></span>
-                               <span class="tz-h2">${esc(h2)}</span>
-                           </div>`
-                        : ((v.ar || h1 || h2) ? `<p class="tz-ar-text ${fCls} text-[#FEF9E7] text-center" style="font-size:${arPx}px;">${esc(v.ar || h1 || h2)}</p>` : '');
-                    const hasArabic = Boolean(h1 || h2 || v.ar);
-
-                    return secHdr + `
-                    <div class="tz-verse-row rounded-2xl bg-black/30 border border-gold-400/20 p-4 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="tz-verse-num px-2.5 py-0.5 rounded-lg bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10.5px] font-black tabular-nums">۞ v.${v.num}</span>
-                            <button type="button" onclick="tzCopyBayt(${Number(v.num)}, this)"
+            contentEl.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider tabular-nums flex-shrink-0">
+                                ۞ v.${v.num}
+                            </span>
+                            <span class="text-[11px] font-bold text-white/65 tz-muted truncate">${esc(card.title)} · ${card.v_index || 1}/${card.v_total || 1}</span>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button type="button" onclick="tzCopyVerse(${v.num}, this)"
                                     class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] flex items-center justify-center" title="Copier ce vers AR + FR">
                                 <i class="fa-regular fa-copy"></i>
                             </button>
-                        </div>
-                        ${basmala}
-                        ${(showAr && hasArabic) ? `<div class="tz-ar-box rounded-xl px-3.5 sm:px-5 py-3.5">${baytHtml}</div>` : ''}
-                        ${showFr ? `<p class="tz-body-txt text-white/95 leading-[1.75] font-medium" style="font-size:${prefs.fontPx}px;">${esc(frTxt)}</p>` : ''}
-                    </div>
-                `;
-                }).join('') + `</div>`;
-            } else if (!isBook && Array.isArray(item.points) && item.points.length) {
-                innerHtml = `<ul class="space-y-2.5">` + item.points.map(pt => `
-                    <li class="rounded-2xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 flex items-start gap-2.5">
-                        <span class="text-emerald-400 font-black mt-0.5 flex-shrink-0">۞</span>
-                        <span class="tz-body-txt text-emerald-50 leading-relaxed font-medium" style="font-size:${Math.max(13.5, prefs.fontPx - 1)}px;">${esc(pt)}</span>
-                    </li>
-                `).join('') + `</ul>`;
-            } else {
-                innerHtml = `<div class="tz-body-txt text-white/95 leading-[1.75] whitespace-pre-line font-medium" style="font-size:${prefs.fontPx}px;">${esc(item.texte)}</div>`;
-            }
-
-            const animCls = tzNavDir === 'next' ? 'tz-anim-next' : (tzNavDir === 'prev' ? 'tz-anim-prev' : 'tz-card-enter');
-            tzNavDir = 'in';
-            stageEl.innerHTML = `
-                <div id="tz-book-box" class="${animCls} tz-surface rounded-[24px] p-5 sm:p-6 space-y-4 ${isBook && prefs.parchment ? 'tz-parchment' : ''}">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="px-2.5 py-1 rounded-full ${isBook ? 'bg-gold-500/18 text-gold-300 border border-gold-400/35' : 'bg-emerald-500/18 text-emerald-300 border border-emerald-400/35'} text-[10px] font-extrabold uppercase tracking-wider">
-                            ${isBook ? '📖' : '💡'} ${esc(item.badge)}
-                        </span>
-                        <div class="flex items-center gap-1">
-                            <button type="button" id="tz-bm-btn" onclick="tzToggleBookmark()"
-                                    class="${isBm ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold' : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/75 text-[10px] font-bold'} flex items-center gap-1"
-                                    title="Marquer ce passage à revoir">
-                                <i class="fa-${isBm ? 'solid' : 'regular'} fa-bookmark"></i>
-                                <span>${isBm ? 'À revoir' : 'Marquer'}</span>
+                            <button type="button" onclick="tzToggleBookmarkVerse(${v.num}, this)"
+                                    class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold' : 'tz-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1"
+                                    title="Marquer ce vers à revoir">
+                                <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
                             </button>
-                            ${isBook ? `<button type="button" onclick="tzToggleParchment()" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 text-[10px] flex items-center justify-center" title="Mode papier / nuit"><i class="fa-solid fa-sun"></i></button>` : ''}
-                            ${isBook ? `
-                            <button type="button" onclick="tzSetBiLang('both')" class="tz-tool-btn ${tzBiPrefs.lang === 'both' ? 'tz-pill-active' : ''} px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[9.5px] font-extrabold">AR+FR</button>
-                            <button type="button" onclick="tzSetBiLang('ar')" class="tz-tool-btn ${tzBiPrefs.lang === 'ar' ? 'tz-pill-active' : ''} px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[9.5px] font-extrabold">عربي</button>
-                            <button type="button" onclick="tzSetBiLang('fr')" class="tz-tool-btn ${tzBiPrefs.lang === 'fr' ? 'tz-pill-active' : ''} px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[9.5px] font-extrabold">FR</button>
-                            <button type="button" onclick="tzSetArFont(tzBiPrefs.arFont === 'amiri' ? 'naskh' : 'amiri')" class="tz-tool-btn px-2 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 text-[9.5px] font-extrabold" title="Changer la calligraphie arabe">${tzBiPrefs.arFont === 'amiri' ? 'Amiri' : 'Naskh'}</button>
-                            ` : ''}
-                            <button type="button" onclick="tzStepFont(-1)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[10px] font-bold" title="Réduire texte">A-</button>
-                            <button type="button" onclick="tzStepFont(1)" class="tz-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white text-[10px] font-bold" title="Agrandir texte">A+</button>
                         </div>
                     </div>
 
-                    ${isBook
-                        ? `<div class="flex items-center justify-between gap-2 pb-1"><span class="text-[10.5px] font-extrabold text-gold-300/90">${esc(item.title || '')}</span><span class="tz-arabic tz-arabic-hdr text-xl text-gold-300/95 leading-snug" dir="rtl">۞ تَزَوُّدُ الصِّغَارِ ۞</span></div>`
-                        : `<h2 class="text-[15.5px] font-black text-white">${esc(item.title || '')}</h2>`
-                    }
+                    ${headingHtml}
+                    ${basmala}
 
-                    ${innerHtml}
+                    ${showAr && (v.h1 || v.h2 || v.ar) ? `
+                    <div class="tz-ar-box rounded-2xl px-4 sm:px-6 py-5 sm:py-6">
+                        ${renderArabicBaytHtml(v, prefs.arPx + 1)}
+                    </div>
+                    ` : ''}
 
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[10.5px] tz-muted-txt text-white/55 font-semibold gap-2">
-                        <span class="truncate">Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)</span>
-                        <span class="flex-shrink-0 opacity-80">Étape ${stepIdx + 1}/${activeDeck.length}</span>
+                    ${showFr ? `
+                    <div class="space-y-1.5 px-0.5">
+                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-emerald-300/85 tz-muted block">Traduction française · Verset ${v.num}</span>
+                        <p class="tz-fr-text text-white/95 leading-[1.75] font-medium" style="font-size:${prefs.frPx + 0.5}px;">${esc(v.fr || v.texte || '')}</p>
+                    </div>
+                    ` : ''}
+
+                    <div class="pt-3 border-t tz-divider border-white/10 flex items-center justify-between text-[10.5px] text-white/55 tz-muted gap-2">
+                        <span class="font-semibold">۞ Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)</span>
+                        <span class="opacity-75">v.${v.num}</span>
                     </div>
                 </div>
             `;
-            btn.disabled = false;
-            btn.className = 'flex-1 tz-cta tz-cta-gold';
-            btn.textContent = stepIdx === activeDeck.length - 1 ? 'Terminer la leçon 🏆' : "J'ai lu · Continuer →";
-        } else {
-            const qNum = activeDeck.slice(0, stepIdx + 1).filter(x => x.kind === 'question').length;
-            const qAll = activeDeck.filter(x => x.kind === 'question').length;
-            const choicesHtml = (item.choix || []).map((c, idx) => {
-                let extraCls = '';
-                if (prevState) {
-                    if (c.est_correct) extraCls = ' correct';
-                    else if (idx === prevState.chosenIdx && !prevState.isRight) extraCls = ' wrong';
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '1';
+            const nextCard = activeDeck[stepIdx + 1];
+            nextBtn.innerHTML = (nextCard && nextCard.kind === 'question')
+                ? 'Verset lu · Question éclair <i class="fa-solid fa-bolt ml-1"></i>'
+                : 'Verset suivant <i class="fa-solid fa-arrow-right ml-1"></i>';
+        } else if (card.kind === 'book' || card.kind === 'summary') {
+            const ptsHtml = (card.points || []).length
+                ? `<ul class="space-y-1.5 pt-1">` + card.points.map(pt =>
+                    `<li class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11.5px] text-emerald-100 tz-fr-text font-semibold flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[10px]"></i><span>${esc(pt)}</span></li>`
+                  ).join('') + `</ul>` : '';
+            contentEl.innerHTML = `
+                <div class="space-y-3.5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">📝 ${esc(card.badge || 'Synthèse')}</span>
+                    <h2 class="text-lg font-black text-white tz-fr-text leading-snug">${esc(card.title || '')}</h2>
+                    ${card.texte ? `<p class="text-[13.5px] text-white/90 tz-fr-text leading-relaxed whitespace-pre-line">${esc(card.texte)}</p>` : ''}
+                    ${ptsHtml}
+                </div>
+            `;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '1';
+            nextBtn.innerHTML = (stepIdx + 1 >= activeDeck.length)
+                ? 'Voir mon bilan /20 <i class="fa-solid fa-trophy ml-1"></i>'
+                : 'Passer aux questions <i class="fa-solid fa-arrow-right ml-1"></i>';
+        } else if (card.kind === 'question') {
+            contentEl.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[10px] font-black uppercase tracking-wider">
+                            <i class="fa-solid fa-bolt"></i> Question ${card.q_num || ''}/${card.q_total || totalQuestionsInRound}
+                        </span>
+                        <span class="text-[10px] text-white/55 font-semibold">Cheikh Ahmadou Bamba (KLM)</span>
+                    </div>
+                    <h2 class="text-[16px] sm:text-[17.5px] font-extrabold text-white leading-relaxed whitespace-pre-line">${esc(card.texte)}</h2>
+                </div>
+            `;
+            optsWrap.classList.remove('hidden');
+
+            (card.choix || []).forEach((c, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tz-opt-btn w-full text-left px-3.5 py-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-white text-[13px] font-semibold flex items-center gap-3';
+                const letter = ['A', 'B', 'C', 'D'][idx] || String(idx + 1);
+                btn.innerHTML = `<span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span><span class="flex-1 leading-snug">${esc(c.texte)}</span>`;
+                if (prevAns) {
+                    btn.disabled = true;
+                    if (c.est_correct) btn.classList.add('correct');
+                    else if (idx === prevAns.chosenIdx && !prevAns.isCorrect) btn.classList.add('wrong');
+                } else {
+                    btn.addEventListener('click', () => handleAnswer(idx, card));
                 }
-                return `
-                    <button type="button" class="tz-choice${extraCls}" id="tz-opt-${idx}" ${prevState ? 'disabled' : ''} onclick="tzSelectChoice(${idx})">
-                        <span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 font-black text-xs flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span>
-                        <span class="flex-1 leading-snug">${esc(c.texte)}</span>
-                    </button>
-                `;
-            }).join('');
-
-            const animClsQ = tzNavDir === 'next' ? 'tz-anim-next' : (tzNavDir === 'prev' ? 'tz-anim-prev' : 'tz-card-enter');
-            tzNavDir = 'in';
-            stageEl.innerHTML = `
-                <div class="${animClsQ} space-y-3.5">
-                    <div class="tz-surface rounded-[22px] p-5">
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/18 border border-gold-400/35 text-gold-300 text-[10px] font-extrabold uppercase tracking-wider">
-                                <i class="fa-solid fa-bolt"></i> ${esc(item.badge || 'Question')}
-                            </span>
-                            <span class="text-[10.5px] font-bold text-white/55 tabular-nums">Q ${qNum}/${qAll}</span>
-                        </div>
-                        <h2 class="text-[15.5px] sm:text-[16.5px] font-extrabold text-white leading-relaxed whitespace-pre-line">${esc(item.texte)}</h2>
-                    </div>
-                    <div class="space-y-2.5">${choicesHtml}</div>
-                </div>
-            `;
-
-            if (prevState) {
-                showFeedback(prevState.isRight, item, true);
-                btn.disabled = false;
-                btn.className = prevState.isRight ? 'flex-1 tz-cta tz-cta-green' : 'flex-1 tz-cta tz-cta-gold';
-                btn.textContent = stepIdx === activeDeck.length - 1 ? 'Voir mon bilan 🏆' : 'Continuer →';
-            } else {
-                btn.disabled = true;
-                btn.className = 'flex-1 tz-cta tz-cta-green';
-                btn.textContent = 'Vérifier ma réponse';
-            }
-        }
-    }
-
-    function showFeedback(isRight, item, revisiting) {
-        const fb = document.getElementById('tz-feedback-sheet');
-        const fbIcon = document.getElementById('tz-fb-icon');
-        const fbTitle = document.getElementById('tz-fb-title');
-        const fbExpl = document.getElementById('tz-fb-expl');
-        if (isRight) {
-            fb.className = 'rounded-2xl p-3.5 border border-emerald-400/50 bg-emerald-950/85 text-xs leading-relaxed';
-            fbIcon.textContent = '✅';
-            fbTitle.textContent = revisiting ? 'Déjà validée' : `Exact ! +${item.points || 15} XP`;
-            fbTitle.className = 'font-extrabold text-[13px] text-emerald-300';
-        } else {
-            fb.className = 'rounded-2xl p-3.5 border border-rose-400/50 bg-rose-950/85 text-xs leading-relaxed';
-            fbIcon.textContent = '💡';
-            const correctTxt = (item.choix.find(c => c.est_correct) || {}).texte || '';
-            fbTitle.textContent = `À revoir · Bonne réponse : ${correctTxt}`;
-            fbTitle.className = 'font-extrabold text-[13px] text-rose-300';
-        }
-        fbExpl.textContent = item.explication || '';
-        fb.classList.remove('hidden');
-    }
-
-    window.tzSelectChoice = function(idx) {
-        if (questionChecked) return;
-        selectedChoiceIdx = idx;
-        document.querySelectorAll('.tz-choice').forEach((el, i) => {
-            el.classList.toggle('selected', i === idx);
-        });
-        document.getElementById('tz-main-btn').disabled = false;
-        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    };
-
-    window.tzPrevStep = function() {
-        if (stepIdx > 0) {
-            tzNavDir = 'prev';
-            stepIdx--;
-            renderStep();
-        }
-    };
-
-    window.tzMainAction = function() {
-        const item = activeDeck[stepIdx];
-        if (!item) { finishLesson(); return; }
-
-        if (item.kind !== 'question') {
-            if (!answeredSteps[stepIdx]) {
-                xpEarned += 5;
-                answeredSteps[stepIdx] = { read: true };
-            }
-            tzNavDir = 'next';
-            stepIdx++;
-            renderStep();
-            return;
-        }
-
-        if (!questionChecked) {
-            if (selectedChoiceIdx < 0) return;
-            questionChecked = true;
-            qTotal++;
-            const chosen = item.choix[selectedChoiceIdx];
-            const isRight = Boolean(chosen && chosen.est_correct);
-            answeredSteps[stepIdx] = { chosenIdx: selectedChoiceIdx, isRight };
-
-            document.querySelectorAll('.tz-choice').forEach((el, i) => {
-                el.disabled = true;
-                if (item.choix[i] && item.choix[i].est_correct) el.classList.add('correct');
-                else if (i === selectedChoiceIdx && !isRight) el.classList.add('wrong');
+                optsWrap.appendChild(btn);
             });
 
-            const btn = document.getElementById('tz-main-btn');
-            if (isRight) {
-                qCorrect++;
-                xpEarned += (item.points || 15);
-                btn.className = 'flex-1 tz-cta tz-cta-green';
-                try { if (navigator.vibrate) navigator.vibrate([10, 25, 10]); } catch (e) {}
+            if (prevAns) {
+                renderQuestionFeedback(prevAns.isCorrect, card, true);
+                nextBtn.disabled = false;
+                nextBtn.style.opacity = '1';
+                nextBtn.innerHTML = (stepIdx + 1 >= activeDeck.length)
+                    ? 'Voir mon bilan /20 <i class="fa-solid fa-trophy ml-1"></i>'
+                    : 'Continuer <i class="fa-solid fa-arrow-right ml-1"></i>';
             } else {
-                const correctTxt = (item.choix.find(c => c.est_correct) || {}).texte || '';
-                missedItems.push({
-                    item,
-                    question: item.texte,
-                    chosenText: chosen ? chosen.texte : '',
-                    correctText: correctTxt,
-                    explication: item.explication || '',
-                });
-                // Ne retire un cœur que pour les vraies questions DB en parcours normal
-                if (item.db_id && mode !== 'replay_wrong' && hearts > 0) {
-                    hearts = Math.max(0, hearts - 1);
-                    document.getElementById('tz-hearts').textContent = String(hearts);
-                }
-                btn.className = 'flex-1 tz-cta tz-cta-rose';
-                try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
+                nextBtn.disabled = true;
+                nextBtn.style.opacity = '0.42';
+                nextBtn.innerHTML = 'Choisis une réponse…';
             }
+        }
+    }
 
-            showFeedback(isRight, item, false);
-            btn.textContent = stepIdx === activeDeck.length - 1 ? 'Voir mon bilan 🏆' : 'Continuer →';
-
-            // Synchroniser les questions DB (y compris en révision ciblée pour décocher l'erreur dès maîtrise !)
-            if (item.db_id) {
-                fetch('/api/tazawwud/reponse/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-                    body: JSON.stringify({
-                        question_id: item.db_id,
-                        reponse: chosen.id || chosen.texte,
-                        mode_entrainement: (mode === 'replay_wrong' || hearts <= 0)
-                    })
-                }).then(r => r.ok ? r.json() : null).then(d => {
-                    if (d && typeof d.vies_restantes === 'number') {
-                        hearts = d.vies_restantes;
-                        const hEl = document.getElementById('tz-hearts');
-                        if (hEl) hEl.textContent = String(hearts);
-                    }
-                }).catch(() => {});
-            }
+    function renderQuestionFeedback(isCorrect, card, revisit) {
+        const fbBox = document.getElementById('tz-feedback-box');
+        fbBox.classList.remove('hidden');
+        if (isCorrect) {
+            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-emerald-950/85 border border-emerald-400/50 text-emerald-100 tz-anim-fade';
+            fbBox.innerHTML = `<strong class="text-emerald-300 block mb-0.5">${revisit ? '✅ Déjà validée' : (mode === 'replay_wrong' ? '✅ Erreur maîtrisée !' : '✅ Exact ! +' + (card.points || 15) + ' XP')}</strong>${esc(card.explication)}`;
         } else {
-            stepIdx++;
+            const rightTxt = ((card.choix || []).find(c => c.est_correct) || {}).texte || '';
+            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-rose-950/85 border border-rose-400/50 text-rose-100 tz-anim-fade';
+            fbBox.innerHTML = `<strong class="text-rose-300 block mb-0.5">💡 À revoir · Bonne réponse : ${esc(rightTxt)}</strong>${esc(card.explication)}`;
+        }
+    }
+
+    function handleAnswer(chosenIdx, card) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+        const chosen = (card.choix || [])[chosenIdx];
+        const isCorrect = Boolean(chosen && chosen.est_correct);
+        answeredMap[stepIdx] = { chosenIdx, isCorrect };
+
+        if (isCorrect) {
+            correctCount += 1;
+            xpEarned += (card.points || 15);
+        } else {
+            const rightTxt = ((card.choix || []).find(c => c.est_correct) || {}).texte || '';
+            missedItems.push({
+                item: card,
+                question: card.texte,
+                chosenText: chosen ? chosen.texte : '',
+                correctText: rightTxt,
+                explication: card.explication || '',
+            });
+            if (card.db_id && mode !== 'replay_wrong' && hearts > 0) {
+                hearts = Math.max(0, hearts - 1);
+                const hEl = document.getElementById('tz-hearts');
+                if (hEl) hEl.textContent = String(hearts);
+            }
+        }
+
+        const scEl = document.getElementById('tz-live-score');
+        if (scEl) scEl.textContent = String(correctCount);
+
+        document.querySelectorAll('#tz-options-wrap .tz-opt-btn').forEach((b, i) => {
+            b.disabled = true;
+            if ((card.choix || [])[i] && card.choix[i].est_correct) b.classList.add('correct');
+            else if (i === chosenIdx && !isCorrect) b.classList.add('wrong');
+        });
+
+        renderQuestionFeedback(isCorrect, card, false);
+
+        const nextBtn = document.getElementById('tz-main-btn');
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = '1';
+        nextBtn.innerHTML = (stepIdx + 1 >= activeDeck.length)
+            ? 'Voir mon bilan /20 <i class="fa-solid fa-trophy ml-1"></i>'
+            : 'Continuer <i class="fa-solid fa-arrow-right ml-1"></i>';
+        try { if (navigator.vibrate) navigator.vibrate(isCorrect ? 10 : [20, 35, 20]); } catch (e) {}
+
+        if (card.db_id && navigator.onLine) {
+            fetch('/api/tazawwud/reponse/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({
+                    question_id: card.db_id,
+                    reponse: chosen.id || chosen.texte,
+                    mode_entrainement: (mode === 'replay_wrong' || hearts <= 0),
+                }),
+            }).then(r => r.ok ? r.json() : null).then(d => {
+                if (d && typeof d.vies_restantes === 'number') {
+                    hearts = d.vies_restantes;
+                    const hEl = document.getElementById('tz-hearts');
+                    if (hEl) hEl.textContent = String(hearts);
+                }
+            }).catch(() => {});
+        }
+    }
+
+    window.prevTazawwudStep = function() {
+        if (stepIdx > 0) {
+            navDir = 'prev';
+            stepIdx -= 1;
             renderStep();
         }
+    };
+
+    window.nextTazawwudStep = function() {
+        if (!answeredCurrent) return;
+        const card = activeDeck[stepIdx];
+        if (card && card.kind === 'book' && !answeredMap[stepIdx]) {
+            xpEarned += 5;
+            answeredMap[stepIdx] = { read: true };
+        }
+        navDir = 'next';
+        stepIdx += 1;
+        renderStep();
     };
 
     async function finishLesson() {
-        document.getElementById('tz-progress-fill').style.width = '100%';
-        stageEl.classList.add('hidden');
-        document.getElementById('tz-bottom-bar').classList.add('hidden');
-        document.getElementById('tz-victory-screen').classList.remove('hidden');
+        document.getElementById('tz-player-box').classList.add('hidden');
+        document.getElementById('tz-nav-bar').classList.add('hidden');
+        document.getElementById('tz-replay-banner').classList.add('hidden');
+        document.getElementById('tz-finish-box').classList.remove('hidden');
 
-        const acc = qTotal > 0 ? Math.round((qCorrect / qTotal) * 100) : 100;
-        const noteRaw = qTotal > 0 ? (qCorrect / qTotal) * 20 : 20;
+        const isReviewOnly = (mode === 'replay_wrong');
+        const denom = Math.max(1, totalQuestionsInRound);
+        const noteRaw = totalQuestionsInRound > 0 ? (correctCount / denom) * 20 : 20;
         const note20 = Number.isInteger(noteRaw) ? noteRaw : Number(noteRaw.toFixed(1));
+        const acc = totalQuestionsInRound > 0 ? Math.round((correctCount / denom) * 100) : 100;
+        lastNote20 = note20;
         const stars = note20 >= 16 ? 3 : (note20 >= 12 ? 2 : (note20 >= 8 ? 1 : 0));
-        const finalXp = Math.max(mode === 'replay_wrong' ? 10 : 20, xpEarned);
+        const finalXp = Math.max(isReviewOnly ? 10 : 20, xpEarned + (note20 === 20 && !isReviewOnly ? 15 : 0));
 
-        document.getElementById('tz-vic-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
-        document.getElementById('tz-vic-note').textContent = `${note20}/20`;
-        document.getElementById('tz-vic-acc').textContent = `${acc}%`;
-        document.getElementById('tz-vic-ratio').textContent = `${qCorrect}/${qTotal}`;
-        document.getElementById('tz-vic-xp').textContent = `+${finalXp}`;
+        document.getElementById('tz-finish-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
+        document.getElementById('tz-finish-badge').textContent = isReviewOnly
+            ? (missedItems.length === 0 ? 'Erreurs maîtrisées ✅' : 'Révision ciblée terminée')
+            : `Dars ${LECON_NUM} terminé`;
+        document.getElementById('tz-final-note').textContent = `${note20}/20`;
+        document.getElementById('tz-final-xp').textContent = `+${finalXp} XP · Progression enregistrée`;
+        document.getElementById('tz-final-ratio').textContent = `${correctCount}/${totalQuestionsInRound}`;
+        document.getElementById('tz-final-acc').textContent = `${acc}%`;
+        document.getElementById('tz-final-hearts').textContent = `❤️ ${hearts}`;
 
-        const badge = document.getElementById('tz-vic-badge');
-        const sub = document.getElementById('tz-vic-sub');
-        if (mode === 'replay_wrong') {
-            badge.textContent = missedItems.length === 0 ? 'Erreurs maîtrisées ✅' : 'Révision terminée';
-            sub.textContent = missedItems.length === 0
-                ? 'Bravo ! Toutes les notions revues sont désormais acquises.'
-                : `Il reste ${missedItems.length} notion(s) à consolider ci-dessous.`;
-        } else {
-            badge.textContent = note20 >= 16 ? 'Excellente maîtrise · Flamme 🔥' : (note20 >= 10 ? 'Leçon validée · En progrès' : 'À consolider tranquillement');
-            sub.textContent = `« ${LECON_TITRE} » · Relis tes points à revoir ou rejoue le quiz pour viser 20/20.`;
-        }
+        document.getElementById('tz-final-merci').textContent = note20 >= 18
+            ? "Mâshâ'Allah ! Qu'Allah bénisse ta science et ta constance dans Tazawwudu-ç-Çighâr (Cheikh Ahmadou Bamba KLM)."
+            : (note20 >= 12
+                ? "Alhamdoulillah ! Belle progression. Revois les points ci-dessous ou rejoue le quiz pour viser 20/20."
+                : "L'apprentissage est un chemin lumineux : relis les vers AR/FR puis rejoue calmement tes erreurs.");
 
-        const reviewWrap = document.getElementById('tz-review-wrap');
-        const reviewList = document.getElementById('tz-review-list');
-        const perfectBox = document.getElementById('tz-perfect-box');
+        const rWrap = document.getElementById('tz-review-wrap');
+        const rList = document.getElementById('tz-review-list');
+        const pBox = document.getElementById('tz-perfect-box');
         const btnWrong = document.getElementById('tz-btn-replay-wrong');
 
         if (missedItems.length > 0) {
-            reviewWrap.classList.remove('hidden');
-            perfectBox.classList.add('hidden');
+            rWrap.classList.remove('hidden');
+            pBox.classList.add('hidden');
             btnWrong.classList.remove('hidden');
             document.getElementById('tz-review-count').textContent = String(missedItems.length);
             document.getElementById('tz-btn-replay-wrong-lbl').textContent = `Rejouer mes erreurs (${missedItems.length})`;
-            reviewList.innerHTML = missedItems.map((m, i) => `
-                <div class="rounded-2xl bg-black/40 border border-rose-400/25 p-3.5 space-y-1.5 text-[11.5px]">
+            rList.innerHTML = missedItems.map((m, i) => `
+                <div class="rounded-2xl bg-black/45 border border-rose-400/25 p-3.5 space-y-1 text-[11.5px]">
                     <p class="font-bold text-white leading-snug">${i + 1}. ${esc(m.question)}</p>
                     <p class="text-rose-300/90"><span class="opacity-70">Ta réponse :</span> ${esc(m.chosenText)}</p>
                     <p class="text-emerald-300 font-bold"><span class="opacity-80 font-semibold">Bonne réponse :</span> ${esc(m.correctText)}</p>
@@ -1019,65 +1140,64 @@
                 </div>
             `).join('');
         } else {
-            reviewWrap.classList.add('hidden');
-            perfectBox.classList.remove('hidden');
+            rWrap.classList.add('hidden');
+            pBox.classList.remove('hidden');
             btnWrong.classList.add('hidden');
         }
 
-        try {
-            await fetch('/api/tazawwud/save_score/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-                body: JSON.stringify({
-                    lecon_id: mode === 'replay_wrong' ? null : LECON_ID,
-                    score: finalXp,
-                    mode_entrainement: mode === 'replay_wrong'
-                })
-            });
-        } catch (e) {}
+        if (navigator.onLine) {
+            try {
+                await fetch('/api/tazawwud/save_score/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                    body: JSON.stringify({
+                        lecon_id: isReviewOnly ? null : LECON_ID,
+                        score: finalXp,
+                        mode_entrainement: isReviewOnly,
+                    }),
+                });
+            } catch (e) {}
+        }
     }
 
-    // Raccourcis clavier propres (remplace tout ancien handler PJAX)
+    window.shareTazawwudGrade = function() {
+        const msg = `۞ Tazawwudu-ç-Çighâr · Cheikh Ahmadou Bamba (KLM)\nJ'ai terminé Dars ${LECON_NUM} (« ${LECON_TITRE} ») avec la note de ${lastNote20}/20 !\nÉtudie l'ouvrage en Arabe & Français sur SDM Mouride : ${window.location.origin}/tazawwud/`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    };
+
     if (window.__sdmTzKeyHandler) {
         document.removeEventListener('keydown', window.__sdmTzKeyHandler);
     }
     window.__sdmTzKeyHandler = function(e) {
-        if (!document.getElementById('tz-card-stage')) {
+        if (!document.getElementById('tz-lesson-root')) {
             document.removeEventListener('keydown', window.__sdmTzKeyHandler);
             return;
         }
-        const modal = document.getElementById('tz-sheet-modal');
-        if (modal && !modal.classList.contains('hidden')) {
-            if (e.key === 'Escape') window.tzCloseSheet();
-            return;
-        }
-        if (document.getElementById('tz-victory-screen') && !document.getElementById('tz-victory-screen').classList.contains('hidden')) return;
-        const item = activeDeck[stepIdx];
-        if (!item) return;
-        if (item.kind === 'question' && !questionChecked) {
+        if (mode === 'reader') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement?.tagName || '').toUpperCase())) return;
+        const finishVisible = !document.getElementById('tz-finish-box').classList.contains('hidden');
+        if (finishVisible) return;
+
+        const card = activeDeck[stepIdx];
+        if (!card) return;
+        if (card.kind === 'question' && !answeredCurrent) {
             const k = e.key.toUpperCase();
             const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
-            if (k in map && map[k] < (item.choix || []).length) {
-                window.tzSelectChoice(map[k]);
+            if (k in map && map[k] < (card.choix || []).length) {
+                handleAnswer(map[k], card);
             }
-        }
-        if (e.key === 'Enter') {
-            const btn = document.getElementById('tz-main-btn');
-            if (btn && !btn.disabled) { e.preventDefault(); window.tzMainAction(); }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+            if (answeredCurrent) { e.preventDefault(); window.nextTazawwudStep(); }
         } else if (e.key === 'ArrowLeft' && stepIdx > 0) {
-            window.tzPrevStep();
+            e.preventDefault();
+            window.prevTazawwudStep();
         }
     };
     document.addEventListener('keydown', window.__sdmTzKeyHandler);
 
-    buildDeckForMode(mode);
-    const initVNum = Number("{{ initial_verse|default:'0' }}" || new URLSearchParams(window.location.search).get('v') || 0);
-    if (initVNum >= 1 && Array.isArray(activeDeck)) {
-        const jumpIdx = activeDeck.findIndex(c => c.kind === 'book' && Array.isArray(c.versets) && c.versets.some(v => Number(v.num) === initVNum));
-        if (jumpIdx >= 0) {
-            stepIdx = jumpIdx;
-            renderStep();
-        }
+    tzSetMode(START_MODE);
+    if (START_VERSE > 0) {
+        setTimeout(() => window.tzJumpToVerse(START_VERSE), 60);
     }
 })();
 </script>

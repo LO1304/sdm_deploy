@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v32';
+const CACHE_NAME = 'sdm-premium-v33';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -10,12 +10,12 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=32',
+  '/static/css/sdm_theme.css?v=33',
   '/static/js/sdm_main.js',
-  '/static/js/sdm_instant_nav.js?v=32',
+  '/static/js/sdm_instant_nav.js?v=33',
   '/static/js/sdm_offline_vault.js',
   '/static/js/sdm_audio_engine.js',
-  '/static/js/sdm_notifications.js?v=32',
+  '/static/js/sdm_notifications.js?v=33',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/serigne_touba_splash.jpg',
