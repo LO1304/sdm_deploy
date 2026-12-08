@@ -49,15 +49,22 @@
     }
     .search-input {
         width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 999px; padding: 10px 64px 10px 38px;
+        border-radius: 999px; padding: 10px 92px 10px 38px;
         font-size: 14px; color: var(--text); outline: none; font-weight: 600;
     }
     .search-input:focus { border-color: var(--gold); background: rgba(0,0,0,0.45); }
     .search-input::placeholder { color: var(--dim); font-size: 13px; }
     #search-count {
-        position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-        font-size: 10px; font-weight: 800; color: var(--gold-lt);
+        position: absolute; right: 38px; top: 50%; transform: translateY(-50%);
+        font-size: 10px; font-weight: 800; color: var(--gold-lt); pointer-events: none;
     }
+    .son-search-clear {
+        position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+        width: 22px; height: 22px; border-radius: 50%; border: none;
+        background: rgba(255,255,255,0.14); color: #fff; font-size: 10px;
+        display: none; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .son-search-clear.show { display: inline-flex; }
 
     /* ── SEGMENTED CONTROL MOBILE (DOSSIERS / PAR TITRE / TOUS) ── */
     .m-segmented {
@@ -560,8 +567,22 @@
     <!-- RECHERCHE INSTANTANÉE (TITRES, KOURELS, DOSSIERS) -->
     <div class="search-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="searchInput" class="search-input" placeholder="Chercher un Khassida, un Kourel, un dossier…">
+        <input type="text" id="searchInput" class="search-input" placeholder="Chercher Khassida, Kourel, Xam Xam, Hizbut…">
         <span id="search-count"></span>
+        <button type="button" id="sonSearchClear" class="son-search-clear" onclick="window.clearSonSearch()" title="Effacer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- FILTRES RAPIDES AUDIO (TOUT / FAVORIS / HORS-LIGNE) -->
+    <div style="display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:2px; scrollbar-width:none;">
+        <button type="button" class="cat-pill active" data-son-status="all" onclick="window.setSonStatusFilter('all', this)" style="padding:5px 11px; font-size:10.5px;">
+            <i class="fa-solid fa-layer-group"></i> <span>Tout</span>
+        </button>
+        <button type="button" class="cat-pill" data-son-status="fav" onclick="window.setSonStatusFilter('fav', this)" style="padding:5px 11px; font-size:10.5px;">
+            <i class="fa-solid fa-heart"></i> <span>Favoris</span>
+        </button>
+        <button type="button" class="cat-pill" data-son-status="offline" onclick="window.setSonStatusFilter('offline', this)" style="padding:5px 11px; font-size:10.5px;">
+            <i class="fa-solid fa-cloud-arrow-down"></i> <span>Hors-Ligne</span>
+        </button>
     </div>
 
     <!-- PILULES DE DOSSIERS EXISTANTS -->
@@ -1024,17 +1045,23 @@ const FAV_SET = new Set((() => {
 })());
 let OFFLINE_SAVED_SET = new Set();
 
-// Normaliser les pistes compactes [id, titre, auteur, cat, url, slug]
-const ALL_TRACKS = RAW_TRACKS.map((r, idx) => ({
-    id: String(r[0]),
-    titre: r[1] || 'Sans titre',
-    auteur: r[2] || 'Kourel Mouride',
-    cat: r[3] || 'KHASSIDA',
-    url: r[4] || '',
-    slug: r[5] || '',
-    q: ((r[1] || '') + ' ' + (r[2] || '')).toLowerCase(),
-    idx
-}));
+// Normaliser les pistes compactes [id, titre, auteur, cat, url, slug] + index de recherche phonétique
+const ALL_TRACKS = RAW_TRACKS.map((r, idx) => {
+    const titre = r[1] || 'Sans titre';
+    const auteur = r[2] || 'Kourel Mouride';
+    const cat = r[3] || 'KHASSIDA';
+    return {
+        id: String(r[0]),
+        titre: titre,
+        auteur: auteur,
+        cat: cat,
+        url: r[4] || '',
+        slug: r[5] || '',
+        q: (titre + ' ' + auteur + ' ' + cat).toLowerCase(),
+        prep: window.SDMSearch ? window.SDMSearch.prepare(titre, auteur + ' ' + cat + ' ' + (r[5] || '')) : null,
+        idx
+    };
+});
 
 let filteredTracks = ALL_TRACKS.slice();
 let renderedCount = 0;
@@ -1623,40 +1650,94 @@ window.__sdmPageCleanup = () => {
 };
 
 let searchDebounce = null;
+let currentSonStatusFilter = 'all';
+
+function applySonFilters() {
+    const inputEl = document.getElementById('searchInput');
+    const rawQ = (inputEl ? inputEl.value : '').trim();
+    const q = rawQ.toLowerCase();
+    document.getElementById('sonSearchClear')?.classList.toggle('show', Boolean(rawQ));
+
+    const list = document.getElementById('sonList');
+    const foldersView = document.getElementById('foldersStackView');
+    const cq = window.SDMSearch ? window.SDMSearch.compileQuery(rawQ) : null;
+
+    const scored = [];
+    for (let i = 0; i < ALL_TRACKS.length; i++) {
+        const t = ALL_TRACKS[i];
+        if (currentSonStatusFilter === 'fav' && !FAV_SET.has(t.id)) continue;
+        if (currentSonStatusFilter === 'offline' && !OFFLINE_SAVED_SET.has('son_' + t.id)) continue;
+        if (cq) {
+            const sc = window.SDMSearch.scorePrepared(cq, t.prep);
+            if (sc <= 0) continue;
+            scored.push({ t, sc });
+        } else if (!q || t.q.includes(q)) {
+            scored.push({ t, sc: 1 });
+        }
+    }
+    if (cq) scored.sort((a, b) => b.sc - a.sc || a.t.idx - b.t.idx);
+    filteredTracks = scored.map(x => x.t);
+
+    const forceList = Boolean(rawQ) || currentSonStatusFilter !== 'all';
+    if (forceList && list) {
+        list.style.display = 'flex';
+        if (currentSonStatusFilter !== 'all' && foldersView) foldersView.style.display = 'none';
+    } else if (!forceList && foldersView && list && document.getElementById('btnSegFolders')?.classList.contains('active')) {
+        foldersView.style.display = 'flex';
+        list.style.display = 'none';
+        if (loadMoreWrap) loadMoreWrap.style.display = 'none';
+    }
+    if (list && list.style.display !== 'none') {
+        window.renderNextTrackBatch(true);
+    }
+
+    document.querySelectorAll('[data-profile-name]').forEach(card => {
+        const rawName = card.dataset.profileName || '';
+        const match = !cq
+            ? (!q || rawName.includes(q))
+            : (window.SDMSearch.scorePrepared(cq, window.SDMSearch.prepare(rawName, '')) > 0);
+        card.style.display = match ? '' : 'none';
+    });
+    document.querySelectorAll('[data-folder-name]').forEach(fbox => {
+        const hasVisibleChild = [...fbox.querySelectorAll('[data-profile-name]')].some(c => c.style.display !== 'none');
+        const fname = fbox.dataset.folderName || '';
+        const matchFolder = !cq
+            ? (!q || fname.includes(q) || hasVisibleChild)
+            : (window.SDMSearch.scorePrepared(cq, window.SDMSearch.prepare(fname, '')) > 0 || hasVisibleChild);
+        fbox.style.display = matchFolder ? '' : 'none';
+    });
+    document.querySelectorAll('[data-title-folder]').forEach(tf => {
+        const tname = tf.dataset.titleFolder || '';
+        const matchTf = !cq
+            ? (!q || tname.includes(q))
+            : (window.SDMSearch.scorePrepared(cq, window.SDMSearch.prepare(tname, '')) > 0);
+        tf.style.display = matchTf ? '' : 'none';
+    });
+    const cntEl = document.getElementById('search-count');
+    if (cntEl) {
+        cntEl.textContent = (rawQ || currentSonStatusFilter !== 'all')
+            ? `${filteredTracks.length} titre${filteredTracks.length > 1 ? 's' : ''}`
+            : '';
+    }
+}
+
+window.setSonStatusFilter = function(mode, btn) {
+    currentSonStatusFilter = mode;
+    document.querySelectorAll('[data-son-status]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    applySonFilters();
+};
+
+window.clearSonSearch = function() {
+    const inp = document.getElementById('searchInput');
+    if (inp) inp.value = '';
+    applySonFilters();
+    inp?.focus();
+};
+
 document.getElementById('searchInput').addEventListener('input', function() {
-    const val = this.value;
     clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(() => {
-        const q = val.trim().toLowerCase();
-        const list = document.getElementById('sonList');
-        const foldersView = document.getElementById('foldersStackView');
-        filteredTracks = q ? ALL_TRACKS.filter(t => t.q.includes(q)) : ALL_TRACKS.slice();
-
-        if (q && foldersView && list) {
-            list.style.display = 'flex';
-        } else if (!q && foldersView && list && document.getElementById('btnSegFolders')?.classList.contains('active')) {
-            list.style.display = 'none';
-            if (loadMoreWrap) loadMoreWrap.style.display = 'none';
-        }
-        if (list && list.style.display !== 'none') {
-            window.renderNextTrackBatch(true);
-        }
-
-        document.querySelectorAll('[data-profile-name]').forEach(card => {
-            const match = !q || (card.dataset.profileName || '').includes(q);
-            card.style.display = match ? '' : 'none';
-        });
-        document.querySelectorAll('[data-folder-name]').forEach(fbox => {
-            const hasVisibleChild = [...fbox.querySelectorAll('[data-profile-name]')].some(c => c.style.display !== 'none');
-            const matchFolder = !q || (fbox.dataset.folderName || '').includes(q) || hasVisibleChild;
-            fbox.style.display = matchFolder ? '' : 'none';
-        });
-        document.querySelectorAll('[data-title-folder]').forEach(tf => {
-            const matchTf = !q || (tf.dataset.titleFolder || '').includes(q);
-            tf.style.display = matchTf ? '' : 'none';
-        });
-        document.getElementById('search-count').textContent = q ? `${filteredTracks.length} titre${filteredTracks.length > 1 ? 's' : ''}` : '';
-    }, 90);
+    searchDebounce = setTimeout(applySonFilters, 80);
 });
 
 async function bootListeSons() {
@@ -1674,8 +1755,16 @@ async function bootListeSons() {
         } catch (e) {}
     }
 
-    // 2. Support ?autoplay=<id> ou reprise visuelle SANS AUCUNE COUPURE du titre déjà en cours
+    // 2. Support ?q=... et ?autoplay=<id>
     const params = new URLSearchParams(window.location.search);
+    const initialQ = (params.get('q') || '').trim();
+    if (initialQ) {
+        const inp = document.getElementById('searchInput');
+        if (inp) {
+            inp.value = initialQ;
+            applySonFilters();
+        }
+    }
     const autoId = params.get('autoplay');
     if (autoId) {
         const idx = filteredTracks.findIndex(t => t.id === String(autoId));

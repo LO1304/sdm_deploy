@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v34';
+const CACHE_NAME = 'sdm-premium-v35';
 const SHELL_ASSETS = [
   '/',
   '/offline/',
@@ -10,12 +10,13 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=34',
-  '/static/js/sdm_main.js?v=34',
-  '/static/js/sdm_instant_nav.js?v=34',
-  '/static/js/sdm_offline_vault.js?v=34',
-  '/static/js/sdm_audio_engine.js?v=34',
-  '/static/js/sdm_notifications.js?v=34',
+  '/static/css/sdm_theme.css?v=35',
+  '/static/js/sdm_main.js?v=35',
+  '/static/js/sdm_instant_nav.js?v=35',
+  '/static/js/sdm_offline_vault.js?v=35',
+  '/static/js/sdm_audio_engine.js?v=35',
+  '/static/js/sdm_notifications.js?v=35',
+  '/static/js/sdm_search.js?v=35',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/serigne_touba_splash.jpg',
@@ -107,7 +108,8 @@ self.addEventListener('fetch', (event) => {
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
         return fetch(event.request).then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
+          const isFallbackThumb = res && res.headers && res.headers.get('X-SDM-Thumb-Fallback') === '1';
+          if (res && !isFallbackThumb && (res.status === 200 || res.type === 'opaque')) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
           }

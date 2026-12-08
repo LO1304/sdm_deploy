@@ -510,13 +510,14 @@
                             <p class="font-arabic text-[11px] font-bold text-amber-950 line-clamp-3 leading-snug">{{ k.titre }}</p>
                         </div>
                         <span class="text-[7px] font-extrabold uppercase bg-amber-900/15 text-amber-900 px-1.5 py-0.5 rounded-full">1re Page</span>
-                        <img src="{% url 'thumb_pdf' 'khassida' k.id %}"
+                        <img src="{% if k.image_couverture %}{{ k.image_couverture.url }}{% else %}{% url 'thumb_pdf' 'khassida' k.id %}?v=35{% endif %}"
                              alt="1re page de {{ k.titre }}"
-                             loading="lazy"
+                             loading="eager"
                              decoding="async"
                              class="absolute inset-0 w-full h-full object-cover object-top rounded-lg z-10 transition-opacity duration-300 opacity-0"
-                             onload="this.style.opacity='1'"
+                             onload="this.style.opacity='1';this.style.background='#fff';"
                              onerror="this.remove()">
+                        <script>if(document.currentScript&&document.currentScript.previousElementSibling&&document.currentScript.previousElementSibling.complete&&document.currentScript.previousElementSibling.naturalWidth>0){document.currentScript.previousElementSibling.style.opacity='1';document.currentScript.previousElementSibling.style.background='#fff';}</script>
                     </div>
                     <p class="text-[11px] font-bold text-white truncate">{{ k.titre }}</p>
                 </a>

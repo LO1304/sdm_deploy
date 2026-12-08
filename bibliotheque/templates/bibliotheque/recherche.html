@@ -65,10 +65,39 @@
             background: rgba(212,175,55,0.05);
             border: 1px solid var(--border-g);
             border-radius: 14px;
-            padding: 13px 52px 13px 42px;
+            padding: 13px 82px 13px 42px;
             font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text);
             outline: none;
             transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+        .search-clear-btn {
+            position: absolute; right: 56px; top: 50%; transform: translateY(-50%);
+            width: 22px; height: 22px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.75);
+            font-size: 10px; display: none; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .search-clear-btn.show { display: inline-flex; }
+        .type-filter-bar {
+            display: flex; align-items: center; gap: 7px; overflow-x: auto;
+            padding-bottom: 14px; margin-bottom: 14px; scrollbar-width: none;
+        }
+        .type-filter-bar::-webkit-scrollbar { display: none; }
+        .type-chip {
+            padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+            background: var(--s1); color: var(--dim); font-size: 11px; font-weight: 700;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.2s;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .type-chip.active, .type-chip:hover {
+            border-color: var(--gold); background: rgba(212,175,55,0.18); color: var(--gold-lt);
+        }
+        .suggest-row {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px;
+        }
+        .suggest-chip {
+            padding: 7px 12px; border-radius: 99px; text-decoration: none;
+            background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.25);
+            color: var(--gold-lt); font-size: 11.5px; font-weight: 600;
         }
         .search-input::placeholder { color: rgba(255,255,255,0.3); }
         .search-input:focus {
@@ -254,9 +283,10 @@
         </a>
         <form method="GET" action="{% url 'recherche_globale' %}" class="search-form">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" name="q" class="search-input"
-                   placeholder="Khassida, Sourate, Zikr…"
+            <input type="text" id="globalSearchInput" name="q" class="search-input"
+                   placeholder="Khassida, Kourel, Xam Xam, Sourate, Zikr…"
                    value="{{ query }}" autofocus autocomplete="off">
+            <button type="button" id="globalSearchClear" class="search-clear-btn {% if query %}show{% endif %}" onclick="clearGlobalSearch()" title="Effacer"><i class="fa-solid fa-xmark"></i></button>
             <button type="submit" class="search-submit">Go</button>
         </form>
     </div>
@@ -264,8 +294,8 @@
     <div class="content">
 
         {% if query %}
-            <!-- MÉTA -->
-            <div class="search-meta">
+            <!-- MÉTA & FILTRES PAR CATÉGORIE -->
+            <div class="search-meta" style="margin-bottom:14px;">
                 {% if total > 0 %}
                     <strong>{{ total }}</strong> résultat{{ total|pluralize }} pour « {{ query }} »
                 {% else %}
@@ -274,25 +304,38 @@
             </div>
 
             {% if total > 0 %}
+                <div class="type-filter-bar" id="globalTypeFilters">
+                    <button type="button" class="type-chip active" data-filter-type="all" onclick="filterGlobalCategory('all', this)">
+                        Tout ({{ total }})
+                    </button>
+                    {% for type, data in resultats.items %}
+                    {% if data.count > 0 %}
+                    <button type="button" class="type-chip" data-filter-type="{{ data.key }}" onclick="filterGlobalCategory('{{ data.key }}', this)">
+                        <i class="fa-solid {{ data.icon }}"></i> {{ type }} ({{ data.count }})
+                    </button>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
                 {% for type, data in resultats.items %}
                 {% if data.items %}
-                <div class="section" style="animation-delay:0.05s">
+                <div class="section" data-section-type="{{ data.key }}" style="animation-delay:0.05s">
                     <div class="section-hdr">
                         <div class="section-icon"><i class="fa-solid {{ data.icon }}"></i></div>
                         <span class="section-label">{{ type }}</span>
-                        <span class="section-count">{{ data.items.count }}</span>
+                        <span class="section-count">{{ data.count }}</span>
                     </div>
                     <div class="section-divider"></div>
 
                     {% for item in data.items %}
-                    <a href="{% if data.url_name == 'lire_pdf' %}{% url 'lire_pdf' data.categorie item.id %}{% elif data.url_name == 'zikr_compteur' %}{% url 'zikr_compteur' item.id %}{% elif data.url_name == 'liste_sons' %}{% url 'liste_sons' %}?q={{ query }}{% else %}{% url 'liste' data.categorie %}?search={{ query }}{% endif %}"
+                    <a href="{% if data.url_name == 'lire_pdf' %}{% url 'lire_pdf' data.categorie item.id %}{% elif data.url_name == 'zikr_compteur' %}{% url 'zikr_compteur' item.id %}{% elif data.url_name == 'liste_sons' %}{% url 'liste_sons' %}?autoplay={{ item.id }}&q={{ query|urlencode }}{% elif data.url_name == 'direct' %}{{ item.url }}{% elif item.slug %}{% url 'lire_wird' item.slug %}{% else %}{% url 'liste' data.categorie %}?search={{ query|urlencode }}{% endif %}"
                        class="result-item" style="animation-delay: {{ forloop.counter0 }}5ms">
                         <div class="result-thumb">
                             <i class="fa-solid {{ data.icon }}"></i>
                         </div>
                         <div style="flex:1;min-width:0">
                             <div class="result-title">{{ item.titre }}</div>
-                            <div class="result-sub">{% if item.auteur %}{{ item.auteur }}{% else %}{{ type }}{% endif %}</div>
+                            <div class="result-sub">{% if item.auteur %}{{ item.auteur }}{% elif item.auteur_voix %}{{ item.auteur_voix }}{% else %}{{ type }}{% endif %}</div>
                         </div>
                         <i class="fa-solid fa-chevron-right result-arrow"></i>
                     </a>
@@ -305,7 +348,14 @@
                 <div class="empty-state">
                     <div class="empty-wrap"><i class="fa-solid fa-magnifying-glass"></i></div>
                     <div class="empty-title">Rien trouvé pour « {{ query }} »</div>
-                    <p class="empty-sub">Vérifiez l'orthographe ou essayez un autre terme.<br>Ex : « Fatiha », « Moussa Mbacké », « Subhan ».</p>
+                    <p class="empty-sub">Essayez un mot-clé ou une orthographe courante :</p>
+                    <div class="suggest-row">
+                        <a href="?q=Matlabul+Fawzayni" class="suggest-chip">Matlabul Fawzayni</a>
+                        <a href="?q=Jazbul+Qulub" class="suggest-chip">Jazbul Qulub</a>
+                        <a href="?q=Sindidi" class="suggest-chip">Sindidi</a>
+                        <a href="?q=Tazawwudu" class="suggest-chip">Tazawwudu-ç-Çighâr</a>
+                        <a href="?q=Wird+Mahuz" class="suggest-chip">Wird Mahuz</a>
+                    </div>
                 </div>
             {% endif %}
 
@@ -349,6 +399,13 @@
                         </div>
                     </a>
                 </div>
+                <div class="suggest-row" style="margin-top:24px;">
+                    <a href="?q=Mawahibul+Nafih" class="suggest-chip">Mawahibul Nafih</a>
+                    <a href="?q=Matlabul+Fawzayni" class="suggest-chip">Matlabul Fawzayni</a>
+                    <a href="?q=Jazbul+Qulub" class="suggest-chip">Jazbul Qulub</a>
+                    <a href="?q=Tawbatun" class="suggest-chip">Tawbatun Nasûh</a>
+                    <a href="?q=Masaalik" class="suggest-chip">Masaalikul Jinaan</a>
+                </div>
             </div>
         {% endif %}
     </div>
@@ -363,8 +420,23 @@
     </nav>
 
     <script>
-        const inp = document.querySelector('.search-input');
-        if (inp && !inp.value) setTimeout(() => inp.focus(), 200);
+        const inp = document.getElementById('globalSearchInput');
+        const clr = document.getElementById('globalSearchClear');
+        if (inp) {
+            inp.addEventListener('input', () => clr && clr.classList.toggle('show', Boolean(inp.value.trim())));
+            if (!inp.value) setTimeout(() => inp.focus(), 200);
+        }
+        function clearGlobalSearch() {
+            if (inp) { inp.value = ''; inp.focus(); }
+            if (clr) clr.classList.remove('show');
+        }
+        function filterGlobalCategory(typeKey, btn) {
+            document.querySelectorAll('#globalTypeFilters .type-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('[data-section-type]').forEach(sec => {
+                sec.style.display = (typeKey === 'all' || sec.getAttribute('data-section-type') === typeKey) ? '' : 'none';
+            });
+        }
         if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')); }
     </script>
 </body>

@@ -1,4 +1,6 @@
 import os
+import re
+import unicodedata
 import datetime
 import requests
 import json
@@ -461,7 +463,7 @@ def home(request):
     import datetime
 
     today_key = datetime.date.today().isoformat()
-    pub_cache_key = f'sdm_home_public_v2_{today_key}'
+    pub_cache_key = f'sdm_home_public_v3_{today_key}'
     pub = cache.get(pub_cache_key)
 
     if pub is None:
@@ -488,7 +490,13 @@ def home(request):
                     'rappel': parse_text(raw_contenu.rappel_dujour),
                 }
 
-        recents_khassidas = list(Khassida.objects.only('id', 'titre', 'auteur', 'image_couverture').order_by('-id')[:6])
+        recents_khassidas = list(
+            Khassida.objects
+            .exclude(fichier_pdf='')
+            .exclude(fichier_pdf__isnull=True)
+            .only('id', 'titre', 'auteur', 'image_couverture')
+            .order_by('-id')[:6]
+        )
         config = ParametresPriere.objects.first()
         total_khassidas = Khassida.objects.count()
         total_corans = Coran.objects.count()
@@ -623,8 +631,7 @@ def liste_dynamique(request, categorie):
                 ])
             cache.set('sdm_khassidas_list_v1', compact_kh, 300)
         if query:
-            ql = query.strip().lower()
-            filtered_kh = [k for k in compact_kh if ql in k[1].lower() or ql in k[2].lower()]
+            filtered_kh = _sdm_search_rank_items(query, compact_kh, lambda k: (k[1], k[2]))
         else:
             filtered_kh = compact_kh
         favoris_ids = []
@@ -645,7 +652,8 @@ def liste_dynamique(request, categorie):
     elif categorie == 'zikr':
         return redirect('zikr_compteur_default')
     elif categorie == 'wird':
-        items = Wird.objects.all()
+        all_wirds = list(Wird.objects.all())
+        items = _sdm_search_rank_items(query, all_wirds, lambda w: (w.titre, getattr(w, 'description', ''))) if query else all_wirds
     elif categorie == 'coran':
         all_corans = Coran.objects.exclude(fichier_pdf='').exclude(fichier_pdf__isnull=True)
         jukkis_pdfs = list(all_corans.filter(numero__isnull=False).order_by('numero', 'id'))
@@ -804,17 +812,25 @@ def _get_pdf_bytes_cached(categorie, document):
     if not pdf_url and not pdf_name:
         return None
 
+    browser_headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept': 'application/pdf,application/octet-stream;q=0.9,*/*;q=0.8',
+    }
+
     # 1. URL externe directe (ex: https://khassidaenpdf.net/BOOKS/...) — ne jamais passer par Cloudinary
     if pdf_name.startswith(('http://', 'https://', '//')):
         ext_url = ('https:' + pdf_name) if pdf_name.startswith('//') else pdf_name
-        try:
-            r_ext = requests.get(ext_url, timeout=25)
-            if r_ext.status_code == 200 and len(r_ext.content) > 500 and (r_ext.content[:4] == b'%PDF' or b'%PDF' in r_ext.content[:1024]):
-                with open(cache_file, 'wb') as f:
-                    f.write(r_ext.content)
-                return r_ext.content
-        except Exception as e:
-            print(f"[_get_pdf_bytes_cached] External fetch failed ({ext_url}): {e}")
+        for attempt in range(2):
+            try:
+                r_ext = requests.get(ext_url, headers=browser_headers, timeout=(6, 18 if attempt == 0 else 25), allow_redirects=True)
+                if r_ext.status_code == 200 and len(r_ext.content) > 500 and (r_ext.content[:4] == b'%PDF' or b'%PDF' in r_ext.content[:1024]):
+                    with open(cache_file, 'wb') as f:
+                        f.write(r_ext.content)
+                    return r_ext.content
+                if r_ext.status_code in (404, 410):
+                    break
+            except Exception as e:
+                print(f"[_get_pdf_bytes_cached] External fetch failed attempt={attempt + 1} ({ext_url}): {e}")
         return None
 
     # 2. Fichier local dans MEDIA_ROOT
@@ -839,8 +855,8 @@ def _get_pdf_bytes_cached(categorie, document):
     full_direct_url = ('https:' + pdf_url) if pdf_url.startswith('//') else pdf_url
     if full_direct_url.startswith('http'):
         try:
-            r_direct = requests.get(full_direct_url, timeout=12)
-            if r_direct.status_code == 200 and len(r_direct.content) > 500 and r_direct.content[:4] == b'%PDF':
+            r_direct = requests.get(full_direct_url, headers=browser_headers, timeout=(6, 16), allow_redirects=True)
+            if r_direct.status_code == 200 and len(r_direct.content) > 500 and (r_direct.content[:4] == b'%PDF' or b'%PDF' in r_direct.content[:1024]):
                 with open(cache_file, 'wb') as f:
                     f.write(r_direct.content)
                 return r_direct.content
@@ -947,11 +963,24 @@ def thumb_pdf(request, categorie, id):
             import fitz  # PyMuPDF
             doc = fitz.open(stream=pdf_data, filetype="pdf")
             if doc.page_count > 0:
-                page = doc.load_page(0)  # 1re page du PDF
-                rect = page.rect
-                target_w = 680.0 if is_hd else 300.0
-                scale = max(0.5, min(2.5, target_w / max(rect.width, 1.0)))
-                pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+                def _render_page(idx):
+                    pg = doc.load_page(idx)
+                    rect = pg.rect
+                    target_w = 680.0 if is_hd else 300.0
+                    scale = max(0.5, min(2.5, target_w / max(rect.width, 1.0)))
+                    return pg.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+
+                pix = _render_page(0)
+                if doc.page_count > 1:
+                    samples = pix.samples[::3]
+                    non_white = sum(1 for b in samples[:24000:4] if b < 220)
+                    if non_white < 6:
+                        pix_alt = _render_page(1)
+                        alt_samples = pix_alt.samples[::3]
+                        alt_non_white = sum(1 for b in alt_samples[:24000:4] if b < 220)
+                        if alt_non_white > non_white * 3 + 12:
+                            pix = pix_alt
+
                 jpg_bytes = pix.tobytes("jpeg", jpg_quality=84 if is_hd else 76)
                 doc.close()
 
@@ -985,21 +1014,12 @@ def thumb_pdf(request, categorie, id):
         except Exception as e:
             print(f"[thumb_pdf] PyMuPDF error: {e}")
 
-    # Fallback PIL : génère une image JPEG enluminée de 1re page si le PDF distant est hors-ligne
-    try:
-        from PIL import Image, ImageDraw
-        w, h = (480, 660) if is_hd else (260, 360)
-        img = Image.new('RGB', (w, h), color=(248, 237, 211))
-        draw = ImageDraw.Draw(img)
-        draw.rectangle([6, 6, w - 7, h - 7], outline=(196, 148, 39), width=3)
-        draw.rectangle([14, 14, w - 15, h - 15], outline=(16, 120, 80), width=1)
-        buf = io.BytesIO()
-        img.save(buf, format='JPEG', quality=80)
-        res = HttpResponse(buf.getvalue(), content_type='image/jpeg')
-        res['Cache-Control'] = 'public, max-age=3600'
-        return res
-    except Exception:
-        return HttpResponse(status=404)
+    # Ne jamais renvoyer un faux rectangle vide en HTTP 200 (empoisonnerait le cache navigateur/SW) :
+    # 503 + no-store déclenche onerror côté client pour afficher le manuscrit enluminé avec le titre.
+    res = HttpResponse("Miniature indisponible", status=503, content_type='text/plain; charset=utf-8')
+    res['Cache-Control'] = 'no-store, no-cache, must-revalidate'
+    res['X-SDM-Thumb-Fallback'] = '1'
+    return res
 
 @csrf_exempt
 def sauvegarder_progression_pdf(request):
@@ -2269,32 +2289,199 @@ def ajouter_telechargement(request, model_name, object_id):
 
 
 
+# --- MOTEUR DE RECHERCHE & FILTRAGE RENFORCÉ (MULTI-SCRIPT, PHONÉTIQUE MOURIDE & PERTINENCE) ---
+
+_RE_AR_TASHKEEL = re.compile(r'[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
+_RE_SEPS = re.compile(r"[-_'\"`’·./\\()\[\]{}«»:,;!?|]+")
+_RE_DUP_ALPHA = re.compile(r'([a-z])\1+')
+
+
+def _sdm_search_norm_basic(s):
+    if not s:
+        return ''
+    txt = str(s).lower()
+    txt = ''.join(c for c in unicodedata.normalize('NFD', txt) if unicodedata.category(c) != 'Mn')
+    txt = _RE_AR_TASHKEEL.sub('', txt)
+    txt = txt.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ٱ', 'ا')
+    txt = txt.replace('ة', 'ه').replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي')
+    txt = _RE_SEPS.sub(' ', txt)
+    return re.sub(r'\s+', ' ', txt).strip()
+
+
+def _sdm_search_norm_phonetic(basic):
+    if not basic:
+        return ''
+    p = (
+        basic.replace('kh', 'x')
+        .replace('gh', 'g')
+        .replace('ph', 'f')
+        .replace('ou', 'u')
+        .replace('dj', 'j')
+        .replace('dy', 'j')
+        .replace('ch', 's')
+        .replace('sh', 's')
+        .replace('th', 't')
+        .replace('dh', 'd')
+        .replace('q', 'k')
+    )
+    p = re.sub(r'c(?=[iey])', 's', p)
+    return _RE_DUP_ALPHA.sub(r'\1', p)
+
+
+def _sdm_search_norm_loose(phon):
+    return phon.replace('z', 's').replace('v', 'w').replace('c', 'k') if phon else ''
+
+
+def _sdm_edit1(a, b):
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 1:
+        return False
+    i = j = diffs = 0
+    while i < la and j < lb:
+        if a[i] == b[j]:
+            i += 1
+            j += 1
+        else:
+            diffs += 1
+            if diffs > 1:
+                return False
+            if la > lb:
+                i += 1
+            elif lb > la:
+                j += 1
+            else:
+                i += 1
+                j += 1
+    if i < la or j < lb:
+        diffs += 1
+    return diffs <= 1
+
+
+def _sdm_search_score(query_raw, title_raw, extra_raw=''):
+    qb = _sdm_search_norm_basic(query_raw)
+    if not qb:
+        return 1
+    tb = _sdm_search_norm_basic(title_raw)
+    eb = _sdm_search_norm_basic(extra_raw)
+    all_b = f'{tb} {eb}'.strip() if eb else tb
+    if not all_b:
+        return 0
+
+    if tb == qb:
+        return 200
+    if tb.startswith(qb):
+        return 140
+    if qb in tb:
+        return 110
+    if qb in all_b:
+        return 90
+
+    qp = _sdm_search_norm_phonetic(qb)
+    tp = _sdm_search_norm_phonetic(tb)
+    all_p = _sdm_search_norm_phonetic(all_b)
+    if tp.startswith(qp):
+        return 85
+    if qp in all_p:
+        return 75
+
+    toks_b = [t for t in qb.split(' ') if t]
+    if len(toks_b) > 1 and all(t in all_b for t in toks_b):
+        return 65
+
+    toks_p = [t for t in qp.split(' ') if t]
+    if toks_p and all(t in all_p for t in toks_p):
+        return 50
+
+    ql = _sdm_search_norm_loose(qp)
+    all_l = _sdm_search_norm_loose(all_p)
+    words_l = [w for w in all_l.split(' ') if len(w) >= 4]
+    toks_l = [t for t in ql.split(' ') if t]
+    if toks_l and all((t in all_l) or (len(t) >= 5 and any(_sdm_edit1(t, w) for w in words_l)) for t in toks_l):
+        return 30
+    return 0
+
+
+def _sdm_search_rank_items(query_raw, items, key_fn):
+    qb = _sdm_search_norm_basic(query_raw)
+    if not qb:
+        return list(items)
+    scored = []
+    for idx, item in enumerate(items):
+        pair = key_fn(item)
+        t_val = pair[0] if len(pair) > 0 else ''
+        e_val = pair[1] if len(pair) > 1 else ''
+        sc = _sdm_search_score(query_raw, t_val, e_val)
+        if sc > 0:
+            scored.append((-sc, idx, item))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [x[2] for x in scored]
+
+
 # --- RECHERCHE GLOBALE ---
 
 def recherche_globale(request):
-    """Recherche simultanée dans tous les types de contenu."""
+    """Recherche multi-critères, insensible aux accents/tachkîl et phonétiquement tolérante dans tout le catalogue."""
     query = request.GET.get('q', '').strip()
+    active_type = (request.GET.get('type') or 'all').strip().lower()
     resultats = {}
     total = 0
 
     if query:
-        khassidas = Khassida.objects.filter(titre__icontains=query)
-        corans = Coran.objects.filter(titre__icontains=query)
-        zikrs = Zikr.objects.filter(titre__icontains=query)
-        wirds = Wird.objects.filter(titre__icontains=query)
-        sons = Son.objects.filter(titre__icontains=query)
+        kh_all = list(Khassida.objects.only('id', 'titre', 'auteur', 'fichier_pdf'))
+        khassidas = _sdm_search_rank_items(query, kh_all, lambda k: (k.titre, k.auteur))[:80]
+
+        sons_all = list(Son.objects.only('id', 'titre', 'auteur_voix', 'categorie'))
+        sons = _sdm_search_rank_items(query, sons_all, lambda s: (s.titre, f"{s.auteur_voix or ''} {s.categorie or ''}"))[:80]
+
+        corans_all = list(Coran.objects.only('id', 'titre', 'numero'))
+        corans = _sdm_search_rank_items(query, corans_all, lambda c: (c.titre, f"Jukki {c.numero}" if c.numero else "Coran"))
+
+        zikrs_all = list(Zikr.objects.all())
+        zikrs = _sdm_search_rank_items(query, zikrs_all, lambda z: (z.titre, f"{z.transcription or ''} {z.texte_arabe or ''}"))
+
+        wirds_all = list(Wird.objects.all())
+        wirds = _sdm_search_rank_items(query, wirds_all, lambda w: (w.titre, getattr(w, 'description', '') or ''))
+
+        xam_items = []
+        try:
+            from .masaalik_data import get_all_chapitres
+            for ch in get_all_chapitres():
+                xam_items.append({
+                    'id': ch['numero'],
+                    'titre': f"Masaalik · Ch.{ch['numero']} : {ch['titre']}",
+                    'auteur': ch.get('porte_titre') or 'Masaalik-ul Jinaan',
+                    'url': f"/masaalik/chapitre/{ch['numero']}/",
+                    'extra': f"{ch.get('resume_simple', '')} {ch.get('titre_arabe', '')}",
+                })
+        except Exception:
+            pass
+        try:
+            from .models import TazawwudLecon
+            for le in TazawwudLecon.objects.filter(est_revision_finale=False).only('id', 'ordre', 'titre', 'grande_etape'):
+                xam_items.append({
+                    'id': le.id,
+                    'titre': f"Tazawwud · Leçon {le.ordre} : {le.titre}",
+                    'auteur': le.grande_etape or 'Tazawwudu-ç-Çighâr',
+                    'url': f"/tazawwud/lecon/{le.id}/",
+                    'extra': le.grande_etape or '',
+                })
+        except Exception:
+            pass
+        xam_matches = _sdm_search_rank_items(query, xam_items, lambda x: (x['titre'], f"{x['auteur']} {x['extra']}"))[:40]
 
         resultats = {
-            'Khassida': {'items': khassidas, 'icon': 'fa-book-open', 'url_name': 'lire_pdf', 'categorie': 'khassida'},
-            'Coran': {'items': corans, 'icon': 'fa-quran', 'url_name': 'lire_pdf', 'categorie': 'coran'},
-            'Zikr': {'items': zikrs, 'icon': 'fa-hands-praying', 'url_name': 'zikr_compteur', 'categorie': 'zikr'},
-            'Wird': {'items': wirds, 'icon': 'fa-scroll', 'url_name': 'liste', 'categorie': 'wird'},
-            'Son': {'items': sons, 'icon': 'fa-music', 'url_name': 'liste_sons', 'categorie': 'son'},
+            'Khassida': {'key': 'khassida', 'items': khassidas, 'count': len(khassidas), 'icon': 'fa-book-open', 'url_name': 'lire_pdf', 'categorie': 'khassida'},
+            'Son': {'key': 'son', 'items': sons, 'count': len(sons), 'icon': 'fa-music', 'url_name': 'liste_sons', 'categorie': 'son'},
+            'Xam Xam': {'key': 'xamxam', 'items': xam_matches, 'count': len(xam_matches), 'icon': 'fa-graduation-cap', 'url_name': 'direct', 'categorie': 'xamxam'},
+            'Coran': {'key': 'coran', 'items': corans, 'count': len(corans), 'icon': 'fa-book-quran', 'url_name': 'lire_pdf', 'categorie': 'coran'},
+            'Zikr': {'key': 'zikr', 'items': zikrs, 'count': len(zikrs), 'icon': 'fa-hands-praying', 'url_name': 'zikr_compteur', 'categorie': 'zikr'},
+            'Wird': {'key': 'wird', 'items': wirds, 'count': len(wirds), 'icon': 'fa-scroll', 'url_name': 'liste', 'categorie': 'wird'},
         }
-        total = sum(r['items'].count() for r in resultats.values())
+        total = sum(r['count'] for r in resultats.values())
 
     return render(request, 'bibliotheque/recherche.html', {
         'query': query,
+        'active_type': active_type,
         'resultats': resultats,
         'total': total,
     })

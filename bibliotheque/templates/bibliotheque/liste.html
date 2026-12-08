@@ -15,9 +15,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    <!-- Coffre-fort Hors-Ligne, Navigation Instantanée Mobile & Persistance -->
-    <script src="{% static 'js/sdm_instant_nav.js' %}" defer></script>
-    <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
+    <!-- Coffre-fort Hors-Ligne, Recherche Avancée, Navigation Instantanée Mobile & Persistance -->
+    <script src="{% static 'js/sdm_search.js' %}?v=35"></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=35" defer></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=35"></script>
     <script>
         (function() {
             try {
@@ -231,9 +232,35 @@
         .search-input {
             width: 100%; background: var(--surface);
             border: 1px solid var(--border-g); border-radius: 18px;
-            padding: 13px 90px 13px 44px; font-family: 'Inter', sans-serif;
+            padding: 13px 120px 13px 44px; font-family: 'Inter', sans-serif;
             font-size: 13px; color: var(--text); outline: none;
             transition: all 0.25s;
+        }
+        .search-clear-btn {
+            position: absolute; right: 92px; top: 50%; transform: translateY(-50%);
+            width: 24px; height: 24px; border-radius: 50%;
+            border: none; background: rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.8); font-size: 11px;
+            display: none; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .search-clear-btn.show { display: inline-flex; }
+        .filter-pills-row {
+            display: flex; align-items: center; gap: 6px;
+            overflow-x: auto; padding: 2px 2px 8px;
+            scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        }
+        .filter-pills-row::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            height: 28px; padding: 0 11px; border-radius: 99px;
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--dim); font-size: 10.5px; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+            flex-shrink: 0; transition: all 0.2s;
+        }
+        .filter-chip.active {
+            background: rgba(212, 175, 55, 0.22);
+            color: var(--gold-lt); border-color: var(--gold);
         }
         .search-input::placeholder { color: rgba(255,255,255,0.38); }
         .search-input:focus {
@@ -614,11 +641,32 @@
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
                 <input type="text" id="live-search-input" name="search" value="{{ query|default:'' }}"
                        oninput="filterItemsInstant()"
-                       placeholder="Rechercher un {{ categorie }} (ex: Mawahibul, Matlabul, Jazaou...)"
+                       placeholder="Rechercher (ex: Mawahibul, Xassida, Matlaboul, ذلت, Bamba...)"
                        class="search-input" autocomplete="off">
+                <button type="button" id="clear-kh-search" class="search-clear-btn" onclick="clearKhSearch()" title="Effacer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
                 <button type="submit" class="search-btn">Chercher</button>
             </div>
         </form>
+
+        <!-- FILTRES RAPIDES (TOUS / FAVORIS / HORS-LIGNE / ARABE) -->
+        {% if khassidas_json %}
+        <div class="filter-pills-row">
+            <button type="button" class="filter-chip active" data-kh-status="all" onclick="setKhStatusFilter('all', this)">
+                <i class="fa-solid fa-layer-group"></i> Tous
+            </button>
+            <button type="button" class="filter-chip" data-kh-status="fav" onclick="setKhStatusFilter('fav', this)">
+                <i class="fa-solid fa-star"></i> Favoris
+            </button>
+            <button type="button" class="filter-chip" data-kh-status="offline" onclick="setKhStatusFilter('offline', this)">
+                <i class="fa-solid fa-cloud-arrow-down"></i> Hors-Ligne
+            </button>
+            <button type="button" class="filter-chip" data-kh-status="arabic" onclick="setKhStatusFilter('arabic', this)">
+                <i class="fa-solid fa-language"></i> Titre Arabe
+            </button>
+        </div>
+        {% endif %}
 
         <!-- BARRE ALPHABÉTIQUE ANDROID (ACCÈS À UNE MAIN) -->
         <div class="alpha-bar" id="alpha-bar">
@@ -627,7 +675,9 @@
             <button type="button" class="alpha-chip" onclick="filterByLetter('B', this)">B</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('C', this)">C</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('D', this)">D</button>
+            <button type="button" class="alpha-chip" onclick="filterByLetter('E', this)">E</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('F', this)">F</button>
+            <button type="button" class="alpha-chip" onclick="filterByLetter('G', this)">G</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('H', this)">H</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('I', this)">I</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('J', this)">J</button>
@@ -635,11 +685,14 @@
             <button type="button" class="alpha-chip" onclick="filterByLetter('L', this)">L</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('M', this)">M</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('N', this)">N</button>
+            <button type="button" class="alpha-chip" onclick="filterByLetter('O', this)">O</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('Q', this)">Q</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('R', this)">R</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('S', this)">S</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('T', this)">T</button>
+            <button type="button" class="alpha-chip" onclick="filterByLetter('U', this)">U</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('W', this)">W</button>
+            <button type="button" class="alpha-chip" onclick="filterByLetter('X', this)">X</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('Y', this)">Y</button>
             <button type="button" class="alpha-chip" onclick="filterByLetter('Z', this)">Z</button>
         </div>
@@ -737,8 +790,8 @@
                      data-read-url="{% url 'lire_pdf' categorie item.id %}">
                     <div class="first-page-miniature"
                          data-manuscript-style="{% widthratio forloop.counter0 1 1 %}"
-                         data-thumb-src="{% if item.image_couverture %}{{ item.image_couverture.url }}{% else %}{% url 'thumb_pdf' categorie item.id %}{% endif %}"
-                         data-thumb-hd="{% url 'thumb_pdf' categorie item.id %}?hd=1"
+                         data-thumb-src="{% if item.image_couverture %}{{ item.image_couverture.url }}{% else %}{% url 'thumb_pdf' categorie item.id %}?v=35{% endif %}"
+                         data-thumb-hd="{% url 'thumb_pdf' categorie item.id %}?hd=1&v=35"
                          data-pdf-url="{% url 'proxy_pdf' categorie item.id %}"
                          data-doc-key="{{ categorie }}_{{ item.id }}"
                          data-doc-title="{{ item.titre|escape }}"
@@ -932,30 +985,44 @@
             });
         })();
 
-        // ── 2. FILTRAGE INSTANTANÉ + RENDU VIRTUEL PAR LOTS DE 40 (INFINITE SCROLL 60 FPS) ──
+        // ── 2. FILTRAGE INSTANTANÉ RENFORCÉ + RENDU VIRTUEL PAR LOTS DE 40 ──
         let currentLetter = 'ALL';
+        let currentStatusFilter = 'all';
         const BATCH_SIZE = 40;
         let currentDisplayLimit = BATCH_SIZE;
         const containerEl = document.getElementById('items-container');
         const khDataEl = document.getElementById('sdm-khassidas-data');
         const IS_VIRTUAL_KH = Boolean(khDataEl);
         const RAW_KH = IS_VIRTUAL_KH ? (() => { try { return JSON.parse(khDataEl.textContent || '[]'); } catch(e) { return []; } })() : [];
-        const VIRTUAL_ITEMS = RAW_KH.map((r, i) => ({
-            id: r[0],
-            titre: r[1] || 'Khassida',
-            auteur: r[2] || 'Cheikh Ahmadou Bamba',
-            premium: Boolean(r[3]),
-            cover: r[4] || '',
-            tLow: (r[1] || '').toLowerCase(),
-            aLow: (r[2] || '').toLowerCase(),
-            num: i + 1
-        }));
+        const HAS_SEARCH_LIB = Boolean(window.SDMSearch);
+        const VIRTUAL_ITEMS = RAW_KH.map((r, i) => {
+            const titre = r[1] || 'Khassida';
+            const auteur = r[2] || 'Cheikh Ahmadou Bamba';
+            return {
+                id: r[0],
+                titre: titre,
+                auteur: auteur,
+                premium: Boolean(r[3]),
+                cover: r[4] || '',
+                tLow: titre.toLowerCase(),
+                aLow: auteur.toLowerCase(),
+                hasArabic: /[\u0600-\u06FF]/.test(titre),
+                firstLetter: HAS_SEARCH_LIB ? window.SDMSearch.firstNormalizedLetter(titre) : (titre.trim().charAt(0).toUpperCase()),
+                prep: HAS_SEARCH_LIB ? window.SDMSearch.prepare(titre, auteur) : null,
+                num: i + 1
+            };
+        });
         let virtualFiltered = VIRTUAL_ITEMS;
         let virtualRendered = 0;
         let savedOfflineKeys = new Set();
         const KH_FAV_SET = new Set({{ favoris_ids_json|default:"[]"|safe }}.map(String));
 
-        const allCards = IS_VIRTUAL_KH ? [] : Array.from(document.querySelectorAll('#items-container .item-card'));
+        const allCards = IS_VIRTUAL_KH ? [] : Array.from(document.querySelectorAll('#items-container .item-card')).map(c => ({
+            el: c,
+            rawTitle: c.getAttribute('data-title') || '',
+            firstLetter: HAS_SEARCH_LIB ? window.SDMSearch.firstNormalizedLetter(c.getAttribute('data-title') || '') : '',
+            prep: HAS_SEARCH_LIB ? window.SDMSearch.prepare(c.getAttribute('data-title') || '', c.getAttribute('data-auteur') || '') : null,
+        }));
         let imgObserver = null;
 
         function escHtml(s) {
@@ -974,6 +1041,7 @@
                             img.onload = () => mini.classList.add('rendered');
                             img.onerror = () => img.remove();
                             img.src = src;
+                            if (img.complete && img.naturalWidth > 0) mini.classList.add('rendered');
                         }
                     }
                 });
@@ -984,7 +1052,7 @@
             const cat = '{{ categorie|escapejs }}';
             const readUrl = `/lire/${cat}/${k.id}/`;
             const pdfUrl = `/proxy-pdf/${cat}/${k.id}/`;
-            const thumbUrl = `/thumb-pdf/${cat}/${k.id}/`;
+            const thumbUrl = `/thumb-pdf/${cat}/${k.id}/?v=35`;
             const thumbSrc = k.cover || thumbUrl;
             const favUrl = `/favoris/toggle/${cat}/${k.id}/`;
             const isSaved = savedOfflineKeys.has(`${cat}_${k.id}`);
@@ -1003,7 +1071,7 @@
 
             card.innerHTML =
                 `<div class="first-page-miniature" data-manuscript-style="${pos % 4}" ` +
-                     `data-thumb-src="${escHtml(thumbSrc)}" data-thumb-hd="${thumbUrl}?hd=1" ` +
+                     `data-thumb-src="${escHtml(thumbSrc)}" data-thumb-hd="/thumb-pdf/${cat}/${k.id}/?hd=1&v=35" ` +
                      `data-pdf-url="${pdfUrl}" data-doc-key="${cat}_${k.id}" ` +
                      `data-doc-title="${escHtml(k.titre)}" data-read-url="${readUrl}" ` +
                      `onclick="window.location.href='${readUrl}'" style="cursor:pointer;">` +
@@ -1034,7 +1102,7 @@
         function appendVirtualKhBatch() {
             if (!IS_VIRTUAL_KH || !containerEl) return;
             if (!virtualFiltered.length) {
-                containerEl.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 60px 20px; color: var(--dim);"><i class="fa-solid fa-book-open" style="font-size:44px; opacity:0.35; margin-bottom:14px;"></i><p style="font-size:15px; font-weight:700;">Aucun document trouvé</p></div>`;
+                containerEl.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 60px 20px; color: var(--dim);"><i class="fa-solid fa-book-open" style="font-size:44px; opacity:0.35; margin-bottom:14px;"></i><p style="font-size:15px; font-weight:700;">Aucun document trouvé</p><p style="font-size:12px; opacity:0.65; margin-top:4px;">Essayez un mot-clé, un autre filtre ou réinitialisez la recherche.</p></div>`;
                 const moreBtn = document.getElementById('btn-load-more');
                 if (moreBtn) moreBtn.style.display = 'none';
                 return;
@@ -1060,6 +1128,21 @@
             }
         }
 
+        function setKhStatusFilter(mode, btnEl) {
+            currentStatusFilter = mode;
+            currentDisplayLimit = BATCH_SIZE;
+            document.querySelectorAll('[data-kh-status]').forEach(c => c.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            filterItemsInstant(false);
+        }
+
+        function clearKhSearch() {
+            const inp = document.getElementById('live-search-input');
+            if (inp) inp.value = '';
+            filterItemsInstant(false);
+            inp?.focus();
+        }
+
         function filterByLetter(letter, btnEl) {
             currentLetter = letter;
             currentDisplayLimit = BATCH_SIZE;
@@ -1070,16 +1153,34 @@
 
         function filterItemsInstant(keepLimit = false) {
             if (!keepLimit) currentDisplayLimit = BATCH_SIZE;
-            const q = (document.getElementById('live-search-input')?.value || '').trim().toLowerCase();
+            const rawQ = (document.getElementById('live-search-input')?.value || '').trim();
+            const q = rawQ.toLowerCase();
+            const clearBtn = document.getElementById('clear-kh-search');
+            if (clearBtn) clearBtn.classList.toggle('show', Boolean(rawQ));
+            const cq = HAS_SEARCH_LIB ? window.SDMSearch.compileQuery(rawQ) : null;
 
             if (IS_VIRTUAL_KH) {
                 if (!keepLimit || virtualRendered === 0) {
-                    const lLow = currentLetter.toLowerCase();
-                    virtualFiltered = VIRTUAL_ITEMS.filter(k => {
-                        const mq = !q || k.tLow.includes(q) || k.aLow.includes(q);
-                        const ml = (currentLetter === 'ALL') || k.tLow.startsWith(lLow);
-                        return mq && ml;
-                    });
+                    const cat = '{{ categorie|escapejs }}';
+                    const lUp = currentLetter.toUpperCase();
+                    const matches = [];
+                    for (let i = 0; i < VIRTUAL_ITEMS.length; i++) {
+                        const k = VIRTUAL_ITEMS[i];
+                        if (currentLetter !== 'ALL' && k.firstLetter !== lUp) continue;
+                        if (currentStatusFilter === 'fav' && !KH_FAV_SET.has(String(k.id))) continue;
+                        if (currentStatusFilter === 'offline' && !savedOfflineKeys.has(`${cat}_${k.id}`)) continue;
+                        if (currentStatusFilter === 'arabic' && !k.hasArabic) continue;
+
+                        if (cq) {
+                            const sc = window.SDMSearch.scorePrepared(cq, k.prep);
+                            if (sc <= 0) continue;
+                            matches.push({ k, sc });
+                        } else if (!q || k.tLow.includes(q) || k.aLow.includes(q)) {
+                            matches.push({ k, sc: 1 });
+                        }
+                    }
+                    if (cq) matches.sort((a, b) => b.sc - a.sc || a.k.num - b.k.num);
+                    virtualFiltered = matches.map(m => m.k);
                     if (containerEl) containerEl.innerHTML = '';
                     virtualRendered = 0;
                     const cntEl = document.getElementById('visible-count');
@@ -1091,11 +1192,12 @@
 
             let totalMatching = 0;
             let shownCount = 0;
+            const lUp = currentLetter.toUpperCase();
 
-            allCards.forEach(card => {
-                const title = (card.getAttribute('data-title') || '').trim();
-                const matchQuery = !q || title.includes(q);
-                const matchLetter = (currentLetter === 'ALL') || title.startsWith(currentLetter.toLowerCase());
+            allCards.forEach(item => {
+                const card = item.el;
+                const matchQuery = cq ? (window.SDMSearch.scorePrepared(cq, item.prep) > 0) : (!q || item.rawTitle.includes(q));
+                const matchLetter = (currentLetter === 'ALL') || (item.firstLetter === lUp || item.rawTitle.startsWith(currentLetter.toLowerCase()));
                 const matches = matchQuery && matchLetter;
 
                 if (matches) {

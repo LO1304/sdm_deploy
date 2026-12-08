@@ -427,14 +427,20 @@
     const FAV_SET = new Set(readJsonScript('sdm-dolli-favs', []).map(Number));
     const DB_PACKS_INIT = readJsonScript('sdm-dolli-dbpacks', []);
 
-    const CATALOG = RAW_CATALOG.map((r) => ({
-        id: Number(r[0]),
-        titre: r[1] || 'Khassida',
-        auteur: r[2] || 'Cheikh Ahmadou Bamba (KLM)',
-        premium: Boolean(r[3]),
-        cover: r[4] || '',
-        searchKey: ((r[1] || '') + ' ' + (r[2] || '')).toLowerCase(),
-    }));
+    const CATALOG = RAW_CATALOG.map((r, idx) => {
+        const titre = r[1] || 'Khassida';
+        const auteur = r[2] || 'Cheikh Ahmadou Bamba (KLM)';
+        return {
+            id: Number(r[0]),
+            titre: titre,
+            auteur: auteur,
+            premium: Boolean(r[3]),
+            cover: r[4] || '',
+            searchKey: (titre + ' ' + auteur).toLowerCase(),
+            prep: window.SDMSearch ? window.SDMSearch.prepare(titre, auteur) : null,
+            idx: idx,
+        };
+    });
     const CATALOG_MAP = new Map(CATALOG.map((item) => [item.id, item]));
 
     function esc(str) {
@@ -632,16 +638,27 @@
         const moreWrap = document.getElementById('dolli-load-more-wrap');
         if (!listEl) return;
 
-        const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+        const rawQ = (searchEl ? searchEl.value : '').trim();
+        const q = rawQ.toLowerCase();
         if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+        const cq = window.SDMSearch ? window.SDMSearch.compileQuery(rawQ) : null;
 
         const selectedMap = getSelectedCountsById();
-        const filtered = CATALOG.filter((item) => {
-            if (q && !item.searchKey.includes(q)) return false;
-            if (state.catFilter === 'favs' && !FAV_SET.has(item.id)) return false;
-            if (state.catFilter === 'selected' && !selectedMap.has(item.id)) return false;
-            return true;
-        });
+        const scored = [];
+        for (let i = 0; i < CATALOG.length; i++) {
+            const item = CATALOG[i];
+            if (state.catFilter === 'favs' && !FAV_SET.has(item.id)) continue;
+            if (state.catFilter === 'selected' && !selectedMap.has(item.id)) continue;
+            if (cq) {
+                const sc = window.SDMSearch.scorePrepared(cq, item.prep);
+                if (sc <= 0) continue;
+                scored.push({ item, sc });
+            } else if (!q || item.searchKey.includes(q)) {
+                scored.push({ item, sc: 1 });
+            }
+        }
+        if (cq) scored.sort((a, b) => b.sc - a.sc || a.item.idx - b.item.idx);
+        const filtered = scored.map((x) => x.item);
 
         const visible = filtered.slice(0, state.catLimit);
         if (!visible.length) {
