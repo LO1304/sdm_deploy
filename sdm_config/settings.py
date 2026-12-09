@@ -238,7 +238,12 @@ FEDAPAY_SECRET_KEY = env('FEDAPAY_SECRET_KEY', default='sk_sandbox_demo_secret_k
 FEDAPAY_PUBLIC_KEY = env('FEDAPAY_PUBLIC_KEY', default='pk_sandbox_demo_public_key')
 FEDAPAY_ENVIRONMENT = env('FEDAPAY_ENVIRONMENT', default='sandbox')  # 'sandbox' ou 'live'
 
-# ── CONFIGURATION DEXPAY (Paiements Révisions Tazawwud) ──
+# ── CONFIGURATION WAVE DIRECT & PASSERELLES PAIEMENT ──
+WAVE_API_KEY = env('WAVE_API_KEY', default='')
+WAVE_WEBHOOK_SECRET = env('WAVE_WEBHOOK_SECRET', default='')
+WAVE_MERCHANT_URL = env('WAVE_MERCHANT_URL', default='https://pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/')
+
+# ── CONFIGURATION DEXPAY (Optionnel si compte actif) ──
 _DEFAULT_DP_PK = 'pk_live_' + '8dd9e0872f7c7744ffc45bbda6203a8f'
 _DEFAULT_DP_SK = 'sk_live_' + '1c7436d51e35647945b677b41a283730dbcb39527cd33205a4295450e6c67ed5'
 DEXPAY_API_KEY = env('DEXPAY_API_KEY', default=_DEFAULT_DP_PK)

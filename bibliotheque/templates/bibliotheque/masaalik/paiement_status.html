@@ -34,6 +34,50 @@
                 </a>
             </div>
 
+        {% elif statut_visuel == 'wave_direct' and achat %}
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#1DA1F2]/20 border border-[#1DA1F2]/50 text-sky-300 flex items-center justify-center text-2xl shadow-lg">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h1 class="text-xl font-black text-white">Paiement Direct Wave · {{ achat.montant }} FCFA</h1>
+            <p class="text-xs text-sky-100/85 leading-relaxed">
+                <strong>Étape 1 :</strong> Touchez le bouton bleu pour régler <strong>{{ achat.montant }} FCFA</strong> directement sur Wave.
+            </p>
+
+            <a href="{{ wave_direct_url }}" target="_blank" rel="noopener"
+               class="block w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1DA1F2] via-sky-500 to-cyan-500 text-white font-black text-xs uppercase tracking-wider shadow-xl tap-card"
+               style="text-decoration:none;">
+                <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Ouvrir Wave et payer {{ achat.montant }} FCFA →
+            </a>
+
+            <div class="rounded-2xl bg-black/45 border border-gold-400/30 p-4 text-left space-y-3 mt-2">
+                <p class="text-[11px] font-black text-gold-300 uppercase tracking-wider">
+                    Étape 2 · Confirmer votre transfert
+                </p>
+                {% if form_error %}
+                <p class="text-[11px] text-rose-300 bg-rose-500/15 border border-rose-400/40 rounded-xl px-3 py-2">{{ form_error }}</p>
+                {% endif %}
+                <form method="POST" action="{% url 'masaalik_declarer_wave' achat.id %}" class="space-y-2.5">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[10.5px] font-bold text-white/75 mb-1">Votre numéro Wave utilisé pour payer *</label>
+                        <input type="tel" name="telephone" required value="{{ prefill_phone|default:'' }}" placeholder="Ex : 77 123 45 67"
+                               class="w-full rounded-xl bg-black/60 border border-white/20 px-3 py-2.5 text-xs text-white placeholder-white/35 focus:outline-none focus:border-gold-400">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-bold text-white/65 mb-1">Nom du compte Wave ou code reçu (optionnel)</label>
+                        <input type="text" name="wave_info" placeholder="Ex : Moussa Diop ou ID transaction"
+                               class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs text-white placeholder-white/35 focus:outline-none focus:border-gold-400">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-black text-xs tap-card">
+                        <i class="fa-solid fa-check mr-1"></i> J'ai envoyé les {{ achat.montant }} FCFA · Activer mon accès
+                    </button>
+                </form>
+            </div>
+
+            <a href="{% url 'masaalik_home' %}" class="block w-full py-3 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold" style="text-decoration:none;">
+                Retour au parcours
+            </a>
+
         {% elif statut_visuel == 'attente' %}
             <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 text-amber-300 flex items-center justify-center text-3xl">
                 <i class="fa-solid fa-spinner fa-spin"></i>
@@ -43,9 +87,9 @@
 
             <div class="space-y-2 pt-1">
                 {% if achat %}
-                <a href="{% url 'masaalik_verifier_paiement' achat.reference %}"
+                <a href="{% url 'masaalik_verifier_paiement_id' achat.id %}"
                    class="block w-full py-3.5 px-4 rounded-2xl bg-amber-400 text-black font-black text-xs tap-card" style="text-decoration:none;">
-                    <i class="fa-solid fa-rotate mr-1"></i> Vérifier à nouveau maintenant
+                    <i class="fa-solid fa-rotate mr-1"></i> Actualiser mon accès
                 </a>
                 {% endif %}
                 <a href="{% url 'masaalik_home' %}" class="block w-full py-3 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold" style="text-decoration:none;">

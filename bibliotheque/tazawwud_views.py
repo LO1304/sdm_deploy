@@ -1345,10 +1345,92 @@ def tazawwud_initier_paiement(request):
     if result.get('success') and (checkout_url.startswith('http://') or checkout_url.startswith('https://') or checkout_url.startswith('/')):
         return redirect(checkout_url)
 
+    if result.get('use_wave_direct'):
+        return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+            'achat': achat,
+            'statut_visuel': 'wave_direct',
+            'wave_direct_url': result.get('wave_direct_url') or build_wave_direct_url(achat.montant),
+            'prefill_phone': customer_data.get('phone', ''),
+            'message': "Effectuez votre transfert sur Wave puis confirmez-le juste en dessous.",
+        })
+
     return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
         'achat': achat,
         'statut_visuel': 'erreur',
         'message': result.get('error', "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants.")
+    })
+
+
+def _get_tazawwud_unlocked_revisions(achat):
+    if achat.type_achat == 'COMPLET':
+        return TazawwudLecon.objects.filter(
+            est_revision_finale=True
+        ).select_related('module').order_by('module__numero', 'numero')
+    return TazawwudLecon.objects.filter(
+        module=achat.module, est_revision_finale=True
+    ).exclude(numero=99).select_related('module')
+
+
+def _render_tazawwud_status_for_achat(request, achat, tx_id=None):
+    if achat.statut == 'APPROVED':
+        return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+            'achat': achat,
+            'revisions_debloquees': _get_tazawwud_unlocked_revisions(achat),
+            'statut_visuel': 'succes',
+            'message': "Paiement Wave confirmé ! Votre révision et son dossier de synthèse sont débloqués.",
+        })
+
+    meta = achat.metadata_json or {}
+    if meta.get('mode') == 'wave_direct' and not str(achat.fedapay_transaction_id or '').strip():
+        if achat.statut in ('DECLINED', 'CANCELED'):
+            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+                'achat': achat,
+                'statut_visuel': 'echec',
+                'message': "Cette demande n'a pas été validée. Vous pouvez réessayer avec Wave.",
+            })
+        if meta.get('declared_at'):
+            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+                'achat': achat,
+                'statut_visuel': 'attente',
+                'message': "Votre transfert Wave a bien été transmis. Dès vérification, votre accès sera activé.",
+            })
+        return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+            'achat': achat,
+            'statut_visuel': 'wave_direct',
+            'wave_direct_url': build_wave_direct_url(achat.montant),
+            'message': "Effectuez votre transfert sur Wave puis confirmez-le juste en dessous.",
+        })
+
+    tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference or tx_id)
+    if tx_check.get('success'):
+        status = tx_check.get('status', '').lower()
+        if status == 'approved':
+            valider_achat_confirme(achat, tx_check.get('data'))
+            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+                'achat': achat,
+                'revisions_debloquees': _get_tazawwud_unlocked_revisions(achat),
+                'statut_visuel': 'succes',
+                'message': "Paiement confirmé avec succès ! Votre révision intensive et son dossier de synthèse sont débloqués."
+            })
+        elif status == 'pending':
+            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+                'achat': achat,
+                'statut_visuel': 'attente',
+                'message': "Votre paiement est en cours de validation. Veuillez patienter ou actualiser dans un instant."
+            })
+        else:
+            achat.statut = 'DECLINED' if status in ['declined', 'failed'] else 'CANCELED'
+            achat.save()
+            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+                'achat': achat,
+                'statut_visuel': 'echec',
+                'message': "Le paiement n'a pas été finalisé. Aucun montant n'a été débité."
+            })
+
+    return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+        'achat': achat,
+        'statut_visuel': 'erreur',
+        'message': "Impossible de confirmer votre paiement pour le moment. Réessayez dans quelques secondes."
     })
 
 
@@ -1372,46 +1454,50 @@ def tazawwud_paiement_callback(request):
             'message': "Aucun paiement correspondant trouvé pour ce compte."
         })
 
-    # Interrogation directe et sécurisée côté serveur
-    tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference or tx_id)
+    return _render_tazawwud_status_for_achat(request, achat, tx_id=tx_id)
 
-    if tx_check.get('success'):
-        status = tx_check.get('status', '').lower()
-        if status == 'approved':
-            valider_achat_confirme(achat, tx_check.get('data'))
-            if achat.type_achat == 'COMPLET':
-                revisions_debloquees = TazawwudLecon.objects.filter(
-                    est_revision_finale=True
-                ).select_related('module').order_by('module__numero', 'numero')
-            else:
-                revisions_debloquees = TazawwudLecon.objects.filter(
-                    module=achat.module, est_revision_finale=True
-                ).exclude(numero=99).select_related('module')
-            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
-                'achat': achat,
-                'revisions_debloquees': revisions_debloquees,
-                'statut_visuel': 'succes',
-                'message': "Paiement confirmé avec succès ! Votre révision intensive et son dossier de synthèse sont débloqués."
-            })
-        elif status == 'pending':
-            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
-                'achat': achat,
-                'statut_visuel': 'attente',
-                'message': "Votre paiement est en cours de validation. Veuillez patienter ou actualiser dans un instant."
-            })
-        else:
-            achat.statut = 'DECLINED' if status in ['declined', 'failed'] else 'CANCELED'
-            achat.save()
-            return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
-                'achat': achat,
-                'statut_visuel': 'echec',
-                'message': "Le paiement n'a pas été finalisé. Aucun montant n'a été débité."
-            })
 
+@login_required
+def tazawwud_verifier_paiement(request, achat_id):
+    """Actualise le statut d'un achat Tazawwud sans exposer la référence."""
+    achat = get_object_or_404(TazawwudAchat, id=achat_id)
+    if achat.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404("Transaction introuvable.")
+    return _render_tazawwud_status_for_achat(request, achat)
+
+
+@login_required
+def tazawwud_declarer_wave(request, achat_id):
+    """Enregistre la confirmation du transfert Wave pour Tazawwudu-ç-Çighâr."""
+    if request.method != 'POST':
+        return redirect('tazawwud_verifier_paiement', achat_id=achat_id)
+
+    achat = get_object_or_404(TazawwudAchat, id=achat_id)
+    if achat.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404("Transaction introuvable.")
+
+    if achat.statut == 'APPROVED':
+        return _render_tazawwud_status_for_achat(request, achat)
+
+    wave_phone = (request.POST.get('telephone') or '').strip()
+    wave_info = (request.POST.get('wave_info') or '').strip()
+    digits = ''.join(ch for ch in wave_phone if ch.isdigit())
+    if len(digits) < 8:
+        return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+            'achat': achat,
+            'statut_visuel': 'wave_direct',
+            'wave_direct_url': build_wave_direct_url(achat.montant),
+            'prefill_phone': wave_phone,
+            'form_error': "Veuillez saisir votre numéro Wave complet (ex : 77 123 45 67).",
+            'message': "Effectuez votre transfert sur Wave puis confirmez-le juste en dessous.",
+        })
+
+    prod = f"Tazawwudu-ç-Çighâr ({achat.get_type_achat_display()})"
+    enregistrer_declaration_wave(achat, wave_phone=wave_phone, wave_info=wave_info, product_label=prod)
     return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
         'achat': achat,
-        'statut_visuel': 'erreur',
-        'message': "Impossible de confirmer votre paiement pour le moment. Réessayez dans quelques secondes."
+        'statut_visuel': 'attente',
+        'message': f"Merci ! Votre transfert Wave ({wave_phone}) est transmis pour vérification. Dès validation, votre accès s'ouvre et vous recevrez une notification.",
     })
 
 

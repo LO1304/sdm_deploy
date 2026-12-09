@@ -192,13 +192,15 @@
                 </li>
             </ul>
 
-            <form method="POST" action="{% url 'tazawwud_initier_paiement' %}">
+            <form method="POST" action="{% url 'tazawwud_initier_paiement' %}" class="space-y-2.5">
                 {% csrf_token %}
                 <input type="hidden" name="type_achat" value="MODULE">
                 <input type="hidden" name="module_id" value="{{ module.id }}">
-                <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
-                    <i class="fas fa-unlock-alt"></i>
-                    <span>Débloquer ce Chapitre (500 FCFA)</span>
+                <input type="tel" name="telephone" placeholder="Numéro Wave (ex : 77 123 45 67)"
+                       class="w-full rounded-xl bg-black/50 border border-amber-400/35 px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-amber-400">
+                <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1DA1F2] to-sky-500 hover:brightness-110 text-white font-extrabold text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fas fa-wallet"></i>
+                    <span>Payer 500 FCFA avec Wave &amp; Débloquer</span>
                 </button>
             </form>
         </div>
@@ -257,29 +259,28 @@
                 </div>
             </div>
 
-            <form method="POST" action="{% url 'tazawwud_initier_paiement' %}">
+            <form method="POST" action="{% url 'tazawwud_initier_paiement' %}" class="space-y-2.5">
                 {% csrf_token %}
                 <input type="hidden" name="type_achat" value="COMPLET">
-                <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-400 hover:from-yellow-400 hover:to-amber-400 text-black font-black text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-xl shadow-yellow-500/25">
-                    <i class="fas fa-crown"></i>
-                    <span>Débloquer Tout le Livre &amp; l'Examen (1 000 FCFA)</span>
+                <input type="tel" name="telephone" placeholder="Numéro Wave (ex : 77 123 45 67)"
+                       class="w-full rounded-xl bg-black/50 border border-yellow-400/40 px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-yellow-400">
+                <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#1DA1F2] via-sky-500 to-cyan-500 hover:brightness-110 text-white font-black text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-xl">
+                    <i class="fas fa-wallet"></i>
+                    <span>Payer 1 000 FCFA avec Wave &amp; Débloquer</span>
                 </button>
             </form>
         </div>
 
     </div>
 
-    <!-- Moyens de paiement supportés -->
+    <!-- Moyen de paiement Wave -->
     <div class="glass rounded-2xl p-4 mt-5 border border-white/10 text-center space-y-2">
         <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-white/80">
-            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300">🌊 Wave</span>
-            <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300">🍊 Orange Money</span>
-            <span class="px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300">📱 Free Money</span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">💳 Carte Bancaire</span>
+            <span class="px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300">🌊 Paiement direct par Wave uniquement</span>
         </div>
-        <p class="text-white/45 text-[11px] flex items-center justify-center gap-1.5">
+        <p class="text-white/55 text-[11px] flex items-center justify-center gap-1.5">
             <i class="fas fa-shield-alt text-amber-400"></i>
-            <span>Paiement en ligne sécurisé · Activation immédiate sur votre compte</span>
+            <span>Transfert simple sur Wave · Activation vérifiée sur votre compte</span>
         </p>
     </div>
 

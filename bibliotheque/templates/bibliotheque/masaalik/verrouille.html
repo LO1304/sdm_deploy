@@ -42,7 +42,7 @@
             </p>
             <p class="text-[11px] text-white/70 mt-0.5">Si vous avez déjà confirmé le paiement, cliquez pour actualiser votre accès.</p>
         </div>
-        <a href="{% url 'masaalik_verifier_paiement' pending_achat.reference %}"
+        <a href="{% url 'masaalik_verifier_paiement_id' pending_achat.id %}"
            class="px-4 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-black text-center flex-shrink-0 tap-card" style="text-decoration:none;">
             <i class="fa-solid fa-rotate mr-1"></i> Vérifier mon paiement
         </a>

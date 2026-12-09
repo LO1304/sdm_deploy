@@ -1,5 +1,9 @@
-from django.contrib import admin
-from .models import Khassida, Coran, Zikr, Wird, ContenuDuJour, ParametresPriere, HistoriqueZikr, Son, Profile
+from django.contrib import admin, messages
+from .models import (
+    Khassida, Coran, Zikr, Wird, ContenuDuJour, ParametresPriere,
+    HistoriqueZikr, Son, Profile, MasaalikAchat, TazawwudAchat
+)
+from .fedapay_service import valider_achat_et_notifier
 
 
 class KhassidaAdmin(admin.ModelAdmin):
@@ -68,3 +72,50 @@ admin.site.register(ParametresPriere)
 admin.site.register(HistoriqueZikr)
 admin.site.register(Profile, ProfileAdmin)
 admin.site.register(Son, SonAdmin)
+
+
+class BaseWaveAchatAdmin(admin.ModelAdmin):
+    list_filter = ('statut', 'type_achat', 'date_creation')
+    search_fields = ('user__username', 'reference', 'metadata_json')
+    ordering = ('-date_creation',)
+    actions = ['valider_paiements_wave', 'refuser_paiements_wave']
+
+    def numero_wave(self, obj):
+        return (obj.metadata_json or {}).get('wave_phone') or '—'
+    numero_wave.short_description = "Numéro Wave"
+
+    def info_transfert(self, obj):
+        return (obj.metadata_json or {}).get('wave_info') or '—'
+    info_transfert.short_description = "Info / Code Wave"
+
+    @admin.action(description="✅ Valider le transfert Wave et débloquer l'accès")
+    def valider_paiements_wave(self, request, queryset):
+        count = 0
+        for achat in queryset.select_related('user'):
+            label, url = self._unlock_target_info(achat)
+            valider_achat_et_notifier(achat, product_label=label, unlock_url=url, source=f"admin:{request.user.username}")
+            count += 1
+        self.message_user(request, f"{count} paiement(s) Wave validé(s) et débloqué(s).", messages.SUCCESS)
+
+    @admin.action(description="❌ Refuser le paiement Wave")
+    def refuser_paiements_wave(self, request, queryset):
+        updated = queryset.exclude(statut='APPROVED').update(statut='DECLINED')
+        self.message_user(request, f"{updated} demande(s) marquée(s) comme refusée(s).", messages.WARNING)
+
+
+@admin.register(MasaalikAchat)
+class MasaalikAchatAdmin(BaseWaveAchatAdmin):
+    list_display = ('user', 'target_slug', 'montant', 'statut', 'numero_wave', 'info_transfert', 'date_creation')
+
+    def _unlock_target_info(self, achat):
+        return ("Grand Examen Final · Masaalikul Jinaan", "/masaalik/examen/examen-final/")
+
+
+@admin.register(TazawwudAchat)
+class TazawwudAchatAdmin(BaseWaveAchatAdmin):
+    list_display = ('user', 'type_achat', 'module', 'montant', 'statut', 'numero_wave', 'info_transfert', 'date_creation')
+
+    def _unlock_target_info(self, achat):
+        if achat.module_id:
+            return (f"Tazawwudu-ç-Çighâr · {achat.module.titre}", f"/tazawwud/module/{achat.module_id}/")
+        return ("Grand Examen Final · Tazawwudu-ç-Çighâr", "/tazawwud/")

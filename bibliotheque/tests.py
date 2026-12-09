@@ -398,7 +398,7 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertNotIn('FedaPay', tz_html)
         self.assertNotIn('Banque ', tz_html)
 
-        # 2) Si DexPay retourne 403 ("Organization is not active") ou HTML Cloudflare -> pas de crash, message propre
+        # 2) Si DexPay retourne 403 -> bascule propre vers Paiement Direct Wave (sans crash ni message technique)
         with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
             mock_post.return_value.status_code = 403
             mock_post.return_value.content = b'{"statusCode":403,"message":"Organization is not active"}'
@@ -408,6 +408,7 @@ class SdmFeatureRegressionTests(TestCase):
             r_msj = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
             self.assertEqual(r_msj.status_code, 200)
             body_msj = r_msj.content.decode('utf-8')
+            self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=2500', body_msj)
             self.assertNotIn('Organization is not active', body_msj)
             self.assertNotIn('DexPay', body_msj)
             self.assertNotIn('MSJ-', body_msj)
@@ -415,9 +416,36 @@ class SdmFeatureRegressionTests(TestCase):
             r_tz = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
             self.assertEqual(r_tz.status_code, 200)
             body_tz = r_tz.content.decode('utf-8')
+            self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=1000', body_tz)
             self.assertNotIn('Organization is not active', body_tz)
             self.assertNotIn('DexPay', body_tz)
             self.assertNotIn('TZW-', body_tz)
+
+        # 2b) Déclaration structurée du transfert Wave -> passe en attente sans auto-déblocage, puis validation Admin débloque
+        from .fedapay_service import valider_achat_et_notifier
+        msj_pending = MasaalikAchat.objects.filter(user=self.user).order_by('-date_creation').first()
+        r_decl = self.client.post(f'/masaalik/paiement/wave/{msj_pending.id}/', {'telephone': '77 123 45 67', 'wave_info': 'Moustapha'})
+        self.assertEqual(r_decl.status_code, 200)
+        self.assertIn('Validation en cours', r_decl.content.decode('utf-8'))
+        msj_pending.refresh_from_db()
+        self.assertEqual(msj_pending.statut, 'PENDING')
+        self.assertEqual(msj_pending.metadata_json.get('wave_phone'), '77 123 45 67')
+
+        valider_achat_et_notifier(msj_pending, 'Grand Examen Final', '/masaalik/examen/examen-final/')
+        r_chk = self.client.get(f'/masaalik/paiement/statut/{msj_pending.id}/')
+        self.assertEqual(r_chk.status_code, 200)
+        self.assertIn('Paiement Confirmé !', r_chk.content.decode('utf-8'))
+
+        # 2c) Avec WAVE_API_KEY configurée -> appel direct Wave Checkout API (api.wave.com)
+        with self.settings(WAVE_API_KEY='wave_sn_prod_testkey'):
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_wave:
+                mock_wave.return_value.status_code = 200
+                mock_wave.return_value.content = b'{"id":"cos-123","wave_launch_url":"https://pay.wave.com/checkout/cos-123"}'
+                mock_wave.return_value.json.return_value = {'id': 'cos-123', 'wave_launch_url': 'https://pay.wave.com/checkout/cos-123'}
+                r_wapi = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+                self.assertEqual(r_wapi.status_code, 302)
+                self.assertEqual(r_wapi['Location'], 'https://pay.wave.com/checkout/cos-123')
+                self.assertIn('api.wave.com/v1/checkout/sessions', mock_wave.call_args[0][0])
 
         # 3) Pas de bandeau "Paiement en attente" fantôme si la création de session a échoué
         msj_paywall_after = self.client.get('/masaalik/debloquer/').content.decode('utf-8')
@@ -436,6 +464,7 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertEqual(r_bad_mod.status_code, 302)
 
         # 6) Si la passerelle renvoie une payment_url valide -> redirection vers checkout
+        MasaalikAchat.objects.filter(user=self.user).delete()
         with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
             mock_post.return_value.status_code = 201
             mock_post.return_value.content = b'{"data":{"id":"sess_ok","payment_url":"https://checkout.dexpay.africa/pay/sess_ok"}}'

@@ -11,7 +11,9 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .fedapay_service import (
+    build_wave_direct_url,
     creer_transaction_masaalik,
+    enregistrer_declaration_wave,
     valider_achat_confirme,
     verifier_transaction_fedapay,
 )
@@ -64,9 +66,10 @@ def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=N
 
     pending_achat = None
     if request.user.is_authenticated:
-        pending_achat = MasaalikAchat.objects.filter(
-            user=request.user, statut="PENDING"
-        ).exclude(fedapay_transaction_id__isnull=True).exclude(fedapay_transaction_id="").order_by("-date_creation").first()
+        for cand in MasaalikAchat.objects.filter(user=request.user, statut="PENDING").order_by("-date_creation")[:5]:
+            if cand.fedapay_transaction_id or (cand.metadata_json or {}).get("declared_at"):
+                pending_achat = cand
+                break
 
     return render(request, "bibliotheque/masaalik/verrouille.html", {
         "edition_meta": MASAALIK_EDITION_META,
@@ -74,7 +77,7 @@ def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=N
         "target_label": target_label,
         "reason_label": reason_label or (
             "Toutes les 4 Grandes Portes, les 32 chapitres et les 4 Tests de Fin de Porte sont gratuits. "
-            "Seul le Grand Examen Final Certifiant (250 questions multi-formats sur tout le livre) requiert 2 500 FCFA."
+            "Seul le Grand Examen Final Certifiant (250 questions multi-formats sur tout le livre) requiert 2 500 FCFA via Wave."
         ),
         "final_price": MasaalikAchat.FINAL_EXAM_PRICE,
         "access_summary": summary,
@@ -366,6 +369,15 @@ def masaalik_initier_paiement(request):
     if result.get("success") and (checkout_url.startswith("http://") or checkout_url.startswith("https://") or checkout_url.startswith("/")):
         return redirect(checkout_url)
 
+    if result.get("use_wave_direct"):
+        return render(request, "bibliotheque/masaalik/paiement_status.html", {
+            "achat": achat,
+            "statut_visuel": "wave_direct",
+            "wave_direct_url": result.get("wave_direct_url") or build_wave_direct_url(achat.montant),
+            "prefill_phone": customer_data.get("phone", ""),
+            "message": "Effectuez le paiement sur Wave puis confirmez votre transfert ci-dessous.",
+        })
+
     return render(request, "bibliotheque/masaalik/paiement_status.html", {
         "achat": achat,
         "statut_visuel": "erreur",
@@ -374,7 +386,18 @@ def masaalik_initier_paiement(request):
 
 
 def _verify_and_finalize_masaalik_achat(achat):
-    """Interroge la passerelle côté serveur et valide l'achat uniquement si approuvé pour le bon montant."""
+    """Vérifie le statut en base puis via la passerelle côté serveur avant ouverture de l'examen."""
+    if achat.statut == "APPROVED":
+        return "approved", "Paiement confirmé ! Votre accès au Grand Examen Final est débloqué."
+
+    meta = achat.metadata_json or {}
+    if meta.get("mode") == "wave_direct" and not str(achat.fedapay_transaction_id or "").strip():
+        if achat.statut in ("DECLINED", "CANCELED"):
+            return "declined", "Cette demande n'a pas été validée. Vous pouvez réessayer avec Wave."
+        if meta.get("declared_at"):
+            return "pending", "Votre transfert Wave a bien été transmis. Dès vérification, votre accès sera activé."
+        return "wave_direct", "Finalisez votre paiement sur Wave puis confirmez votre transfert."
+
     tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference)
     if not tx_check.get("success"):
         return "error", "Impossible de confirmer votre paiement pour le moment. Réessayez dans quelques secondes."
@@ -382,7 +405,7 @@ def _verify_and_finalize_masaalik_achat(achat):
     status = str(tx_check.get("status") or "").lower()
     tx_data = tx_check.get("data") or {}
     if status == "approved":
-        reported_amount = tx_data.get("amount")
+        reported_amount = tx_data.get("amount") or tx_data.get("amount_paid")
         if reported_amount is not None:
             try:
                 if int(float(reported_amount)) < int(achat.montant):
@@ -429,13 +452,77 @@ def masaalik_paiement_callback(request):
 
     outcome, msg = _verify_and_finalize_masaalik_achat(achat)
     next_url, next_label = _post_unlock_redirect_info(achat)
-    visual = {"approved": "succes", "pending": "attente"}.get(outcome, "echec")
+    visual = {"approved": "succes", "pending": "attente", "wave_direct": "wave_direct"}.get(outcome, "echec")
     return render(request, "bibliotheque/masaalik/paiement_status.html", {
         "achat": achat,
         "statut_visuel": visual,
+        "wave_direct_url": build_wave_direct_url(achat.montant),
         "message": msg,
         "next_url": next_url,
         "next_label": next_label,
+    })
+
+
+@login_required(login_url='/login/')
+def masaalik_verifier_paiement_id(request, achat_id):
+    """Vérifie le statut d'un achat Masaalik sans exposer de référence interne dans l'URL."""
+    achat = get_object_or_404(MasaalikAchat, id=achat_id)
+    if achat.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404("Transaction introuvable.")
+    outcome, msg = _verify_and_finalize_masaalik_achat(achat)
+    next_url, next_label = _post_unlock_redirect_info(achat)
+    visual = {"approved": "succes", "pending": "attente", "wave_direct": "wave_direct"}.get(outcome, "echec")
+    return render(request, "bibliotheque/masaalik/paiement_status.html", {
+        "achat": achat,
+        "statut_visuel": visual,
+        "wave_direct_url": build_wave_direct_url(achat.montant),
+        "message": msg,
+        "next_url": next_url,
+        "next_label": next_label,
+    })
+
+
+@login_required(login_url='/login/')
+@require_POST
+def masaalik_declarer_wave(request, achat_id):
+    """Enregistre le numéro Wave et l'info de transfert après paiement sur Wave."""
+    achat = get_object_or_404(MasaalikAchat, id=achat_id)
+    if achat.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404("Transaction introuvable.")
+
+    if achat.statut == "APPROVED":
+        next_url, next_label = _post_unlock_redirect_info(achat)
+        return render(request, "bibliotheque/masaalik/paiement_status.html", {
+            "achat": achat,
+            "statut_visuel": "succes",
+            "message": "Votre accès au Grand Examen Final est déjà activé !",
+            "next_url": next_url,
+            "next_label": next_label,
+        })
+
+    wave_phone = (request.POST.get("telephone") or "").strip()
+    wave_info = (request.POST.get("wave_info") or "").strip()
+    digits = "".join(ch for ch in wave_phone if ch.isdigit())
+    if len(digits) < 8:
+        return render(request, "bibliotheque/masaalik/paiement_status.html", {
+            "achat": achat,
+            "statut_visuel": "wave_direct",
+            "wave_direct_url": build_wave_direct_url(achat.montant),
+            "prefill_phone": wave_phone,
+            "form_error": "Veuillez indiquer votre numéro Wave complet (ex : 77 123 45 67) pour que nous puissions identifier votre transfert.",
+            "message": "Finalisez votre paiement sur Wave puis confirmez votre transfert.",
+        })
+
+    enregistrer_declaration_wave(
+        achat,
+        wave_phone=wave_phone,
+        wave_info=wave_info,
+        product_label=f"Grand Examen Final Masaalikul Jinaan ({achat.montant} FCFA)",
+    )
+    return render(request, "bibliotheque/masaalik/paiement_status.html", {
+        "achat": achat,
+        "statut_visuel": "attente",
+        "message": f"Merci ! Votre transfert Wave ({wave_phone}) est transmis pour vérification. Dès validation, votre accès s'ouvre et vous recevrez une notification.",
     })
 
 
@@ -448,13 +535,77 @@ def masaalik_verifier_paiement(request, reference):
 
     outcome, msg = _verify_and_finalize_masaalik_achat(achat)
     next_url, next_label = _post_unlock_redirect_info(achat)
-    visual = {"approved": "succes", "pending": "attente"}.get(outcome, "echec")
+    visual = {"approved": "succes", "pending": "attente", "wave_direct": "wave_direct"}.get(outcome, "echec")
     return render(request, "bibliotheque/masaalik/paiement_status.html", {
         "achat": achat,
         "statut_visuel": visual,
+        "wave_direct_url": build_wave_direct_url(achat.montant),
         "message": msg,
         "next_url": next_url,
         "next_label": next_label,
+    })
+
+
+@login_required(login_url='/login/')
+def masaalik_verifier_paiement_id(request, achat_id):
+    """Vérifie le statut d'un achat Masaalik sans exposer de référence interne dans l'URL."""
+    achat = get_object_or_404(MasaalikAchat, id=achat_id)
+    if achat.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404("Transaction introuvable.")
+    outcome, msg = _verify_and_finalize_masaalik_achat(achat)
+    next_url, next_label = _post_unlock_redirect_info(achat)
+    visual = {"approved": "succes", "pending": "attente", "wave_direct": "wave_direct"}.get(outcome, "echec")
+    return render(request, "bibliotheque/masaalik/paiement_status.html", {
+        "achat": achat,
+        "statut_visuel": visual,
+        "wave_direct_url": build_wave_direct_url(achat.montant),
+        "message": msg,
+        "next_url": next_url,
+        "next_label": next_label,
+    })
+
+
+@login_required(login_url='/login/')
+@require_POST
+def masaalik_declarer_wave(request, achat_id):
+    """Enregistre le numéro Wave et l'info de transfert après paiement sur Wave."""
+    achat = get_object_or_404(MasaalikAchat, id=achat_id)
+    if achat.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404("Transaction introuvable.")
+
+    if achat.statut == "APPROVED":
+        next_url, next_label = _post_unlock_redirect_info(achat)
+        return render(request, "bibliotheque/masaalik/paiement_status.html", {
+            "achat": achat,
+            "statut_visuel": "succes",
+            "message": "Votre accès au Grand Examen Final est déjà activé !",
+            "next_url": next_url,
+            "next_label": next_label,
+        })
+
+    wave_phone = (request.POST.get("telephone") or "").strip()
+    wave_info = (request.POST.get("wave_info") or "").strip()
+    digits = "".join(ch for ch in wave_phone if ch.isdigit())
+    if len(digits) < 8:
+        return render(request, "bibliotheque/masaalik/paiement_status.html", {
+            "achat": achat,
+            "statut_visuel": "wave_direct",
+            "wave_direct_url": build_wave_direct_url(achat.montant),
+            "prefill_phone": wave_phone,
+            "form_error": "Veuillez indiquer votre numéro Wave complet (ex : 77 123 45 67) pour que nous puissions identifier votre transfert.",
+            "message": "Finalisez votre paiement sur Wave puis confirmez votre transfert.",
+        })
+
+    enregistrer_declaration_wave(
+        achat,
+        wave_phone=wave_phone,
+        wave_info=wave_info,
+        product_label=f"Grand Examen Final Masaalikul Jinaan ({achat.montant} FCFA)",
+    )
+    return render(request, "bibliotheque/masaalik/paiement_status.html", {
+        "achat": achat,
+        "statut_visuel": "attente",
+        "message": f"Merci ! Votre transfert Wave ({wave_phone}) est transmis pour vérification. Dès validation, votre accès s'ouvre et vous recevrez une notification.",
     })
 
 

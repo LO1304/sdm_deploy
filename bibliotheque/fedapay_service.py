@@ -7,6 +7,58 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 
+def build_wave_direct_url(montant):
+    """Construit le lien marchand officiel Wave avec le montant pré-rempli."""
+    base = str(getattr(settings, 'WAVE_MERCHANT_URL', '') or 'https://pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/').strip()
+    sep = '&' if '?' in base else '?'
+    return f"{base}{sep}amount={int(montant)}"
+
+
+def creer_session_wave_api(achat, callback_url, error_url):
+    """
+    Appelle directement l'API officielle Wave Checkout (si WAVE_API_KEY est configurée).
+    """
+    wave_key = str(getattr(settings, 'WAVE_API_KEY', '') or '').strip()
+    if not wave_key:
+        return None
+    payload = {
+        'amount': str(int(achat.montant)),
+        'currency': 'XOF',
+        'client_reference': achat.reference,
+        'success_url': callback_url,
+        'error_url': error_url,
+    }
+    try:
+        resp = requests.post(
+            'https://api.wave.com/v1/checkout/sessions',
+            json=payload,
+            headers={
+                'Authorization': f'Bearer {wave_key}',
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            timeout=(8, 15),
+        )
+        data = _safe_json(resp)
+        if resp.status_code in (200, 201) and _is_valid_checkout_url(data.get('wave_launch_url')):
+            tx_id = str(data.get('id') or achat.reference)[:100]
+            achat.fedapay_transaction_id = tx_id
+            meta = dict(achat.metadata_json or {})
+            meta.update({'provider': 'wave_api', 'mode': 'wave_api', 'wave_session': data})
+            achat.metadata_json = meta
+            achat.save()
+            return {
+                'success': True,
+                'is_simulation': False,
+                'checkout_url': data['wave_launch_url'].strip(),
+                'transaction_id': tx_id,
+            }
+        logger.error("Wave API Checkout Error (%s): %s", resp.status_code, (resp.text or '')[:400])
+    except Exception as exc:
+        logger.warning("Wave API Checkout indisponible: %s", exc)
+    return None
+
+
 def get_dexpay_keys():
     api_key = getattr(settings, 'DEXPAY_API_KEY', '') or getattr(settings, 'FEDAPAY_PUBLIC_KEY', '')
     api_secret = getattr(settings, 'DEXPAY_API_SECRET', '') or getattr(settings, 'FEDAPAY_SECRET_KEY', '')
@@ -105,10 +157,17 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
 
     if not api_key or not api_secret:
         logger.error("Configuration de passerelle paiement manquante sur le serveur.")
+        wave_direct = build_wave_direct_url(achat.montant)
+        meta = dict(achat.metadata_json or {})
+        meta.update({'mode': 'wave_direct', 'provider': 'wave_direct'})
+        achat.metadata_json = meta
+        achat.save(update_fields=['metadata_json'])
         return {
             'success': False,
-            'error_code': 'missing_keys',
-            'error': "Le paiement en ligne est momentanément indisponible. Veuillez réessayer plus tard.",
+            'use_wave_direct': True,
+            'wave_direct_url': wave_direct,
+            'error_code': 'wave_direct_fallback',
+            'error': "Effectuez le paiement directement avec Wave puis confirmez votre transfert.",
         }
 
     base_url = get_dexpay_base_url()
@@ -116,6 +175,11 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
     sep = '&' if '?' in clean_callback else '?'
     success_url = f"{clean_callback}{sep}reference={achat.reference}&status=success"
     failure_url = f"{clean_callback}{sep}reference={achat.reference}&status=failed"
+
+    # Priorité 1 : Wave Checkout API officiel direct (si WAVE_API_KEY configurée)
+    wave_res = creer_session_wave_api(achat, success_url, failure_url)
+    if wave_res:
+        return wave_res
 
     if not webhook_url:
         webhook_url = clean_callback.replace('/callback/', '/webhook/')
@@ -151,10 +215,16 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
             )
             if not _is_valid_checkout_url(payment_url):
                 logger.error("DexPay session creee sans URL de paiement valide: %s", str(data)[:400])
+                meta = dict(achat.metadata_json or {})
+                meta.update({'mode': 'wave_direct', 'provider': 'wave_direct'})
+                achat.metadata_json = meta
+                achat.save(update_fields=['metadata_json'])
                 return {
                     'success': False,
+                    'use_wave_direct': True,
+                    'wave_direct_url': build_wave_direct_url(achat.montant),
                     'error_code': 'missing_checkout_url',
-                    'error': "Le service de paiement n'a pas pu ouvrir la page de règlement. Veuillez réessayer.",
+                    'error': "Effectuez le paiement directement avec Wave puis confirmez votre transfert.",
                 }
 
             tx_ref = session_data.get('id') or session_data.get('reference') or achat.reference
@@ -179,25 +249,43 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
             raw_msg = str(data.get('message') or '')
             logger.error("DexPay Create Error (%s): %s", resp.status_code, (resp.text or '')[:500])
             error_code = 'org_inactive' if 'not active' in raw_msg.lower() else f'http_{resp.status_code}'
+            meta = dict(achat.metadata_json or {})
+            meta.update({'mode': 'wave_direct', 'provider': 'wave_direct', 'gateway_fallback_reason': error_code})
+            achat.metadata_json = meta
+            achat.save(update_fields=['metadata_json'])
             return {
                 'success': False,
+                'use_wave_direct': True,
+                'wave_direct_url': build_wave_direct_url(achat.montant),
                 'error_code': error_code,
-                'error': "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants.",
+                'error': "Finalisez votre paiement directement sur Wave ci-dessous.",
             }
 
     except requests.Timeout:
         logger.warning("Timeout lors de la creation de session DexPay pour %s", achat.reference)
+        meta = dict(achat.metadata_json or {})
+        meta.update({'mode': 'wave_direct', 'provider': 'wave_direct', 'gateway_fallback_reason': 'timeout'})
+        achat.metadata_json = meta
+        achat.save(update_fields=['metadata_json'])
         return {
             'success': False,
+            'use_wave_direct': True,
+            'wave_direct_url': build_wave_direct_url(achat.montant),
             'error_code': 'timeout',
-            'error': "Le service de paiement met trop de temps à répondre. Veuillez réessayer.",
+            'error': "Finalisez votre paiement directement sur Wave ci-dessous.",
         }
     except Exception as e:
         logger.exception("Erreur lors de la communication avec DexPay: %s", e)
+        meta = dict(achat.metadata_json or {})
+        meta.update({'mode': 'wave_direct', 'provider': 'wave_direct', 'gateway_fallback_reason': 'network_error'})
+        achat.metadata_json = meta
+        achat.save(update_fields=['metadata_json'])
         return {
             'success': False,
+            'use_wave_direct': True,
+            'wave_direct_url': build_wave_direct_url(achat.montant),
             'error_code': 'network_error',
-            'error': "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants.",
+            'error': "Finalisez votre paiement directement sur Wave ci-dessous.",
         }
 
 
@@ -257,6 +345,28 @@ def verifier_transaction_fedapay(transaction_id_or_ref):
             'is_simulation': True,
             'data': {'simulated': True},
         }
+
+    wave_key = str(getattr(settings, 'WAVE_API_KEY', '') or '').strip()
+    if wave_key and str(transaction_id_or_ref).startswith('cos-'):
+        try:
+            r_w = requests.get(
+                f'https://api.wave.com/v1/checkout/sessions/{str(transaction_id_or_ref).strip()}',
+                headers={'Authorization': f'Bearer {wave_key}', 'Accept': 'application/json'},
+                timeout=(8, 15),
+            )
+            if r_w.status_code == 200:
+                w_data = _safe_json(r_w)
+                c_stat = str(w_data.get('checkout_status') or '').lower()
+                p_stat = str(w_data.get('payment_status') or '').lower()
+                if c_stat == 'complete' or p_stat == 'succeeded':
+                    norm = 'approved'
+                elif p_stat in ('cancelled', 'failed') or c_stat == 'expired':
+                    norm = 'declined'
+                else:
+                    norm = 'pending'
+                return {'success': True, 'status': norm, 'raw_status': p_stat or c_stat, 'data': w_data}
+        except Exception as exc:
+            logger.warning("Erreur verification Wave API: %s", exc)
 
     base_url = get_dexpay_base_url()
     ref_str = str(transaction_id_or_ref).strip()
@@ -329,5 +439,54 @@ def valider_achat_confirme(achat, transaction_details=None):
         current_meta['confirmation'] = transaction_details
         achat.metadata_json = current_meta
     achat.save()
-    logger.info(f"Achat DexPay {achat.reference} ({achat.type_achat}) validé pour {achat.user.username}")
+    logger.info(f"Achat {achat.reference} ({achat.type_achat}) validé pour {achat.user.username}")
     return True
+
+
+def enregistrer_declaration_wave(achat, wave_phone, wave_info='', product_label='Examen'):
+    """Enregistre la déclaration structurée d'un transfert Wave direct et notifie l'administrateur."""
+    from django.contrib.auth import get_user_model
+    from .models import Notification
+
+    meta = dict(achat.metadata_json or {})
+    meta.update({
+        'mode': 'wave_direct',
+        'provider': 'wave_direct',
+        'wave_phone': str(wave_phone or '').strip()[:30],
+        'wave_info': str(wave_info or '').strip()[:120],
+        'declared_at': timezone.now().isoformat(),
+    })
+    achat.metadata_json = meta
+    achat.save(update_fields=['metadata_json'])
+
+    try:
+        User = get_user_model()
+        admins = User.objects.filter(is_superuser=True, is_active=True)[:5]
+        info_txt = f" ({wave_info})" if wave_info else ""
+        for adm in admins:
+            Notification.objects.create(
+                user=adm,
+                titre=f"Transfert Wave à valider ({achat.montant} F)",
+                message=f"{achat.user.username} a déclaré un transfert Wave depuis le {wave_phone}{info_txt} pour {product_label}.",
+                type_notif='RAPPEL',
+                url_action='/admin/',
+            )
+    except Exception as exc:
+        logger.warning("Notification admin Wave Direct non envoyée: %s", exc)
+
+
+def valider_achat_et_notifier(achat, product_label='Votre contenu', unlock_url='/', source='admin_wave'):
+    """Valide un achat en base et notifie immédiatement l'étudiant."""
+    from .models import Notification
+
+    valider_achat_confirme(achat, {'validated_by': source, 'validated_at': timezone.now().isoformat()})
+    try:
+        Notification.objects.create(
+            user=achat.user,
+            titre="Paiement Wave confirmé !",
+            message=f"Votre paiement de {achat.montant} FCFA pour « {product_label} » est validé. Votre accès est activé !",
+            type_notif='RAPPEL',
+            url_action=unlock_url,
+        )
+    except Exception as exc:
+        logger.warning("Notification confirmation étudiant non envoyée: %s", exc)

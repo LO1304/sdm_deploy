@@ -122,6 +122,8 @@ urlpatterns = [
     path('masaalik/paiement/initier/', masaalik_views.masaalik_initier_paiement, name='masaalik_initier_paiement'),
     path('masaalik/paiement/callback/', masaalik_views.masaalik_paiement_callback, name='masaalik_paiement_callback'),
     path('masaalik/paiement/verifier/<str:reference>/', masaalik_views.masaalik_verifier_paiement, name='masaalik_verifier_paiement'),
+    path('masaalik/paiement/statut/<int:achat_id>/', masaalik_views.masaalik_verifier_paiement_id, name='masaalik_verifier_paiement_id'),
+    path('masaalik/paiement/wave/<int:achat_id>/', masaalik_views.masaalik_declarer_wave, name='masaalik_declarer_wave'),
     path('masaalik/paiement/webhook/', masaalik_views.masaalik_paiement_webhook, name='masaalik_paiement_webhook'),
     path('masaalik/paiement/simulation/<str:reference>/', masaalik_views.masaalik_paiement_simulation, name='masaalik_paiement_simulation'),
 
@@ -143,6 +145,8 @@ urlpatterns = [
     # Paiements FedaPay
     path('tazawwud/paiement/initier/', tazawwud_views.tazawwud_initier_paiement, name='tazawwud_initier_paiement'),
     path('tazawwud/paiement/callback/', tazawwud_views.tazawwud_paiement_callback, name='tazawwud_paiement_callback'),
+    path('tazawwud/paiement/statut/<int:achat_id>/', tazawwud_views.tazawwud_verifier_paiement, name='tazawwud_verifier_paiement'),
+    path('tazawwud/paiement/wave/<int:achat_id>/', tazawwud_views.tazawwud_declarer_wave, name='tazawwud_declarer_wave'),
     path('tazawwud/paiement/webhook/', tazawwud_views.tazawwud_paiement_webhook, name='tazawwud_paiement_webhook'),
     path('tazawwud/paiement/simulation/<str:reference>/', tazawwud_views.tazawwud_paiement_simulation, name='tazawwud_paiement_simulation'),
 
