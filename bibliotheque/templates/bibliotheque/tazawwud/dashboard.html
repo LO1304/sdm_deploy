@@ -114,14 +114,14 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h3 class="font-bold text-white text-base">Forfait Complet Révisions</h3>
-                        <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-500 text-black px-2 py-0.5 rounded-full">Meilleure offre</span>
+                        <h3 class="font-bold text-white text-base">Grand Examen Final (100 Questions)</h3>
+                        <span class="text-[10px] font-black uppercase tracking-wider bg-yellow-500 text-black px-2 py-0.5 rounded-full">1 000 FCFA</span>
                     </div>
                     <p class="text-xs text-white/60 mt-0.5">
-                        Débloque <strong>toutes les 5 révisions intensives</strong> + le <strong>Grand Examen Final de 100 questions</strong> sur tout le livre.
+                        Les 5 chapitres et leurs révisions sont <strong>100 % gratuits</strong>. Seul le <strong>Grand Examen Final de 100 questions</strong> sur tout le livre coûte <strong>1 000 FCFA</strong> par Wave.
                     </p>
                     <p class="text-xs font-bold text-amber-400 mt-1">
-                        1 000 FCFA <span class="text-[10px] text-white/40 font-normal">au lieu de 2 500 FCFA</span>
+                        1 000 FCFA · Accès à vie après paiement
                     </p>
                 </div>
             </div>
@@ -130,8 +130,8 @@
                 {% csrf_token %}
                 <input type="hidden" name="type_achat" value="COMPLET">
                 <button type="submit" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black font-extrabold text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 flex items-center justify-center gap-2">
-                    <i class="fas fa-lock-open"></i>
-                    <span>Débloquer Tout (1 000 F)</span>
+                    <i class="fas fa-wallet"></i>
+                    <span>Payer l'Examen Final (1 000 F)</span>
                 </button>
             </form>
         </div>
@@ -143,8 +143,8 @@
                 <i class="fas fa-check-double"></i>
             </div>
             <div>
-                <p class="text-xs font-bold text-emerald-400">Forfait Complet Actif ✨</p>
-                <p class="text-[11px] text-white/60">Toutes les révisions intensives et le Grand Examen Final (100 questions) sont accessibles à volonté.</p>
+                <p class="text-xs font-bold text-emerald-400">Grand Examen Final Débloqué ✨</p>
+                <p class="text-[11px] text-white/60">Le Grand Examen Final (100 questions sur tout le livre) est accessible à volonté.</p>
             </div>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Accès Illimité</span>
@@ -186,32 +186,15 @@
                     <!-- Révision Statut / Bouton d'achat -->
                     <div class="flex flex-wrap items-center gap-2">
                         {% if item.revision %}
-                            {% if item.revision_debloquee %}
                                 <a href="{% url 'tazawwud_lecon' item.revision.id %}" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all" title="Lire le Dossier de Synthèse & Mushaf des Vers Clés">
                                     <i class="fas fa-book-open text-[10px]"></i>
                                     <span>Dossier</span>
                                 </a>
                                 <a href="{% url 'tazawwud_revision' item.revision.id %}" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center gap-1.5 transition-all">
                                     <i class="fas fa-award text-[10px]"></i>
-                                    <span>{% if item.revision_terminee %}Revoir Examen{% else %}Examen (20 Q){% endif %}</span>
+                                    <span>{% if item.revision_terminee %}Revoir Examen{% else %}Révision (20 Q){% endif %}</span>
                                     {% if item.revision_terminee %}<i class="fas fa-check text-[10px]"></i>{% endif %}
                                 </a>
-                            {% else %}
-                                <a href="{% url 'tazawwud_revision' item.revision.id %}" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/75 font-semibold text-xs flex items-center gap-1 transition-all">
-                                    <i class="fas fa-eye text-[10px] text-amber-400"></i>
-                                    <span>Voir contenu</span>
-                                </a>
-                                <!-- Formulaire achat unitaire 500 FCFA DexPay -->
-                                <form method="POST" action="{% url 'tazawwud_initier_paiement' %}" class="inline">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="type_achat" value="MODULE">
-                                    <input type="hidden" name="module_id" value="{{ item.module.id }}">
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95" title="Débloquer la révision intensive de ce chapitre">
-                                        <i class="fas fa-lock text-[10px]"></i>
-                                        <span>Débloquer (500 F)</span>
-                                    </button>
-                                </form>
-                            {% endif %}
                         {% endif %}
                         <a href="{% url 'tazawwud_module' item.module.id %}" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-white/50 hover:text-white flex items-center justify-center text-xs transition-colors">
                             <i class="fas fa-chevron-right"></i>

@@ -162,76 +162,36 @@
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════════ -->
-    <!-- LES 2 FORMULES DE DÉBLOCAGE                                      -->
+    <!-- FORMULE UNIQUE : EXAMEN FINAL 100 QUESTIONS (1 000 FCFA)       -->
     <!-- ══════════════════════════════════════════════════════════════════ -->
     <div class="space-y-4">
 
-        {% if not is_finale_livre and module %}
-        <!-- FORMULE 1 : Débloquer ce Chapitre seul (500 FCFA) -->
-        <div class="glass mihrab-card p-5 md:p-6 border border-amber-500/35 hover:border-amber-400/70 transition-all">
-            <div class="flex items-start justify-between gap-3 mb-3">
-                <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Formule Chapitre Unique</span>
-                    <h3 class="font-extrabold text-white text-base md:text-lg">Débloquer la Grande Étape {{ module.numero }} seule</h3>
-                    <p class="text-xs text-white/60 mt-0.5">{{ module.titre }}</p>
-                </div>
-                <div class="text-right flex-shrink-0">
-                    <span class="text-xl font-black text-amber-400">500 FCFA</span>
-                    <span class="block text-[10px] text-emerald-400 font-semibold">Paiement unique</span>
-                </div>
-            </div>
-
-            <ul class="space-y-1.5 text-xs text-white/75 mb-4">
-                <li class="flex items-center gap-2">
-                    <i class="fas fa-check text-amber-400 text-[10px]"></i>
-                    <span>Dossier de Synthèse & Mushaf des Vers Clés du Chapitre {{ module.numero }}</span>
-                </li>
-                <li class="flex items-center gap-2">
-                    <i class="fas fa-check text-amber-400 text-[10px]"></i>
-                    <span>Épreuve Intensive de 20 questions ({{ nb_questions_exclusives }} cas pratiques exclusifs + synthèse)</span>
-                </li>
-            </ul>
-
-            <form method="POST" action="{% url 'tazawwud_initier_paiement' %}" class="space-y-2.5">
-                {% csrf_token %}
-                <input type="hidden" name="type_achat" value="MODULE">
-                <input type="hidden" name="module_id" value="{{ module.id }}">
-                <input type="tel" name="telephone" placeholder="Numéro Wave (ex : 77 123 45 67)"
-                       class="w-full rounded-xl bg-black/50 border border-amber-400/35 px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-amber-400">
-                <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1DA1F2] to-sky-500 hover:brightness-110 text-white font-extrabold text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-lg">
-                    <i class="fas fa-wallet"></i>
-                    <span>Payer 500 FCFA avec Wave &amp; Débloquer</span>
-                </button>
-            </form>
-        </div>
-        {% endif %}
-
-        <!-- FORMULE 2 : Examen Final 100 Questions & Forfait Complet (1 000 FCFA) -->
+        <!-- EXAMEN FINAL 100 QUESTIONS (1 000 FCFA) -->
         <div class="glass mihrab-card p-6 border-2 border-yellow-500/60 bg-gradient-to-br from-amber-950/50 via-[#07160F] to-black/80 relative overflow-hidden shadow-2xl">
             <div class="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-amber-500 text-black text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow">
-                Examen Final · Meilleure Offre ✨
+                Examen Final · 1 000 FCFA
             </div>
 
             <div class="flex items-start justify-between gap-3 mb-4 pt-2 sm:pt-0">
                 <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">Pack Intégral Tazawwudu-ç-Çighâr</span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">Certification · Tazawwudu-ç-Çighâr</span>
                     <h3 class="font-black text-white text-lg md:text-xl flex items-center gap-2">
-                        <span>Examen Final (100 Q) &amp; Tout le Livre</span>
+                        <span>Grand Examen Final (100 Questions)</span>
                     </h3>
                     <p class="text-xs text-white/70 mt-0.5">
-                        Débloquez les <strong>5 Révisions Intensives de Chapitre</strong> + le <strong>Grand Examen Final de 100 questions sur les 308 Vers</strong>
+                        Les <strong>5 chapitres et leurs révisions</strong> sont <strong>100 % gratuits</strong>. Seul le <strong>Grand Examen Final de 100 questions sur les 308 Vers</strong> est payable à 1 000 FCFA.
                     </p>
                 </div>
                 <div class="text-right flex-shrink-0">
-                    <span class="text-2xl font-black text-yellow-400">1 000 FCFA</span>
-                    <p class="text-[11px] text-white/40 line-through">2 500 FCFA</p>
+                    <span class="text-2xl font-black text-yellow-400">1 000 F</span>
+                    <p class="text-[10px] text-emerald-400 font-semibold">Accès à vie</p>
                 </div>
             </div>
 
-            <!-- Liste détaillée des 6 modules inclus dans le Forfait Complet -->
+            <!-- Récapitulatif de ce que couvre l'Examen Final -->
             <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10 mb-4 space-y-2">
                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
-                    Contenu intégral inclus dans le Forfait 1 000 FCFA :
+                    Épreuve finale couvrant les 5 chapitres (gratuits) :
                 </p>
                 {% for item in modules_inclus %}
                 <div class="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-0">
@@ -239,13 +199,9 @@
                         <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold flex items-center justify-center flex-shrink-0">
                             {{ item.module.numero }}
                         </span>
-                        <span class="text-white/85 truncate">Révision Chap. {{ item.module.numero }} : {{ item.module.titre }}</span>
+                        <span class="text-white/85 truncate">Chapitre {{ item.module.numero }} : {{ item.module.titre }}</span>
                     </div>
-                    {% if item.debloque %}
-                    <span class="text-[9px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full flex-shrink-0">Déjà débloqué</span>
-                    {% else %}
-                    <span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full flex-shrink-0">{{ item.nb_q_rev }} Cas Pratiques + Dossier</span>
-                    {% endif %}
+                    <span class="text-[9px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full flex-shrink-0">Gratuit ✓</span>
                 </div>
                 {% endfor %}
                 <div class="flex items-center justify-between text-xs pt-1">
@@ -255,7 +211,7 @@
                         </span>
                         <span class="text-yellow-300 font-bold">Grand Examen Final 100 Questions (308 Vers)</span>
                     </div>
-                    <span class="text-[9px] font-black text-black bg-yellow-400 px-2 py-0.5 rounded-full flex-shrink-0">100 Questions</span>
+                    <span class="text-[9px] font-black text-black bg-yellow-400 px-2 py-0.5 rounded-full flex-shrink-0">1 000 FCFA</span>
                 </div>
             </div>
 
@@ -266,7 +222,7 @@
                        class="w-full rounded-xl bg-black/50 border border-yellow-400/40 px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-yellow-400">
                 <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#1DA1F2] via-sky-500 to-cyan-500 hover:brightness-110 text-white font-black text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-xl">
                     <i class="fas fa-wallet"></i>
-                    <span>Payer 1 000 FCFA avec Wave &amp; Débloquer</span>
+                    <span>Payer 1 000 FCFA avec Wave &amp; Passer l'Examen</span>
                 </button>
             </form>
         </div>

@@ -330,14 +330,12 @@
                     <i class="fas fa-crown"></i>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-[10px] text-white/50 truncate">Révisions</p>
+                    <p class="text-[10px] text-white/50 truncate">Examen Final</p>
                     <p class="text-xs font-bold text-white truncate">
                         {% if taz_a_forfait_complet %}
-                            <span class="text-emerald-400">Forfait Complet ✨</span>
-                        {% elif taz_modules_payes_count > 0 %}
-                            <span class="text-amber-400">{{ taz_modules_payes_count }} module{{ taz_modules_payes_count|pluralize }}</span>
+                            <span class="text-emerald-400">Débloqué ✨</span>
                         {% else %}
-                            <span class="text-white/60">500 F / partie</span>
+                            <span class="text-white/60">1 000 FCFA</span>
                         {% endif %}
                     </p>
                 </div>

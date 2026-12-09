@@ -750,18 +750,14 @@ class TazawwudAchat(models.Model):
 
     @classmethod
     def a_acces_revision(cls, user, module=None, include_staff=False):
-        """Vérifie si l'utilisateur a débloqué la révision d'un module ou tout le livre."""
+        """Les 5 chapitres et leurs révisions sont 100 % gratuits ; seul l'Examen Final (module=None) coûte 1 000 FCFA."""
+        if module is not None:
+            return True
         if not user or not user.is_authenticated:
             return False
         if include_staff and (user.is_superuser or user.is_staff):
             return True
-        # Forfait complet valide ?
-        if cls.objects.filter(user=user, type_achat='COMPLET', statut='APPROVED').exists():
-            return True
-        # Achat du module spécifique valide ?
-        if module and cls.objects.filter(user=user, type_achat='MODULE', module=module, statut='APPROVED').exists():
-            return True
-        return False
+        return cls.objects.filter(user=user, type_achat='COMPLET', statut='APPROVED').exists()
 
 class TazawwudCompagnon(models.Model):
     """Lien social entre apprenants."""

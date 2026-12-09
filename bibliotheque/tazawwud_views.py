@@ -335,7 +335,7 @@ def tazawwud_home(request):
         m_total = len(m_ord)
         m_done = sum(1 for l in m_ord if l.id in terminees_ids)
         m_pct = int((m_done / m_total * 100) if m_total > 0 else 0)
-        is_unlocked = a_forfait_complet or (m.id in modules_payes_ids)
+        is_unlocked = True
         meta = GRANDES_ETAPES_META.get(m.numero, {})
         nb_questions_mod = TazawwudQuestion.objects.filter(lecon__module=m).exclude(lecon__numero=99).count()
         ord_items = []
@@ -480,7 +480,7 @@ def tazawwud_dashboard(request):
         nb_ord_total = lecons_ord.count()
         nb_ord_done = lecons_ord.filter(id__in=terminees_ids).count()
         rev_done = (revision.id in terminees_ids) if revision else False
-        is_rev_unlocked = a_forfait_complet or (m.id in modules_payes_ids)
+        is_rev_unlocked = True
 
         modules_stats.append({
             'module': m,
@@ -490,7 +490,7 @@ def tazawwud_dashboard(request):
             'revision': revision,
             'revision_terminee': rev_done,
             'revision_debloquee': is_rev_unlocked,
-            'prix_fcfa': 500,
+            'prix_fcfa': 0,
         })
 
     # Réponses ACTIVES à revoir (dernière tentative incorrecte, distinctes par question)
@@ -573,7 +573,7 @@ def tazawwud_module(request, module_id):
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
     terminees_ids = set(progression.lecons_terminees.values_list('id', flat=True))
-    a_acces_revision = TazawwudAchat.a_acces_revision(request.user, module)
+    a_acces_revision = True
     a_forfait_complet = TazawwudAchat.a_acces_revision(request.user)
     meta = GRANDES_ETAPES_META.get(module.numero, {})
 
@@ -1302,22 +1302,15 @@ def tazawwud_initier_paiement(request):
     if request.method != 'POST':
         return redirect('tazawwud_dashboard')
 
-    type_achat = request.POST.get('type_achat', 'MODULE')
-    module_id = request.POST.get('module_id')
+    type_achat = request.POST.get('type_achat', 'COMPLET')
+    if type_achat == 'MODULE':
+        return redirect('tazawwud_dashboard')
 
     module = None
-    if type_achat == 'MODULE':
-        try:
-            module_id_int = int(module_id)
-        except (TypeError, ValueError):
-            return redirect('tazawwud_dashboard')
-        module = get_object_or_404(TazawwudModule, id=module_id_int)
-        montant = 500
-    else:
-        type_achat = 'COMPLET'
-        montant = 1000
+    type_achat = 'COMPLET'
+    montant = 1000
 
-    if TazawwudAchat.a_acces_revision(request.user, module if type_achat == 'MODULE' else None):
+    if TazawwudAchat.a_acces_revision(request.user, None):
         return redirect('tazawwud_dashboard')
 
     reference = f"TZW-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"

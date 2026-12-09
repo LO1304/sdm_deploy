@@ -319,6 +319,14 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertFalse(self.user.profile.est_premium)
 
         mod = TazawwudModule.objects.create(numero=1, titre='Mod Test', description='Desc')
+        # Vérifie que la révision du chapitre individuel est gratuite même sans achat, alors que l'Examen Final est à 1 000 FCFA
+        mod_rev = TazawwudLecon.objects.create(module=mod, numero=90, titre='Révision Chapitre 1', texte_source='A', explication='F', est_revision_finale=True)
+        q_mod = TazawwudQuestion.objects.create(lecon=mod_rev, texte='Q mod 1', type_question='qcm', explication_reponse='Ex')
+        TazawwudChoix.objects.create(question=q_mod, texte='Oui', est_correct=True)
+        mod_resp = self.client.get(f'/tazawwud/revision/{mod_rev.id}/')
+        self.assertEqual(mod_resp.status_code, 200)
+        self.assertIn('sdm-tz-quiz-data', mod_resp.content.decode('utf-8'))
+
         fin_l = TazawwudLecon.objects.create(module=mod, numero=99, titre='Révision Finale', texte_source='A', explication='F', est_revision_finale=True)
         for i in range(105):
             q = TazawwudQuestion.objects.create(lecon=fin_l, texte=f'Q test {i}', type_question='qcm', explication_reponse='Ex')

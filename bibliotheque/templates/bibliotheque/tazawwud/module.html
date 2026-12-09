@@ -113,9 +113,9 @@
                                 ۞ Al-Murâja'ah · Dossier & Examen Intensif
                             </span>
                             {% if a_acces_revision %}
-                                <span class="text-[9px] font-bold uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">Accès Débloqué ✨</span>
+                                <span class="text-[9px] font-bold uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">Gratuit · Accès Libre ✨</span>
                             {% else %}
-                                <span class="text-[9px] font-bold uppercase bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">500 FCFA · Inclus dans Forfait 2 000 F</span>
+                                <span class="text-[9px] font-bold uppercase bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">Gratuit</span>
                             {% endif %}
                         </div>
                         <h3 class="font-bold text-white text-sm md:text-base group-hover:text-amber-300 transition-colors">{{ lecon.titre }}</h3>
@@ -145,9 +145,9 @@
                                     <span>Lancer l'Examen Intensif (20 Q)</span>
                                 </a>
                             {% else %}
-                                <a href="{% url 'tazawwud_revision' lecon.id %}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-extrabold text-xs flex items-center gap-1.5 shadow-lg hover:scale-[1.02] transition-all">
-                                    <i class="fas fa-lock-open"></i>
-                                    <span>Découvrir le Contenu & Débloquer (500 F)</span>
+                                <a href="{% url 'tazawwud_revision' lecon.id %}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg hover:scale-[1.02] transition-all">
+                                    <i class="fas fa-award"></i>
+                                    <span>Lancer la Révision (20 Q · Gratuit)</span>
                                 </a>
                             {% endif %}
                         </div>
