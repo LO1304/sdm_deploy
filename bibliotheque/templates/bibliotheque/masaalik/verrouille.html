@@ -15,7 +15,7 @@
                 <i class="fa-solid fa-arrow-left text-[10px]"></i> Retour au parcours
             </a>
             <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/45 text-sky-200 text-[10px] font-black uppercase tracking-wider">
-                Wave · Vérifié DexPay
+                Paiement Sécurisé · Wave
             </span>
         </div>
 
@@ -36,11 +36,11 @@
     {% if pending_achat %}
     <div class="rounded-2xl p-4 bg-amber-500/15 border border-amber-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="min-w-0">
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Paiement Wave en attente</span>
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300 block">Paiement en attente</span>
             <p class="text-xs font-bold text-white mt-0.5">
-                Référence <span class="font-mono text-gold-300">{{ pending_achat.reference }}</span> · {{ pending_achat.montant }} FCFA
+                Grand Examen Final · {{ pending_achat.montant }} FCFA
             </p>
-            <p class="text-[11px] text-white/70 mt-0.5">Cliquez après avoir confirmé votre transfert Wave pour débloquer l'examen.</p>
+            <p class="text-[11px] text-white/70 mt-0.5">Si vous avez déjà confirmé le paiement, cliquez pour actualiser votre accès.</p>
         </div>
         <a href="{% url 'masaalik_verifier_paiement' pending_achat.reference %}"
            class="px-4 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-black text-center flex-shrink-0 tap-card" style="text-decoration:none;">
@@ -49,7 +49,7 @@
     </div>
     {% endif %}
 
-    <!-- CARTE UNIQUE DE PAIEMENT WAVE : 1 000 FCFA -->
+    <!-- CARTE UNIQUE DE PAIEMENT WAVE : 2 500 FCFA -->
     <section class="rounded-[26px] p-5 sm:p-6 border-2 border-gold-400/75 shadow-2xl space-y-4"
              style="background:radial-gradient(circle at top right, rgba(250,204,21,0.18), transparent 55%), linear-gradient(155deg, rgba(16,44,28,0.98), rgba(4,12,8,0.99));">
         <div class="flex items-start justify-between gap-3 flex-wrap">
@@ -77,7 +77,7 @@
             </li>
             <li class="flex items-start gap-2">
                 <i class="fa-solid fa-shield-halved text-sky-400 mt-0.5"></i>
-                <span>Paiement direct <strong>Wave</strong> vérifié automatiquement via DexPay Africa avant l'ouverture de l'examen.</span>
+                <span>Paiement sécurisé avec ouverture immédiate de l'examen après validation.</span>
             </li>
         </ul>
 

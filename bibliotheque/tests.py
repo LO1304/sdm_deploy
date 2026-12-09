@@ -356,3 +356,98 @@ class SdmFeatureRegressionTests(TestCase):
         live_gsc = self.client.get('/google21ec32c689efd725.html')
         self.assertEqual(live_gsc.status_code, 200)
         self.assertEqual(live_gsc.content.decode('utf-8').strip(), 'google-site-verification: google21ec32c689efd725.html')
+
+    def test_online_payments_resilience_and_clean_public_ui(self):
+        from .models import TazawwudModule, TazawwudLecon, MasaalikAchat, TazawwudAchat
+        from .fedapay_service import verifier_transaction_fedapay
+
+        self.client.force_login(self.user)
+        mod = TazawwudModule.objects.create(numero=1, titre='Mod Paiement', description='Desc')
+        TazawwudLecon.objects.create(
+            module=mod, numero=90, titre='Révision Ch.1',
+            texte_source='A', explication='B', est_revision_finale=True,
+        )
+        fin = TazawwudLecon.objects.create(
+            module=mod, numero=99, titre='Révision Finale',
+            texte_source='A', explication='B', est_revision_finale=True,
+        )
+
+        # 1) Les pages de paiement publiques ne doivent exposer ni DexPay/FedaPay ni référence brute
+        msj_paywall = self.client.get('/masaalik/debloquer/')
+        self.assertEqual(msj_paywall.status_code, 200)
+        msj_html = msj_paywall.content.decode('utf-8')
+        self.assertNotIn('DexPay', msj_html)
+        self.assertNotIn('FedaPay', msj_html)
+
+        tz_paywall = self.client.get(f'/tazawwud/revision/{fin.id}/')
+        self.assertEqual(tz_paywall.status_code, 200)
+        tz_html = tz_paywall.content.decode('utf-8')
+        self.assertNotIn('DexPay', tz_html)
+        self.assertNotIn('FedaPay', tz_html)
+        self.assertNotIn('Banque ', tz_html)
+
+        # 2) Si DexPay retourne 403 ("Organization is not active") ou HTML Cloudflare -> pas de crash, message propre
+        with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+            mock_post.return_value.status_code = 403
+            mock_post.return_value.content = b'{"statusCode":403,"message":"Organization is not active"}'
+            mock_post.return_value.text = '{"statusCode":403,"message":"Organization is not active"}'
+            mock_post.return_value.json.return_value = {'statusCode': 403, 'message': 'Organization is not active'}
+
+            r_msj = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
+            self.assertEqual(r_msj.status_code, 200)
+            body_msj = r_msj.content.decode('utf-8')
+            self.assertNotIn('Organization is not active', body_msj)
+            self.assertNotIn('DexPay', body_msj)
+            self.assertNotIn('MSJ-', body_msj)
+
+            r_tz = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+            self.assertEqual(r_tz.status_code, 200)
+            body_tz = r_tz.content.decode('utf-8')
+            self.assertNotIn('Organization is not active', body_tz)
+            self.assertNotIn('DexPay', body_tz)
+            self.assertNotIn('TZW-', body_tz)
+
+        # 3) Pas de bandeau "Paiement en attente" fantôme si la création de session a échoué
+        msj_paywall_after = self.client.get('/masaalik/debloquer/').content.decode('utf-8')
+        self.assertNotIn('MSJ-', msj_paywall_after)
+
+        # 4) Si DexPay renvoie 200 sans payment_url -> pas de crash TypeError dans redirect(None)
+        with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+            mock_post.return_value.status_code = 200
+            mock_post.return_value.content = b'{"data":{"id":"sess_1"}}'
+            mock_post.return_value.json.return_value = {'data': {'id': 'sess_1'}}
+            r_no_url = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+            self.assertEqual(r_no_url.status_code, 200)
+
+        # 5) Si module_id vide ou invalide -> redirection propre (pas de 500 ValueError)
+        r_bad_mod = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'MODULE', 'module_id': ''})
+        self.assertEqual(r_bad_mod.status_code, 302)
+
+        # 6) Si la passerelle renvoie une payment_url valide -> redirection vers checkout
+        with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+            mock_post.return_value.status_code = 201
+            mock_post.return_value.content = b'{"data":{"id":"sess_ok","payment_url":"https://checkout.dexpay.africa/pay/sess_ok"}}'
+            mock_post.return_value.json.return_value = {'data': {'id': 'sess_ok', 'payment_url': 'https://checkout.dexpay.africa/pay/sess_ok'}}
+            r_ok = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
+            self.assertEqual(r_ok.status_code, 302)
+            self.assertEqual(r_ok['Location'], 'https://checkout.dexpay.africa/pay/sess_ok')
+
+        # 7) Vérifier que simulateur Tazawwud refuse les achats non-simulation
+        real_achat = TazawwudAchat.objects.create(
+            user=self.user, type_achat='COMPLET', montant=1000, reference='TZW-REAL-LOCKED',
+            fedapay_transaction_id='sess_real_123', statut='PENDING',
+        )
+        r_sim = self.client.post(f'/tazawwud/paiement/simulation/{real_achat.reference}/', {'action': 'payer'})
+        self.assertEqual(r_sim.status_code, 404)
+        real_achat.refresh_from_db()
+        self.assertEqual(real_achat.statut, 'PENDING')
+
+        # 8) Vérification référence SDK (/checkout-sessions/reference/{ref})
+        with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+            mock_get.return_value.status_code = 200
+            mock_get.return_value.content = b'{"status":"completed"}'
+            mock_get.return_value.json.return_value = {'status': 'completed'}
+            ver = verifier_transaction_fedapay('MSJ-TEST-REF')
+            self.assertTrue(ver['success'])
+            self.assertEqual(ver['status'], 'approved')
+            self.assertIn('/checkout-sessions/reference/MSJ-TEST-REF', mock_get.call_args[0][0])

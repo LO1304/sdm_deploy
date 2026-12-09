@@ -1,7 +1,7 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Statut Paiement Wave · Masaalikul Jinaan{% endblock %}
+{% block title %}Statut du Paiement · Masaalikul Jinaan{% endblock %}
 {% block wrapper_classes %}max-w-[620px] mx-auto pt-6 px-3.5{% endblock %}
 
 {% block content %}
@@ -13,14 +13,13 @@
             <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-3xl shadow-lg">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
-            <h1 class="text-xl font-black text-white">Paiement Wave Confirmé !</h1>
+            <h1 class="text-xl font-black text-white">Paiement Confirmé !</h1>
             <p class="text-xs text-emerald-200 leading-relaxed">{{ message }}</p>
 
             {% if achat %}
             <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 text-left text-xs space-y-1.5">
-                <div class="flex justify-between gap-2"><span class="text-white/55">Référence :</span><strong class="font-mono text-white">{{ achat.reference }}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-white/55">Accès débloqué :</span><strong class="text-emerald-300">{{ achat.get_type_achat_display }}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-white/55">Montant :</span><strong class="text-gold-300">{{ achat.montant }} FCFA</strong></div>
-                <div class="flex justify-between gap-2"><span class="text-white/55">Formule :</span><strong class="text-emerald-300">{{ achat.get_type_achat_display }}</strong></div>
             </div>
             {% endif %}
 
@@ -39,7 +38,7 @@
             <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 text-amber-300 flex items-center justify-center text-3xl">
                 <i class="fa-solid fa-spinner fa-spin"></i>
             </div>
-            <h1 class="text-xl font-black text-white">Validation Wave en cours</h1>
+            <h1 class="text-xl font-black text-white">Validation en cours</h1>
             <p class="text-xs text-amber-100/85 leading-relaxed">{{ message }}</p>
 
             <div class="space-y-2 pt-1">
@@ -58,10 +57,10 @@
             <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/20 border border-sky-400/45 text-sky-300 flex items-center justify-center text-2xl">
                 <i class="fa-solid fa-flask"></i>
             </div>
-            <h1 class="text-xl font-black text-white">Simulateur Sandbox Wave / DexPay</h1>
+            <h1 class="text-xl font-black text-white">Validation de Test</h1>
             <p class="text-xs text-white/75">{{ message }}</p>
             <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 text-left text-xs space-y-1.5">
-                <div class="flex justify-between gap-2"><span class="text-white/55">Référence :</span><strong class="font-mono text-white">{{ achat.reference }}</strong></div>
+                <div class="flex justify-between gap-2"><span class="text-white/55">Formule :</span><strong class="text-white">{{ achat.get_type_achat_display }}</strong></div>
                 <div class="flex justify-between gap-2"><span class="text-white/55">Montant :</span><strong class="text-gold-300">{{ achat.montant }} FCFA</strong></div>
             </div>
             <form method="POST" class="space-y-2 pt-1">
@@ -82,7 +81,7 @@
             <p class="text-xs text-rose-200 leading-relaxed">{{ message }}</p>
             <div class="space-y-2 pt-1">
                 <a href="{% url 'masaalik_debloquer' %}" class="block w-full py-3.5 px-4 rounded-2xl bg-gold-400 text-black font-black text-xs" style="text-decoration:none;">
-                    Réessayer avec Wave
+                    Réessayer le paiement
                 </a>
                 <a href="{% url 'masaalik_home' %}" class="block w-full py-3 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold" style="text-decoration:none;">
                     Retour au parcours

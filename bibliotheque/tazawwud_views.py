@@ -7,7 +7,7 @@ from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, Http404
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.db.models import Sum, Count, Q
@@ -1297,11 +1297,18 @@ def tazawwud_initier_paiement(request):
 
     module = None
     if type_achat == 'MODULE':
-        module = get_object_or_404(TazawwudModule, id=module_id)
+        try:
+            module_id_int = int(module_id)
+        except (TypeError, ValueError):
+            return redirect('tazawwud_dashboard')
+        module = get_object_or_404(TazawwudModule, id=module_id_int)
         montant = 500
     else:
         type_achat = 'COMPLET'
         montant = 1000
+
+    if TazawwudAchat.a_acces_revision(request.user, module if type_achat == 'MODULE' else None):
+        return redirect('tazawwud_dashboard')
 
     reference = f"TZW-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 
@@ -1321,27 +1328,26 @@ def tazawwud_initier_paiement(request):
         'firstname': request.user.first_name or request.user.username,
         'lastname': request.user.last_name or 'SDM',
         'email': request.user.email,
-        'phone': request.POST.get('telephone', '00000000')
+        'phone': (request.POST.get('telephone') or '').strip()
     }
 
     result = creer_transaction_fedapay(achat, customer_data, callback_url, webhook_url=webhook_url)
+    checkout_url = str(result.get('checkout_url') or '').strip()
 
-    if result.get('success'):
-        checkout_url = result.get('checkout_url')
+    if result.get('success') and (checkout_url.startswith('http://') or checkout_url.startswith('https://') or checkout_url.startswith('/')):
         return redirect(checkout_url)
-    else:
-        return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
-            'achat': achat,
-            'statut_visuel': 'erreur',
-            'message': result.get('error', "Impossible d'initier la session de paiement DexPay.")
-        })
+
+    return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+        'achat': achat,
+        'statut_visuel': 'erreur',
+        'message': result.get('error', "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants.")
+    })
 
 
 @login_required
 def tazawwud_paiement_callback(request):
     """
-    Retour après paiement DexPay.
-    Vérifie formellement le statut auprès de l'API serveur DexPay avant d'accorder l'accès.
+    Retour après paiement avec vérification formelle côté serveur avant déblocage.
     """
     tx_id = request.GET.get('id')
     reference = request.GET.get('reference') or request.GET.get('ref')
@@ -1352,14 +1358,14 @@ def tazawwud_paiement_callback(request):
     if not achat and tx_id:
         achat = TazawwudAchat.objects.filter(fedapay_transaction_id=str(tx_id)).first()
 
-    if not achat:
+    if not achat or (achat.user_id != request.user.id and not request.user.is_superuser):
         return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
             'statut_visuel': 'erreur',
-            'message': "Transaction introuvable ou invalide."
+            'message': "Aucun paiement correspondant trouvé pour ce compte."
         })
 
-    # Interrogation directe et sécurisée du serveur DexPay via la référence de la session
-    tx_check = verifier_transaction_fedapay(achat.reference or achat.fedapay_transaction_id or tx_id)
+    # Interrogation directe et sécurisée côté serveur
+    tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference or tx_id)
 
     if tx_check.get('success'):
         status = tx_check.get('status', '').lower()
@@ -1377,13 +1383,13 @@ def tazawwud_paiement_callback(request):
                 'achat': achat,
                 'revisions_debloquees': revisions_debloquees,
                 'statut_visuel': 'succes',
-                'message': "Paiement confirmé par DexPay avec succès ! Votre révision intensive et son dossier de synthèse sont débloqués."
+                'message': "Paiement confirmé avec succès ! Votre révision intensive et son dossier de synthèse sont débloqués."
             })
         elif status == 'pending':
             return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
                 'achat': achat,
                 'statut_visuel': 'attente',
-                'message': "Transaction en cours de traitement chez l'opérateur. Veuillez patienter ou actualiser."
+                'message': "Votre paiement est en cours de validation. Veuillez patienter ou actualiser dans un instant."
             })
         else:
             achat.statut = 'DECLINED' if status in ['declined', 'failed'] else 'CANCELED'
@@ -1391,13 +1397,13 @@ def tazawwud_paiement_callback(request):
             return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
                 'achat': achat,
                 'statut_visuel': 'echec',
-                'message': f"Le paiement n'a pas abouti (statut : {status}). Aucun montant n'a été débité."
+                'message': "Le paiement n'a pas été finalisé. Aucun montant n'a été débité."
             })
 
     return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
         'achat': achat,
         'statut_visuel': 'erreur',
-        'message': "Impossible de vérifier la transaction auprès de DexPay pour le moment."
+        'message': "Impossible de confirmer votre paiement pour le moment. Réessayez dans quelques secondes."
     })
 
 
@@ -1452,6 +1458,8 @@ def tazawwud_paiement_simulation(request, reference):
     instantané sans carte bancaire lorsque FEDAPAY_ENVIRONMENT est en démo.
     """
     achat = get_object_or_404(TazawwudAchat, reference=reference, user=request.user)
+    if not str(achat.fedapay_transaction_id or '').startswith('sim_'):
+        raise Http404("Simulateur indisponible pour une transaction réelle.")
 
     if request.method == 'POST':
         action = request.POST.get('action')

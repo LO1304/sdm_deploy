@@ -125,7 +125,7 @@
                     <span>3. Épreuve Intensive Multi-Formats Certifiante</span>
                 </span>
                 <span class="text-[10px] font-extrabold text-black bg-amber-400 px-2.5 py-0.5 rounded-full">
-                    {% if is_finale_livre %}100 Questions / épreuve (Banque de {{ total_questions_banque }} Q){% else %}20 Questions dont {{ nb_questions_exclusives }} Cas Pratiques exclusifs{% endif %}
+                    {% if is_finale_livre %}100 Questions sur tout le livre{% else %}20 Questions pratiques{% endif %}
                 </span>
             </div>
 
@@ -162,7 +162,7 @@
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════════ -->
-    <!-- LES 2 FORMULES DE DÉBLOCAGE VIA DEXPAY AFRICA                      -->
+    <!-- LES 2 FORMULES DE DÉBLOCAGE                                      -->
     <!-- ══════════════════════════════════════════════════════════════════ -->
     <div class="space-y-4">
 
@@ -198,7 +198,7 @@
                 <input type="hidden" name="module_id" value="{{ module.id }}">
                 <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
                     <i class="fas fa-unlock-alt"></i>
-                    <span>Débloquer ce Chapitre via DexPay (500 FCFA)</span>
+                    <span>Débloquer ce Chapitre (500 FCFA)</span>
                 </button>
             </form>
         </div>
@@ -253,7 +253,7 @@
                         </span>
                         <span class="text-yellow-300 font-bold">Grand Examen Final 100 Questions (308 Vers)</span>
                     </div>
-                    <span class="text-[9px] font-black text-black bg-yellow-400 px-2 py-0.5 rounded-full flex-shrink-0">100 Q · Banque {{ total_questions_banque }} Q</span>
+                    <span class="text-[9px] font-black text-black bg-yellow-400 px-2 py-0.5 rounded-full flex-shrink-0">100 Questions</span>
                 </div>
             </div>
 
@@ -269,7 +269,7 @@
 
     </div>
 
-    <!-- Moyens de paiement supportés & Garantie DexPay -->
+    <!-- Moyens de paiement supportés -->
     <div class="glass rounded-2xl p-4 mt-5 border border-white/10 text-center space-y-2">
         <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-white/80">
             <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300">🌊 Wave</span>
@@ -279,7 +279,7 @@
         </div>
         <p class="text-white/45 text-[11px] flex items-center justify-center gap-1.5">
             <i class="fas fa-shield-alt text-amber-400"></i>
-            <span>Transaction vérifiée en temps réel par <strong>DexPay Africa</strong> · Activation immédiate sur votre compte</span>
+            <span>Paiement en ligne sécurisé · Activation immédiate sur votre compte</span>
         </p>
     </div>
 

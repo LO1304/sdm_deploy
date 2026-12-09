@@ -63,7 +63,7 @@ def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=N
     if request.user.is_authenticated:
         pending_achat = MasaalikAchat.objects.filter(
             user=request.user, statut="PENDING"
-        ).order_by("-date_creation").first()
+        ).exclude(fedapay_transaction_id__isnull=True).exclude(fedapay_transaction_id="").order_by("-date_creation").first()
 
     return render(request, "bibliotheque/masaalik/verrouille.html", {
         "edition_meta": MASAALIK_EDITION_META,
@@ -71,7 +71,7 @@ def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=N
         "target_label": target_label,
         "reason_label": reason_label or (
             "Toutes les 4 Grandes Portes, les 32 chapitres et les 4 Tests de Fin de Porte sont gratuits. "
-            "Seul le Grand Examen Final Certifiant (250 questions multi-formats sur tout le livre) requiert 2 500 FCFA par Wave (DexPay)."
+            "Seul le Grand Examen Final Certifiant (250 questions multi-formats sur tout le livre) requiert 2 500 FCFA."
         ),
         "final_price": MasaalikAchat.FINAL_EXAM_PRICE,
         "access_summary": summary,
@@ -300,7 +300,7 @@ def masaalik_examen(request, exam_slug):
             target_slug=missing_target,
             reason_label=(
                 f"Les 4 Grandes Portes et leurs tests sont entièrement gratuits. "
-                f"Le Grand Examen Final Certifiant (250 questions variées sur tout le livre) coûte {MasaalikAchat.FINAL_EXAM_PRICE} FCFA via Wave (DexPay)."
+                f"Le Grand Examen Final Certifiant (250 questions variées sur tout le livre) coûte {MasaalikAchat.FINAL_EXAM_PRICE} FCFA."
             ),
         )
 
@@ -350,21 +350,22 @@ def masaalik_initier_paiement(request):
     }
 
     result = creer_transaction_masaalik(achat, item_name, customer_data, callback_url, webhook_url=webhook_url)
-    if result.get("success") and result.get("checkout_url"):
-        return redirect(result["checkout_url"])
+    checkout_url = str(result.get("checkout_url") or "").strip()
+    if result.get("success") and (checkout_url.startswith("http://") or checkout_url.startswith("https://") or checkout_url.startswith("/")):
+        return redirect(checkout_url)
 
     return render(request, "bibliotheque/masaalik/paiement_status.html", {
         "achat": achat,
         "statut_visuel": "erreur",
-        "message": result.get("error", "Impossible d'initier la session de paiement Wave / DexPay."),
+        "message": result.get("error", "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants."),
     })
 
 
 def _verify_and_finalize_masaalik_achat(achat):
-    """Interroge DexPay côté serveur et valide l'achat uniquement si approuvé pour le bon montant."""
-    tx_check = verifier_transaction_fedapay(achat.reference or achat.fedapay_transaction_id)
+    """Interroge la passerelle côté serveur et valide l'achat uniquement si approuvé pour le bon montant."""
+    tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference)
     if not tx_check.get("success"):
-        return "error", "Impossible de vérifier la transaction auprès de DexPay pour le moment."
+        return "error", "Impossible de confirmer votre paiement pour le moment. Réessayez dans quelques secondes."
 
     status = str(tx_check.get("status") or "").lower()
     tx_data = tx_check.get("data") or {}
@@ -375,18 +376,18 @@ def _verify_and_finalize_masaalik_achat(achat):
                 if int(float(reported_amount)) < int(achat.montant):
                     achat.statut = "DECLINED"
                     achat.save(update_fields=["statut"])
-                    return "declined", "Le montant confirmé est inférieur au tarif requis."
+                    return "declined", "Le montant reçu est inférieur au tarif requis."
             except (TypeError, ValueError):
                 pass
         valider_achat_confirme(achat, tx_data)
-        return "approved", "Paiement Wave confirmé ! Votre accès Masaalikul Jinaan est immédiatement débloqué."
+        return "approved", "Paiement confirmé ! Votre accès au Grand Examen Final est immédiatement débloqué."
 
     if status == "pending":
-        return "pending", "Paiement en attente de confirmation Wave / DexPay. Validez dans l'app Wave puis actualisez."
+        return "pending", "Votre paiement est en cours de validation. Confirmez dans votre application puis actualisez."
 
     achat.statut = "DECLINED" if status in ("declined", "failed") else "CANCELED"
     achat.save(update_fields=["statut"])
-    return "declined", f"Le paiement n'a pas abouti (statut : {status}). Aucun accès n'a été débloqué."
+    return "declined", "Le paiement n'a pas été finalisé. Aucun montant n'a été débité."
 
 
 def _post_unlock_redirect_info(achat):
@@ -505,7 +506,7 @@ def masaalik_paiement_simulation(request, reference):
     return render(request, "bibliotheque/masaalik/paiement_status.html", {
         "achat": achat,
         "statut_visuel": "simulation",
-        "message": "Mode Bac à sable actif (aucune clé live DexPay détectée).",
+        "message": "Mode test local actif.",
     })
 
 

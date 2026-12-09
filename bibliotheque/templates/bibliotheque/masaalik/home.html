@@ -465,13 +465,9 @@
     const ctaLbl = document.getElementById('mj-next-cta-label');
     if (nextUnfinished && cta && ctaLbl) {
         cta.href = `/masaalik/chapitre/${nextUnfinished.slug}/`;
-        if (nextUnfinished.door_unlocked === false) {
-            ctaLbl.textContent = `🔒 Débloquer Ch.${nextUnfinished.num} · ${nextUnfinished.titre} (Wave 250 F)`;
-        } else {
-            ctaLbl.textContent = doneCount === 0
-                ? `Commencer : Ch.${nextUnfinished.num} · ${nextUnfinished.titre}`
-                : `Continuer : Ch.${nextUnfinished.num} · ${nextUnfinished.titre}`;
-        }
+        ctaLbl.textContent = doneCount === 0
+            ? `Commencer : Ch.${nextUnfinished.num} · ${nextUnfinished.titre}`
+            : `Continuer : Ch.${nextUnfinished.num} · ${nextUnfinished.titre}`;
     } else if (doneCount >= totalCount && ctaLbl) {
         ctaLbl.textContent = `🏆 Tous les ${totalCount} chapitres validés · Réviser`;
     }

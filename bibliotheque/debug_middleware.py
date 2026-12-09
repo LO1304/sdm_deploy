@@ -1,5 +1,7 @@
 import logging
 from django.shortcuts import render
+from django.http import Http404
+from django.core.exceptions import PermissionDenied
 from django.db import OperationalError, InterfaceError
 from django.core import signing
 from django.contrib.auth import login, get_user_model
@@ -86,6 +88,9 @@ class GlobalDebugMiddleware:
         return self.get_response(request)
 
     def process_exception(self, request, exception):
+        if isinstance(exception, (Http404, PermissionDenied)):
+            return None
+
         # Log l'erreur côté serveur pour le débug
         logger.error(f"Erreur globale interceptée : {str(exception)}", exc_info=True)
         

@@ -33,7 +33,27 @@ def get_dexpay_headers():
         'x-api-key': api_key,
         'x-api-secret': api_secret,
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     }
+
+
+def _safe_json(resp):
+    """Parse JSON sans jamais lever JSONDecodeError si la passerelle renvoie du HTML."""
+    if not resp or not getattr(resp, 'content', None):
+        return {}
+    try:
+        parsed = resp.json()
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def _is_valid_checkout_url(url_val):
+    if not isinstance(url_val, str):
+        return False
+    u = url_val.strip()
+    return u.startswith('https://') or u.startswith('http://') or u.startswith('/')
 
 
 def _normalize_public_url(url_str, fallback_path='/tazawwud/paiement/callback/'):
@@ -84,9 +104,11 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
         }
 
     if not api_key or not api_secret:
+        logger.error("Configuration de passerelle paiement manquante sur le serveur.")
         return {
             'success': False,
-            'error': "Configuration DexPay manquante sur le serveur. Paiement indisponible.",
+            'error_code': 'missing_keys',
+            'error': "Le paiement en ligne est momentanément indisponible. Veuillez réessayer plus tard.",
         }
 
     base_url = get_dexpay_base_url()
@@ -115,19 +137,29 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
 
     try:
         url = f"{base_url}/checkout-sessions"
-        resp = requests.post(url, json=payload, headers=get_dexpay_headers(), timeout=15)
-        data = resp.json() if resp.content else {}
+        resp = requests.post(url, json=payload, headers=get_dexpay_headers(), timeout=(8, 15))
+        data = _safe_json(resp)
 
         if resp.status_code in [200, 201]:
-            session_data = data.get('data') or data
+            session_data = data.get('data') if isinstance(data.get('data'), dict) else data
             payment_url = (
                 session_data.get('payment_url')
+                or session_data.get('checkout_url')
+                or session_data.get('url')
                 or session_data.get('sandbox_payment_url')
                 or (session_data.get('payment_attempt') or {}).get('cashout_url')
             )
-            tx_ref = session_data.get('reference') or session_data.get('id') or achat.reference
+            if not _is_valid_checkout_url(payment_url):
+                logger.error("DexPay session creee sans URL de paiement valide: %s", str(data)[:400])
+                return {
+                    'success': False,
+                    'error_code': 'missing_checkout_url',
+                    'error': "Le service de paiement n'a pas pu ouvrir la page de règlement. Veuillez réessayer.",
+                }
 
-            achat.fedapay_transaction_id = str(tx_ref)
+            tx_ref = session_data.get('id') or session_data.get('reference') or achat.reference
+            if tx_ref:
+                achat.fedapay_transaction_id = str(tx_ref)[:100]
             meta = {
                 'provider': 'dexpay',
                 'session': session_data,
@@ -140,21 +172,32 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
             return {
                 'success': True,
                 'is_simulation': False,
-                'checkout_url': payment_url,
+                'checkout_url': payment_url.strip(),
                 'transaction_id': str(tx_ref),
             }
         else:
-            logger.error(f"DexPay Create Error ({resp.status_code}): {resp.text}")
+            raw_msg = str(data.get('message') or '')
+            logger.error("DexPay Create Error (%s): %s", resp.status_code, (resp.text or '')[:500])
+            error_code = 'org_inactive' if 'not active' in raw_msg.lower() else f'http_{resp.status_code}'
             return {
                 'success': False,
-                'error': data.get('message', f"Erreur DexPay ({resp.status_code})"),
+                'error_code': error_code,
+                'error': "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants.",
             }
 
-    except Exception as e:
-        logger.exception("Erreur lors de la communication avec DexPay")
+    except requests.Timeout:
+        logger.warning("Timeout lors de la creation de session DexPay pour %s", achat.reference)
         return {
             'success': False,
-            'error': str(e),
+            'error_code': 'timeout',
+            'error': "Le service de paiement met trop de temps à répondre. Veuillez réessayer.",
+        }
+    except Exception as e:
+        logger.exception("Erreur lors de la communication avec DexPay: %s", e)
+        return {
+            'success': False,
+            'error_code': 'network_error',
+            'error': "Le paiement en ligne est momentanément indisponible. Veuillez réessayer dans quelques instants.",
         }
 
 
@@ -216,12 +259,22 @@ def verifier_transaction_fedapay(transaction_id_or_ref):
         }
 
     base_url = get_dexpay_base_url()
+    ref_str = str(transaction_id_or_ref).strip()
+    candidate_urls = (
+        [f"{base_url}/checkout-sessions/reference/{ref_str}", f"{base_url}/checkout-sessions/{ref_str}"]
+        if ref_str.startswith(('MSJ-', 'TZW-'))
+        else [f"{base_url}/checkout-sessions/{ref_str}", f"{base_url}/checkout-sessions/reference/{ref_str}"]
+    )
     try:
-        url = f"{base_url}/checkout-sessions/{transaction_id_or_ref}"
-        resp = requests.get(url, headers=get_dexpay_headers(), timeout=15)
-        if resp.status_code == 200:
-            raw = resp.json()
-            tx = raw.get('data') or raw
+        resp = None
+        for url in candidate_urls:
+            r = requests.get(url, headers=get_dexpay_headers(), timeout=(8, 15))
+            resp = r
+            if r.status_code == 200:
+                break
+        if resp is not None and resp.status_code == 200:
+            raw = _safe_json(resp)
+            tx = raw.get('data') if isinstance(raw.get('data'), dict) else raw
             raw_status = str(tx.get('status') or '').lower()
             attempt_status = str((tx.get('payment_attempt') or {}).get('status') or '').lower()
             completed_at = tx.get('completed_at')
@@ -248,15 +301,17 @@ def verifier_transaction_fedapay(transaction_id_or_ref):
                 'data': tx,
             }
         else:
+            status_code = resp.status_code if resp is not None else 0
+            logger.error("DexPay Verify Error (%s) pour %s", status_code, ref_str)
             return {
                 'success': False,
-                'error': f"Session DexPay introuvable ({resp.status_code})",
+                'error': "Impossible de vérifier ce paiement pour le moment.",
             }
     except Exception as e:
-        logger.exception("Erreur lors de la vérification DexPay")
+        logger.exception("Erreur lors de la vérification DexPay: %s", e)
         return {
             'success': False,
-            'error': str(e),
+            'error': "Impossible de vérifier ce paiement pour le moment.",
         }
 
 

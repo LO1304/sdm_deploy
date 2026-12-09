@@ -16,19 +16,15 @@
             <h1 class="text-2xl font-black text-white mb-2">Paiement Validé & Accès Débloqué !</h1>
             <p class="text-xs md:text-sm text-emerald-400 font-semibold mb-5">{{ message }}</p>
 
-            <!-- Récapitulatif de la transaction -->
+            <!-- Récapitulatif -->
             <div class="p-4 rounded-2xl bg-black/50 border border-white/10 text-left mb-6 space-y-1.5 text-xs">
                 <div class="flex justify-between text-white/60">
-                    <span>Référence DexPay :</span>
-                    <strong class="text-white font-mono">{{ achat.reference }}</strong>
+                    <span>Formule débloquée :</span>
+                    <strong class="text-emerald-400">{{ achat.get_type_achat_display }}</strong>
                 </div>
                 <div class="flex justify-between text-white/60">
                     <span>Montant acquitté :</span>
                     <strong class="text-amber-400">{{ achat.montant }} FCFA</strong>
-                </div>
-                <div class="flex justify-between text-white/60">
-                    <span>Formule débloquée :</span>
-                    <strong class="text-emerald-400">{{ achat.get_type_achat_display }}</strong>
                 </div>
             </div>
 
@@ -96,8 +92,8 @@
             <p class="text-xs md:text-sm text-red-400 mb-6">{{ message }}</p>
 
             <div class="space-y-2">
-                <a href="{% url 'tazawwud_dashboard' %}" class="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center gap-2">
-                    <i class="fas fa-arrow-left"></i> Retour au Tableau de Bord
+                <a href="{% url 'tazawwud_dashboard' %}" class="w-full py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs flex items-center justify-center gap-2">
+                    <i class="fas fa-rotate-right"></i> Réessayer / Tableau de Bord
                 </a>
             </div>
         {% endif %}
