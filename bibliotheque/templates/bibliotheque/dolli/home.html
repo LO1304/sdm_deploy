@@ -71,7 +71,7 @@
         background: rgba(212, 175, 55, 0.35);
         border-radius: 99px;
     }
-    .dolli-inline-slot {
+    .dolli-inline-slot, .dolli-page-slot {
         width: 100%;
         max-width: 780px;
         margin: 0 auto;
@@ -82,10 +82,22 @@
         box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
         position: relative;
     }
-    .dolli-inline-slot canvas {
+    .dolli-inline-slot canvas, .dolli-page-slot canvas {
         width: 100%;
         height: auto;
         display: block;
+    }
+    .dolli-page-badge {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        background: rgba(0, 0, 0, 0.68);
+        color: #FDE047;
+        font-size: 10px;
+        font-weight: 800;
+        pointer-events: none;
     }
     @media (max-width: 767px) {
         .dolli-mobile-hidden { display: none !important; }
@@ -402,6 +414,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/sdm_dolli_stream.js' %}?v=43"></script>
 <script>
 (function() {
     if (!document.getElementById('dolli-studio-root')) return;
@@ -906,6 +919,29 @@
 
     let offlineDolliSet = new Set();
     let lastInlinePdfContext = null;
+    let activeInlineStream = null;
+
+    function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
+    async function ensureDolliReaderDeps() {
+        if (!window.pdfjsLib) {
+            await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+            if (window.pdfjsLib) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+        }
+        if (!window.SDMDolliStreamReader) {
+            await loadScriptOnce("{% static 'js/sdm_dolli_stream.js' %}?v=43");
+        }
+    }
 
     async function refreshOfflineDolliSet() {
         if (!window.SDMOfflineVault) return;
@@ -920,93 +956,107 @@
         return 'local_' + String((p && p.id) || idx || 'pack').replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
-    async function renderInlinePdfJs(bytesArrayBuffer, title, totalPagesHeader, blobUrl, filename, offlineMeta) {
+    async function openInlineStreamModal(payload, preloadedBuf) {
         const modal = document.getElementById('dolli-pdf-modal');
         const wrap = document.getElementById('dolli-inline-pages');
         const mTitle = document.getElementById('dolli-modal-title');
         const mMeta = document.getElementById('dolli-modal-meta');
         const mDl = document.getElementById('dolli-modal-download');
         const mOffBtn = document.getElementById('dolli-modal-save-offline');
-        if (!modal || !wrap || !window.pdfjsLib) return false;
+        if (!modal || !wrap) return false;
 
-        lastInlinePdfContext = { bytesArrayBuffer, title, filename, meta: offlineMeta || null };
+        const targetTitle = payload.title || 'Mon Programme Dolli';
+        const targetItems = (payload.items || []).map((it) => {
+            const info = CATALOG_MAP.get(Number(it.id)) || {};
+            return {
+                id: Number(it.id),
+                titre: it.titre || info.titre || 'Khassida',
+                auteur: info.auteur || 'Cheikh Ahmadou Bamba (KLM)',
+                reps: clampReps(it.reps),
+                premium: Boolean(info.premium),
+                proxyUrl: `/proxy-pdf/khassida/${Number(it.id)}/`,
+            };
+        });
+
+        const blockedPrem = targetItems.find((it) => it.premium && !USER_IS_PREMIUM);
+        if (blockedPrem) {
+            showStatus(`Le Khassida « ${esc(blockedPrem.titre)} » est réservé aux membres SDM Premium. <a href="{% url "abonnement" %}" class="underline text-gold-300 ml-1">Découvrir SDM Premium ›</a>`, 'error');
+            return false;
+        }
+
+        if (activeInlineStream) {
+            try { activeInlineStream.destroy(); } catch (e) {}
+            activeInlineStream = null;
+        }
+
+        const safeName = targetTitle.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Dolli_Khassidas';
+        const offlineId = payload.offlineId || (payload.dbId ? String(payload.dbId) : ('local_draft_' + safeName.slice(0, 24)));
+        const offMeta = {
+            categorie: 'dolli',
+            id: offlineId,
+            titre: targetTitle,
+            auteur: `${targetItems.length} Khassida(s)`,
+            dossier: 'Mes Dollis PDF',
+            readUrl: payload.readUrl || '/dolli/',
+        };
+
+        lastInlinePdfContext = { bytesArrayBuffer: preloadedBuf || null, payload, title: targetTitle, filename: safeName + '.pdf', meta: offMeta };
+        if (mTitle) mTitle.textContent = targetTitle;
+        if (mMeta) mMeta.textContent = 'Ouverture rapide du 1er Khassida…';
+        if (mDl) {
+            mDl.href = '#';
+            mDl.onclick = function(ev) {
+                ev.preventDefault();
+                generatePdf('download', payload);
+            };
+        }
         if (mOffBtn) {
-            const already = offlineMeta && offlineDolliSet.has(`dolli_${offlineMeta.id}`);
+            const already = offlineDolliSet.has(`dolli_${offlineId}`);
             mOffBtn.innerHTML = already
                 ? '<i class="fa-solid fa-circle-check"></i> Hors-Ligne ✓'
                 : '<i class="fa-solid fa-cloud-arrow-down"></i> Hors-Ligne';
         }
-        if (mTitle) mTitle.textContent = title;
-        if (mDl) {
-            mDl.href = blobUrl;
-            mDl.setAttribute('download', filename);
-        }
-        wrap.innerHTML = `<div class="p-8 text-center text-xs text-white/70 font-bold"><i class="fa-solid fa-spinner fa-spin text-gold-300 text-xl mb-2 block"></i>Ouverture du lecteur continu…</div>`;
+
+        wrap.innerHTML = '<div class="p-8 text-center text-xs text-white/70 font-bold"><i class="fa-solid fa-spinner fa-spin text-gold-300 text-xl mb-2 block"></i>Ouverture instantanée…</div>';
         modal.classList.remove('hidden');
 
-        if (state.inlineObserver) {
-            try { state.inlineObserver.disconnect(); } catch (e) {}
-            state.inlineObserver = null;
-        }
-        state.inlineRendered.clear();
-
-        const pdfDoc = await pdfjsLib.getDocument({ data: bytesArrayBuffer }).promise;
-        state.inlinePdfDoc = pdfDoc;
-        const numPages = pdfDoc.numPages;
-        if (mMeta) mMeta.textContent = `Lecture continue · ${numPages || totalPagesHeader} pages`;
-
-        const firstPage = await pdfDoc.getPage(1);
-        const vp1 = firstPage.getViewport({ scale: 1 });
-        const slotW = Math.max(280, Math.min(780, wrap.clientWidth - 12));
-        const estH = Math.round(slotW * (vp1.height / vp1.width));
-
-        wrap.innerHTML = '';
-        const frag = document.createDocumentFragment();
-        for (let p = 1; p <= numPages; p++) {
-            const slot = document.createElement('div');
-            slot.className = 'dolli-inline-slot';
-            slot.dataset.p = String(p);
-            slot.style.minHeight = estH + 'px';
-            slot.innerHTML = `<span style="position:absolute;top:6px;right:8px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,0.65);color:#FDE047;font-size:10px;font-weight:800;">p.${p}/${numPages}</span>`;
-            frag.appendChild(slot);
-        }
-        wrap.appendChild(frag);
-
-        const renderSlot = async (p) => {
-            if (state.inlineRendered.has(p) || state.inlinePdfDoc !== pdfDoc) return;
-            state.inlineRendered.add(p);
-            const slot = wrap.querySelector(`.dolli-inline-slot[data-p="${p}"]`);
-            if (!slot) return;
-            try {
-                const page = await pdfDoc.getPage(p);
-                const w = Math.max(280, Math.min(780, wrap.clientWidth - 12));
-                const uVp = page.getViewport({ scale: 1 });
-                const dpr = Math.min(2, window.devicePixelRatio || 1);
-                const vp = page.getViewport({ scale: (w / uVp.width) * dpr });
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.floor(vp.width);
-                canvas.height = Math.floor(vp.height);
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                slot.prepend(canvas);
-                slot.style.minHeight = 'auto';
-            } catch (e) {}
-        };
-
-        if ('IntersectionObserver' in window) {
-            state.inlineObserver = new IntersectionObserver((entries) => {
-                entries.forEach((en) => {
-                    if (en.isIntersecting) {
-                        const p = parseInt(en.target.dataset.p, 10);
-                        renderSlot(p);
-                        if (mMeta) mMeta.textContent = `Lecture continue · Page ${p} / ${numPages}`;
-                    }
-                });
-            }, { root: wrap, rootMargin: '700px 0px', threshold: 0.05 });
-            wrap.querySelectorAll('.dolli-inline-slot').forEach((el) => state.inlineObserver.observe(el));
-        } else {
-            renderSlot(1);
-        }
+        await ensureDolliReaderDeps();
+        activeInlineStream = await window.SDMDolliStreamReader.mount({
+            container: wrap,
+            scrollRoot: wrap,
+            title: targetTitle,
+            items: targetItems,
+            includeCover: payload.includeCover !== false,
+            dividerMode: payload.dividerMode || 'section',
+            startPage: 1,
+            offlineRecueilId: offlineId,
+            preloadedArrayBuffer: preloadedBuf || undefined,
+            onOfflineDetected(ab) {
+                lastInlinePdfContext.bytesArrayBuffer = ab;
+            },
+            onStatus(st) {
+                if (!mMeta) return;
+                if (st.isOfflineBundle) {
+                    mMeta.textContent = `Hors-ligne · Page ${st.currentPage} / ${st.totalPages}`;
+                } else if (st.loadingComplete) {
+                    mMeta.textContent = `Lecture continue · Page ${st.currentPage} / ${st.totalPages}`;
+                } else {
+                    mMeta.textContent = `Page ${st.currentPage} / ${Math.max(1, st.totalPages)} · ${st.loadedUnique}/${st.totalUnique} chargés`;
+                }
+            },
+        });
         return true;
+    }
+
+    async function renderInlinePdfJs(bytesArrayBuffer, title, totalPagesHeader, blobUrl, filename, offlineMeta) {
+        return openInlineStreamModal({
+            offlineId: offlineMeta && offlineMeta.id,
+            title: title,
+            includeCover: false,
+            dividerMode: 'section',
+            readUrl: (offlineMeta && offlineMeta.readUrl) || '/dolli/',
+            items: [],
+        }, bytesArrayBuffer);
     }
 
     async function generatePdf(outputMode, overridePayload) {
@@ -1020,6 +1070,18 @@
 
         if (!targetItems || !targetItems.length) {
             showStatus('Sélectionnez au moins un Khassida avant de générer votre Dolli.', 'error');
+            return;
+        }
+
+        if (outputMode === 'inline') {
+            await openInlineStreamModal({
+                dbId: (overridePayload && overridePayload.dbId) || state.activeDbId,
+                title: targetTitle,
+                includeCover: targetCover,
+                dividerMode: targetDivider,
+                readUrl: (overridePayload && overridePayload.readUrl) || '/dolli/',
+                items: targetItems,
+            });
             return;
         }
 
@@ -1351,7 +1413,7 @@
                 window.location.href = p.readUrl;
                 return;
             }
-            generatePdf('inline', p);
+            openInlineStreamModal(p);
         },
         async saveSavedPackOffline(idx, btnEl) {
             const p = state.packs[idx];
@@ -1404,7 +1466,7 @@
             }
         },
         async saveInlinePdfOffline() {
-            if (!lastInlinePdfContext || !lastInlinePdfContext.bytesArrayBuffer || !window.SDMOfflineVault) return;
+            if (!lastInlinePdfContext || !window.SDMOfflineVault) return;
             const meta = lastInlinePdfContext.meta || {
                 categorie: 'dolli',
                 id: 'local_inline_' + Date.now(),
@@ -1413,12 +1475,39 @@
                 dossier: 'Mes Dollis PDF',
                 readUrl: '/dolli/',
             };
-            const blob = new Blob([lastInlinePdfContext.bytesArrayBuffer], { type: 'application/pdf' });
-            await window.SDMOfflineVault.storeExistingBlob(meta, blob);
-            await refreshOfflineDolliSet();
             const mOffBtn = document.getElementById('dolli-modal-save-offline');
-            if (mOffBtn) mOffBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Hors-Ligne ✓';
-            window.SDMOfflineVault.showToast(`« ${meta.titre} » disponible hors-ligne ✓`, true);
+            if (mOffBtn) mOffBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            try {
+                let blob = lastInlinePdfContext.bytesArrayBuffer
+                    ? new Blob([lastInlinePdfContext.bytesArrayBuffer], { type: 'application/pdf' })
+                    : null;
+                if (!blob && lastInlinePdfContext.payload) {
+                    const p = lastInlinePdfContext.payload;
+                    const resp = await fetch(MERGE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                        body: JSON.stringify({
+                            title: p.title || 'Mon Programme Dolli',
+                            include_cover: p.includeCover !== false,
+                            divider_mode: p.dividerMode || 'section',
+                            output_mode: 'download',
+                            items: p.items || [],
+                        }),
+                    });
+                    if (!resp.ok || !(resp.headers.get('content-type') || '').toLowerCase().includes('pdf')) {
+                        throw new Error('merge-failed');
+                    }
+                    blob = await resp.blob();
+                }
+                if (!blob) throw new Error('empty-blob');
+                await window.SDMOfflineVault.storeExistingBlob(meta, blob);
+                await refreshOfflineDolliSet();
+                if (mOffBtn) mOffBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Hors-Ligne ✓';
+                window.SDMOfflineVault.showToast(`« ${meta.titre} » disponible hors-ligne ✓`, true);
+            } catch (err) {
+                if (mOffBtn) mOffBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Hors-Ligne';
+                window.SDMOfflineVault.showToast('Erreur d\'enregistrement hors-ligne.', false);
+            }
         },
         downloadSavedPack(idx) {
             const p = state.packs[idx];
@@ -1446,6 +1535,10 @@
         closePdfModal() {
             const modal = document.getElementById('dolli-pdf-modal');
             const wrap = document.getElementById('dolli-inline-pages');
+            if (activeInlineStream) {
+                try { activeInlineStream.destroy(); } catch (e) {}
+                activeInlineStream = null;
+            }
             if (state.inlineObserver) {
                 try { state.inlineObserver.disconnect(); } catch (e) {}
                 state.inlineObserver = null;

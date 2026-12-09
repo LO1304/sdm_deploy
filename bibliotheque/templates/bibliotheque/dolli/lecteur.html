@@ -11,7 +11,8 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="{% static 'js/sdm_offline_vault.js' %}?v=36"></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=43"></script>
+    <script src="{% static 'js/sdm_dolli_stream.js' %}?v=43"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         if (window.pdfjsLib) {
@@ -369,6 +370,7 @@
         </div>
     </div>
 
+<script id="sdm-dolli-recueil-data" type="application/json">{{ recueil_json|safe }}</script>
 <script>
 (function() {
     const PDF_URL = "{{ pdf_url|escapejs }}";
@@ -378,23 +380,28 @@
     const RECUEIL_TITLE = "{{ recueil.titre|escapejs }}";
     const RECUEIL_AUTEUR = "{{ items_count }} Khassida(s) · {{ total_reps }}×";
 
+    let recueilData = {};
+    try {
+        recueilData = JSON.parse((document.getElementById('sdm-dolli-recueil-data') || {}).textContent || '{}');
+    } catch (e) {}
+
     const container = document.getElementById('dolli-pages-container');
     const indicator = document.getElementById('dr-page-indicator');
     const subLabel = document.getElementById('dr-status-sub');
     const progressBar = document.getElementById('dr-progress-bar');
 
-    let pdfDoc = null;
-    let totalPages = 0;
+    let streamHandle = null;
     let currentPage = START_PAGE;
-    let zoomFactor = 1.0;
-    const renderedPages = new Map();
-    const renderQueue = new Set();
-    let observer = null;
+    let totalPages = 0;
     let saveTimer = null;
+    let cachedDolliBlob = null;
 
     function getCookie(name) {
         const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
         return m ? decodeURIComponent(m[2]) : '';
+    }
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
     window.openDrawer = function(id) {
@@ -411,12 +418,7 @@
         closeDrawer('theme-modal');
     };
     window.jumpToPage = function(pageNum) {
-        const p = Math.max(1, Math.min(totalPages || 1, parseInt(pageNum, 10) || 1));
-        const slot = document.querySelector(`.dolli-page-slot[data-page-num="${p}"]`);
-        if (slot) {
-            slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            renderPage(p);
-        }
+        if (streamHandle) streamHandle.jumpToPage(pageNum);
         closeDrawer('toc-modal');
     };
     window.jumpFromInput = function() {
@@ -424,137 +426,9 @@
         if (val) window.jumpToPage(val);
     };
     window.stepZoom = function(delta) {
-        zoomFactor = Math.max(0.7, Math.min(2.0, zoomFactor + delta));
-        renderedPages.clear();
-        document.querySelectorAll('.dolli-page-slot canvas').forEach((c) => c.remove());
-        renderAround(currentPage);
+        if (!streamHandle) return;
+        streamHandle.setZoom((streamHandle.getZoom ? streamHandle.getZoom() : 1.0) + delta);
     };
-
-    function updateProgressUi(pageNum) {
-        currentPage = pageNum;
-        if (indicator) indicator.textContent = `Page ${pageNum} / ${totalPages}`;
-        if (progressBar && totalPages > 0) {
-            progressBar.style.width = `${Math.round((pageNum / totalPages) * 100)}%`;
-        }
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-            fetch(SAVE_PROGRESS_URL, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
-                body: JSON.stringify({ page: pageNum }),
-            }).catch(() => {});
-        }, 700);
-    }
-
-    async function renderPage(pageNum) {
-        if (!pdfDoc || pageNum < 1 || pageNum > totalPages) return;
-        if (renderedPages.has(pageNum) || renderQueue.has(pageNum)) return;
-        const slot = document.querySelector(`.dolli-page-slot[data-page-num="${pageNum}"]`);
-        if (!slot) return;
-
-        renderQueue.add(pageNum);
-        try {
-            const page = await pdfDoc.getPage(pageNum);
-            const containerWidth = Math.max(280, Math.min(820, container.clientWidth - 4));
-            const unscaledVp = page.getViewport({ scale: 1 });
-            const baseScale = containerWidth / unscaledVp.width;
-            const dpr = Math.min(2.0, window.devicePixelRatio || 1);
-            const vp = page.getViewport({ scale: baseScale * zoomFactor * dpr });
-
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.floor(vp.width);
-            canvas.height = Math.floor(vp.height);
-            canvas.style.width = '100%';
-            canvas.style.height = 'auto';
-
-            const ctx = canvas.getContext('2d');
-            await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-            slot.querySelectorAll('canvas').forEach((old) => old.remove());
-            slot.prepend(canvas);
-            slot.style.minHeight = 'auto';
-            renderedPages.set(pageNum, canvas);
-
-            // Nettoyer les pages très éloignées (> 30 pages) pour préserver la RAM mobile
-            if (renderedPages.size > 40) {
-                for (const [pIdx] of renderedPages) {
-                    if (Math.abs(pIdx - pageNum) > 25) {
-                        const farSlot = document.querySelector(`.dolli-page-slot[data-page-num="${pIdx}"]`);
-                        if (farSlot) {
-                            const h = farSlot.offsetHeight;
-                            if (h > 100) farSlot.style.minHeight = h + 'px';
-                            farSlot.querySelectorAll('canvas').forEach((c) => c.remove());
-                        }
-                        renderedPages.delete(pIdx);
-                    }
-                }
-            }
-        } catch (e) {
-        } finally {
-            renderQueue.delete(pageNum);
-        }
-    }
-
-    function renderAround(centerPage) {
-        [centerPage - 1, centerPage, centerPage + 1, centerPage + 2].forEach((p) => {
-            if (p >= 1 && p <= totalPages) renderPage(p);
-        });
-    }
-
-    function esc(s) {
-        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    async function buildOutlineToc() {
-        const tocList = document.getElementById('dr-toc-list');
-        if (!tocList || !pdfDoc) return;
-        try {
-            const outline = await pdfDoc.getOutline();
-            if (!outline || !outline.length) {
-                tocList.innerHTML = `<p style="font-size:11.5px;color:var(--dim);">Utilisez le sélecteur de page ci-dessus (1 à ${totalPages}).</p>`;
-                return;
-            }
-            const htmlParts = [];
-            for (const item of outline) {
-                let pageIdx = 1;
-                try {
-                    let dest = item.dest;
-                    if (typeof dest === 'string') dest = await pdfDoc.getDestination(dest);
-                    if (Array.isArray(dest) && dest[0]) {
-                        pageIdx = (await pdfDoc.getPageIndex(dest[0])) + 1;
-                    }
-                } catch (e) {}
-                htmlParts.push(
-                    `<button type="button" class="dr-toc-btn" onclick="jumpToPage(${pageIdx})">` +
-                        `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(item.title)}</span>` +
-                        `<span style="color:var(--accent);font-size:11px;flex-shrink:0;">p.${pageIdx}</span>` +
-                    `</button>`
-                );
-                if (Array.isArray(item.items)) {
-                    for (const sub of item.items.slice(0, 20)) {
-                        let subPage = pageIdx;
-                        try {
-                            let sDest = sub.dest;
-                            if (typeof sDest === 'string') sDest = await pdfDoc.getDestination(sDest);
-                            if (Array.isArray(sDest) && sDest[0]) {
-                                subPage = (await pdfDoc.getPageIndex(sDest[0])) + 1;
-                            }
-                        } catch (e) {}
-                        htmlParts.push(
-                            `<button type="button" class="dr-toc-btn" style="padding-left:22px;opacity:0.88;font-size:11px;" onclick="jumpToPage(${subPage})">` +
-                                `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">↳ ${esc(sub.title)}</span>` +
-                                `<span style="color:var(--dim);font-size:10.5px;flex-shrink:0;">p.${subPage}</span>` +
-                            `</button>`
-                        );
-                    }
-                }
-            }
-            tocList.innerHTML = htmlParts.join('');
-        } catch (e) {
-            tocList.innerHTML = `<p style="font-size:11.5px;color:var(--dim);">Sommaire indisponible.</p>`;
-        }
-    }
 
     function markDolliOfflineBtn(isSaved) {
         const b = document.getElementById('dr-offline-btn');
@@ -569,7 +443,49 @@
         }
     }
 
-    let cachedDolliBlob = null;
+    function saveProgressDebounced(pageNum) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            fetch(SAVE_PROGRESS_URL, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                body: JSON.stringify({ page: pageNum }),
+            }).catch(() => {});
+        }, 700);
+    }
+
+    function renderTocList(entries) {
+        const tocList = document.getElementById('dr-toc-list');
+        if (!tocList) return;
+        if (!entries || !entries.length) {
+            tocList.innerHTML = `<p style="font-size:11.5px;color:var(--dim);">Utilisez le sélecteur de page ci-dessus (1 à ${Math.max(1, totalPages)}).</p>`;
+            return;
+        }
+        tocList.innerHTML = '';
+        entries.forEach((entry) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dr-toc-btn';
+            if (entry.isSub) {
+                btn.style.paddingLeft = '22px';
+                btn.style.opacity = '0.88';
+                btn.style.fontSize = '11px';
+            }
+            const badge = entry.pageNumber
+                ? `<span style="color:${entry.isSub ? 'var(--dim)' : 'var(--accent)'};font-size:${entry.isSub ? '10.5px' : '11px'};flex-shrink:0;">p.${entry.pageNumber}</span>`
+                : `<span style="color:var(--dim);font-size:10px;flex-shrink:0;">⏳</span>`;
+            btn.innerHTML =
+                `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${entry.isSub ? '↳ ' : ''}${esc(entry.label)}</span>` +
+                badge;
+            btn.addEventListener('click', () => {
+                if (typeof entry.onJump === 'function') entry.onJump();
+                closeDrawer('toc-modal');
+            });
+            tocList.appendChild(btn);
+        });
+    }
+
     window.saveCurrentDolliOffline = async function() {
         if (!window.SDMOfflineVault) return;
         const b = document.getElementById('dr-offline-btn');
@@ -596,88 +512,43 @@
 
     async function initReader() {
         try {
-            let sourceData = null;
-            if (window.SDMOfflineVault) {
-                try {
-                    const offBuf = await window.SDMOfflineVault.getOfflineArrayBuffer('dolli', RECUEIL_ID);
-                    if (offBuf && offBuf.byteLength > 500) {
-                        sourceData = offBuf;
-                        markDolliOfflineBtn(true);
+            if (!window.SDMDolliStreamReader) throw new Error('stream-lib-missing');
+            streamHandle = await window.SDMDolliStreamReader.mount({
+                container,
+                scrollRoot: null,
+                title: RECUEIL_TITLE,
+                items: Array.isArray(recueilData.items) ? recueilData.items : [],
+                includeCover: recueilData.includeCover !== false,
+                dividerMode: recueilData.dividerMode || 'section',
+                startPage: START_PAGE,
+                offlineRecueilId: RECUEIL_ID,
+                fallbackPdfUrl: PDF_URL,
+                onOfflineDetected: (ab) => {
+                    try { cachedDolliBlob = new Blob([ab], { type: 'application/pdf' }); } catch (e) {}
+                    markDolliOfflineBtn(true);
+                },
+                onTocUpdate: renderTocList,
+                onStatus: (st) => {
+                    totalPages = st.totalPages || totalPages;
+                    currentPage = st.currentPage || currentPage;
+                    if (indicator) {
+                        indicator.textContent = totalPages ? `Page ${currentPage} / ${totalPages}` : 'Préparation…';
                     }
-                } catch (e) {}
-            }
-
-            if (sourceData) {
-                pdfDoc = await pdfjsLib.getDocument({ data: sourceData }).promise;
-            } else {
-                const resp = await fetch(PDF_URL, { credentials: 'same-origin' });
-                if (!resp.ok) throw new Error('pdf-fetch-failed');
-                const blob = await resp.blob();
-                cachedDolliBlob = blob;
-                const ab = await blob.arrayBuffer();
-                pdfDoc = await pdfjsLib.getDocument({ data: ab.slice(0) }).promise;
-                if (window.SDMOfflineVault && blob.size > 500) {
-                    window.SDMOfflineVault.storeExistingBlob({
-                        categorie: 'dolli',
-                        sousCategorie: 'DOLLI',
-                        dossier: 'Mes Dollis PDF',
-                        id: RECUEIL_ID,
-                        titre: RECUEIL_TITLE,
-                        auteur: RECUEIL_AUTEUR,
-                        readUrl: window.location.pathname,
-                        mediaUrl: PDF_URL,
-                    }, blob).then(() => markDolliOfflineBtn(true));
-                }
-            }
-            totalPages = pdfDoc.numPages;
-
-            const loadCard = document.getElementById('dr-loading-card');
-            if (loadCard) loadCard.remove();
-
-            if (subLabel) {
-                subLabel.textContent = `Lecture continue · ${totalPages} pages · {{ items_count }} Khassidas ({{ total_reps }}×)`;
-            }
-
-            // Estimer une hauteur cohérente pour chaque slot avant rendu paresseux
-            const firstPage = await pdfDoc.getPage(1);
-            const vp1 = firstPage.getViewport({ scale: 1 });
-            const estW = Math.max(280, Math.min(820, container.clientWidth - 4));
-            const estH = Math.round(estW * (vp1.height / vp1.width));
-
-            const frag = document.createDocumentFragment();
-            for (let p = 1; p <= totalPages; p++) {
-                const slot = document.createElement('div');
-                slot.className = 'dolli-page-slot';
-                slot.dataset.pageNum = String(p);
-                slot.style.minHeight = estH + 'px';
-                slot.innerHTML = `<span class="dolli-page-badge">p.${p}</span>`;
-                frag.appendChild(slot);
-            }
-            container.appendChild(frag);
-
-            if ('IntersectionObserver' in window) {
-                observer = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        const p = parseInt(entry.target.dataset.pageNum, 10);
-                        if (entry.isIntersecting) {
-                            renderPage(p);
-                            if (entry.intersectionRatio > 0.25) {
-                                updateProgressUi(p);
-                            }
+                    if (progressBar && totalPages > 0) {
+                        progressBar.style.width = `${Math.round((currentPage / totalPages) * 100)}%`;
+                    }
+                    if (subLabel) {
+                        if (st.isOfflineBundle) {
+                            subLabel.textContent = `Hors-ligne · ${totalPages} pages · {{ items_count }} Khassidas`;
+                        } else if (st.loadingComplete) {
+                            subLabel.textContent = `Lecture continue · ${totalPages} pages · {{ items_count }} Khassidas ({{ total_reps }}×)`;
+                        } else {
+                            subLabel.textContent = `Ouverture progressive · ${st.loadedUnique}/${st.totalUnique} Khassidas chargés…`;
                         }
-                    });
-                }, { rootMargin: '900px 0px', threshold: [0.05, 0.3] });
-                document.querySelectorAll('.dolli-page-slot').forEach((s) => observer.observe(s));
-            }
-
-            buildOutlineToc();
-            const safeStart = Math.max(1, Math.min(totalPages, START_PAGE));
-            updateProgressUi(safeStart);
-            if (safeStart > 1) {
-                setTimeout(() => window.jumpToPage(safeStart), 120);
-            } else {
-                renderAround(1);
-            }
+                    }
+                    if (totalPages > 0) saveProgressDebounced(currentPage);
+                },
+            });
         } catch (err) {
             container.innerHTML = `<div style="padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-align:center;">
                 <p style="font-size:13px;font-weight:800;margin-bottom:8px;">Impossible d'afficher le PDF Dolli.</p>

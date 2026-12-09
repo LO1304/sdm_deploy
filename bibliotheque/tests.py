@@ -162,7 +162,11 @@ class SdmFeatureRegressionTests(TestCase):
         kh = Khassida.objects.create(titre='Mawahibou', fichier_pdf='media/khassidas/mawahibou.pdf')
         rec = DolliRecueil.objects.create(user=self.user, titre='Mon Dolli Test', items_json=[{'id': kh.id, 'reps': 3}])
         self.assertEqual(self.client.get('/dolli/').status_code, 200)
-        self.assertEqual(self.client.get(f'/dolli/lire/{rec.id}/').status_code, 200)
+        r_lect = self.client.get(f'/dolli/lire/{rec.id}/')
+        self.assertEqual(r_lect.status_code, 200)
+        lect_html = r_lect.content.decode('utf-8')
+        self.assertIn('sdm_dolli_stream.js', lect_html)
+        self.assertIn(f'/proxy-pdf/khassida/{kh.id}/', lect_html)
         self.assertEqual(self.client.get('/telechargements/').status_code, 200)
 
         r_add = self.client.get(f'/telechargements/ajouter/dolli/{rec.id}/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
@@ -538,7 +542,7 @@ class SdmFeatureRegressionTests(TestCase):
 
     def test_payment_security_webhook_spoof_and_idor_blocked(self):
         from django.contrib.auth import get_user_model
-        from .models import MasaalikAchat, TazawwudAchat
+        from .models import MasaalikAchat, TazawwudAchat, AbonnementAchat, TazawwudModule, TazawwudLecon, Profile
 
         User = get_user_model()
         attacker = User.objects.create_user(username='attacker_u', password='Password123!')
@@ -549,6 +553,11 @@ class SdmFeatureRegressionTests(TestCase):
         vict_tzw = TazawwudAchat.objects.create(
             user=self.user, type_achat='COMPLET',
             montant=1000, reference='TZW-SEC-001', statut='PENDING',
+        )
+        tzw_mod = TazawwudModule.objects.create(numero=9, titre='Mod Sec', description='Desc')
+        tzw_final = TazawwudLecon.objects.create(
+            module=tzw_mod, numero=99, titre='Revision Finale Test',
+            texte_source='A', explication='B', est_revision_finale=True,
         )
 
         # 1) Webhook falsifié sans signature HMAC et rejeté par vérification serveur -> 403 et statut reste PENDING
@@ -581,3 +590,29 @@ class SdmFeatureRegressionTests(TestCase):
             self.client.post(f'/tazawwud/paiement/wave/{vict_tzw.id}/', {'telephone': '771112233'}).status_code,
             404,
         )
+
+        # 3) Cliquer "J'ai déjà payé" sans paiement réel ne débloque JAMAIS l'accès (Abonnement, Masaalik, Tazawwud)
+        self.client.get('/paiement-confirmation/')
+        self.client.post('/paiement-confirmation/', {'telephone': '77 999 88 77', 'wave_info': 'Faux transfert'})
+        att_prof = Profile.objects.get(user=attacker)
+        self.assertFalse(att_prof.est_premium)
+        self.assertTrue(AbonnementAchat.objects.filter(user=attacker, statut='PENDING').exists())
+
+        att_msj = MasaalikAchat.objects.create(
+            user=attacker, type_achat='FINAL', target_slug='examen-final',
+            montant=2500, reference='MSJ-FAKE-002', statut='PENDING',
+        )
+        self.client.post(f'/masaalik/paiement/wave/{att_msj.id}/', {'telephone': '77 999 88 77'})
+        att_msj.refresh_from_db()
+        self.assertEqual(att_msj.statut, 'PENDING')
+        self.assertFalse(MasaalikAchat.get_access_summary(attacker).get('final_exam_unlocked'))
+        self.assertIn('2500 FCFA', self.client.get('/masaalik/examen/examen-final/').content.decode('utf-8'))
+
+        att_tzw = TazawwudAchat.objects.create(
+            user=attacker, type_achat='COMPLET', montant=1000, reference='TZW-FAKE-002', statut='PENDING',
+        )
+        self.client.post(f'/tazawwud/paiement/wave/{att_tzw.id}/', {'telephone': '77 999 88 77'})
+        att_tzw.refresh_from_db()
+        self.assertEqual(att_tzw.statut, 'PENDING')
+        self.assertFalse(TazawwudAchat.a_acces_revision(attacker, None))
+        self.assertIn('1 000 FCFA', self.client.get(f'/tazawwud/revision/{tzw_final.id}/').content.decode('utf-8'))

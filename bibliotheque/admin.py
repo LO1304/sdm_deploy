@@ -104,6 +104,15 @@ class BaseWaveAchatAdmin(admin.ModelAdmin):
         updated = queryset.exclude(statut='APPROVED').update(statut='DECLINED')
         self.message_user(request, f"{updated} demande(s) marquée(s) comme refusée(s).", messages.WARNING)
 
+    def save_model(self, request, obj, form, change):
+        was_approved = False
+        if change and obj.pk:
+            was_approved = (type(obj).objects.filter(pk=obj.pk).values_list('statut', flat=True).first() == 'APPROVED')
+        super().save_model(request, obj, form, change)
+        if obj.statut == 'APPROVED' and not was_approved:
+            label, url = self._unlock_target_info(obj)
+            valider_achat_et_notifier(obj, product_label=label, unlock_url=url, source=f"admin:{request.user.username}")
+
 
 @admin.register(MasaalikAchat)
 class MasaalikAchatAdmin(BaseWaveAchatAdmin):
@@ -130,15 +139,27 @@ class AbonnementAchatAdmin(BaseWaveAchatAdmin):
     def _unlock_target_info(self, achat):
         return ("Abonnement SDM Premium (1 mois)", "/")
 
+    def _enable_premium(self, achat):
+        prof, _ = Profile.objects.get_or_create(user=achat.user)
+        prof.est_premium = True
+        prof.type_soutien = 'ABO'
+        prof.date_expiration = (timezone.now() + timedelta(days=30)).date()
+        prof.save()
+
     @admin.action(description="✅ Valider le transfert Wave et activer Premium")
     def valider_paiements_wave(self, request, queryset):
         count = 0
         for achat in queryset.select_related('user'):
-            prof, _ = Profile.objects.get_or_create(user=achat.user)
-            prof.est_premium = True
-            prof.type_soutien = 'ABO'
-            prof.date_expiration = (timezone.now() + timedelta(days=30)).date()
-            prof.save()
+            self._enable_premium(achat)
             valider_achat_et_notifier(achat, product_label="Abonnement SDM Premium", unlock_url="/", source=f"admin:{request.user.username}")
             count += 1
         self.message_user(request, f"{count} abonnement(s) Wave validé(s) et activé(s).", messages.SUCCESS)
+
+    def save_model(self, request, obj, form, change):
+        was_approved = False
+        if change and obj.pk:
+            was_approved = (AbonnementAchat.objects.filter(pk=obj.pk).values_list('statut', flat=True).first() == 'APPROVED')
+        super().save_model(request, obj, form, change)
+        if obj.statut == 'APPROVED' and not was_approved:
+            self._enable_premium(obj)
+            valider_achat_et_notifier(obj, product_label="Abonnement SDM Premium", unlock_url="/", source=f"admin:{request.user.username}")

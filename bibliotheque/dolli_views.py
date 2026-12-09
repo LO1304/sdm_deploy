@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import math
@@ -359,9 +360,22 @@ def _assemble_dolli_pdf(user, cfg):
     src_docs = {}
     out_doc = None
     try:
+        raw_pdf_map = {}
+        if len(unique_ids) > 1:
+            with ThreadPoolExecutor(max_workers=min(6, len(unique_ids))) as pool:
+                future_to_kid = {
+                    pool.submit(_get_pdf_bytes_cached, 'khassida', kh_map[kid]): kid
+                    for kid in unique_ids
+                }
+                for fut, kid in future_to_kid.items():
+                    raw_pdf_map[kid] = fut.result()
+        elif unique_ids:
+            kid0 = unique_ids[0]
+            raw_pdf_map[kid0] = _get_pdf_bytes_cached('khassida', kh_map[kid0])
+
         for kid in unique_ids:
             kh = kh_map[kid]
-            raw_pdf = _get_pdf_bytes_cached('khassida', kh)
+            raw_pdf = raw_pdf_map.get(kid)
             if not raw_pdf:
                 return None, 0, (502, {
                     'ok': False,
@@ -508,6 +522,7 @@ def _serialize_recueil(recueil):
                 'id': int(it['id']),
                 'titre': str(it.get('titre') or 'Khassida'),
                 'reps': reps,
+                'proxyUrl': reverse('proxy_pdf', args=['khassida', int(it['id'])]),
             })
     return {
         'dbId': recueil.id,
@@ -689,6 +704,27 @@ def dolli_lecteur(request, recueil_id):
 
     sons = Son.objects.only('id', 'titre', 'auteur_voix', 'categorie', 'lien_audio_externe', 'fichier_audio').order_by('-date_ajout')[:60]
     ser = _serialize_recueil(recueil)
+
+    kh_ids = [it['id'] for it in ser['items']]
+    kh_info = {
+        k.id: {
+            'auteur': k.auteur or DEFAULT_AUTHOR_LABEL,
+            'estPremium': bool(getattr(k, 'est_premium', False)),
+        }
+        for k in Khassida.objects.filter(id__in=kh_ids).only('id', 'auteur', 'est_premium')
+    }
+    user_is_premium = _user_is_premium(request.user)
+    premium_blocked = any(
+        (kh_info.get(it['id']) or {}).get('estPremium') and not user_is_premium
+        for it in ser['items']
+    )
+    if premium_blocked:
+        return render(request, 'bibliotheque/premium_required.html', {'contenu_titre': recueil.titre}, status=403)
+
+    for it in ser['items']:
+        info = kh_info.get(it['id']) or {}
+        it['auteur'] = info.get('auteur', DEFAULT_AUTHOR_LABEL)
+        it['estPremium'] = bool(info.get('estPremium', False))
 
     return render(request, 'bibliotheque/dolli/lecteur.html', {
         'recueil': recueil,

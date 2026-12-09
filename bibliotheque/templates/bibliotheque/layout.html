@@ -59,7 +59,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=42">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=43">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -710,12 +710,12 @@
     </button>
 
     <!-- Scripts Globaux -->
-    <script src="{% static 'js/sdm_search.js' %}?v=42"></script>
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=42" defer></script>
-    <script src="{% static 'js/sdm_notifications.js' %}?v=42" defer></script>
-    <script src="{% static 'js/sdm_offline_vault.js' %}?v=42"></script>
-    <script src="{% static 'js/sdm_audio_engine.js' %}?v=42"></script>
-    <script src="{% static 'js/sdm_main.js' %}?v=42" defer></script>
+    <script src="{% static 'js/sdm_search.js' %}?v=43"></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=43" defer></script>
+    <script src="{% static 'js/sdm_notifications.js' %}?v=43" defer></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=43"></script>
+    <script src="{% static 'js/sdm_audio_engine.js' %}?v=43"></script>
+    <script src="{% static 'js/sdm_main.js' %}?v=43" defer></script>
     
     <div id="sdm-pjax-scripts" hidden>{% block extra_js %}{% endblock %}</div>
     <script>
@@ -728,7 +728,7 @@
                 });
                 navigator.serviceWorker.addEventListener('message', function(ev) {
                     if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
-                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v42');
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v43');
                         if (!sessionStorage.getItem(flag)) {
                             sessionStorage.setItem(flag, '1');
                             window.location.reload();
