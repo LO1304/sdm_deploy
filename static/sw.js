@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v38';
+const CACHE_NAME = 'sdm-premium-v39';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
@@ -13,13 +13,13 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=38',
-  '/static/js/sdm_main.js?v=38',
-  '/static/js/sdm_instant_nav.js?v=38',
-  '/static/js/sdm_notifications.js?v=38',
-  '/static/js/sdm_offline_vault.js?v=38',
-  '/static/js/sdm_audio_engine.js?v=38',
-  '/static/js/sdm_search.js?v=38',
+  '/static/css/sdm_theme.css?v=39',
+  '/static/js/sdm_main.js?v=39',
+  '/static/js/sdm_instant_nav.js?v=39',
+  '/static/js/sdm_notifications.js?v=39',
+  '/static/js/sdm_offline_vault.js?v=39',
+  '/static/js/sdm_audio_engine.js?v=39',
+  '/static/js/sdm_search.js?v=39',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/mosque_touba.png',
@@ -160,6 +160,10 @@ self.addEventListener('fetch', (event) => {
     url.includes('/api/') ||
     url.includes('/sons-api/') ||
     url.includes('/admin/') ||
+    url.includes('/robots.txt') ||
+    url.includes('/sitemap.xml') ||
+    url.includes('/.well-known/') ||
+    /\/google[a-zA-Z0-9_-]+\.html/.test(url) ||
     url.includes('/login') ||
     url.includes('/logout') ||
     url.includes('/register')
@@ -380,6 +384,7 @@ self.addEventListener('push', (event) => {
     badge: '/static/images/icons/icon-192x192.png',
     tag: data.tag || ('sdm-push-' + Date.now()),
     renotify: true,
+    requireInteraction: !silent && (data.kind === 'prayer' || data.kind === 'wird'),
     silent: silent,
     data: { url: url, kind: data.kind || 'general', soundUrl: data.soundUrl || '' }
   };

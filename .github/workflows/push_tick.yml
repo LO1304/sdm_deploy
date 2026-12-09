@@ -1,0 +1,13 @@
+name: SDM Closed-App Notifications Keepalive
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger scheduled Web Push notifications
+        run: |
+          curl -fsS --max-time 30 "https://sdm-mourit.onrender.com/api/push/tick/" || true

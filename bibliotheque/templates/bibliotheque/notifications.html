@@ -912,6 +912,9 @@
             studyEnabled: gChk('pref-studyEnabled'),
             studyTime: gVal('pref-studyTime', '19:30')
         });
+        if ('Notification' in window && Notification.permission === 'default' && window.SDMNotifications.ensurePushSubscribed) {
+            window.SDMNotifications.ensurePushSubscribed(true).then(() => refreshPermissionStatusUi()).catch(() => {});
+        }
         flashSaved();
     };
 

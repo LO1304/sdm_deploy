@@ -331,3 +331,24 @@ class SdmFeatureRegressionTests(TestCase):
         m_json = _re.search(r'<script id="sdm-tz-quiz-data" type="application/json">(.*?)</script>', ok_resp.content.decode('utf-8'), _re.S)
         self.assertIsNotNone(m_json)
         self.assertEqual(len(json.loads(m_json.group(1))), 100)
+
+    def test_seo_google_search_console_and_twa_assetlinks(self):
+        r_rob = self.client.get('/robots.txt')
+        self.assertEqual(r_rob.status_code, 200)
+        self.assertIn('Sitemap:', r_rob.content.decode('utf-8'))
+
+        r_map = self.client.get('/sitemap.xml')
+        self.assertEqual(r_map.status_code, 200)
+        self.assertIn('<urlset', r_map.content.decode('utf-8'))
+        self.assertIn('/apprentissage/', r_map.content.decode('utf-8'))
+
+        r_al = self.client.get('/.well-known/assetlinks.json')
+        self.assertEqual(r_al.status_code, 200)
+        self.assertIn('delegate_permission/common.handle_all_urls', r_al.content.decode('utf-8'))
+
+        with patch.dict(os.environ, {'GOOGLE_SITE_VERIFICATION': 'abc123verify'}):
+            home_body = self.client.get('/').content.decode('utf-8')
+            self.assertIn('<meta name="google-site-verification" content="abc123verify">', home_body)
+            g_file = self.client.get('/googleabc123verify.html')
+            self.assertEqual(g_file.status_code, 200)
+            self.assertIn('google-site-verification: googleabc123verify.html', g_file.content.decode('utf-8'))

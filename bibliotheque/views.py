@@ -4228,6 +4228,84 @@ def api_push_tick(request):
         return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
 
 
+def robots_txt(request):
+    """robots.txt pour Google Search Console et l'indexation SEO propre de SDM Mouride."""
+    base_url = f"{request.scheme}://{request.get_host()}"
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /api/",
+        "Disallow: /proxy-pdf/",
+        "Disallow: /proxy-audio/",
+        "Disallow: /thumb-pdf/",
+        f"Sitemap: {base_url}/sitemap.xml",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
+
+
+def sitemap_xml(request):
+    """sitemap.xml dynamique couvrant toutes les sections publiques de SDM Mouride."""
+    from xml.sax.saxutils import escape as xml_escape
+    base_url = f"{request.scheme}://{request.get_host()}"
+    public_paths = [
+        ("/", "1.0", "daily"),
+        ("/apprentissage/", "0.9", "daily"),
+        ("/masaalik/", "0.9", "weekly"),
+        ("/tazawwud/", "0.9", "weekly"),
+        ("/collection/khassida/", "0.9", "daily"),
+        ("/collection/son/", "0.9", "daily"),
+        ("/coran/", "0.9", "weekly"),
+        ("/quiz/", "0.8", "weekly"),
+        ("/zikr-compteur/", "0.8", "weekly"),
+        ("/dolli/", "0.8", "weekly"),
+    ]
+    urls_xml = []
+    for p, prio, freq in public_paths:
+        loc = xml_escape(f"{base_url}{p}")
+        urls_xml.append(
+            f"  <url><loc>{loc}</loc><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
+        )
+    for kh_id in Khassida.objects.order_by('-id').values_list('id', flat=True)[:120]:
+        loc = xml_escape(f"{base_url}/lire/khassida/{kh_id}/")
+        urls_xml.append(
+            f"  <url><loc>{loc}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
+        )
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls_xml)
+        + "\n</urlset>\n"
+    )
+    return HttpResponse(body, content_type="application/xml; charset=utf-8")
+
+
+def google_site_verification_file(request, token):
+    """Sert automatiquement le fichier HTML de validation Google Search Console si configuré."""
+    expected = (os.environ.get('GOOGLE_SITE_VERIFICATION_FILE') or '').strip()
+    meta_code = (os.environ.get('GOOGLE_SITE_VERIFICATION') or '').strip()
+    fname = f"google{token}.html"
+    if (expected and expected in (fname, token)) or (meta_code and meta_code == token):
+        return HttpResponse(f"google-site-verification: {fname}", content_type="text/html; charset=utf-8")
+    return HttpResponse("Not configured", status=404)
+
+
+def assetlinks_json(request):
+    """Fichier Digital Asset Links (/.well-known/assetlinks.json) pour Google Play Store (TWA)."""
+    pkg = (os.environ.get('ANDROID_TWA_PACKAGE') or 'com.sdmmouride.app').strip()
+    raw_sha = (os.environ.get('ANDROID_TWA_SHA256') or '').strip()
+    fps = [x.strip() for x in raw_sha.split(',') if x.strip()]
+    payload = [{
+        "relation": ["delegate_permission/common.handle_all_urls"],
+        "target": {
+            "namespace": "android_app",
+            "package_name": pkg,
+            "sha256_cert_fingerprints": fps,
+        }
+    }]
+    return JsonResponse(payload, safe=False)
+
+
 # ── TAZAWWUDU-Ç-ÇIGHÂR VIEWS (importé de tazawwud_views) ──
 from .tazawwud_views import (
     tazawwud_home, tazawwud_dashboard, tazawwud_module, tazawwud_lecon,
