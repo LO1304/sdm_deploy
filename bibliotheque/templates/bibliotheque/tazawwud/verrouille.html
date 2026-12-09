@@ -218,25 +218,26 @@
             <form method="POST" action="{% url 'tazawwud_initier_paiement' %}" class="space-y-2.5">
                 {% csrf_token %}
                 <input type="hidden" name="type_achat" value="COMPLET">
-                <input type="tel" name="telephone" placeholder="Numéro Wave (ex : 77 123 45 67)"
+                <input type="tel" name="telephone" placeholder="Numéro téléphone (optionnel · ex : 77 123 45 67)"
                        class="w-full rounded-xl bg-black/50 border border-yellow-400/40 px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-yellow-400">
                 <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#1DA1F2] via-sky-500 to-cyan-500 hover:brightness-110 text-white font-black text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-xl">
                     <i class="fas fa-wallet"></i>
-                    <span>Payer 1 000 FCFA avec Wave &amp; Passer l'Examen</span>
+                    <span>Payer 1 000 FCFA · Wave / Orange Money</span>
                 </button>
             </form>
         </div>
 
     </div>
 
-    <!-- Moyen de paiement Wave -->
+    <!-- Moyens de paiement Wave & Orange Money -->
     <div class="glass rounded-2xl p-4 mt-5 border border-white/10 text-center space-y-2">
         <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-white/80">
-            <span class="px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300">🌊 Paiement direct par Wave uniquement</span>
+            <span class="px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300">🌊 Wave</span>
+            <span class="px-3 py-1 rounded-lg bg-orange-500/15 border border-orange-500/35 text-orange-300">📱 Orange Money</span>
         </div>
         <p class="text-white/55 text-[11px] flex items-center justify-center gap-1.5">
             <i class="fas fa-shield-alt text-amber-400"></i>
-            <span>Transfert simple sur Wave · Activation vérifiée sur votre compte</span>
+            <span>Paiement automatique sécurisé · Déblocage immédiat dès confirmation</span>
         </p>
     </div>
 

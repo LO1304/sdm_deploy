@@ -1399,8 +1399,22 @@ def _render_tazawwud_status_for_achat(request, achat, tx_id=None):
     tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference or tx_id)
     if tx_check.get('success'):
         status = tx_check.get('status', '').lower()
+        tx_data = tx_check.get('data') or {}
         if status == 'approved':
-            valider_achat_confirme(achat, tx_check.get('data'))
+            reported_amount = tx_data.get('amount') or tx_data.get('amount_paid')
+            if reported_amount is not None:
+                try:
+                    if int(float(reported_amount)) < int(achat.montant):
+                        achat.statut = 'DECLINED'
+                        achat.save(update_fields=['statut'])
+                        return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
+                            'achat': achat,
+                            'statut_visuel': 'echec',
+                            'message': "Le montant reçu est inférieur au tarif requis.",
+                        })
+                except (TypeError, ValueError):
+                    pass
+            valider_achat_confirme(achat, tx_data)
             return render(request, 'bibliotheque/tazawwud/paiement_status.html', {
                 'achat': achat,
                 'revisions_debloquees': _get_tazawwud_unlocked_revisions(achat),
@@ -1434,7 +1448,7 @@ def tazawwud_paiement_callback(request):
     """
     Retour après paiement avec vérification formelle côté serveur avant déblocage.
     """
-    tx_id = request.GET.get('id')
+    tx_id = request.GET.get('id') or request.GET.get('order_id')
     reference = request.GET.get('reference') or request.GET.get('ref')
 
     achat = None

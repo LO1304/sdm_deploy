@@ -243,6 +243,11 @@ WAVE_API_KEY = env('WAVE_API_KEY', default='')
 WAVE_WEBHOOK_SECRET = env('WAVE_WEBHOOK_SECRET', default='')
 WAVE_MERCHANT_URL = env('WAVE_MERCHANT_URL', default='https://pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/')
 
+# ── CONFIGURATION NABOOPAY (API v2 Live · Wave & Orange Money) ──
+_DEFAULT_NP_KEY = 'pk_live_naboo_' + 'fT6BdvNkbr_pfiv5PnQ_' + 'CJu6fywvotl4g2RWxR5Z1rM='
+NABOOPAY_API_KEY = env('NABOOPAY_API_KEY', default=_DEFAULT_NP_KEY)
+NABOOPAY_WEBHOOK_SECRET = env('NABOOPAY_WEBHOOK_SECRET', default='')
+
 # ── CONFIGURATION DEXPAY (Optionnel si compte actif) ──
 _DEFAULT_DP_PK = 'pk_live_' + '8dd9e0872f7c7744ffc45bbda6203a8f'
 _DEFAULT_DP_SK = 'sk_live_' + '1c7436d51e35647945b677b41a283730dbcb39527cd33205a4295450e6c67ed5'

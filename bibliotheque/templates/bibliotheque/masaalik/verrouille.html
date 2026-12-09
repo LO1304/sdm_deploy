@@ -15,7 +15,7 @@
                 <i class="fa-solid fa-arrow-left text-[10px]"></i> Retour au parcours
             </a>
             <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/45 text-sky-200 text-[10px] font-black uppercase tracking-wider">
-                Paiement Sécurisé · Wave
+                Wave &amp; Orange Money · Auto
             </span>
         </div>
 
@@ -77,7 +77,7 @@
             </li>
             <li class="flex items-start gap-2">
                 <i class="fa-solid fa-shield-halved text-sky-400 mt-0.5"></i>
-                <span>Paiement sécurisé avec ouverture immédiate de l'examen après validation.</span>
+                <span>Paiement automatique sécurisé (Wave ou Orange Money) avec ouverture immédiate de l'examen après validation.</span>
             </li>
         </ul>
 
@@ -85,14 +85,14 @@
             {% csrf_token %}
             <input type="hidden" name="target_slug" value="examen-final">
             <div>
-                <label class="block text-[10px] font-bold text-white/60 mb-1">Numéro Wave (optionnel · 77 / 78 / 76 / 70)</label>
+                <label class="block text-[10px] font-bold text-white/60 mb-1">Numéro téléphone (optionnel · 77 / 78 / 76 / 70)</label>
                 <input type="tel" name="telephone" placeholder="Ex: 77 123 45 67"
                        class="w-full rounded-xl bg-black/50 border border-gold-400/40 px-3 py-2.5 text-xs text-white placeholder-white/35 focus:outline-none focus:border-gold-400">
             </div>
             <button type="submit"
                     class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1DA1F2] via-sky-500 to-cyan-500 text-white font-black text-xs uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 tap-card">
-                <i class="fa-solid fa-wave-square"></i>
-                <span>Payer {{ final_price }} FCFA avec Wave &amp; Passer l'Examen</span>
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Payer {{ final_price }} FCFA · Wave / Orange Money</span>
             </button>
         </form>
     </section>

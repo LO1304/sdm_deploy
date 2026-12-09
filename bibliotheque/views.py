@@ -2108,15 +2108,21 @@ def _get_abonnement_context(request, extra=None):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     pending_obj = AbonnementAchat.objects.filter(user=request.user, statut='PENDING').order_by('-date_creation').first()
     abo_pending = None
-    if pending_obj and ((pending_obj.metadata_json or {}).get('declared_at')):
-        abo_pending = {
-            'id': pending_obj.id,
-            'wave_phone': (pending_obj.metadata_json or {}).get('wave_phone', ''),
-        }
+    naboo_pending_ref = None
+    if pending_obj:
+        meta = pending_obj.metadata_json or {}
+        if meta.get('declared_at'):
+            abo_pending = {
+                'id': pending_obj.id,
+                'wave_phone': meta.get('wave_phone', ''),
+            }
+        elif pending_obj.fedapay_transaction_id:
+            naboo_pending_ref = pending_obj.reference
     ctx = {
         'is_premium': bool(profile.est_premium),
         'wave_direct_url': build_wave_direct_url(AbonnementAchat.ABONNEMENT_PRICE),
         'abo_pending': abo_pending,
+        'naboo_pending_ref': naboo_pending_ref,
     }
     if extra:
         ctx.update(extra)
@@ -2169,7 +2175,7 @@ def abonnement_paiement_callback(request):
     from .fedapay_service import valider_achat_confirme, verifier_transaction_fedapay
 
     ref = request.GET.get('reference') or request.GET.get('ref')
-    tx_id = request.GET.get('id')
+    tx_id = request.GET.get('id') or request.GET.get('order_id')
     achat = None
     if ref:
         achat = AbonnementAchat.objects.filter(reference=str(ref), user=request.user).first()
@@ -2184,14 +2190,28 @@ def abonnement_paiement_callback(request):
 
     tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference)
     if tx_check.get('success') and tx_check.get('status') == 'approved':
-        valider_achat_confirme(achat, tx_check.get('data'))
+        tx_data = tx_check.get('data') or {}
+        reported_amount = tx_data.get('amount') or tx_data.get('amount_paid')
+        if reported_amount is not None:
+            try:
+                if int(float(reported_amount)) < int(achat.montant):
+                    achat.statut = 'DECLINED'
+                    achat.save(update_fields=['statut'])
+                    return render(
+                        request,
+                        'bibliotheque/abonnement.html',
+                        _get_abonnement_context(request, {'abo_msg': "Le montant reçu est inférieur au tarif requis."}),
+                    )
+            except (TypeError, ValueError):
+                pass
+        valider_achat_confirme(achat, tx_data)
         _activate_user_premium(request.user, achat)
         return redirect('abonnement')
 
     return render(
         request,
         'bibliotheque/abonnement.html',
-        _get_abonnement_context(request, {'abo_msg': "Paiement en attente de confirmation Wave."}),
+        _get_abonnement_context(request, {'abo_msg': "Paiement en cours de vérification sur NabooPay (Wave / Orange Money). Actualisez dans quelques secondes."}),
     )
 
 
@@ -2206,7 +2226,7 @@ def abonnement_paiement_webhook(request):
             payload = json.loads((request.body or b'{}').decode('utf-8'))
             ent = payload.get('data') or payload.get('entity') or payload
             ref = ent.get('client_reference') or ent.get('reference') or payload.get('reference')
-            tx_id = ent.get('id') or payload.get('id')
+            tx_id = ent.get('order_id') or payload.get('order_id') or ent.get('id') or payload.get('id')
             achat = (
                 AbonnementAchat.objects.filter(reference=str(ref)).first()
                 if ref else None

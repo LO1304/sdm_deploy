@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import requests
 from urllib.parse import urlparse
 from django.conf import settings
@@ -9,6 +10,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
+_UUID_RE = re.compile(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
 
 
 def build_wave_direct_url(montant):
@@ -60,6 +62,71 @@ def creer_session_wave_api(achat, callback_url, error_url):
         logger.error("Wave API Checkout Error (%s): %s", resp.status_code, (resp.text or '')[:400])
     except Exception as exc:
         logger.warning("Wave API Checkout indisponible: %s", exc)
+    return None
+
+
+def creer_session_naboopay(achat, item_name, customer_data, callback_url, error_url, metadata_extra=None):
+    """
+    Crée une session de paiement officielle via NabooPay API v2 (Wave & Orange Money) :
+    POST https://api.naboopay.com/api/v2/transactions
+    """
+    naboo_key = str(getattr(settings, 'NABOOPAY_API_KEY', '') or '').strip()
+    if not naboo_key:
+        return None
+
+    payload = {
+        'method_of_payment': ['wave', 'orange_money'],
+        'success_url': callback_url,
+        'error_url': error_url,
+        'is_escrow': False,
+        'fees_customer_side': False,
+        'products': [
+            {
+                'name': str(item_name or 'SDM Mouride')[:100],
+                'price': int(achat.montant),
+                'quantity': 1,
+                'description': f"SDM Mouride ({achat.reference})"[:160],
+            }
+        ],
+    }
+
+    try:
+        resp = requests.post(
+            'https://api.naboopay.com/api/v2/transactions',
+            json=payload,
+            headers={
+                'Authorization': f'Bearer {naboo_key}',
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+            timeout=(6, 12),
+        )
+        data = _safe_json(resp)
+        checkout_url = data.get('checkout_url') or (data.get('data') or {}).get('checkout_url')
+        order_id = str(data.get('order_id') or (data.get('data') or {}).get('order_id') or '').strip()
+        if resp.status_code in (200, 201) and _is_valid_checkout_url(checkout_url) and order_id:
+            achat.fedapay_transaction_id = order_id[:100]
+            meta = dict(achat.metadata_json or {})
+            meta.update({
+                'provider': 'naboopay',
+                'mode': 'naboopay_v2',
+                'order_id': order_id,
+                'methods': data.get('method_of_payment') or ['wave', 'orange_money'],
+                'checkout_url': checkout_url.strip(),
+            })
+            if metadata_extra:
+                meta.update(metadata_extra)
+            achat.metadata_json = meta
+            achat.save()
+            return {
+                'success': True,
+                'is_simulation': False,
+                'checkout_url': checkout_url.strip(),
+                'transaction_id': order_id,
+            }
+        logger.error("NabooPay Create Error (%s): %s", resp.status_code, (resp.text or '')[:400])
+    except Exception as exc:
+        logger.warning("NabooPay API indisponible: %s", exc)
     return None
 
 
@@ -184,6 +251,27 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
     wave_res = creer_session_wave_api(achat, success_url, failure_url)
     if wave_res:
         return wave_res
+
+    # Priorité 2 : NabooPay API v2 Live (Wave & Orange Money) si NABOOPAY_API_KEY configurée
+    naboo_key = str(getattr(settings, 'NABOOPAY_API_KEY', '') or '').strip()
+    if naboo_key:
+        naboo_res = creer_session_naboopay(
+            achat, item_name, customer_data, success_url, failure_url, metadata_extra=metadata_extra
+        )
+        if naboo_res:
+            return naboo_res
+        wave_direct = build_wave_direct_url(achat.montant)
+        meta = dict(achat.metadata_json or {})
+        meta.update({'mode': 'wave_direct', 'provider': 'wave_direct', 'gateway_fallback_reason': 'naboopay_unavailable'})
+        achat.metadata_json = meta
+        achat.save(update_fields=['metadata_json'])
+        return {
+            'success': False,
+            'use_wave_direct': True,
+            'wave_direct_url': wave_direct,
+            'error_code': 'wave_direct_fallback',
+            'error': "Finalisez votre paiement directement sur Wave ci-dessous.",
+        }
 
     if not webhook_url:
         webhook_url = clean_callback.replace('/callback/', '/webhook/')
@@ -386,8 +474,32 @@ def verifier_transaction_fedapay(transaction_id_or_ref):
         except Exception as exc:
             logger.warning("Erreur verification Wave API: %s", exc)
 
-    base_url = get_dexpay_base_url()
+    naboo_key = str(getattr(settings, 'NABOOPAY_API_KEY', '') or '').strip()
     ref_str = str(transaction_id_or_ref).strip()
+    if naboo_key and _UUID_RE.match(ref_str):
+        try:
+            r_n = requests.get(
+                f'https://api.naboopay.com/api/v2/transactions/{ref_str}',
+                headers={'Authorization': f'Bearer {naboo_key}', 'Accept': 'application/json'},
+                timeout=(6, 12),
+            )
+            if r_n.status_code == 200:
+                n_data = _safe_json(r_n)
+                n_stat = str(n_data.get('transaction_status') or n_data.get('status') or '').lower()
+                if n_stat in ('paid', 'paid_and_done', 'paid_and_blocked', 'done', 'completed', 'succeeded', 'approved'):
+                    norm = 'approved'
+                elif n_stat in ('cancel', 'cancelled', 'canceled', 'failed', 'declined', 'expired', 'error'):
+                    norm = 'declined'
+                else:
+                    norm = 'pending'
+                return {'success': True, 'status': norm, 'raw_status': n_stat, 'data': n_data}
+            logger.error("NabooPay Verify Error (%s) pour %s", r_n.status_code, ref_str)
+            return {'success': False, 'error': "Impossible de vérifier ce paiement pour le moment."}
+        except Exception as exc:
+            logger.warning("Erreur verification NabooPay API: %s", exc)
+            return {'success': False, 'error': "Impossible de vérifier ce paiement pour le moment."}
+
+    base_url = get_dexpay_base_url()
     candidate_urls = (
         [f"{base_url}/checkout-sessions/reference/{ref_str}", f"{base_url}/checkout-sessions/{ref_str}"]
         if ref_str.startswith(('MSJ-', 'TZW-'))
@@ -511,7 +623,16 @@ def valider_achat_et_notifier(achat, product_label='Votre contenu', unlock_url='
 
 
 def _verify_wave_hmac_signature(request, raw_body_bytes):
-    """Vérifie la signature Wave-Signature (t=...,v1=...) si WAVE_WEBHOOK_SECRET est configuré."""
+    """Vérifie la signature HMAC entrante (Wave-Signature ou X-Naboopay-Signature / X-Signature)."""
+    naboo_secret = str(getattr(settings, 'NABOOPAY_WEBHOOK_SECRET', '') or '').strip()
+    naboo_sig = str(
+        request.headers.get('X-Naboopay-Signature') or request.headers.get('X-Signature') or ''
+    ).strip()
+    if naboo_secret and naboo_sig:
+        expected_naboo = hmac.new(naboo_secret.encode('utf-8'), raw_body_bytes, hashlib.sha256).hexdigest()
+        if hmac.compare_digest(expected_naboo, naboo_sig):
+            return True
+
     secret = str(getattr(settings, 'WAVE_WEBHOOK_SECRET', '') or '').strip()
     sig_header = str(request.headers.get('Wave-Signature') or '').strip()
     if not secret or not sig_header:
@@ -556,7 +677,12 @@ def traiter_webhook_paiement(request, model_class, validate_amount=True):
         or payload.get('reference')
         or (entity.get('custom_metadata') or {}).get('reference')
     )
-    tx_id = entity.get('id') or payload.get('id')
+    tx_id = (
+        entity.get('order_id')
+        or payload.get('order_id')
+        or entity.get('id')
+        or payload.get('id')
+    )
 
     achat = None
     if ref:
@@ -568,11 +694,18 @@ def traiter_webhook_paiement(request, model_class, validate_amount=True):
 
     hmac_verified = _verify_wave_hmac_signature(request, raw_bytes)
 
-    raw_status = str(entity.get('payment_status') or entity.get('status') or payload.get('status') or '').lower()
-    claims_approved = raw_status in ('completed', 'paid', 'success', 'succeeded', 'approved') or any(
-        k in event_name for k in ('completed', 'paid', 'success', 'approved')
-    )
-    claims_declined = raw_status in ('failed', 'declined', 'canceled', 'cancelled', 'expired') or any(
+    raw_status = str(
+        entity.get('transaction_status')
+        or payload.get('transaction_status')
+        or entity.get('payment_status')
+        or entity.get('status')
+        or payload.get('status')
+        or ''
+    ).lower()
+    claims_approved = raw_status in (
+        'completed', 'paid', 'paid_and_done', 'paid_and_blocked', 'done', 'success', 'succeeded', 'approved'
+    ) or any(k in event_name for k in ('completed', 'paid', 'success', 'approved'))
+    claims_declined = raw_status in ('failed', 'declined', 'cancel', 'canceled', 'cancelled', 'expired') or any(
         k in event_name for k in ('failed', 'declined', 'cancel')
     )
 

@@ -312,22 +312,29 @@
             </div>
             {% else %}
 
-            <!-- BOUTON WAVE DIRECT -->
-            <form method="POST" action="{% url 'abonnement_initier_paiement' %}" style="margin-bottom:10px;">
+            <!-- BOUTON PAIEMENT AUTOMATIQUE WAVE & ORANGE MONEY -->
+            <form method="POST" action="{% url 'abonnement_initier_paiement' %}" style="margin-bottom:12px;">
                 {% csrf_token %}
                 <button type="submit" class="btn-wave" style="border:none;cursor:pointer;margin-bottom:0;">
                     <img src="{% static 'images/wave_logo.png' %}" alt="Wave" class="wave-logo">
-                    Payer 1 000 FCFA avec Wave
+                    Payer 1 000 FCFA · Wave &amp; Orange Money
                     <i class="fa-solid fa-arrow-right" style="font-size:11px; margin-left: 4px"></i>
                 </button>
             </form>
 
+            {% if naboo_pending_ref %}
+            <a href="{% url 'abonnement_paiement_callback' %}?reference={{ naboo_pending_ref }}"
+               style="display:block;text-align:center;padding:11px 14px;border-radius:14px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;font-size:12px;font-weight:700;text-decoration:none;margin-bottom:12px;">
+                <i class="fa-solid fa-rotate" style="margin-right:6px;"></i>Actualiser mon paiement en cours
+            </a>
+            {% endif %}
+
             <!-- INSTRUCTIONS -->
             <div class="how-card">
-                <div class="how-title"><i class="fa-solid fa-shield-halved" style="margin-right:6px"></i>Activation sécurisée Wave</div>
+                <div class="how-title"><i class="fa-solid fa-shield-halved" style="margin-right:6px"></i>Activation automatique sécurisée</div>
                 {% if abo_pending %}
                 <div style="padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#FDE68A;font-size:12px;margin-bottom:10px;line-height:1.5;">
-                    ⏳ Votre demande d'activation ({{ abo_pending.wave_phone|default:"Wave" }}) est en cours de vérification. Dès confirmation, vous recevrez une notification.
+                    ⏳ Votre transfert Wave ({{ abo_pending.wave_phone|default:"Wave" }}) est en cours de vérification. Dès confirmation, vous recevrez une notification.
                 </div>
                 {% endif %}
                 {% if abo_msg %}
@@ -337,29 +344,40 @@
                 {% endif %}
                 <div class="how-step">
                     <div class="how-num">1</div>
-                    <span>Effectuez le transfert de <strong style="color:var(--text)">1 000 F CFA</strong> sur <a href="{{ wave_direct_url }}" target="_blank" rel="noopener" style="color:#38BDF8;font-weight:700;">Wave</a>.</span>
+                    <span>Cliquez sur le bouton bleu pour régler <strong style="color:var(--text)">1 000 F CFA</strong> via <strong style="color:#38BDF8">Wave</strong> ou <strong style="color:#FB923C">Orange Money</strong>.</span>
                 </div>
                 <div class="how-step">
                     <div class="how-num">2</div>
-                    <span>Renseignez votre numéro Wave ci-dessous pour vérification sécurisée.</span>
+                    <span>Votre compte Premium s'active <strong style="color:var(--text)">automatiquement</strong> dès confirmation du paiement.</span>
                 </div>
             </div>
 
-            <!-- VALIDATION SECURISEE PAR DECLARATION WAVE -->
-            <form method="POST" action="{% url 'paiement_reussi' %}" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-                {% csrf_token %}
-                <input type="tel" name="telephone" required placeholder="Votre numéro Wave (ex : 77 123 45 67)"
-                       style="width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,55,0.28);color:#fff;font-size:12.5px;outline:none;">
-                <input type="text" name="wave_info" placeholder="Nom sur Wave ou code transaction (optionnel)"
-                       style="width:100%;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#fff;font-size:12px;outline:none;">
-                <button type="submit" class="validate-link" style="background:rgba(212,175,55,0.08);cursor:pointer;">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    J'ai envoyé 1 000 F · Demander la validation
-                </button>
-                <p style="font-size:10px;color:rgba(255,255,255,0.52);text-align:center;line-height:1.4;margin-top:2px;">
-                    🔒 Sécurité : aucune activation automatique sans vérification réelle du transfert Wave.
-                </p>
-            </form>
+            <!-- OPTION SECONDAIRE : TRANSFERT DIRECT WAVE -->
+            <details style="margin-top:8px;">
+                <summary style="cursor:pointer;font-size:11px;color:rgba(255,255,255,0.55);text-align:center;list-style:none;padding:6px;">
+                    Ou payer par transfert Wave manuel (validation admin) ▾
+                </summary>
+                <div style="margin-top:8px;">
+                    <a href="{{ wave_direct_url }}" target="_blank" rel="noopener"
+                       style="display:block;text-align:center;padding:10px;border-radius:12px;background:rgba(29,161,242,0.14);border:1px solid rgba(29,161,242,0.35);color:#7DD3FC;font-size:11.5px;font-weight:700;text-decoration:none;margin-bottom:8px;">
+                        Ouvrir le lien direct Wave (1 000 F) →
+                    </a>
+                    <form method="POST" action="{% url 'paiement_reussi' %}" style="display:flex;flex-direction:column;gap:8px;">
+                        {% csrf_token %}
+                        <input type="tel" name="telephone" required placeholder="Votre numéro Wave (ex : 77 123 45 67)"
+                               style="width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,55,0.28);color:#fff;font-size:12.5px;outline:none;">
+                        <input type="text" name="wave_info" placeholder="Nom sur Wave ou code transaction (optionnel)"
+                               style="width:100%;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#fff;font-size:12px;outline:none;">
+                        <button type="submit" class="validate-link" style="background:rgba(212,175,55,0.08);cursor:pointer;">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            J'ai envoyé 1 000 F · Demander la validation
+                        </button>
+                        <p style="font-size:10px;color:rgba(255,255,255,0.52);text-align:center;line-height:1.4;margin-top:2px;">
+                            🔒 Sécurité : aucune activation automatique sans vérification réelle du transfert Wave.
+                        </p>
+                    </form>
+                </div>
+            </details>
             {% endif %}
 
         </div>

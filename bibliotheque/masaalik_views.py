@@ -436,7 +436,7 @@ def _post_unlock_redirect_info(achat):
 @login_required(login_url='/login/')
 def masaalik_paiement_callback(request):
     """Retour après paiement Wave / DexPay avec vérification stricte côté serveur."""
-    tx_id = request.GET.get("id")
+    tx_id = request.GET.get("id") or request.GET.get("order_id")
     reference = request.GET.get("reference") or request.GET.get("ref")
 
     achat = None

@@ -315,7 +315,8 @@ class SdmFeatureRegressionTests(TestCase):
         self.client.force_login(self.user)
         ab_html = self.client.get('/abonnement/').content.decode('utf-8')
         self.assertIn('1 000', ab_html)
-        self.assertIn('Payer 1 000 FCFA avec Wave', ab_html)
+        self.assertIn('Payer 1 000 FCFA', ab_html)
+        self.assertIn('Orange Money', ab_html)
 
         # Sécurité Abonnement : un GET sur /paiement-confirmation/ ne doit JAMAIS activer Premium gratuitement
         self.client.get('/paiement-confirmation/')
@@ -415,82 +416,83 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertNotIn('FedaPay', tz_html)
         self.assertNotIn('Banque ', tz_html)
 
-        # 2) Si DexPay retourne 403 -> bascule propre vers Paiement Direct Wave (sans crash ni message technique)
-        with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
-            mock_post.return_value.status_code = 403
-            mock_post.return_value.content = b'{"statusCode":403,"message":"Organization is not active"}'
-            mock_post.return_value.text = '{"statusCode":403,"message":"Organization is not active"}'
-            mock_post.return_value.json.return_value = {'statusCode': 403, 'message': 'Organization is not active'}
+        # 2) Sans NabooPay : si DexPay retourne 403 -> bascule propre vers Paiement Direct Wave (sans crash ni message technique)
+        with self.settings(NABOOPAY_API_KEY=''):
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+                mock_post.return_value.status_code = 403
+                mock_post.return_value.content = b'{"statusCode":403,"message":"Organization is not active"}'
+                mock_post.return_value.text = '{"statusCode":403,"message":"Organization is not active"}'
+                mock_post.return_value.json.return_value = {'statusCode': 403, 'message': 'Organization is not active'}
 
-            r_msj = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
-            self.assertEqual(r_msj.status_code, 200)
-            body_msj = r_msj.content.decode('utf-8')
-            self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=2500', body_msj)
-            self.assertNotIn('Organization is not active', body_msj)
-            self.assertNotIn('DexPay', body_msj)
-            self.assertNotIn('MSJ-', body_msj)
+                r_msj = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
+                self.assertEqual(r_msj.status_code, 200)
+                body_msj = r_msj.content.decode('utf-8')
+                self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=2500', body_msj)
+                self.assertNotIn('Organization is not active', body_msj)
+                self.assertNotIn('DexPay', body_msj)
+                self.assertNotIn('MSJ-', body_msj)
 
-            r_tz = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
-            self.assertEqual(r_tz.status_code, 200)
-            body_tz = r_tz.content.decode('utf-8')
-            self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=1000', body_tz)
-            self.assertNotIn('Organization is not active', body_tz)
-            self.assertNotIn('DexPay', body_tz)
-            self.assertNotIn('TZW-', body_tz)
+                r_tz = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+                self.assertEqual(r_tz.status_code, 200)
+                body_tz = r_tz.content.decode('utf-8')
+                self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=1000', body_tz)
+                self.assertNotIn('Organization is not active', body_tz)
+                self.assertNotIn('DexPay', body_tz)
+                self.assertNotIn('TZW-', body_tz)
 
-        # 2b) Déclaration structurée du transfert Wave -> passe en attente sans auto-déblocage, puis validation Admin débloque
-        from .fedapay_service import valider_achat_et_notifier
-        msj_pending = MasaalikAchat.objects.filter(user=self.user).order_by('-date_creation').first()
-        r_decl = self.client.post(f'/masaalik/paiement/wave/{msj_pending.id}/', {'telephone': '77 123 45 67', 'wave_info': 'Moustapha'})
-        self.assertEqual(r_decl.status_code, 200)
-        self.assertIn('Validation en cours', r_decl.content.decode('utf-8'))
-        msj_pending.refresh_from_db()
-        self.assertEqual(msj_pending.statut, 'PENDING')
-        self.assertEqual(msj_pending.metadata_json.get('wave_phone'), '77 123 45 67')
+            # 2b) Déclaration structurée du transfert Wave -> passe en attente sans auto-déblocage, puis validation Admin débloque
+            from .fedapay_service import valider_achat_et_notifier
+            msj_pending = MasaalikAchat.objects.filter(user=self.user).order_by('-date_creation').first()
+            r_decl = self.client.post(f'/masaalik/paiement/wave/{msj_pending.id}/', {'telephone': '77 123 45 67', 'wave_info': 'Moustapha'})
+            self.assertEqual(r_decl.status_code, 200)
+            self.assertIn('Validation en cours', r_decl.content.decode('utf-8'))
+            msj_pending.refresh_from_db()
+            self.assertEqual(msj_pending.statut, 'PENDING')
+            self.assertEqual(msj_pending.metadata_json.get('wave_phone'), '77 123 45 67')
 
-        valider_achat_et_notifier(msj_pending, 'Grand Examen Final', '/masaalik/examen/examen-final/')
-        r_chk = self.client.get(f'/masaalik/paiement/statut/{msj_pending.id}/')
-        self.assertEqual(r_chk.status_code, 200)
-        self.assertIn('Paiement Confirmé !', r_chk.content.decode('utf-8'))
+            valider_achat_et_notifier(msj_pending, 'Grand Examen Final', '/masaalik/examen/examen-final/')
+            r_chk = self.client.get(f'/masaalik/paiement/statut/{msj_pending.id}/')
+            self.assertEqual(r_chk.status_code, 200)
+            self.assertIn('Paiement Confirmé !', r_chk.content.decode('utf-8'))
 
-        # 2c) Avec WAVE_API_KEY configurée -> appel direct Wave Checkout API (api.wave.com)
-        with self.settings(WAVE_API_KEY='wave_sn_prod_testkey'):
-            with patch('bibliotheque.fedapay_service.requests.post') as mock_wave:
-                mock_wave.return_value.status_code = 200
-                mock_wave.return_value.content = b'{"id":"cos-123","wave_launch_url":"https://pay.wave.com/checkout/cos-123"}'
-                mock_wave.return_value.json.return_value = {'id': 'cos-123', 'wave_launch_url': 'https://pay.wave.com/checkout/cos-123'}
-                r_wapi = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
-                self.assertEqual(r_wapi.status_code, 302)
-                self.assertEqual(r_wapi['Location'], 'https://pay.wave.com/checkout/cos-123')
-                self.assertIn('api.wave.com/v1/checkout/sessions', mock_wave.call_args[0][0])
+            # 2c) Avec WAVE_API_KEY configurée -> appel direct Wave Checkout API (api.wave.com)
+            with self.settings(WAVE_API_KEY='wave_sn_prod_testkey'):
+                with patch('bibliotheque.fedapay_service.requests.post') as mock_wave:
+                    mock_wave.return_value.status_code = 200
+                    mock_wave.return_value.content = b'{"id":"cos-123","wave_launch_url":"https://pay.wave.com/checkout/cos-123"}'
+                    mock_wave.return_value.json.return_value = {'id': 'cos-123', 'wave_launch_url': 'https://pay.wave.com/checkout/cos-123'}
+                    r_wapi = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+                    self.assertEqual(r_wapi.status_code, 302)
+                    self.assertEqual(r_wapi['Location'], 'https://pay.wave.com/checkout/cos-123')
+                    self.assertIn('api.wave.com/v1/checkout/sessions', mock_wave.call_args[0][0])
 
-        # 3) Pas de bandeau "Paiement en attente" fantôme si la création de session a échoué
-        msj_paywall_after = self.client.get('/masaalik/debloquer/').content.decode('utf-8')
-        self.assertNotIn('MSJ-', msj_paywall_after)
+            # 3) Pas de bandeau "Paiement en attente" fantôme si la création de session a échoué
+            msj_paywall_after = self.client.get('/masaalik/debloquer/').content.decode('utf-8')
+            self.assertNotIn('MSJ-', msj_paywall_after)
 
-        # 4) Si DexPay renvoie 200 sans payment_url -> pas de crash TypeError dans redirect(None)
-        with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
-            mock_post.return_value.status_code = 200
-            mock_post.return_value.content = b'{"data":{"id":"sess_1"}}'
-            mock_post.return_value.json.return_value = {'data': {'id': 'sess_1'}}
-            r_no_url = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
-            self.assertEqual(r_no_url.status_code, 200)
+            # 4) Si DexPay renvoie 200 sans payment_url -> pas de crash TypeError dans redirect(None)
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+                mock_post.return_value.status_code = 200
+                mock_post.return_value.content = b'{"data":{"id":"sess_1"}}'
+                mock_post.return_value.json.return_value = {'data': {'id': 'sess_1'}}
+                r_no_url = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+                self.assertEqual(r_no_url.status_code, 200)
 
-        # 5) Si module_id vide ou invalide -> redirection propre (pas de 500 ValueError)
-        r_bad_mod = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'MODULE', 'module_id': ''})
-        self.assertEqual(r_bad_mod.status_code, 302)
+            # 5) Si module_id vide ou invalide -> redirection propre (pas de 500 ValueError)
+            r_bad_mod = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'MODULE', 'module_id': ''})
+            self.assertEqual(r_bad_mod.status_code, 302)
 
-        # 6) Si la passerelle renvoie une payment_url valide -> redirection vers checkout
-        from django.core.cache import cache
-        cache.delete('sdm_dexpay_inactive_v1')
-        MasaalikAchat.objects.filter(user=self.user).delete()
-        with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
-            mock_post.return_value.status_code = 201
-            mock_post.return_value.content = b'{"data":{"id":"sess_ok","payment_url":"https://checkout.dexpay.africa/pay/sess_ok"}}'
-            mock_post.return_value.json.return_value = {'data': {'id': 'sess_ok', 'payment_url': 'https://checkout.dexpay.africa/pay/sess_ok'}}
-            r_ok = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
-            self.assertEqual(r_ok.status_code, 302)
-            self.assertEqual(r_ok['Location'], 'https://checkout.dexpay.africa/pay/sess_ok')
+            # 6) Si la passerelle renvoie une payment_url valide -> redirection vers checkout
+            from django.core.cache import cache
+            cache.delete('sdm_dexpay_inactive_v1')
+            MasaalikAchat.objects.filter(user=self.user).delete()
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+                mock_post.return_value.status_code = 201
+                mock_post.return_value.content = b'{"data":{"id":"sess_ok","payment_url":"https://checkout.dexpay.africa/pay/sess_ok"}}'
+                mock_post.return_value.json.return_value = {'data': {'id': 'sess_ok', 'payment_url': 'https://checkout.dexpay.africa/pay/sess_ok'}}
+                r_ok = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
+                self.assertEqual(r_ok.status_code, 302)
+                self.assertEqual(r_ok['Location'], 'https://checkout.dexpay.africa/pay/sess_ok')
 
         # 7) Vérifier que simulateur Tazawwud refuse les achats non-simulation
         real_achat = TazawwudAchat.objects.create(
@@ -616,3 +618,98 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertEqual(att_tzw.statut, 'PENDING')
         self.assertFalse(TazawwudAchat.a_acces_revision(attacker, None))
         self.assertIn('1 000 FCFA', self.client.get(f'/tazawwud/revision/{tzw_final.id}/').content.decode('utf-8'))
+
+    def test_naboopay_v2_checkout_verification_and_webhook(self):
+        import hashlib
+        import hmac as _hmac
+        from .models import MasaalikAchat, TazawwudAchat, AbonnementAchat, Profile
+
+        self.client.force_login(self.user)
+        order_msj = '11111111-1111-4111-8111-111111111111'
+        order_tzw = '22222222-2222-4222-8222-222222222222'
+        order_abo = '33333333-3333-4333-8333-333333333333'
+
+        with self.settings(
+            WAVE_API_KEY='',
+            NABOOPAY_API_KEY='pk_live_naboo_test_key',
+            NABOOPAY_WEBHOOK_SECRET='whsec_naboo_test',
+        ):
+            # 1) Création de checkout NabooPay v2 pour Masaalik (2500F), Tazawwud (1000F) et Abonnement (1000F)
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+                def _naboo_create(url, json=None, headers=None, timeout=None):
+                    self.assertEqual(url, 'https://api.naboopay.com/api/v2/transactions')
+                    self.assertEqual(headers.get('Authorization'), 'Bearer pk_live_naboo_test_key')
+                    self.assertEqual(json.get('method_of_payment'), ['wave', 'orange_money'])
+                    price = int(json['products'][0]['price'])
+                    oid = order_msj if price == 2500 else (order_tzw if 'Tazawwud' in json['products'][0]['name'] else order_abo)
+                    m = type('Resp', (), {})()
+                    m.status_code = 200
+                    body = {'order_id': oid, 'amount': price, 'checkout_url': f'https://checkout.naboopay.com/checkout/{oid}', 'transaction_status': 'pending'}
+                    m.content = str(body).encode('utf-8')
+                    m.text = str(body)
+                    m.json = lambda b=body: b
+                    return m
+
+                mock_post.side_effect = _naboo_create
+                r_msj = self.client.post('/masaalik/paiement/initier/', {'telephone': '771234567'})
+                self.assertEqual(r_msj.status_code, 302)
+                self.assertEqual(r_msj['Location'], f'https://checkout.naboopay.com/checkout/{order_msj}')
+
+                r_tzw = self.client.post('/tazawwud/paiement/initier/', {'type_achat': 'COMPLET'})
+                self.assertEqual(r_tzw.status_code, 302)
+                self.assertEqual(r_tzw['Location'], f'https://checkout.naboopay.com/checkout/{order_tzw}')
+
+                r_abo = self.client.post('/abonnement/paiement/initier/')
+                self.assertEqual(r_abo.status_code, 302)
+                self.assertEqual(r_abo['Location'], f'https://checkout.naboopay.com/checkout/{order_abo}')
+
+            msj_a = MasaalikAchat.objects.get(fedapay_transaction_id=order_msj)
+            tzw_a = TazawwudAchat.objects.get(fedapay_transaction_id=order_tzw)
+            abo_a = AbonnementAchat.objects.get(fedapay_transaction_id=order_abo)
+
+            # 2) Callback tant que NabooPay retourne "pending" -> reste bloqué !
+            with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+                mock_get.return_value.status_code = 200
+                mock_get.return_value.content = b'{"transaction_status":"pending","amount":2500}'
+                mock_get.return_value.json.return_value = {'order_id': order_msj, 'transaction_status': 'pending', 'amount': 2500}
+                r_pend = self.client.get(f'/masaalik/paiement/callback/?reference={msj_a.reference}&status=success')
+                self.assertEqual(r_pend.status_code, 200)
+                msj_a.refresh_from_db()
+                self.assertEqual(msj_a.statut, 'PENDING')
+
+            # 3) Sous-paiement détecté sur callback (ex: amount=500 < 2500) -> DECLINED !
+            with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+                mock_get.return_value.status_code = 200
+                mock_get.return_value.content = b'{"transaction_status":"paid","amount":500}'
+                mock_get.return_value.json.return_value = {'order_id': order_msj, 'transaction_status': 'paid', 'amount': 500}
+                self.client.get(f'/masaalik/paiement/callback/?reference={msj_a.reference}&status=success')
+                msj_a.refresh_from_db()
+                self.assertEqual(msj_a.statut, 'DECLINED')
+
+            # 4) Paiement réel "paid" avec montant exact (Tazawwud + Abonnement) -> déblocage automatique !
+            with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+                mock_get.return_value.status_code = 200
+                mock_get.return_value.content = b'{"transaction_status":"paid","amount":1000}'
+                mock_get.return_value.json.return_value = {'order_id': order_tzw, 'transaction_status': 'paid', 'amount': 1000}
+                self.client.get(f'/tazawwud/paiement/callback/?reference={tzw_a.reference}&order_id={order_tzw}')
+                tzw_a.refresh_from_db()
+                self.assertEqual(tzw_a.statut, 'APPROVED')
+                self.assertTrue(TazawwudAchat.a_acces_revision(self.user, None))
+
+            # 5) Webhook NabooPay signé HMAC -> active Abonnement Premium automatiquement
+            wh_bytes = json.dumps({
+                'order_id': order_abo,
+                'transaction_status': 'paid',
+                'amount': 1000,
+            }).encode('utf-8')
+            sig = _hmac.new(b'whsec_naboo_test', wh_bytes, hashlib.sha256).hexdigest()
+            r_wh = self.client.post(
+                '/abonnement/paiement/webhook/',
+                wh_bytes,
+                content_type='application/json',
+                HTTP_X_NABOOPAY_SIGNATURE=sig,
+            )
+            self.assertEqual(r_wh.status_code, 200)
+            abo_a.refresh_from_db()
+            self.assertEqual(abo_a.statut, 'APPROVED')
+            self.assertTrue(Profile.objects.get(user=self.user).est_premium)
