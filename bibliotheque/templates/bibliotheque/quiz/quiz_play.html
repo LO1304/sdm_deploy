@@ -28,9 +28,12 @@
         <div class="bg-gradient-to-r from-emerald-700 to-teal-800 p-5 md:p-6 flex justify-between items-center relative overflow-hidden">
             <div class="absolute -top-10 -right-10 w-32 h-32 bg-white/5 rounded-full blur-xl"></div>
             <div class="relative z-10">
-                <p class="text-emerald-300/80 text-[10px] font-bold uppercase tracking-widest mb-1">
-                    {% if niveau %}Niveau {{ niveau.numero }}{% elif theme %}Theme{% endif %}
-                </p>
+                <div class="flex items-center gap-2 mb-1">
+                    <p class="text-emerald-300/80 text-[10px] font-bold uppercase tracking-widest">
+                        {% if quiz_mode == 'entrainement' %}Mode Entraînement · Sans Chrono 🎓{% elif niveau %}Solo · Niveau {{ niveau.numero }}{% elif theme %}Solo Chrono · Thème{% endif %}
+                    </p>
+                    <span id="live-accuracy-pill" class="px-2 py-0.5 rounded-full bg-black/35 border border-white/15 text-[9.5px] font-black text-gold-300">0/0</span>
+                </div>
                 <h2 class="text-xl md:text-2xl font-black text-white">{% if niveau %}{{ niveau.nom }}{% elif theme %}{{ theme.nom }}{% endif %}</h2>
             </div>
             <!-- Timer Circle -->
@@ -40,7 +43,7 @@
                     <circle id="timer-ring" cx="28" cy="28" r="24" stroke="#34d399" stroke-width="4" fill="none" 
                             stroke-dasharray="150.8" stroke-dashoffset="0" stroke-linecap="round" class="timer-ring"/>
                 </svg>
-                <span id="timer" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xl font-black text-white">15</span>
+                <span id="timer" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xl font-black text-white">{% if quiz_mode == 'entrainement' %}∞{% else %}15{% endif %}</span>
             </div>
         </div>
         
@@ -106,10 +109,14 @@
     } catch (e) { questions = []; }
 
     const csrfToken = '{{ csrf_token }}';
+    const QUIZ_MODE = '{{ quiz_mode|default:"solo"|escapejs }}';
+    const THEME_SLUG = '{{ theme.slug|default:"mixte"|escapejs }}';
+    const IS_TRAINING = (QUIZ_MODE === 'entrainement');
     const TOTAL_TIME = 15;
     let currentIdx = 0;
     let score = 0;
     let streak = 0;
+    let correctCount = 0;
     let timerInterval = null;
     let timeLeft = TOTAL_TIME;
 
@@ -127,6 +134,7 @@
         finishBtn: document.getElementById('finish-btn'),
         explicationArea: document.getElementById('explication-area'),
         explicationText: document.getElementById('explication-text'),
+        accuracyPill: document.getElementById('live-accuracy-pill'),
     };
 
     window.__sdmPageCleanup = () => {
@@ -172,6 +180,16 @@
     }
 
     function startTimer() {
+        clearInterval(timerInterval);
+        if (IS_TRAINING) {
+            ui.timer.innerText = '∞';
+            ui.timer.style.color = '#6EE7B7';
+            if (ui.timerRing) {
+                ui.timerRing.style.stroke = '#10b981';
+                ui.timerRing.style.strokeDashoffset = '0';
+            }
+            return;
+        }
         timeLeft = TOTAL_TIME;
         ui.timer.innerText = timeLeft;
         ui.timer.style.color = '#fff';
@@ -179,7 +197,6 @@
             ui.timerRing.style.stroke = '#34d399';
             ui.timerRing.style.strokeDashoffset = '0';
         }
-        clearInterval(timerInterval);
 
         timerInterval = setInterval(() => {
             timeLeft--;
@@ -205,16 +222,20 @@
 
         if (isCorrect) {
             streak++;
+            correctCount++;
             score += points;
             selectedBtn.classList.add('correct');
-            ui.feedback.innerText = streak > 1 ? `Bonne réponse ! +${points} pts · Série ${streak} 🔥` : `Bonne réponse ! +${points} pts`;
-            ui.feedback.className = "text-lg font-bold mb-4 text-emerald-400";
+            ui.feedback.innerText = streak > 1 ? `🎯 Bonne réponse ! +${points} pts · Série ${streak} 🔥` : `✅ Bonne réponse ! +${points} pts`;
+            ui.feedback.className = "text-lg font-bold mb-4 text-emerald-400 sdm-verdict-pop";
         } else {
             streak = 0;
             selectedBtn.classList.add('wrong', 'shake');
-            ui.feedback.innerText = "Mauvaise réponse !";
+            ui.feedback.innerText = IS_TRAINING ? "📖 Pas grave — regardez l'explication ci-dessous !" : "❌ Mauvaise réponse !";
             ui.feedback.className = "text-lg font-bold mb-4 text-red-400";
             highlightCorrectAnswer();
+        }
+        if (ui.accuracyPill) {
+            ui.accuracyPill.textContent = `${correctCount}/${currentIdx + 1}`;
         }
 
         if (q.explication) {
@@ -278,7 +299,7 @@
         })
         .then(res => res.json())
         .then(() => {
-            const targetUrl = `/quiz/resultat/${score}/${questions.length * 10}/`;
+            const targetUrl = `/quiz/resultat/${score}/${questions.length * 10}/?mode=${encodeURIComponent(QUIZ_MODE)}&theme=${encodeURIComponent(THEME_SLUG)}`;
             if (window.sdmSoftNavigate) window.sdmSoftNavigate(targetUrl, true);
             else window.location.href = targetUrl;
         })

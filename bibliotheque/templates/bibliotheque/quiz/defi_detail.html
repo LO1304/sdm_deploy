@@ -45,6 +45,41 @@
         </form>
         {% else %}
 
+        <!-- CARTE VERDICT ANIMÉE (Victoire / Match Nul / >= 1 Point / Encouragement) -->
+        <div id="lobby-verdict-card" class="{% if not show_verdict %}hidden {% endif %}p-5 border-b border-white/10 text-center relative overflow-hidden {% if verdict.kind == 'win' %}bg-gradient-to-br from-amber-600/35 via-yellow-800/35 to-emerald-950/60{% elif verdict.kind == 'draw' %}bg-gradient-to-br from-sky-700/35 via-teal-900/35 to-emerald-950/60{% elif verdict.kind == 'points' %}bg-gradient-to-br from-emerald-700/35 via-emerald-900/40 to-black/50{% else %}bg-black/45{% endif %}">
+            <div class="sdm-verdict-pop">
+                <div class="text-4xl sdm-emoji-bounce leading-none mb-2" id="verdict-emoji">{{ verdict.emoji|default:"🏆👑🎉" }}</div>
+                <h2 class="text-lg font-black text-white" id="verdict-title">{{ verdict.title|default:"Classement en direct" }}</h2>
+                <p class="text-xs text-white/85 mt-1 max-w-md mx-auto leading-relaxed" id="verdict-msg">{{ verdict.msg }}</p>
+            </div>
+        </div>
+
+        <!-- PANNEAU FORMATION D'ÉQUIPES (Visible en mode Équipes 👥) -->
+        <div id="team-arena-panel" class="{% if game_mode != 'equipe' %}hidden {% endif %}p-4 bg-black/30 border-b border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between text-[10.5px] font-extrabold uppercase tracking-wider text-sky-300">
+                <span><i class="fa-solid fa-people-group mr-1"></i> Match par Équipes</span>
+                <span class="text-white/60">Choisissez votre camp 👇</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="window.SDMDefiLobby && window.SDMDefiLobby.setTeam('A')" id="btn-team-A"
+                        class="p-3 rounded-2xl border text-left transition-all tap-card {% if my_team == 'A' %}bg-emerald-500/20 border-emerald-400 ring-1 ring-emerald-400/50{% else %}bg-white/[0.04] border-white/15{% endif %}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs font-black text-emerald-200 truncate" id="team-a-name-lbl">{{ team_names.A }}</span>
+                        <span class="text-sm font-black text-white tabular-nums" id="team-a-score-lbl">{{ team_scores.A.score|default:0 }}</span>
+                    </div>
+                    <p class="text-[10px] text-white/65 mt-1" id="team-a-meta">{{ team_scores.A.members|default:0 }} joueur(s) · ⚡ {{ team_scores.A.first_hits|default:0 }}</p>
+                </button>
+                <button type="button" onclick="window.SDMDefiLobby && window.SDMDefiLobby.setTeam('B')" id="btn-team-B"
+                        class="p-3 rounded-2xl border text-left transition-all tap-card {% if my_team == 'B' %}bg-amber-500/20 border-gold-400 ring-1 ring-gold-400/50{% else %}bg-white/[0.04] border-white/15{% endif %}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs font-black text-gold-300 truncate" id="team-b-name-lbl">{{ team_names.B }}</span>
+                        <span class="text-sm font-black text-white tabular-nums" id="team-b-score-lbl">{{ team_scores.B.score|default:0 }}</span>
+                    </div>
+                    <p class="text-[10px] text-white/65 mt-1" id="team-b-meta">{{ team_scores.B.members|default:0 }} joueur(s) · ⚡ {{ team_scores.B.first_hits|default:0 }}</p>
+                </button>
+            </div>
+        </div>
+
         <!-- BOUTONS DE PARTAGE RAPIDE À UN CAMARADE -->
         <div class="p-4 border-b border-white/10 space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
@@ -59,20 +94,25 @@
             <p id="copy-feedback" class="text-[10.5px] text-center text-emerald-400 font-bold hidden">Copié ✓ Envoyez-le à vos camarades !</p>
 
             {% if est_hote %}
-            <!-- RÉGLAGE EN DIRECT PAR L'HÔTE -->
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <!-- RÉGLAGE EN DIRECT PAR L'HÔTE (MODE, THÈME, NB QUESTIONS) -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+                <select id="host-mode-select" onchange="window.SDMDefiLobby && window.SDMDefiLobby.updateConfig()"
+                        class="bg-black/45 border border-white/15 rounded-xl px-2 py-1.5 text-[11px] font-bold text-gold-300 outline-none">
+                    <option value="duel" {% if game_mode != 'equipe' %}selected{% endif %}>⚡ Duel</option>
+                    <option value="equipe" {% if game_mode == 'equipe' %}selected{% endif %}>👥 Équipes</option>
+                </select>
                 <select id="host-theme-select" onchange="window.SDMDefiLobby && window.SDMDefiLobby.updateConfig()"
-                        class="bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white outline-none">
+                        class="bg-black/45 border border-white/15 rounded-xl px-2 py-1.5 text-[11px] font-bold text-white outline-none">
                     {% for t in themes_cards %}
                     <option value="{{ t.slug }}" {% if t.slug == theme_slug %}selected{% endif %}>{{ t.nom }}</option>
                     {% endfor %}
                 </select>
                 <select id="host-count-select" onchange="window.SDMDefiLobby && window.SDMDefiLobby.updateConfig()"
-                        class="bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-white outline-none">
-                    <option value="5" {% if nb_questions == 5 %}selected{% endif %}>5 Questions</option>
-                    <option value="10" {% if nb_questions == 10 %}selected{% endif %}>10 Questions</option>
-                    <option value="15" {% if nb_questions == 15 %}selected{% endif %}>15 Questions</option>
-                    <option value="20" {% if nb_questions == 20 %}selected{% endif %}>20 Questions</option>
+                        class="bg-black/45 border border-white/15 rounded-xl px-2 py-1.5 text-[11px] font-bold text-white outline-none">
+                    <option value="5" {% if nb_questions == 5 %}selected{% endif %}>5 Q</option>
+                    <option value="10" {% if nb_questions == 10 %}selected{% endif %}>10 Q</option>
+                    <option value="15" {% if nb_questions == 15 %}selected{% endif %}>15 Q</option>
+                    <option value="20" {% if nb_questions == 20 %}selected{% endif %}>20 Q</option>
                 </select>
             </div>
             {% endif %}
@@ -152,6 +192,8 @@
     let launchingNow = false;
     let pollIv = null;
     let countIv = null;
+    let confettiTriggered = false;
+    const SHOW_VERDICT_URL = {{ show_verdict|yesno:"true,false" }};
 
     window.__sdmPageCleanup = () => {
         if (pollIv) clearInterval(pollIv);
@@ -209,13 +251,60 @@
         if (onlineEl) onlineEl.textContent = String(data.online_count || 1);
         if (readyEl) readyEl.textContent = String(data.ready_count || 0);
         if (roundEl) roundEl.textContent = 'Manche ' + (data.round || 1);
-        if (subEl && data.theme_nom) subEl.textContent = `${data.theme_nom} · {{ defi.niveau_choisi.nom|escapejs }} · ${data.nb_questions || 10} questions`;
+        const modeTxt = data.game_mode === 'equipe' ? '👥 Équipes' : '⚡ Duel';
+        if (subEl && data.theme_nom) subEl.textContent = `${modeTxt} · ${data.theme_nom} · {{ defi.niveau_choisi.nom|escapejs }} · ${data.nb_questions || 10} Q`;
         if (lBtnLbl) lBtnLbl.textContent = `Lancer la partie ENSEMBLE (${data.nb_questions || 10} questions identiques)`;
 
-        renderPlayers(data.players || [], data.nb_questions || 10);
+        // Mise à jour du panneau Équipes
+        const teamPanel = document.getElementById('team-arena-panel');
+        if (teamPanel) {
+            teamPanel.classList.toggle('hidden', data.game_mode !== 'equipe');
+        }
+        if (data.team_scores) {
+            const a = data.team_scores.A || {};
+            const b = data.team_scores.B || {};
+            const lblAN = document.getElementById('team-a-name-lbl');
+            const lblAS = document.getElementById('team-a-score-lbl');
+            const lblAM = document.getElementById('team-a-meta');
+            const lblBN = document.getElementById('team-b-name-lbl');
+            const lblBS = document.getElementById('team-b-score-lbl');
+            const lblBM = document.getElementById('team-b-meta');
+            if (lblAN && a.name) lblAN.textContent = a.name;
+            if (lblAS) lblAS.textContent = String(a.score || 0);
+            if (lblAM) lblAM.textContent = `${a.members || 0} joueur(s) · ⚡ ${a.first_hits || 0}`;
+            if (lblBN && b.name) lblBN.textContent = b.name;
+            if (lblBS) lblBS.textContent = String(b.score || 0);
+            if (lblBM) lblBM.textContent = `${b.members || 0} joueur(s) · ⚡ ${b.first_hits || 0}`;
+
+            const bA = document.getElementById('btn-team-A');
+            const bB = document.getElementById('btn-team-B');
+            if (bA && bB) {
+                bA.className = `p-3 rounded-2xl border text-left transition-all tap-card ${data.my_team === 'A' ? 'bg-emerald-500/20 border-emerald-400 ring-1 ring-emerald-400/50' : 'bg-white/[0.04] border-white/15'}`;
+                bB.className = `p-3 rounded-2xl border text-left transition-all tap-card ${data.my_team === 'B' ? 'bg-amber-500/20 border-gold-400 ring-1 ring-gold-400/50' : 'bg-white/[0.04] border-white/15'}`;
+            }
+        }
+
+        // Mise à jour Verdict & Confettis fin de manche
+        const me = (data.players || []).find(p => p.is_me);
+        const someFinished = SHOW_VERDICT_URL || (me && me.status === 'TERMINE') || (data.players || []).some(p => p.status === 'TERMINE');
+        const vCard = document.getElementById('lobby-verdict-card');
+        if (vCard && data.verdict && someFinished) {
+            vCard.classList.remove('hidden');
+            const vEmoji = document.getElementById('verdict-emoji');
+            const vTitle = document.getElementById('verdict-title');
+            const vMsg = document.getElementById('verdict-msg');
+            if (vEmoji) vEmoji.textContent = data.verdict.emoji || '🏆';
+            if (vTitle) vTitle.textContent = data.verdict.title || '';
+            if (vMsg) vMsg.textContent = data.verdict.msg || '';
+            if (!confettiTriggered && typeof window.sdmLaunchConfetti === 'function' && (SHOW_VERDICT_URL || (me && me.status === 'TERMINE'))) {
+                confettiTriggered = true;
+                window.sdmLaunchConfetti(data.verdict.kind || 'points');
+            }
+        }
+
+        renderPlayers(data.players || [], data.nb_questions || 10, data.game_mode || 'duel');
         renderFeed(data.feed || []);
 
-        const me = (data.players || []).find(p => p.is_me);
         const rBtn = document.getElementById('btn-toggle-ready');
         if (rBtn && me) {
             rBtn.textContent = me.ready ? '✓ Prêt' : 'Pas prêt';
@@ -231,7 +320,7 @@
         }
     }
 
-    function renderPlayers(players, totalQ) {
+    function renderPlayers(players, totalQ, gameMode) {
         const list = document.getElementById('lobby-players-list');
         if (!list) return;
         if (!players || !players.length) {
@@ -245,6 +334,12 @@
             const dot = p.online
                 ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block mr-1.5"></span>'
                 : '<span class="w-2.5 h-2.5 rounded-full bg-white/25 inline-block mr-1.5"></span>';
+            const teamTag = gameMode === 'equipe'
+                ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-black/45 border border-white/10 text-[9px] font-black">${p.team === 'B' ? '⭐ B' : '🦁 A'}</span>`
+                : '';
+            const fastTag = p.first_hits > 0
+                ? `<span class="ml-1 text-[9.5px] font-black text-gold-300">⚡×${p.first_hits}</span>`
+                : '';
             return `
                 <div class="p-3 rounded-2xl bg-white/[0.05] border ${p.is_me ? 'border-gold-400/50' : 'border-white/10'} flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
@@ -252,7 +347,7 @@
                             ${i === 0 && p.score > 0 ? '👑' : (i + 1)}
                         </div>
                         <div class="min-w-0">
-                            <p class="text-xs font-black text-white truncate">${dot}${String(p.name).replace(/</g,'&lt;')}${p.is_me ? ' <span class="text-gold-300">(Vous)</span>' : ''}</p>
+                            <p class="text-xs font-black text-white truncate">${dot}${String(p.name).replace(/</g,'&lt;')}${p.is_me ? ' <span class="text-gold-300">(Vous)</span>' : ''}${teamTag}${fastTag}</p>
                             <p class="text-[10px] font-bold mt-0.5">${statusHtml}</p>
                         </div>
                     </div>
@@ -296,11 +391,17 @@
             const d = await postLobby({ action: 'cheer', message: msg });
             applyLobbyData(d);
         },
+        async setTeam(team) {
+            const d = await postLobby({ action: 'set_team', team });
+            applyLobbyData(d);
+        },
         async updateConfig() {
+            const mEl = document.getElementById('host-mode-select');
             const tEl = document.getElementById('host-theme-select');
             const cEl = document.getElementById('host-count-select');
             const d = await postLobby({
                 action: 'update_config',
+                game_mode: mEl ? mEl.value : undefined,
                 theme: tEl ? tEl.value : undefined,
                 nb_questions: cEl ? Number(cEl.value) : undefined,
             });

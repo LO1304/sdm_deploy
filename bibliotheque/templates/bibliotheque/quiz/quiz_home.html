@@ -24,13 +24,21 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 mt-4">
-            <a href="{% url 'quiz_play_random' 'mixte' %}" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 text-black font-black text-xs flex items-center justify-center gap-2 shadow-lg tap-card" style="text-decoration:none;">
-                <i class="fa-solid fa-shuffle"></i>
-                <span>Jouer en Solo</span>
+            <a href="{% url 'quiz_play_random' 'mixte' %}" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 text-black font-black text-xs flex flex-col items-center justify-center gap-0.5 shadow-lg tap-card mag-btn" style="text-decoration:none;">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-bullseye"></i> Solo Chrono</span>
+                <span class="text-[9.5px] font-bold opacity-80">15s · Séries Combo 🔥</span>
             </a>
-            <a href="{% url 'defi_create' %}" class="py-3 px-3 rounded-2xl bg-white/15 border border-white/25 text-white font-extrabold text-xs flex items-center justify-center gap-2 tap-card" style="text-decoration:none;">
-                <i class="fa-solid fa-bolt text-gold-300"></i>
-                <span>Défier un Ami</span>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?mode=entrainement" class="py-3 px-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-100 font-black text-xs flex flex-col items-center justify-center gap-0.5 tap-card mag-btn" style="text-decoration:none;">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-emerald-300"></i> S'entraîner</span>
+                <span class="text-[9.5px] font-bold text-emerald-200/80">Sans chrono · Cours 📖</span>
+            </a>
+            <a href="{% url 'defi_create' %}?mode=duel" class="py-3 px-3 rounded-2xl bg-amber-500/20 border border-gold-400/45 text-white font-black text-xs flex flex-col items-center justify-center gap-0.5 tap-card mag-btn" style="text-decoration:none;">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-gold-300"></i> Jouer en Duel</span>
+                <span class="text-[9.5px] font-bold text-gold-200/80">1er à trouver = +8 pts ⚡</span>
+            </a>
+            <a href="{% url 'defi_create' %}?mode=equipe" class="py-3 px-3 rounded-2xl bg-sky-500/20 border border-sky-400/45 text-white font-black text-xs flex flex-col items-center justify-center gap-0.5 tap-card mag-btn" style="text-decoration:none;">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-people-group text-sky-300"></i> Former Équipes</span>
+                <span class="text-[9.5px] font-bold text-sky-200/80">🦁 Équipe A vs ⭐ Équipe B</span>
             </a>
         </div>
         <div class="flex items-center gap-1.5 mt-3 overflow-x-auto no-scrollbar text-[10.5px] font-bold">
@@ -38,7 +46,7 @@
             <a href="{% url 'quiz_play_random' 'mixte' %}?count=5" class="px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-white flex-shrink-0" style="text-decoration:none;">5 Q</a>
             <a href="{% url 'quiz_play_random' 'mixte' %}?count=10" class="px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-gold-300 flex-shrink-0" style="text-decoration:none;">10 Q</a>
             <a href="{% url 'quiz_play_random' 'mixte' %}?count=15" class="px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-white flex-shrink-0" style="text-decoration:none;">15 Q</a>
-            <a href="{% url 'quiz_play_random' 'mixte' %}?diff=1" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 flex-shrink-0" style="text-decoration:none;">Facile</a>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?mode=entrainement&count=15" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 flex-shrink-0" style="text-decoration:none;">Révision 15 Q</a>
             <a href="{% url 'quiz_play_random' 'mixte' %}?diff=3" class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 flex-shrink-0" style="text-decoration:none;">Expert</a>
         </div>
     </div>
@@ -58,12 +66,18 @@
 
     <!-- 6 GRANDS THÈMES ALÉATOIRES -->
     <div>
-        <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-gold-400 mb-2.5 px-1">
-            <i class="fa-solid fa-shapes mr-1"></i> Jouer par Thème (Tirage Aléatoire Sans Répétition)
-        </h2>
+        <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+            <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-gold-400">
+                <i class="fa-solid fa-shapes mr-1"></i> Jouer par Thème
+            </h2>
+            <div class="inline-flex rounded-full bg-black/50 border border-white/15 p-0.5 text-[10px] font-extrabold">
+                <button type="button" id="theme-mode-solo" onclick="window.setQuizThemeMode('solo')" class="px-2.5 py-1 rounded-full bg-gold-500 text-black">Solo ⚡</button>
+                <button type="button" id="theme-mode-train" onclick="window.setQuizThemeMode('entrainement')" class="px-2.5 py-1 rounded-full text-white/70">Entraînement 🎓</button>
+            </div>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
             {% for t in themes_cards %}
-            <a href="{% url 'quiz_play_random' t.slug %}" class="glass rounded-2xl p-3.5 border border-white/10 hover:border-gold-400/45 flex flex-col justify-between gap-2.5 tap-card" style="text-decoration:none;">
+            <a href="{% url 'quiz_play_random' t.slug %}" data-base-href="{% url 'quiz_play_random' t.slug %}" class="sdm-quiz-theme-card glass rounded-2xl p-3.5 border border-white/10 hover:border-gold-400/45 flex flex-col justify-between gap-2.5 tap-card" style="text-decoration:none;">
                 <div class="flex items-start justify-between gap-2">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br {{ t.color }} text-white flex items-center justify-center text-base shadow">
                         <i class="{{ t.icone }}"></i>
@@ -78,6 +92,21 @@
             {% endfor %}
         </div>
     </div>
+    <script>
+        window.setQuizThemeMode = function(mode) {
+            const isTrain = mode === 'entrainement';
+            const bSolo = document.getElementById('theme-mode-solo');
+            const bTrain = document.getElementById('theme-mode-train');
+            if (bSolo && bTrain) {
+                bSolo.className = isTrain ? 'px-2.5 py-1 rounded-full text-white/70' : 'px-2.5 py-1 rounded-full bg-gold-500 text-black';
+                bTrain.className = isTrain ? 'px-2.5 py-1 rounded-full bg-emerald-500 text-black' : 'px-2.5 py-1 rounded-full text-white/70';
+            }
+            document.querySelectorAll('.sdm-quiz-theme-card').forEach(a => {
+                const base = a.getAttribute('data-base-href') || a.getAttribute('href');
+                a.setAttribute('href', isTrain ? (base + '?mode=entrainement') : base);
+            });
+        };
+    </script>
 
     <!-- NIVEAUX DE DIFFICULTÉ -->
     {% if niveaux %}

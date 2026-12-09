@@ -215,3 +215,66 @@ class SdmFeatureRegressionTests(TestCase):
         for url in ['/', '/collection/khassida/', '/collection/son/', '/recherche/?q=mawahib']:
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 200, f"Unexpected status on {url}")
+            if url == '/':
+                body = resp.content.decode('utf-8')
+                self.assertIn('id="sdm-ambient-stage"', body)
+                self.assertIn('mosque_touba.png', body)
+                self.assertIn('sdm-bg-khassida', body)
+
+    def test_quiz_training_and_result_verdicts(self):
+        r_train = self.client.get('/quiz/aleatoire/mixte/?mode=entrainement')
+        self.assertEqual(r_train.status_code, 200)
+        self.assertIn('Sans Chrono', r_train.content.decode('utf-8'))
+
+        for score, total, expected_kind in [
+            (90, 100, "window.sdmLaunchConfetti(kind)"),
+            (55, 100, "Beau Parcours Solide"),
+            (10, 100, "10 pts gagnés"),
+            (0, 100, "Session d&#x27;apprentissage"),
+        ]:
+            rv = self.client.get(f'/quiz/resultat/{score}/{total}/')
+            self.assertEqual(rv.status_code, 200)
+            self.assertIn(expected_kind, rv.content.decode('utf-8'))
+
+    def test_multiplayer_teams_and_speed_first_race_scoring(self):
+        c1 = Client()
+        c2 = Client()
+        r_create = c1.post('/quiz/defi/creer/', {
+            'guest_name': 'Cheikh',
+            'theme_slug': 'mixte',
+            'nb_questions': '5',
+            'game_mode': 'equipe',
+            'team_a_name': 'Lions A',
+            'team_b_name': 'Etoiles B',
+        })
+        self.assertEqual(r_create.status_code, 302)
+        code = r_create.url.strip('/').split('/')[-1]
+
+        self.assertEqual(c2.get(f'/quiz/defi/{code}/').status_code, 200)
+        self.assertEqual(c2.post(f'/quiz/defi/{code}/', {'guest_name': 'Saliou'}).status_code, 302)
+        self.assertEqual(c2.get(f'/quiz/defi/{code}/').status_code, 200)
+
+        # Placer Saliou dans l'équipe B pour affronter Cheikh (Équipe A)
+        r_team = c2.post(f'/api/defi/{code}/lobby/', json.dumps({'action': 'set_team', 'team': 'B'}), content_type='application/json')
+        self.assertEqual(r_team.status_code, 200)
+        self.assertEqual(r_team.json()['game_mode'], 'equipe')
+
+        # Cheikh répond juste EN PREMIER, Saliou répond juste EN SECOND (même temps écoulé)
+        r_a1 = c1.post(f'/api/defi/{code}/reponse/', json.dumps({'q_idx': 0, 'is_correct': True, 'elapsed_ms': 4000, 'streak': 1}), content_type='application/json')
+        r_a2 = c2.post(f'/api/defi/{code}/reponse/', json.dumps({'q_idx': 0, 'is_correct': True, 'elapsed_ms': 4000, 'streak': 1}), content_type='application/json')
+        d1, d2 = r_a1.json(), r_a2.json()
+        self.assertTrue(d1['is_first'])
+        self.assertFalse(d2['is_first'])
+        self.assertEqual(d1['speed_rank'], 1)
+        self.assertEqual(d2['speed_rank'], 2)
+        self.assertGreater(d1['earned'], d2['earned'])
+        self.assertEqual(d2['first_finder_name'], 'Cheikh')
+
+        r_lobby = c1.get(f'/api/defi/{code}/lobby/').json()
+        self.assertGreater(r_lobby['team_scores']['A']['score'], r_lobby['team_scores']['B']['score'])
+        self.assertEqual(r_lobby['verdict']['kind'], 'win')
+        self.assertEqual(r_lobby['verdict']['winning_team'], 'A')
+
+        # Vérifie qu'un joueur derrière avec > 0 pts reçoit un verdict encourageant 'points'
+        r_lobby2 = c2.get(f'/api/defi/{code}/lobby/').json()
+        self.assertEqual(r_lobby2['verdict']['kind'], 'points')

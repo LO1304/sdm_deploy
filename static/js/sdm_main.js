@@ -253,7 +253,7 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
     .catch(err => console.error('Erreur AJAX favoris:', err));
 };
 
-// ── ANIMATIONS UI FLUIDES GPU (MAGNETIC BUTTONS, CURSOR SPOTLIGHT, SMOOTH SCROLL, BACK TO TOP) ──
+// ── ANIMATIONS UI FLUIDES GPU (ENTRÉE ÉTAGÉE, RIPPLE TACTILE, MAGNETIC BUTTONS, CURSOR SPOTLIGHT, SMOOTH SCROLL, CONFETTIS, BACK TO TOP) ──
 (function initSdmMotion() {
     if (window.__SDM_MOTION_INIT__) return;
     window.__SDM_MOTION_INIT__ = true;
@@ -261,14 +261,91 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // 1. Back-to-top button (sur toutes les pages + compatible PJAX)
+    // 0. Rejouer l'animation fluide d'entrée étagée (chargement initial + chaque navigation PJAX)
+    window.sdmReplayEntranceAnimations = function() {
+        const root = document.getElementById('sdm-pjax-root');
+        if (!root || reducedMotion) return;
+        root.classList.remove('sdm-enter-active');
+        void root.offsetWidth;
+        root.classList.add('sdm-enter-active');
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', window.sdmReplayEntranceAnimations, { once: true });
+    } else {
+        window.sdmReplayEntranceAnimations();
+    }
+
+    // 1. Tap Ripple Tactile Doré (Visible partout sur mobile tactile et desktop)
+    if (!reducedMotion) {
+        document.addEventListener('pointerdown', (e) => {
+            const target = e.target && e.target.closest
+                ? e.target.closest('.tap-card, .app-launcher-tile, .mag-btn, .tile-btn, .tool-tile, .hero-play-btn, .read-pill-btn, .quiz-option')
+                : null;
+            if (!target || target.disabled) return;
+            const rect = target.getBoundingClientRect();
+            if (rect.width < 12 || rect.height < 12) return;
+
+            if (getComputedStyle(target).position === 'static') {
+                target.style.position = 'relative';
+            }
+            target.classList.add('sdm-ripple-host');
+
+            const size = Math.max(rect.width, rect.height) * 0.72;
+            const wave = document.createElement('span');
+            wave.className = 'sdm-tap-ripple';
+            wave.style.width = `${size}px`;
+            wave.style.height = `${size}px`;
+            wave.style.left = `${(e.clientX || (rect.left + rect.width / 2)) - rect.left}px`;
+            wave.style.top = `${(e.clientY || (rect.top + rect.height / 2)) - rect.top}px`;
+            target.appendChild(wave);
+            wave.addEventListener('animationend', () => wave.remove(), { once: true });
+            setTimeout(() => { if (wave.parentNode) wave.remove(); }, 650);
+        }, { passive: true });
+    }
+
+    // 2. Lanceur de confettis & emojis célébration (Victoire / Match Nul / >= 1 Point)
+    window.sdmLaunchConfetti = function(mode) {
+        if (reducedMotion || mode === 'zero') return;
+        let layer = document.getElementById('sdm-confetti-layer');
+        if (!layer) {
+            layer = document.createElement('div');
+            layer.id = 'sdm-confetti-layer';
+            document.body.appendChild(layer);
+        }
+        layer.innerHTML = '';
+
+        const palettes = {
+            win: ['🏆', '✨', '🎉', '👑', '⭐', '🟡', '🟢'],
+            draw: ['🤝', '⚖️', '✨', '🔥', '💫', '🟡'],
+            points: ['💪', '🌱', '👏', '✨', '⭐']
+        };
+        const icons = palettes[mode] || palettes.points;
+        const count = mode === 'win' ? 30 : (mode === 'draw' ? 20 : 14);
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('span');
+            p.className = 'sdm-confetti-piece';
+            p.textContent = icons[i % icons.length];
+            p.style.left = `${Math.round(4 + Math.random() * 92)}vw`;
+            p.style.fontSize = `${14 + Math.round(Math.random() * 12)}px`;
+            p.style.setProperty('--fall-dur', `${(2.3 + Math.random() * 1.4).toFixed(2)}s`);
+            p.style.setProperty('--fall-delay', `${(Math.random() * 0.65).toFixed(2)}s`);
+            p.style.setProperty('--drift-x', `${Math.round((Math.random() - 0.5) * 90)}px`);
+            p.style.setProperty('--spin-deg', `${Math.round((Math.random() - 0.5) * 720)}deg`);
+            layer.appendChild(p);
+        }
+        setTimeout(() => { if (layer) layer.innerHTML = ''; }, 4400);
+    };
+
+    // 3. Back-to-top button (sur toutes les pages + compatible PJAX)
     let scrollTicking = false;
     function syncBackToTop() {
         scrollTicking = false;
         const btn = document.getElementById('sdm-back-to-top');
         if (!btn) return;
         const y = window.scrollY || document.documentElement.scrollTop || 0;
-        btn.classList.toggle('is-visible', y > 320);
+        btn.classList.toggle('is-visible', y > 240);
     }
 
     window.addEventListener('scroll', () => {
@@ -292,7 +369,7 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
         syncBackToTop();
     }
 
-    // 2. Cursor Spotlight & Magnetic Buttons (Desktop / Pointer uniquement pour 0 overhead tactile)
+    // 4. Cursor Spotlight & Magnetic Buttons (Desktop / Pointer)
     if (!reducedMotion && finePointer) {
         let pendingEvt = null;
         let rafPending = false;
@@ -307,8 +384,7 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
                     const ev = pendingEvt;
                     if (!ev || !ev.target || !ev.target.closest) return;
 
-                    // Cursor spotlight sur cartes interactives
-                    const card = ev.target.closest('.glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile, .item-card');
+                    const card = ev.target.closest('.glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile, .item-card, .app-launcher-tile');
                     if (card) {
                         const rect = card.getBoundingClientRect();
                         if (rect.width > 0 && rect.height > 0) {
@@ -317,7 +393,6 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
                         }
                     }
 
-                    // Magnetic button sur CTA principaux
                     const mag = ev.target.closest('.mag-btn, .hero-play-btn, .read-pill-btn, .search-btn');
                     if (activeMagnet && activeMagnet !== mag) {
                         activeMagnet.style.transform = '';
@@ -326,9 +401,9 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
                     if (mag) {
                         const r = mag.getBoundingClientRect();
                         if (r.width > 0 && r.height > 0 && r.width < 320) {
-                            const dx = ((ev.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 5;
-                            const dy = ((ev.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 4;
-                            mag.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+                            const dx = ((ev.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 6;
+                            const dy = ((ev.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 5;
+                            mag.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.03)`;
                             activeMagnet = mag;
                         }
                     }

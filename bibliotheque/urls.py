@@ -92,6 +92,7 @@ urlpatterns = [
     path('quiz/defi/<str:code>/', views.defi_detail, name='defi_detail'),
     path('quiz/defi/<str:code>/jouer/', views.defi_play, name='defi_play'),
     path('api/defi/<str:code>/lobby/', views.api_defi_lobby, name='api_defi_lobby'),
+    path('api/defi/<str:code>/reponse/', views.api_defi_answer, name='api_defi_answer'),
     path('api/defi/save-score/', views.api_defi_save_score, name='api_defi_save_score'),
     
     # Tâches quotidiennes (Cron Gratuit)

@@ -9,12 +9,53 @@
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-400/35 text-gold-300 text-[10px] font-extrabold uppercase tracking-widest">
             <i class="fa-solid fa-bolt"></i> Salle Multijoueur en Direct
         </span>
-        <h1 class="text-2xl font-black text-white mt-2">Défier un Ami</h1>
-        <p class="text-xs text-white/60 mt-1">Créez une salle, envoyez le lien ou le code à votre ami : vous jouez ensemble sur les <strong>mêmes 10 questions</strong> en temps réel !</p>
+        <h1 class="text-2xl font-black text-white mt-2">Créer une Partie Multijoueur</h1>
+        <p class="text-xs text-white/60 mt-1">Affrontez vos camarades en <strong>Duel</strong> ou formez deux <strong>Équipes</strong> : le 1er à trouver remporte un bonus vitesse ⚡ !</p>
     </div>
 
     <form method="POST" class="glass rounded-3xl p-5 border border-gold-500/30 space-y-4">
         {% csrf_token %}
+
+        <div>
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-gold-300 block mb-2">0. Mode de Jeu</label>
+            <div class="grid grid-cols-2 gap-2.5">
+                <label class="cursor-pointer">
+                    <input type="radio" name="game_mode" value="duel" class="hidden peer" {% if default_mode != 'equipe' %}checked{% endif %} onchange="window.toggleTeamInputs && window.toggleTeamInputs(false)">
+                    <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 peer-checked:border-gold-400 peer-checked:bg-gold-500/15 transition-all">
+                        <div class="text-lg mb-0.5">⚡</div>
+                        <p class="text-xs font-black text-white">Duel Rapide</p>
+                        <p class="text-[10px] text-white/60 mt-0.5">Chacun pour soi · 1er = +8 pts</p>
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="game_mode" value="equipe" class="hidden peer" {% if default_mode == 'equipe' %}checked{% endif %} onchange="window.toggleTeamInputs && window.toggleTeamInputs(true)">
+                    <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/10 peer-checked:border-sky-400 peer-checked:bg-sky-500/15 transition-all">
+                        <div class="text-lg mb-0.5">👥</div>
+                        <p class="text-xs font-black text-white">Former Équipes</p>
+                        <p class="text-[10px] text-white/60 mt-0.5">2 équipes face à face</p>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div id="team-names-box" class="grid grid-cols-2 gap-2 {% if default_mode != 'equipe' %}hidden{% endif %}">
+            <div>
+                <label class="text-[10px] font-extrabold uppercase text-emerald-300 block mb-1">Nom Équipe A</label>
+                <input type="text" name="team_a_name" value="Équipe Émeraude 🦁" maxlength="28"
+                       class="w-full bg-black/50 border border-emerald-400/35 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+            </div>
+            <div>
+                <label class="text-[10px] font-extrabold uppercase text-gold-300 block mb-1">Nom Équipe B</label>
+                <input type="text" name="team_b_name" value="Équipe Or ⭐" maxlength="28"
+                       class="w-full bg-black/50 border border-gold-400/35 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+            </div>
+        </div>
+        <script>
+            window.toggleTeamInputs = function(show) {
+                const b = document.getElementById('team-names-box');
+                if (b) b.classList.toggle('hidden', !show);
+            };
+        </script>
 
         {% if not user.is_authenticated %}
         <div>

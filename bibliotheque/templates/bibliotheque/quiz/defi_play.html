@@ -12,10 +12,17 @@
 
 <div class="max-w-xl mx-auto pb-10 space-y-3" id="quiz-app">
 
-    <!-- SCOREBOARD LIVE DES AMIS PENDANT LA PARTIE -->
+    <!-- SCOREBOARD LIVE DES ÉQUIPES & DES AMIS PENDANT LA PARTIE -->
+    {% if game_mode == 'equipe' %}
+    <div id="live-teams-bar" class="glass rounded-2xl px-3.5 py-2 border border-sky-400/35 flex items-center justify-between text-[11px] font-black">
+        <span class="text-emerald-300 truncate">{{ team_names.A }} : <span id="live-team-a-score" class="text-white">0</span> pts</span>
+        <span class="text-white/40 px-2">VS</span>
+        <span class="text-gold-300 truncate">{{ team_names.B }} : <span id="live-team-b-score" class="text-white">0</span> pts</span>
+    </div>
+    {% endif %}
     <div id="live-friends-bar" class="glass rounded-2xl px-3.5 py-2 border border-gold-500/30 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-extrabold text-white/85">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
-        <span id="live-friends-text" class="whitespace-nowrap">Salle {{ defi.code_partage }} · Synchronisé en direct</span>
+        <span id="live-friends-text" class="whitespace-nowrap">Salle {{ defi.code_partage }} · Bonus 1er à trouver : +8 pts ⚡</span>
     </div>
 
     <div class="glass rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
@@ -72,9 +79,10 @@
     const csrfToken = '{{ csrf_token }}';
     const defiCode = '{{ defi.code_partage|escapejs }}';
     const LOBBY_API = '{% url "api_defi_lobby" defi.code_partage %}';
+    const ANSWER_API = '{% url "api_defi_answer" defi.code_partage %}';
     const TOTAL_TIME = 15;
 
-    let currentIdx = 0, score = 0, timerInterval = null, syncIv = null, timeLeft = TOTAL_TIME;
+    let currentIdx = 0, score = 0, streak = 0, qStartTs = Date.now(), timerInterval = null, syncIv = null, timeLeft = TOTAL_TIME;
 
     window.__sdmPageCleanup = () => {
         if (timerInterval) clearInterval(timerInterval);
@@ -112,13 +120,7 @@
             });
             if (res.ok) {
                 const data = await res.json();
-                const bar = document.getElementById('live-friends-text');
-                if (bar) {
-                    const txt = (data.players || []).map((p, i) =>
-                        `${i === 0 ? '👑 ' : ''}${p.name}: ${p.score} pts (Q${p.q_num}/${questions.length})`
-                    ).join('  ·  ');
-                    if (txt) bar.textContent = txt;
-                }
+                updateLiveBars(data);
             }
         } catch (e) {}
     }
@@ -135,6 +137,7 @@
         ui.currentQ.innerText = currentIdx + 1;
         ui.progress.style.width = ((currentIdx / questions.length) * 100) + '%';
         ui.choices.innerHTML = '';
+        qStartTs = Date.now();
 
         (q.choix || []).forEach((c, idx) => {
             const btn = document.createElement('button');
@@ -146,6 +149,22 @@
         });
         syncProgress('progress');
         startTimer();
+    }
+
+    function updateLiveBars(data) {
+        if (!data) return;
+        const bar = document.getElementById('live-friends-text');
+        if (bar && Array.isArray(data.players) && data.players.length) {
+            bar.textContent = data.players.map((p, i) =>
+                `${i === 0 ? '👑 ' : ''}${p.name}: ${p.score} pts${p.first_hits ? ' ⚡' + p.first_hits : ''}`
+            ).join('  ·  ');
+        }
+        if (data.team_scores) {
+            const elA = document.getElementById('live-team-a-score');
+            const elB = document.getElementById('live-team-b-score');
+            if (elA && data.team_scores.A) elA.textContent = String(data.team_scores.A.score || 0);
+            if (elB && data.team_scores.B) elB.textContent = String(data.team_scores.B.score || 0);
+        }
     }
 
     function startTimer() {
@@ -161,21 +180,25 @@
         }, 1000);
     }
 
-    function handleAnswer(isCorrect, points, selectedBtn) {
+    async function handleAnswer(isCorrect, points, selectedBtn) {
         clearInterval(timerInterval);
         disableAll();
+        const elapsedMs = Math.max(0, Date.now() - qStartTs);
         const q = questions[currentIdx];
+
         if (isCorrect) {
-            const speedBonus = Math.min(5, Math.floor(Math.max(0, timeLeft) / 3));
-            const earned = points + speedBonus;
-            score += earned;
-            ui.myScore.textContent = String(score);
+            streak++;
             selectedBtn.classList.add('correct');
-            ui.feedback.innerText = `Bonne réponse ! +${earned} pts`;
+            const localBonus = Math.min(5, Math.floor(Math.max(0, timeLeft) / 3));
+            const localEarned = points + localBonus;
+            score += localEarned;
+            ui.myScore.textContent = String(score);
+            ui.feedback.innerText = `✅ Bonne réponse ! Calcul du bonus vitesse…`;
             ui.feedback.className = "text-sm font-black mb-3 text-emerald-400";
         } else {
+            streak = 0;
             selectedBtn.classList.add('wrong');
-            ui.feedback.innerText = "Mauvaise réponse !";
+            ui.feedback.innerText = "❌ Mauvaise réponse !";
             ui.feedback.className = "text-sm font-black mb-3 text-red-400";
             highlightCorrect();
         }
@@ -183,15 +206,48 @@
             ui.explication.innerHTML = `<strong class="text-emerald-300">💡 Explication :</strong> ${q.explication}`;
             ui.explication.classList.remove('hidden');
         }
-        syncProgress('progress');
         showNext();
+
+        try {
+            const res = await fetch(ANSWER_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify({ q_idx: currentIdx, is_correct: isCorrect, elapsed_ms: elapsedMs, streak })
+            });
+            if (res.ok) {
+                const d = await res.json();
+                if (typeof d.total_score === 'number') {
+                    score = d.total_score;
+                    ui.myScore.textContent = String(score);
+                }
+                if (isCorrect) {
+                    if (d.is_first) {
+                        ui.feedback.innerText = `⚡ 1ER À TROUVER ! +${d.earned} pts (dont +${d.race_bonus || 8} bonus vitesse !) 🔥`;
+                        ui.feedback.className = "text-sm font-black mb-3 text-gold-300 sdm-verdict-pop";
+                    } else {
+                        const firstWho = d.first_finder_name ? ` — ${d.first_finder_name} plus rapide` : '';
+                        ui.feedback.innerText = `✅ Bonne réponse ! +${d.earned} pts (${d.speed_rank || 2}e${firstWho})`;
+                        ui.feedback.className = "text-sm font-black mb-3 text-emerald-400";
+                    }
+                }
+                updateLiveBars(d);
+            }
+        } catch (e) {
+            syncProgress('progress');
+        }
     }
 
     function handleTimeOut() {
+        streak = 0;
         disableAll();
-        ui.feedback.innerText = "Temps écoulé !";
+        ui.feedback.innerText = "⏳ Temps écoulé !";
         ui.feedback.className = "text-sm font-black mb-3 text-amber-400";
         highlightCorrect();
+        fetch(ANSWER_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({ q_idx: currentIdx, is_correct: false, elapsed_ms: TOTAL_TIME * 1000, streak: 0 })
+        }).catch(() => {});
         showNext();
     }
     function highlightCorrect() {
@@ -224,7 +280,7 @@
                 body: JSON.stringify({ score: score, code: defiCode })
             });
         } catch (e) {}
-        const detailUrl = "{% url 'defi_detail' defi.code_partage %}";
+        const detailUrl = "{% url 'defi_detail' defi.code_partage %}?verdict=1";
         if (window.sdmSoftNavigate) window.sdmSoftNavigate(detailUrl, true);
         else window.location.href = detailUrl;
     }

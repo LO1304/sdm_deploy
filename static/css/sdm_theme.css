@@ -206,7 +206,7 @@ body {
 [data-aos] { backface-visibility: hidden; }
 
 /* Fix position z-index for main content */
-.site-wrapper { position: relative; }
+.site-wrapper { position: relative; z-index: 2; }
 
 /* Responsive adjustments for very small screens */
 @media (max-width: 380px) {
@@ -814,9 +814,145 @@ input, select, textarea {
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   INTERACTIONS GPU FLUIDES : SPOTLIGHT, HOVER FEEDBACK, MAGNETIC & BACK TO TOP
+   FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & KHASSIDAS FLOTTANTS (GPU)
    ══════════════════════════════════════════════════════════════════ */
-.glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile {
+#sdm-ambient-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.sdm-bg-touba {
+    position: absolute;
+    inset: -4%;
+    background-size: cover;
+    background-position: center 28%;
+    opacity: 0.14;
+    filter: saturate(1.15) contrast(1.06) brightness(0.88);
+    will-change: transform, opacity;
+    animation: sdmMosqueBreathe 24s ease-in-out infinite alternate;
+}
+
+.sdm-bg-touba-veil {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 85% 60% at 50% 24%, rgba(212, 175, 55, 0.08), transparent 70%),
+        linear-gradient(180deg, rgba(4, 11, 8, 0.42) 0%, rgba(4, 11, 8, 0.68) 55%, rgba(4, 11, 8, 0.92) 100%);
+}
+
+.sdm-bg-khassida {
+    position: absolute;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(253, 224, 71, 0.24);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    opacity: 0.095;
+    will-change: transform, opacity;
+    pointer-events: none;
+}
+
+.sdm-bg-khassida img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: sepia(0.25) saturate(1.08) brightness(0.92);
+}
+
+.sdm-k-1 { width: 108px; height: 146px; top: 9%; left: -24px; animation: sdmKhassidaFloatA 26s ease-in-out infinite alternate; }
+.sdm-k-2 { width: 92px; height: 122px; top: 24%; right: -22px; animation: sdmKhassidaFloatB 30s ease-in-out infinite alternate; animation-delay: -6s; }
+.sdm-k-3 { width: 118px; height: 152px; top: 52%; left: -30px; animation: sdmKhassidaFloatB 34s ease-in-out infinite alternate; animation-delay: -12s; }
+.sdm-k-4 { width: 96px; height: 128px; bottom: 16%; right: -18px; animation: sdmKhassidaFloatA 28s ease-in-out infinite alternate; animation-delay: -4s; }
+.sdm-k-5 { width: 84px; height: 112px; top: 72%; left: 56%; animation: sdmKhassidaFloatA 32s ease-in-out infinite alternate; animation-delay: -15s; opacity: 0.065; }
+
+.sdm-touba-kenburns {
+    opacity: 0.56;
+    filter: brightness(0.68) contrast(1.08) saturate(1.18);
+    will-change: transform;
+    animation: sdmHeroToubaFloat 20s ease-in-out infinite alternate;
+}
+
+.sdm-hero-khassida-drift {
+    position: absolute;
+    right: -12px;
+    top: -12px;
+    width: 96px;
+    height: 128px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(253, 224, 71, 0.25);
+    opacity: 0.14;
+    z-index: 0;
+    animation: sdmKhassidaFloatB 16s ease-in-out infinite alternate;
+}
+
+@keyframes sdmMosqueBreathe {
+    0%   { transform: scale3d(1.01, 1.01, 1) translate3d(0, 0, 0); opacity: 0.12; }
+    50%  { transform: scale3d(1.06, 1.06, 1) translate3d(-0.8%, -0.8%, 0); opacity: 0.17; }
+    100% { transform: scale3d(1.09, 1.09, 1) translate3d(0.8%, 0.4%, 0); opacity: 0.14; }
+}
+
+@keyframes sdmHeroToubaFloat {
+    0%   { transform: scale3d(1.02, 1.02, 1) translate3d(0, 0, 0); }
+    100% { transform: scale3d(1.11, 1.11, 1) translate3d(-1.5%, -1%, 0); }
+}
+
+@keyframes sdmKhassidaFloatA {
+    0%   { transform: translate3d(0, 0, 0) rotate(-6deg) scale(1); }
+    50%  { transform: translate3d(18px, -28px, 0) rotate(-1deg) scale(1.04); }
+    100% { transform: translate3d(8px, 24px, 0) rotate(5deg) scale(0.98); }
+}
+
+@keyframes sdmKhassidaFloatB {
+    0%   { transform: translate3d(0, 0, 0) rotate(5deg) scale(1); }
+    50%  { transform: translate3d(-20px, -22px, 0) rotate(-2deg) scale(1.05); }
+    100% { transform: translate3d(-8px, 26px, 0) rotate(-7deg) scale(0.97); }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INTERACTIONS GPU FLUIDES : ENTRÉES ÉTAGÉES, TAP RIPPLE, SPOTLIGHT, MAGNETIC & QUIZ VERDICTS
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes sdmStaggerUp {
+    from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+#sdm-pjax-root.sdm-enter-active > section,
+#sdm-pjax-root.sdm-enter-active > div,
+#sdm-pjax-root.sdm-enter-active > header,
+#sdm-pjax-root.sdm-enter-active > form,
+.sdm-stagger-item {
+    animation: sdmStaggerUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#sdm-pjax-root.sdm-enter-active > *:nth-child(2) { animation-delay: 0.04s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(3) { animation-delay: 0.08s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(4) { animation-delay: 0.12s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(5) { animation-delay: 0.16s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(6) { animation-delay: 0.20s; }
+
+/* Tactile Tap Ripple Wave (Mobile + Desktop) */
+.sdm-ripple-host {
+    position: relative;
+    overflow: hidden;
+}
+.sdm-tap-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(253, 224, 71, 0.48) 0%, rgba(16, 185, 129, 0.22) 55%, transparent 75%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: sdmRippleWave 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    z-index: 5;
+}
+@keyframes sdmRippleWave {
+    0%   { transform: translate(-50%, -50%) scale(0.08); opacity: 0.72; }
+    100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+}
+
+.glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile, .app-launcher-tile {
     position: relative;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
                 border-color 0.24s ease,
@@ -824,26 +960,31 @@ input, select, textarea {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile {
+    .glass, .tile-btn, .tool-tile, .app-launcher-tile {
         background-image: radial-gradient(
-            320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-            rgba(253, 224, 71, 0.09),
-            rgba(16, 185, 129, 0.04) 42%,
-            transparent 72%
+            340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+            rgba(253, 224, 71, 0.16),
+            rgba(16, 185, 129, 0.08) 42%,
+            transparent 74%
         );
     }
-    .tile-btn:hover, .tool-tile:hover, .tap-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(253, 224, 71, 0.42);
-        box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.55), 0 0 16px rgba(212, 175, 55, 0.14);
+    .glass-gold, .mihrab-card {
+        background-image:
+            radial-gradient(340px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(253, 224, 71, 0.18), transparent 72%),
+            linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(10, 28, 20, 0.84));
+    }
+    .tile-btn:hover, .tool-tile:hover, .tap-card:hover, .app-launcher-tile:hover {
+        transform: translateY(-3px) scale(1.012);
+        border-color: rgba(253, 224, 71, 0.52);
+        box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.62), 0 0 22px rgba(212, 175, 55, 0.22);
     }
 }
 
-.tap-card {
+.tap-card, .app-launcher-tile {
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }
-.tap-card:active {
-    transform: scale(0.97) !important;
+.tap-card:active, .app-launcher-tile:active {
+    transform: scale(0.955) !important;
 }
 
 .mag-btn, .hero-play-btn, .read-pill-btn, .search-btn {
@@ -851,26 +992,61 @@ input, select, textarea {
     will-change: transform;
 }
 
+/* Celebrations & Confetti Overlay pour Quiz Solo / Duel / Équipes */
+#sdm-confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 10050;
+}
+.sdm-confetti-piece {
+    position: fixed;
+    top: -12vh;
+    font-size: 18px;
+    line-height: 1;
+    will-change: transform, opacity;
+    animation: sdmConfettiFall var(--fall-dur, 3.2s) cubic-bezier(0.2, 0.6, 0.3, 1) var(--fall-delay, 0s) forwards;
+}
+@keyframes sdmConfettiFall {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
+    10%  { opacity: 1; }
+    85%  { opacity: 0.95; }
+    100% { transform: translate3d(var(--drift-x, 32px), 112vh, 0) rotate(var(--spin-deg, 540deg)) scale(1.08); opacity: 0; }
+}
+
+@keyframes sdmVictoryPop {
+    0%   { opacity: 0; transform: scale(0.72) translate3d(0, 18px, 0); }
+    65%  { opacity: 1; transform: scale(1.05) translate3d(0, -4px, 0); }
+    100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes sdmEmojiBounce {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    45%      { transform: translate3d(0, -9px, 0) scale(1.12); }
+}
+.sdm-verdict-pop { animation: sdmVictoryPop 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sdm-emoji-bounce { display: inline-block; animation: sdmEmojiBounce 1.9s ease-in-out infinite; }
+
 /* Bouton Flottant Retour en Haut */
 .sdm-back-to-top {
     position: fixed;
     right: 16px;
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-    width: 44px;
-    height: 44px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    border: 1px solid rgba(253, 224, 71, 0.45);
+    border: 1.5px solid rgba(253, 224, 71, 0.52);
     background: linear-gradient(135deg, rgba(16, 54, 38, 0.96), rgba(4, 15, 10, 0.96));
     color: #FDE047;
-    font-size: 15px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(212, 175, 55, 0.22);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 18px rgba(212, 175, 55, 0.28);
     z-index: 940;
     cursor: pointer;
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.88);
+    transform: translate3d(0, 18px, 0) scale(0.84);
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
@@ -881,11 +1057,15 @@ input, select, textarea {
 }
 .sdm-back-to-top:hover {
     border-color: #FDE047;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(253, 224, 71, 0.38);
+    transform: translate3d(0, -3px, 0) scale(1.06);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 0 24px rgba(253, 224, 71, 0.44);
 }
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .aurora-shimmer-card::after, .noor-particle { animation: none !important; }
-    .sdm-back-to-top, .mag-btn, .tap-card { transition: none !important; }
+    .aurora-shimmer-card::after, .noor-particle,
+    .sdm-bg-touba, .sdm-bg-khassida, .sdm-touba-kenburns, .sdm-hero-khassida-drift,
+    .sdm-verdict-pop, .sdm-emoji-bounce, .sdm-confetti-piece, .sdm-tap-ripple,
+    #sdm-pjax-root.sdm-enter-active > * { animation: none !important; }
+    .sdm-back-to-top, .mag-btn, .tap-card, .app-launcher-tile { transition: none !important; }
 }

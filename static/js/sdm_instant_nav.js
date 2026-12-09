@@ -287,9 +287,12 @@
                 }
             }
 
-            // 5. Rafraîchir le micro-widget audio persistant (toujours en lecture sans aucune coupure !)
+            // 5. Rafraîchir le micro-widget audio persistant + rejouer les animations d'entrée GPU
             if (window.SDMAudioEngine && window.SDMAudioEngine.refreshWidgets) {
                 window.SDMAudioEngine.refreshWidgets();
+            }
+            if (typeof window.sdmReplayEntranceAnimations === 'function') {
+                window.sdmReplayEntranceAnimations();
             }
 
             // 6. Scroll haut fluide

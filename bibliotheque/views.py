@@ -11,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import AuthenticationForm
+from django.db import transaction
 from django.db.models import Sum, Count
 from django.contrib.contenttypes.models import ContentType
 from django.contrib import messages
@@ -3161,6 +3162,141 @@ def _remember_recent_defi(request, code):
         request.session['sdm_recent_defi_codes'] = codes[:6]
 
 
+def _default_team_names(raw=None):
+    src = raw if isinstance(raw, dict) else {}
+    return {
+        'A': str(src.get('A') or 'Équipe Émeraude 🦁').strip()[:28] or 'Équipe Émeraude 🦁',
+        'B': str(src.get('B') or 'Équipe Or ⭐').strip()[:28] or 'Équipe Or ⭐',
+    }
+
+
+def _assign_default_team(lobby, preferred=None):
+    if preferred in ('A', 'B'):
+        return preferred
+    players = lobby.get('players') or {}
+    cnt_a = sum(1 for p in players.values() if p.get('team') == 'A')
+    cnt_b = sum(1 for p in players.values() if p.get('team') == 'B')
+    return 'A' if cnt_a <= cnt_b else 'B'
+
+
+def _compute_team_scores_and_verdict(players_out, lobby, my_pid):
+    game_mode = lobby.get('game_mode') if lobby.get('game_mode') in ('duel', 'equipe') else 'duel'
+    team_names = _default_team_names(lobby.get('team_names'))
+    team_stats = {
+        'A': {'code': 'A', 'name': team_names['A'], 'score': 0, 'members': 0, 'first_hits': 0, 'finished': 0},
+        'B': {'code': 'B', 'name': team_names['B'], 'score': 0, 'members': 0, 'first_hits': 0, 'finished': 0},
+    }
+    my_player = None
+    for p in players_out:
+        tm = p.get('team') if p.get('team') in ('A', 'B') else 'A'
+        team_stats[tm]['score'] += int(p.get('score') or 0)
+        team_stats[tm]['members'] += 1
+        team_stats[tm]['first_hits'] += int(p.get('first_hits') or 0)
+        if p.get('status') == 'TERMINE':
+            team_stats[tm]['finished'] += 1
+        if p.get('pid') == my_pid:
+            my_player = p
+
+    my_score = int(my_player.get('score') or 0) if my_player else 0
+    my_team = my_player.get('team', 'A') if my_player else 'A'
+    my_firsts = int(my_player.get('first_hits') or 0) if my_player else 0
+    finished_players = [p for p in players_out if p.get('status') == 'TERMINE' or int(p.get('score') or 0) > 0]
+
+    verdict = {
+        'kind': 'points' if my_score > 0 else 'zero',
+        'emoji': '💪🌱👏' if my_score > 0 else '📖🤲💡',
+        'title': f'Bravo, {my_score} pts marqués !' if my_score > 0 else 'Manche d’apprentissage',
+        'msg': (
+            f"Vous avez déjà scoré {my_score} pts dans cette manche — continuez sur cette lancée !"
+            if my_score > 0
+            else "Tout champion commence par apprendre : essayez le mode S'entraîner puis revenez défier la salle !"
+        ),
+        'is_draw': False,
+        'winning_team': None,
+        'winners': [],
+        'my_score': my_score,
+        'my_firsts': my_firsts,
+    }
+
+    if game_mode == 'equipe':
+        sa, sb = team_stats['A']['score'], team_stats['B']['score']
+        if sa > 0 and sa == sb:
+            verdict.update({
+                'kind': 'draw',
+                'emoji': '🤝⚖️🔥',
+                'title': f'Match Nul Épique ({sa} - {sb}) !',
+                'msg': "Les deux équipes sont à égalité parfaite ! Relancez une manche revanche pour vous départager !",
+                'is_draw': True,
+            })
+        elif sa > 0 or sb > 0:
+            win_code = 'A' if sa > sb else 'B'
+            win_team = team_stats[win_code]
+            verdict['winning_team'] = win_code
+            if my_team == win_code:
+                verdict.update({
+                    'kind': 'win',
+                    'emoji': '🏆👑🎉',
+                    'title': f"Victoire de {win_team['name']} !",
+                    'msg': f"Machâ'Allah ! Votre équipe l'emporte avec {win_team['score']} pts" + (f" dont {my_firsts} réponse(s) éclair ⚡ !" if my_firsts else " !"),
+                })
+            elif my_score > 0:
+                verdict.update({
+                    'kind': 'points',
+                    'emoji': '💪🌱👏',
+                    'title': f"{win_team['name']} gagne, mais vous marquez {my_score} pts !",
+                    'msg': f"Belle combativité ! Vos {my_score} pts ont soutenu votre équipe — un peu plus de vitesse au buzzer et la victoire est à vous !",
+                })
+            else:
+                verdict.update({
+                    'kind': 'zero',
+                    'emoji': '📖🤲💡',
+                    'title': f"{win_team['name']} remporte la manche",
+                    'msg': "Ne lâchez rien ! Entraînez-vous sans chrono et soutenez votre équipe au prochain duel.",
+                })
+    else:
+        if players_out:
+            top_score = max(int(p.get('score') or 0) for p in players_out)
+            winners = [p['name'] for p in players_out if int(p.get('score') or 0) == top_score and top_score > 0]
+            verdict['winners'] = winners
+            if len(winners) >= 2 and top_score > 0:
+                tied_with_me = (my_score == top_score)
+                verdict.update({
+                    'kind': 'draw',
+                    'emoji': '🤝⚖️🔥',
+                    'title': f'Match Nul à {top_score} pts !',
+                    'msg': (
+                        f"Égalité parfaite entre {', '.join(winners)} ! Cliquez sur « Nouvelle Manche » pour le duel décisif !"
+                        if tied_with_me else
+                        f"{' & '.join(winners)} se partagent la 1re place ({top_score} pts) !"
+                    ),
+                    'is_draw': True,
+                })
+            elif len(winners) == 1 and top_score > 0:
+                if my_score == top_score:
+                    verdict.update({
+                        'kind': 'win',
+                        'emoji': '🏆👑🎉',
+                        'title': 'Victoire Royale !',
+                        'msg': f"Machâ'Allah ! Vous terminez 1er avec {my_score} pts" + (f" et {my_firsts} réponse(s) éclair ⚡ !" if my_firsts else " !"),
+                    })
+                elif my_score >= 1:
+                    verdict.update({
+                        'kind': 'points',
+                        'emoji': '💪🌱👏',
+                        'title': f"Bravo ! Vous avez marqué {my_score} pts",
+                        'msg': f"{winners[0]} l'emporte ({top_score} pts), mais vous repartez avec {my_score} pts ! Soyez le 1er au clic (+8 pts ⚡) pour prendre la tête !",
+                    })
+                elif finished_players:
+                    verdict.update({
+                        'kind': 'zero',
+                        'emoji': '📖🤲💡',
+                        'title': f"{winners[0]} prend la 1re place",
+                        'msg': "Gardez le moral ! Faites une session S'entraîner pour scorer dès la prochaine manche.",
+                    })
+
+    return game_mode, team_names, team_stats, verdict
+
+
 def _get_lobby_state(defi_or_code):
     """Lit l'état persistant du lobby directement depuis la base de données."""
     if isinstance(defi_or_code, DefiMultijoueur):
@@ -3168,10 +3304,17 @@ def _get_lobby_state(defi_or_code):
     else:
         defi = DefiMultijoueur.objects.filter(code_partage__iexact=str(defi_or_code).strip()).first()
     if not defi:
-        return 'sdm_defi_lobby_missing', {'players': {}, 'started_at': None, 'theme': 'mixte', 'round': 1, 'nb_questions': 10, 'feed': []}
+        return 'sdm_defi_lobby_missing', {
+            'players': {}, 'started_at': None, 'theme': 'mixte', 'round': 1,
+            'nb_questions': 10, 'feed': [], 'game_mode': 'duel',
+            'team_names': _default_team_names(), 'round_answers': {},
+        }
     raw = dict(defi.lobby_state or {}) if isinstance(defi.lobby_state, dict) else {}
     raw.setdefault('players', {})
     raw.setdefault('feed', [])
+    raw.setdefault('round_answers', {})
+    raw['game_mode'] = 'equipe' if raw.get('game_mode') == 'equipe' else 'duel'
+    raw['team_names'] = _default_team_names(raw.get('team_names'))
     raw['theme'] = defi.theme_slug or raw.get('theme') or 'mixte'
     raw['nb_questions'] = int(defi.nb_questions or raw.get('nb_questions') or 10)
     raw['round'] = int(defi.round_num or raw.get('round') or 1)
@@ -3234,9 +3377,10 @@ def quiz_home(request):
 
 
 def quiz_play_random(request, theme_slug='mixte'):
-    """Lance une manche aléatoire de 5 à 20 questions uniques (connecté ou invité)."""
+    """Lance une manche aléatoire (Solo Chrono ou Entraînement sans chrono) de 5 à 20 questions."""
     diff_param = request.GET.get('diff')
     diff = int(diff_param) if diff_param in ('1', '2', '3') else None
+    quiz_mode = 'entrainement' if request.GET.get('mode') == 'entrainement' else 'solo'
     try:
         q_count = max(5, min(20, int(request.GET.get('count', 10))))
     except Exception:
@@ -3257,6 +3401,7 @@ def quiz_play_random(request, theme_slug='mixte'):
     total_bank_q, _ = get_quiz_bank_stats()
     return render(request, 'bibliotheque/quiz/quiz_play.html', {
         'theme': {'nom': theme_meta['nom'], 'slug': theme_slug},
+        'quiz_mode': quiz_mode,
         'total_bank_q': total_bank_q,
         'questions_json': json.dumps(questions_data, ensure_ascii=False).replace('</', '<\\/'),
         'replay_url': request.get_full_path(),
@@ -3286,6 +3431,7 @@ def quiz_play(request, niveau_id):
     total_bank_q, _ = get_quiz_bank_stats()
     return render(request, 'bibliotheque/quiz/quiz_play.html', {
         'niveau': niveau,
+        'quiz_mode': 'solo',
         'total_bank_q': total_bank_q,
         'questions_json': json.dumps(questions_data, ensure_ascii=False).replace('</', '<\\/'),
         'replay_url': request.get_full_path(),
@@ -3319,15 +3465,61 @@ def api_quiz_save_score(request):
 
 
 def quiz_result(request, score, total):
-    return render(request, 'bibliotheque/quiz/quiz_result.html', {'score': score, 'total': total})
+    quiz_mode = 'entrainement' if request.GET.get('mode') == 'entrainement' else 'solo'
+    theme_slug = (request.GET.get('theme') or 'mixte').strip()
+    if not any(t['slug'] == theme_slug for t in QUIZ_THEMES):
+        theme_slug = 'mixte'
+    safe_total = max(1, int(total))
+    pct = min(100, int(round((int(score) / safe_total) * 100)))
+
+    if score <= 0:
+        verdict_kind = 'zero'
+        verdict_emoji = '📖🤲💡'
+        verdict_title = "Session d'apprentissage"
+        verdict_msg = "Pas de découragement ! Essayez le mode S'entraîner sans chrono pour progresser sereinement."
+    elif pct >= 70:
+        verdict_kind = 'win'
+        verdict_emoji = '🏆👑🎉'
+        verdict_title = 'Victoire Éclatante !' if quiz_mode == 'solo' else 'Entraînement Maîtrisé !'
+        verdict_msg = f"Machâ'Allah ! {pct}% de maîtrise — vous êtes prêt(e) à défier vos camarades !"
+    elif pct >= 45:
+        verdict_kind = 'draw'
+        verdict_emoji = '🤝⚖️🔥'
+        verdict_title = 'Beau Parcours Solide !'
+        verdict_msg = f"Équilibre honorable ({pct}%) ! Encore quelques bonnes réponses pour décrocher l'or !"
+    else:
+        verdict_kind = 'points'
+        verdict_emoji = '💪🌱👏'
+        verdict_title = f'Bravo ! {score} pts gagnés'
+        verdict_msg = f"Vous avez déjà marqué {score} pts ! Chaque question retenue élève votre savoir."
+
+    replay_url = reverse('quiz_play_random', args=[theme_slug]) + ('?mode=entrainement' if quiz_mode == 'entrainement' else '')
+    return render(request, 'bibliotheque/quiz/quiz_result.html', {
+        'score': score,
+        'total': total,
+        'pct': pct,
+        'quiz_mode': quiz_mode,
+        'theme_slug': theme_slug,
+        'replay_url': replay_url,
+        'verdict_kind': verdict_kind,
+        'verdict_emoji': verdict_emoji,
+        'verdict_title': verdict_title,
+        'verdict_msg': verdict_msg,
+    })
 
 
 def defi_create(request):
-    """Crée une salle de Défi Multijoueur en temps réel persistée en DB pour camarades & amis."""
+    """Crée une salle de Défi Multijoueur (Duel ou Équipes) persistée en DB pour camarades & amis."""
     niveaux = NiveauQuiz.objects.all().order_by('numero')
+    default_mode = 'equipe' if request.GET.get('mode') == 'equipe' else 'duel'
     if request.method == 'POST':
         niveau_id = request.POST.get('niveau_id')
         theme_slug = (request.POST.get('theme_slug') or 'mixte').strip()
+        game_mode = 'equipe' if request.POST.get('game_mode') == 'equipe' else 'duel'
+        team_names = _default_team_names({
+            'A': request.POST.get('team_a_name'),
+            'B': request.POST.get('team_b_name'),
+        })
         try:
             nb_q = max(5, min(20, int(request.POST.get('nb_questions', 10))))
         except Exception:
@@ -3346,13 +3538,17 @@ def defi_create(request):
         creator = request.user if request.user.is_authenticated else (AuthUser.objects.filter(is_superuser=True).first() or AuthUser.objects.first())
         pid, pname = _get_player_identity(request)
         now_ts = timezone.now().timestamp()
+        mode_label = "Match par Équipes 👥" if game_mode == 'equipe' else "Duel Rapide ⚡"
         init_lobby = {
             'theme': theme_slug,
             'nb_questions': nb_q,
+            'game_mode': game_mode,
+            'team_names': team_names,
             'round': 1,
             'started_at': None,
             'host_pid': pid,
-            'feed': [{'by': pname or 'Hôte', 'msg': 'Salle ouverte ! En attente des camarades.', 'ts': now_ts}],
+            'round_answers': {},
+            'feed': [{'by': pname or 'Hôte', 'msg': f'Salle {mode_label} ouverte ! En attente des joueurs.', 'ts': now_ts}],
             'players': {
                 pid: {
                     'name': pname or 'Créateur',
@@ -3360,6 +3556,9 @@ def defi_create(request):
                     'ready': True,
                     'score': 0,
                     'q_num': 0,
+                    'team': 'A',
+                    'first_hits': 0,
+                    'answers_count': 0,
                     'seen_at': now_ts,
                 }
             },
@@ -3379,6 +3578,7 @@ def defi_create(request):
     return render(request, 'bibliotheque/quiz/defi_create.html', {
         'niveaux': niveaux,
         'themes_cards': QUIZ_THEMES,
+        'default_mode': default_mode,
     })
 
 
@@ -3414,17 +3614,22 @@ def defi_detail(request, code):
         existing = lobby['players'].get(pid, {})
         now_ts = timezone.now().timestamp()
         joined_before = pid in lobby['players']
+        req_team = request.GET.get('team')
+        assigned_team = existing.get('team') or _assign_default_team(lobby, req_team if req_team in ('A', 'B') else None)
         lobby['players'][pid] = {
             'name': pname,
             'status': existing.get('status') or 'PRET',
             'ready': existing.get('ready', True),
             'score': existing.get('score', 0),
             'q_num': existing.get('q_num', 0),
+            'team': assigned_team,
+            'first_hits': int(existing.get('first_hits') or 0),
+            'answers_count': int(existing.get('answers_count') or 0),
             'seen_at': now_ts,
         }
         if not joined_before:
             feed = list(lobby.get('feed') or [])
-            feed.append({'by': pname, 'msg': 'a rejoint la salle 👋', 'ts': now_ts})
+            feed.append({'by': pname, 'msg': f"a rejoint {lobby['team_names'][assigned_team] if lobby.get('game_mode') == 'equipe' else 'la salle'} 👋", 'ts': now_ts})
             lobby['feed'] = feed[-12:]
         _save_lobby_state(defi, lobby)
 
@@ -3434,18 +3639,43 @@ def defi_detail(request, code):
     )
     est_hote = (lobby.get('host_pid') == pid) or (request.user.is_authenticated and defi.createur_id == request.user.id)
 
+    players_init = [
+        {
+            'pid': p_id,
+            'name': info.get('name', 'Joueur'),
+            'status': info.get('status', 'PRET'),
+            'ready': bool(info.get('ready', True)),
+            'score': int(info.get('score', 0)),
+            'q_num': int(info.get('q_num', 0)),
+            'team': info.get('team', 'A'),
+            'first_hits': int(info.get('first_hits', 0)),
+            'online': True,
+            'is_me': (p_id == pid),
+        }
+        for p_id, info in lobby['players'].items()
+    ]
+    game_mode, team_names, team_scores, verdict = _compute_team_scores_and_verdict(players_init, lobby, pid)
+    my_team = lobby['players'].get(pid, {}).get('team', 'A')
+    show_verdict = (request.GET.get('verdict') == '1') or a_deja_joue
+
     share_url = request.build_absolute_uri(reverse('defi_detail', args=[defi.code_partage]))
-    whatsapp_text = f"⚡ Je te défie au Quizz Islamique SDM ! Rejoins ma salle (Code : {defi.code_partage}) ici : {share_url}"
+    whatsapp_text = f"⚡ Je te défie au Quizz Islamique SDM ({'Équipes' if game_mode == 'equipe' else 'Duel'}) ! Rejoins ma salle (Code : {defi.code_partage}) ici : {share_url}"
     theme_meta = next((t for t in QUIZ_THEMES if t['slug'] == lobby.get('theme', 'mixte')), QUIZ_THEMES[0])
 
     return render(request, 'bibliotheque/quiz/defi_detail.html', {
         'defi': defi,
         'participations': participations,
         'a_deja_joue': a_deja_joue,
+        'show_verdict': show_verdict,
+        'verdict': verdict,
         'est_hote': est_hote,
         'needs_name': needs_name,
         'player_name': pname,
         'player_pid': pid,
+        'my_team': my_team,
+        'game_mode': game_mode,
+        'team_names': team_names,
+        'team_scores': team_scores,
         'share_url': share_url,
         'whatsapp_text': whatsapp_text,
         'theme_nom': theme_meta['nom'],
@@ -3457,7 +3687,7 @@ def defi_detail(request, code):
 
 @csrf_exempt
 def api_defi_lobby(request, code):
-    """Synchronisation temps réel de la salle (présence, prêt, réactions, lancement & scores live)."""
+    """Synchronisation temps réel de la salle (présence, équipes, prêt, réactions, lancement & scores live)."""
     defi = get_object_or_404(DefiMultijoueur, code_partage__iexact=code)
     pid, pname = _get_player_identity(request)
     _, lobby = _get_lobby_state(defi)
@@ -3471,19 +3701,39 @@ def api_defi_lobby(request, code):
             body = {}
         action = body.get('action', 'ping')
         if pname:
-            cur = lobby['players'].get(pid, {'name': pname, 'status': 'PRET', 'ready': True, 'score': 0, 'q_num': 0})
+            cur = lobby['players'].get(pid, {
+                'name': pname, 'status': 'PRET', 'ready': True, 'score': 0, 'q_num': 0,
+                'team': _assign_default_team(lobby), 'first_hits': 0, 'answers_count': 0,
+            })
             cur['name'] = pname
             cur['seen_at'] = now_ts
+            cur.setdefault('team', _assign_default_team(lobby))
+            cur.setdefault('first_hits', 0)
+            cur.setdefault('answers_count', 0)
             if action == 'progress':
                 cur['status'] = 'EN_COURS'
-                cur['score'] = int(body.get('score', cur.get('score', 0)))
+                srv_cnt = int(cur.get('answers_count') or 0)
+                if srv_cnt == 0:
+                    cur['score'] = int(body.get('score', cur.get('score', 0)))
                 cur['q_num'] = int(body.get('q_num', cur.get('q_num', 0)))
                 dirty = True
             elif action == 'finish':
                 cur['status'] = 'TERMINE'
-                cur['score'] = int(body.get('score', cur.get('score', 0)))
+                srv_cnt = int(cur.get('answers_count') or 0)
+                if srv_cnt == 0:
+                    cur['score'] = int(body.get('score', cur.get('score', 0)))
+                else:
+                    cur['score'] = max(int(cur.get('score') or 0), int(body.get('score') or 0))
                 cur['q_num'] = int(lobby.get('nb_questions', 10))
                 dirty = True
+            elif action == 'set_team':
+                req_team = str(body.get('team') or '').upper()
+                if req_team in ('A', 'B'):
+                    cur['team'] = req_team
+                    feed = list(lobby.get('feed') or [])
+                    feed.append({'by': pname, 'msg': f"rejoint {lobby['team_names'][req_team]}", 'ts': now_ts})
+                    lobby['feed'] = feed[-12:]
+                    dirty = True
             elif action == 'toggle_ready':
                 new_ready = not bool(cur.get('ready', True))
                 cur['ready'] = new_ready
@@ -3501,25 +3751,35 @@ def api_defi_lobby(request, code):
                     lobby['theme'] = new_theme
                 if body.get('nb_questions'):
                     lobby['nb_questions'] = max(5, min(20, int(body.get('nb_questions'))))
+                if body.get('game_mode') in ('duel', 'equipe'):
+                    lobby['game_mode'] = body.get('game_mode')
+                if body.get('team_a_name') or body.get('team_b_name'):
+                    lobby['team_names'] = _default_team_names({
+                        'A': body.get('team_a_name') or lobby['team_names']['A'],
+                        'B': body.get('team_b_name') or lobby['team_names']['B'],
+                    })
                 feed = list(lobby.get('feed') or [])
-                feed.append({'by': pname, 'msg': f"Paramètres mis à jour ({lobby['nb_questions']} Q)", 'ts': now_ts})
+                feed.append({'by': pname, 'msg': f"Paramètres mis à jour ({lobby['nb_questions']} Q · {'Équipes' if lobby['game_mode'] == 'equipe' else 'Duel'})", 'ts': now_ts})
                 lobby['feed'] = feed[-12:]
                 dirty = True
             elif action == 'start_all':
                 lobby['started_at'] = now_ts
                 cur['status'] = 'EN_COURS'
                 feed = list(lobby.get('feed') or [])
-                feed.append({'by': pname, 'msg': 'a lancé le duel ! 🚀', 'ts': now_ts})
+                feed.append({'by': pname, 'msg': 'a lancé la partie ! 🚀', 'ts': now_ts})
                 lobby['feed'] = feed[-12:]
                 dirty = True
             elif action == 'new_round':
                 lobby['round'] = int(lobby.get('round', 1)) + 1
                 lobby['started_at'] = now_ts
+                lobby['round_answers'] = {}
                 for p in lobby['players'].values():
                     p['status'] = 'PRET'
                     p['ready'] = True
                     p['score'] = 0
                     p['q_num'] = 0
+                    p['first_hits'] = 0
+                    p['answers_count'] = 0
                 feed = list(lobby.get('feed') or [])
                 feed.append({'by': pname, 'msg': f"Manche {lobby['round']} lancée ! 🔥", 'ts': now_ts})
                 lobby['feed'] = feed[-12:]
@@ -3542,6 +3802,8 @@ def api_defi_lobby(request, code):
             'ready': bool(info.get('ready', True)),
             'score': int(info.get('score', 0)),
             'q_num': int(info.get('q_num', 0)),
+            'team': info.get('team', 'A'),
+            'first_hits': int(info.get('first_hits', 0)),
             'online': online,
             'is_me': (p_id == pid),
         })
@@ -3557,11 +3819,14 @@ def api_defi_lobby(request, code):
                 'ready': True,
                 'score': part.score,
                 'q_num': nb_q,
+                'team': 'A',
+                'first_hits': 0,
                 'online': False,
                 'is_me': (request.user.is_authenticated and part.utilisateur_id == request.user.id),
             })
 
-    players_out.sort(key=lambda x: (-x['score'], not x['online'], x['name'].lower()))
+    players_out.sort(key=lambda x: (-x['score'], -x['first_hits'], not x['online'], x['name'].lower()))
+    game_mode, team_names, team_scores, verdict = _compute_team_scores_and_verdict(players_out, lobby, pid)
     theme_meta = next((t for t in QUIZ_THEMES if t['slug'] == lobby.get('theme', 'mixte')), QUIZ_THEMES[0])
     return JsonResponse({
         'code': defi.code_partage,
@@ -3570,10 +3835,125 @@ def api_defi_lobby(request, code):
         'theme': lobby.get('theme', 'mixte'),
         'theme_nom': theme_meta['nom'],
         'nb_questions': nb_q,
+        'game_mode': game_mode,
+        'team_names': team_names,
+        'team_scores': team_scores,
+        'verdict': verdict,
+        'my_team': lobby['players'].get(pid, {}).get('team', 'A'),
         'players': players_out,
         'feed': (lobby.get('feed') or [])[-8:],
         'online_count': sum(1 for p in players_out if p['online']),
         'ready_count': sum(1 for p in players_out if p['online'] and p['ready']),
+    })
+
+
+@csrf_exempt
+def api_defi_answer(request, code):
+    """Enregistre la réponse atomiquement et attribue un bonus vitesse supérieur au 1er à trouver."""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'POST requis'}, status=405)
+    try:
+        body = json.loads(request.body or '{}')
+    except Exception:
+        body = {}
+
+    q_idx = max(0, int(body.get('q_idx', 0)))
+    is_correct = bool(body.get('is_correct'))
+    elapsed_ms = max(0, min(60000, int(body.get('elapsed_ms', 8000))))
+    streak = max(0, int(body.get('streak', 0)))
+    pid, pname = _get_player_identity(request)
+    if not pname:
+        pname = 'Joueur SDM'
+
+    with transaction.atomic():
+        defi = get_object_or_404(DefiMultijoueur.objects.select_for_update(), code_partage__iexact=code)
+        _, lobby = _get_lobby_state(defi)
+        now_ts = timezone.now().timestamp()
+        round_key = str(int(lobby.get('round', 1)))
+        q_key = str(q_idx)
+
+        cur = lobby['players'].get(pid, {
+            'name': pname, 'status': 'EN_COURS', 'ready': True, 'score': 0,
+            'q_num': q_idx + 1, 'team': _assign_default_team(lobby),
+            'first_hits': 0, 'answers_count': 0,
+        })
+        cur['name'] = pname
+        cur['status'] = 'EN_COURS'
+        cur['q_num'] = max(int(cur.get('q_num') or 0), q_idx + 1)
+        cur['seen_at'] = now_ts
+        cur.setdefault('team', _assign_default_team(lobby))
+        cur.setdefault('first_hits', 0)
+        cur.setdefault('answers_count', 0)
+
+        r_answers = lobby.setdefault('round_answers', {})
+        q_map = r_answers.setdefault(round_key, {}).setdefault(q_key, {'correct_order': [], 'answered': {}})
+        answered_map = q_map.setdefault('answered', {})
+        correct_order = q_map.setdefault('correct_order', [])
+
+        if pid in answered_map:
+            prev = answered_map[pid]
+            first_finder = correct_order[0]['name'] if correct_order else None
+            return JsonResponse({
+                'status': 'ok',
+                'duplicate': True,
+                'earned': prev.get('pts', 0),
+                'speed_rank': prev.get('speed_rank', 0),
+                'is_first': prev.get('is_first', False),
+                'first_finder_name': first_finder,
+                'total_score': int(cur.get('score') or 0),
+                'first_hits': int(cur.get('first_hits') or 0),
+            })
+
+        earned = 0
+        speed_rank = 0
+        is_first = False
+        race_bonus = 0
+        if is_correct:
+            speed_rank = len(correct_order) + 1
+            is_first = (speed_rank == 1)
+            race_bonus = 8 if speed_rank == 1 else (4 if speed_rank == 2 else 1)
+            time_bonus = max(0, min(5, int((15000 - min(15000, elapsed_ms)) / 3000)))
+            streak_bonus = min(4, max(0, streak - 1) * 2)
+            earned = 10 + race_bonus + time_bonus + streak_bonus
+            correct_order.append({
+                'pid': pid, 'name': pname, 'team': cur['team'],
+                'ms': elapsed_ms, 'pts': earned, 'ts': now_ts,
+            })
+            if is_first:
+                cur['first_hits'] = int(cur.get('first_hits') or 0) + 1
+                feed = list(lobby.get('feed') or [])
+                feed.append({'by': pname, 'msg': f"⚡ 1er sur Q{q_idx + 1} (+{earned} pts)", 'ts': now_ts})
+                lobby['feed'] = feed[-12:]
+        cur['score'] = int(cur.get('score') or 0) + earned
+        cur['answers_count'] = int(cur.get('answers_count') or 0) + 1
+        answered_map[pid] = {'pts': earned, 'speed_rank': speed_rank, 'is_first': is_first, 'correct': is_correct}
+        lobby['players'][pid] = cur
+        _save_lobby_state(defi, lobby)
+
+    first_finder = correct_order[0]['name'] if correct_order else None
+    players_out = [
+        {
+            'pid': p_id, 'name': info.get('name', 'Joueur'), 'status': info.get('status', 'EN_COURS'),
+            'ready': bool(info.get('ready', True)), 'score': int(info.get('score', 0)),
+            'q_num': int(info.get('q_num', 0)), 'team': info.get('team', 'A'),
+            'first_hits': int(info.get('first_hits', 0)), 'online': True, 'is_me': (p_id == pid),
+        }
+        for p_id, info in lobby['players'].items()
+    ]
+    game_mode, team_names, team_scores, _ = _compute_team_scores_and_verdict(players_out, lobby, pid)
+    return JsonResponse({
+        'status': 'ok',
+        'earned': earned,
+        'race_bonus': race_bonus,
+        'speed_rank': speed_rank,
+        'is_first': is_first,
+        'first_finder_name': first_finder,
+        'total_score': int(cur['score']),
+        'first_hits': int(cur['first_hits']),
+        'game_mode': game_mode,
+        'team_names': team_names,
+        'team_scores': team_scores,
+        'players': sorted(players_out, key=lambda x: (-x['score'], -x['first_hits'], x['name'].lower())),
     })
 
 
@@ -3597,12 +3977,17 @@ def defi_play(request, code):
         seed=f"sdm_defi_{defi.code_partage}_r{round_num}",
     )
 
+    existing = lobby['players'].get(pid, {})
+    my_team = existing.get('team') or _assign_default_team(lobby)
     lobby['players'][pid] = {
         'name': pname,
         'status': 'EN_COURS',
         'ready': True,
         'score': 0,
         'q_num': 1,
+        'team': my_team,
+        'first_hits': 0,
+        'answers_count': 0,
         'seen_at': timezone.now().timestamp(),
     }
     _save_lobby_state(defi, lobby)
@@ -3612,6 +3997,9 @@ def defi_play(request, code):
         'player_name': pname,
         'round_num': round_num,
         'nb_questions': len(questions_data),
+        'game_mode': lobby.get('game_mode', 'duel'),
+        'team_names': _default_team_names(lobby.get('team_names')),
+        'my_team': my_team,
         'questions_json': json.dumps(questions_data, ensure_ascii=False).replace('</', '<\\/'),
     })
 
@@ -3621,38 +4009,47 @@ def api_defi_save_score(request):
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
-            points_gagnes = int(data.get('score', 0))
+            points_client = int(data.get('score', 0))
             code = (data.get('code') or '').strip().upper()
             defi = get_object_or_404(DefiMultijoueur, code_partage__iexact=code)
             pid, pname = _get_player_identity(request)
 
             _, lobby = _get_lobby_state(defi)
             nb_q = int(lobby.get('nb_questions', 10))
+            existing = lobby['players'].get(pid, {})
+            srv_cnt = int(existing.get('answers_count') or 0)
+            final_score = int(existing.get('score') or 0) if srv_cnt > 0 else points_client
+            if srv_cnt > 0:
+                final_score = max(final_score, points_client)
+
             lobby['players'][pid] = {
                 'name': pname or 'Joueur SDM',
                 'status': 'TERMINE',
                 'ready': True,
-                'score': points_gagnes,
+                'score': final_score,
                 'q_num': nb_q,
+                'team': existing.get('team') or _assign_default_team(lobby),
+                'first_hits': int(existing.get('first_hits') or 0),
+                'answers_count': srv_cnt,
                 'seen_at': timezone.now().timestamp(),
             }
             _save_lobby_state(defi, lobby)
 
             if request.user.is_authenticated:
                 part, created = ParticipationDefi.objects.get_or_create(
-                    defi=defi, utilisateur=request.user, defaults={'score': points_gagnes}
+                    defi=defi, utilisateur=request.user, defaults={'score': final_score}
                 )
-                if not created and points_gagnes > part.score:
-                    part.score = points_gagnes
+                if not created and final_score > part.score:
+                    part.score = final_score
                     part.save(update_fields=['score'])
 
                 score_joueur, _ = ScoreJoueur.objects.get_or_create(utilisateur=request.user)
-                score_joueur.points_totaux += points_gagnes
+                score_joueur.points_totaux += final_score
                 score_joueur.verifier_niveau()
             else:
-                request.session['sdm_guest_quiz_pts'] = int(request.session.get('sdm_guest_quiz_pts', 0)) + points_gagnes
+                request.session['sdm_guest_quiz_pts'] = int(request.session.get('sdm_guest_quiz_pts', 0)) + final_score
 
-            return JsonResponse({'status': 'success'})
+            return JsonResponse({'status': 'success', 'final_score': final_score})
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
     return JsonResponse({'status': 'error'}, status=400)

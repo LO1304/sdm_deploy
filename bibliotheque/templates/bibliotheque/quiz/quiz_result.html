@@ -23,61 +23,71 @@
         <div class="confetti-dot bg-yellow-300" style="top:30%; left:30%; animation-delay:0.4s;"></div>
         {% endif %}
 
-        <!-- Header gradient -->
-        <div class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-8 md:p-12 text-center relative overflow-hidden">
-            <div class="absolute -top-20 -right-20 w-56 h-56 bg-white/5 rounded-full blur-2xl"></div>
+        <!-- Header gradient dynamique selon le verdict (Victoire / Match Nul / >= 1 pt / 0 pt) -->
+        <div class="p-8 md:p-12 text-center relative overflow-hidden {% if verdict_kind == 'win' %}bg-gradient-to-br from-amber-600 via-yellow-700 to-emerald-900{% elif verdict_kind == 'draw' %}bg-gradient-to-br from-sky-700 via-teal-800 to-emerald-950{% elif verdict_kind == 'points' %}bg-gradient-to-br from-emerald-600 via-emerald-800 to-teal-950{% else %}bg-gradient-to-br from-slate-800 via-emerald-950 to-black{% endif %}">
+            <div class="absolute -top-20 -right-20 w-56 h-56 bg-white/10 rounded-full blur-2xl"></div>
             <div class="absolute -bottom-16 -left-16 w-40 h-40 bg-emerald-400/10 rounded-full blur-2xl"></div>
-            
-            <div class="relative z-10">
-                {% if score >= 70 %}
-                <div class="w-24 h-24 mx-auto mb-6 bg-yellow-500/20 rounded-full flex items-center justify-center border-2 border-yellow-400/30 score-anim">
-                    <i class="fa-solid fa-trophy text-5xl text-yellow-300 drop-shadow-lg"></i>
+
+            <div class="relative z-10 sdm-verdict-pop">
+                <div class="w-24 h-24 mx-auto mb-5 rounded-full flex items-center justify-center border-2 {% if verdict_kind == 'win' %}bg-yellow-400/20 border-yellow-300/60 shadow-glow{% elif verdict_kind == 'draw' %}bg-sky-400/20 border-sky-300/60{% elif verdict_kind == 'points' %}bg-emerald-400/20 border-emerald-300/60{% else %}bg-white/10 border-white/25{% endif %}">
+                    <span class="text-4xl sdm-emoji-bounce leading-none" role="img" aria-label="Verdict">{{ verdict_emoji }}</span>
                 </div>
-                <h1 class="text-3xl md:text-4xl font-black text-white mb-2">Excellent !</h1>
-                <p class="text-emerald-200/80">MashaAllah, vous avez une grande connaissance !</p>
-                {% elif score >= 40 %}
-                <div class="w-24 h-24 mx-auto mb-6 bg-emerald-500/20 rounded-full flex items-center justify-center border-2 border-emerald-400/30 score-anim">
-                    <i class="fa-solid fa-star text-5xl text-emerald-300 drop-shadow-lg"></i>
-                </div>
-                <h1 class="text-3xl md:text-4xl font-black text-white mb-2">Bien joue !</h1>
-                <p class="text-emerald-200/80">Continuez a apprendre, vous progressez bien !</p>
-                {% else %}
-                <div class="w-24 h-24 mx-auto mb-6 bg-white/10 rounded-full flex items-center justify-center border-2 border-white/20 score-anim">
-                    <i class="fa-solid fa-book-open text-5xl text-white/60 drop-shadow-lg"></i>
-                </div>
-                <h1 class="text-3xl md:text-4xl font-black text-white mb-2">Continuez !</h1>
-                <p class="text-emerald-200/80">Chaque erreur est une occasion d'apprendre</p>
-                {% endif %}
+                <span class="inline-block px-3 py-1 rounded-full bg-black/35 border border-white/15 text-[10px] font-black uppercase tracking-widest text-gold-300 mb-2">
+                    {% if quiz_mode == 'entrainement' %}🎓 Mode Entraînement{% else %}⚡ Mode Solo Chrono{% endif %} · {{ pct }}%
+                </span>
+                <h1 class="text-2xl md:text-4xl font-black text-white mb-2">{{ verdict_title }}</h1>
+                <p class="text-sm text-white/85 max-w-md mx-auto leading-relaxed">{{ verdict_msg }}</p>
             </div>
         </div>
 
         <!-- Score display -->
         <div class="p-8 md:p-10 text-center">
             <div class="mb-8">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-white/30 mb-3">Votre Score</p>
-                <div class="flex items-baseline justify-center gap-2 score-anim">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-white/35 mb-3">Votre Score</p>
+                <div class="flex items-baseline justify-center gap-2 sdm-verdict-pop">
                     <span class="text-6xl md:text-7xl font-black text-white tabular-nums">{{ score }}</span>
-                    <span class="text-2xl font-bold text-white/30">/ {{ total }}</span>
+                    <span class="text-2xl font-bold text-white/35">/ {{ total }}</span>
                 </div>
-                <p class="text-white/40 text-sm mt-2">points</p>
+                <p class="text-white/45 text-sm mt-2">points gagnés</p>
             </div>
 
             <!-- Actions -->
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="{% url 'quiz_play_random' 'mixte' %}" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-8 rounded-2xl shadow-lg shadow-emerald-600/20 transition-all active:scale-95 text-sm">
+            <div class="flex flex-col sm:flex-row gap-3 justify-center flex-wrap">
+                <a href="{{ replay_url }}" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-black font-black py-3.5 px-7 rounded-2xl shadow-lg tap-card mag-btn text-sm" style="text-decoration:none;">
                     <i class="fa-solid fa-rotate-right"></i>
-                    Rejouer une partie
+                    Rejouer
                 </a>
-                <a href="{% url 'quiz_home' %}" class="inline-flex items-center justify-center gap-2 glass border border-white/10 hover:border-emerald-400/40 text-white font-bold py-3.5 px-8 rounded-2xl transition-all active:scale-95 text-sm">
-                    <i class="fa-solid fa-shapes text-emerald-400"></i>
-                    Thèmes &amp; Modes
+                {% if quiz_mode != 'entrainement' %}
+                <a href="{% url 'quiz_play_random' theme_slug %}?mode=entrainement" class="inline-flex items-center justify-center gap-2 glass border border-emerald-400/35 text-emerald-200 font-bold py-3.5 px-7 rounded-2xl tap-card text-sm" style="text-decoration:none;">
+                    <i class="fa-solid fa-graduation-cap text-emerald-300"></i>
+                    S'entraîner sans chrono
                 </a>
-                <a href="{% url 'defi_create' %}" class="inline-flex items-center justify-center gap-2 glass border border-white/10 hover:border-yellow-500/30 text-white font-bold py-3.5 px-8 rounded-2xl transition-all active:scale-95 text-sm">
-                    <i class="fa-solid fa-user-group text-yellow-400"></i>
+                {% endif %}
+                <a href="{% url 'defi_create' %}?mode=duel" class="inline-flex items-center justify-center gap-2 glass border border-gold-400/35 text-white font-bold py-3.5 px-7 rounded-2xl tap-card text-sm" style="text-decoration:none;">
+                    <i class="fa-solid fa-bolt text-gold-300"></i>
                     Défier un ami
+                </a>
+                <a href="{% url 'defi_create' %}?mode=equipe" class="inline-flex items-center justify-center gap-2 glass border border-sky-400/35 text-white font-bold py-3.5 px-7 rounded-2xl tap-card text-sm" style="text-decoration:none;">
+                    <i class="fa-solid fa-people-group text-sky-300"></i>
+                    Match par Équipes
+                </a>
+                <a href="{% url 'quiz_home' %}" class="inline-flex items-center justify-center gap-2 glass border border-white/10 text-white/80 font-bold py-3.5 px-6 rounded-2xl tap-card text-sm" style="text-decoration:none;">
+                    <i class="fa-solid fa-shapes text-emerald-400"></i>
+                    Accueil Quizz
                 </a>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const kind = '{{ verdict_kind|default:"points"|escapejs }}';
+    if (typeof window.sdmLaunchConfetti === 'function') {
+        setTimeout(() => window.sdmLaunchConfetti(kind), 180);
+    }
+})();
+</script>
 {% endblock %}
