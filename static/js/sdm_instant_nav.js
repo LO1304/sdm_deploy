@@ -263,6 +263,11 @@
 
             const parsedU = new URL(urlPath, window.location.origin);
             updateBottomNavActive(parsedU.pathname);
+            const curNavEl = document.querySelector('.nav-island');
+            const newNavEl = doc.querySelector('.nav-island');
+            if (curNavEl) {
+                curNavEl.style.display = newNavEl ? '' : 'none';
+            }
 
             // 4. Exécuter les scripts spécifiques de la nouvelle page
             const oldScriptsBox = document.getElementById('sdm-pjax-scripts');

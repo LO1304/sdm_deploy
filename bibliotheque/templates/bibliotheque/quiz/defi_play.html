@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block title %}Duel {{ defi.code_partage }} — Manche {{ round_num }}{% endblock %}
+{% block bottom_nav %}{% endblock %}
 
 {% block content %}
 <style>
@@ -26,13 +27,18 @@
     </div>
 
     <div class="glass rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
-        <div class="p-4 flex justify-between items-center" style="background:linear-gradient(135deg,#B45309,#78350F);">
-            <div>
-                <p class="text-amber-200/80 text-[10px] font-extrabold uppercase tracking-widest">Défi {{ defi.code_partage }} · Manche {{ round_num }}</p>
-                <h2 class="text-base font-black text-white">Score : <span id="live-my-score">0</span> pts</h2>
+        <div class="p-3.5 sm:p-4 flex justify-between items-center gap-2.5" style="background:linear-gradient(135deg,#B45309,#78350F);">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="{% url 'defi_detail' defi.code_partage %}" class="w-8 h-8 rounded-xl bg-black/30 border border-white/20 text-white flex items-center justify-center flex-shrink-0 tap-card" title="Retour à la salle" style="text-decoration:none;">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </a>
+                <div class="min-w-0">
+                    <p class="text-amber-200/80 text-[10px] font-extrabold uppercase tracking-widest truncate">Défi {{ defi.code_partage }} · Manche {{ round_num }}</p>
+                    <h2 class="text-base font-black text-white">Score : <span id="live-my-score">0</span> pts</h2>
+                </div>
             </div>
-            <div class="relative flex items-center justify-center w-12 h-12 rounded-full bg-black/40 border-2 border-gold-400">
-                <span id="timer" class="text-lg font-black text-white">15</span>
+            <div class="relative flex items-center justify-center w-11 h-11 rounded-full bg-black/40 border-2 border-gold-400 flex-shrink-0">
+                <span id="timer" class="text-base font-black text-white">15</span>
             </div>
         </div>
 
@@ -40,24 +46,24 @@
             <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
         </div>
 
-        <div class="p-5" id="question-area">
-            <p class="text-[10px] font-extrabold uppercase tracking-widest text-gold-300/80 mb-3 text-center">
+        <div class="p-4 sm:p-5" id="question-area">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-gold-300/80 mb-2 text-center">
                 Question <span id="current-q">1</span> / <span id="total-q">10</span>
             </p>
-            <p class="text-base font-extrabold text-white mb-5 text-center leading-relaxed" id="question-text">Chargement…</p>
-            <div class="space-y-2.5" id="choices-container"></div>
+            <p class="text-base font-extrabold text-white mb-4 text-center leading-snug" id="question-text">Chargement…</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="choices-container"></div>
 
-            <div id="explication-box" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-950/50 border border-emerald-500/30 text-xs text-emerald-100 leading-relaxed"></div>
-        </div>
+            <div class="mt-3.5 pt-3 border-t border-white/10 hidden text-center" id="action-area">
+                <p id="feedback-msg" class="text-sm font-black mb-2.5"></p>
+                <button id="next-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 text-black font-black text-xs hidden tap-card">
+                    Question Suivante →
+                </button>
+                <button id="finish-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-black font-black text-xs hidden tap-card">
+                    Voir le Classement Live 🏆
+                </button>
+            </div>
 
-        <div class="p-4 bg-white/[0.03] border-t border-white/10 hidden text-center" id="action-area">
-            <p id="feedback-msg" class="text-sm font-black mb-3"></p>
-            <button id="next-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 text-black font-black text-xs hidden tap-card">
-                Question Suivante →
-            </button>
-            <button id="finish-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-black font-black text-xs hidden tap-card">
-                Voir le Classement Live 🏆
-            </button>
+            <div id="explication-box" class="hidden mt-3 p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/30 text-xs text-emerald-100 leading-relaxed"></div>
         </div>
     </div>
 </div>
@@ -142,7 +148,7 @@
         (q.choix || []).forEach((c, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = "choice-btn w-full py-3.5 px-4 text-left rounded-2xl border border-white/15 bg-white/[0.04] font-bold text-white text-xs flex items-center gap-3 tap-card";
+            btn.className = "choice-btn w-full py-3 px-3.5 text-left rounded-2xl border border-white/15 bg-white/[0.04] font-bold text-white text-xs flex items-center gap-2.5 tap-card";
             btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-white/10 text-[11px] font-black flex items-center justify-center flex-shrink-0 text-gold-300">${String.fromCharCode(65 + idx)}</span><span class="flex-1">${c.texte}</span>`;
             btn.onclick = () => handleAnswer(Boolean(c.est_correct), Number(q.points || 10), btn);
             ui.choices.appendChild(btn);
@@ -261,6 +267,7 @@
         ui.actionArea.classList.remove('hidden');
         if (currentIdx < questions.length - 1) ui.nextBtn.classList.remove('hidden');
         else ui.finishBtn.classList.remove('hidden');
+        try { ui.actionArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
     }
 
     ui.nextBtn.onclick = () => { currentIdx++; loadQuestion(); };
