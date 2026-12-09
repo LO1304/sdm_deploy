@@ -150,7 +150,7 @@
     function isPjaxEligible(urlPath) {
         if (!urlPath) return false;
         if (!document.getElementById('sdm-pjax-root')) return false;
-        if (/^\/(logout|login|register|admin|api|sons-api|proxy-|lire\/|dolli\/lire\/|abonnement|paiement|favoris\/toggle|tazawwud\/paiement|masaalik\/paiement|masaalik\/debloquer)/.test(urlPath)) {
+        if (/^\/(logout|login|register|admin|api|sons-api|proxy-|lire\/|dolli\/lire\/|abonnement|paiement|favoris\/toggle|tazawwud\/paiement|tazawwud\/revision|masaalik\/paiement|masaalik\/debloquer|masaalik\/examen)/.test(urlPath)) {
             return false;
         }
         return true;

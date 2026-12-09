@@ -5,6 +5,7 @@ import logging
 import requests
 from urllib.parse import urlparse
 from django.conf import settings
+from django.core.cache import cache
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -203,8 +204,20 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
             payload["customer_phone"] = phone
 
     try:
+        if cache.get('sdm_dexpay_inactive_v1'):
+            meta = dict(achat.metadata_json or {})
+            meta.update({'mode': 'wave_direct', 'provider': 'wave_direct', 'gateway_fallback_reason': 'org_inactive_cached'})
+            achat.metadata_json = meta
+            achat.save(update_fields=['metadata_json'])
+            return {
+                'success': False,
+                'use_wave_direct': True,
+                'wave_direct_url': build_wave_direct_url(achat.montant),
+                'error_code': 'org_inactive',
+                'error': "Finalisez votre paiement directement sur Wave ci-dessous.",
+            }
         url = f"{base_url}/checkout-sessions"
-        resp = requests.post(url, json=payload, headers=get_dexpay_headers(), timeout=(8, 15))
+        resp = requests.post(url, json=payload, headers=get_dexpay_headers(), timeout=(4, 6))
         data = _safe_json(resp)
 
         if resp.status_code in [200, 201]:
@@ -252,6 +265,8 @@ def creer_session_dexpay(achat, item_name, customer_data, callback_url, webhook_
             raw_msg = str(data.get('message') or '')
             logger.error("DexPay Create Error (%s): %s", resp.status_code, (resp.text or '')[:500])
             error_code = 'org_inactive' if 'not active' in raw_msg.lower() else f'http_{resp.status_code}'
+            if error_code == 'org_inactive':
+                cache.set('sdm_dexpay_inactive_v1', True, 900)
             meta = dict(achat.metadata_json or {})
             meta.update({'mode': 'wave_direct', 'provider': 'wave_direct', 'gateway_fallback_reason': error_code})
             achat.metadata_json = meta

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v41';
+const CACHE_NAME = 'sdm-premium-v42';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
@@ -13,13 +13,13 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=41',
-  '/static/js/sdm_main.js?v=41',
-  '/static/js/sdm_instant_nav.js?v=41',
-  '/static/js/sdm_notifications.js?v=41',
-  '/static/js/sdm_offline_vault.js?v=41',
-  '/static/js/sdm_audio_engine.js?v=41',
-  '/static/js/sdm_search.js?v=41',
+  '/static/css/sdm_theme.css?v=42',
+  '/static/js/sdm_main.js?v=42',
+  '/static/js/sdm_instant_nav.js?v=42',
+  '/static/js/sdm_notifications.js?v=42',
+  '/static/js/sdm_offline_vault.js?v=42',
+  '/static/js/sdm_audio_engine.js?v=42',
+  '/static/js/sdm_search.js?v=42',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/mosque_touba.png',
@@ -166,7 +166,13 @@ self.addEventListener('fetch', (event) => {
     /\/google[a-zA-Z0-9_-]+\.html/.test(url) ||
     url.includes('/login') ||
     url.includes('/logout') ||
-    url.includes('/register')
+    url.includes('/register') ||
+    url.includes('/abonnement') ||
+    url.includes('/paiement') ||
+    url.includes('/masaalik/debloquer') ||
+    url.includes('/masaalik/examen') ||
+    url.includes('/tazawwud/revision') ||
+    url.includes('/tazawwud/dashboard')
   ) {
     return;
   }
@@ -174,11 +180,11 @@ self.addEventListener('fetch', (event) => {
   let parsedUrl = null;
   try { parsedUrl = new URL(url); } catch (e) {}
 
-  // 3. Écrans principaux de l'app mobile : Network-First (2.5s) puis repli Cache Hors-Ligne
+  // 3. Écrans principaux de l'app mobile : Network-First (4.5s) puis repli Cache Hors-Ligne
   if (parsedUrl && parsedUrl.origin === self.location.origin && INSTANT_SHELL_PATHS.has(parsedUrl.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
-        fetchWithTimeout(event.request, 2500)
+        fetchWithTimeout(event.request, 4500)
           .then((networkRes) => {
             if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
               cache.put(event.request, networkRes.clone());
@@ -194,10 +200,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Autres pages HTML (/tazawwud/, /quiz/, /lire/, /dolli/lire/, etc.) : Network (timeout 2.8s) puis Cache Hors-Ligne
+  // 4. Autres pages HTML (/tazawwud/, /quiz/, /lire/, /dolli/lire/, etc.) : Network (timeout 5s) puis Cache Hors-Ligne
   if (event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetchWithTimeout(event.request, 2800)
+      fetchWithTimeout(event.request, 5000)
         .then((networkRes) => {
           if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
             const clone = networkRes.clone();

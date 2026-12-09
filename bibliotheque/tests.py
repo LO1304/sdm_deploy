@@ -477,6 +477,8 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertEqual(r_bad_mod.status_code, 302)
 
         # 6) Si la passerelle renvoie une payment_url valide -> redirection vers checkout
+        from django.core.cache import cache
+        cache.delete('sdm_dexpay_inactive_v1')
         MasaalikAchat.objects.filter(user=self.user).delete()
         with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
             mock_post.return_value.status_code = 201
