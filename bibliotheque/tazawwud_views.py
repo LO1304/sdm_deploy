@@ -886,7 +886,11 @@ def tazawwud_lecon(request, lecon_id):
 
     is_finale_livre = (lecon.numero == 99 or 'finale' in lecon.titre.lower())
     if lecon.est_revision_finale:
-        a_acces = TazawwudAchat.a_acces_revision(request.user, None if is_finale_livre else lecon.module)
+        a_acces = TazawwudAchat.a_acces_revision(
+            request.user,
+            None if is_finale_livre else lecon.module,
+            include_staff=(request.GET.get('apercu') == '1'),
+        )
         if not a_acces:
             return redirect('tazawwud_revision', lecon_id=lecon.id)
 
@@ -1008,8 +1012,12 @@ def tazawwud_revision(request, lecon_id):
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
     is_finale_livre = (lecon.numero == 99 or 'finale' in lecon.titre.lower())
-    # Vérification des droits d'accès (la Révision Finale 99 requiert le forfait COMPLET)
-    a_acces = TazawwudAchat.a_acces_revision(request.user, None if is_finale_livre else lecon.module)
+    # Vérification des droits d'accès (la Révision Finale 99 requiert le forfait COMPLET ; ?apercu=1 pour staff)
+    a_acces = TazawwudAchat.a_acces_revision(
+        request.user,
+        None if is_finale_livre else lecon.module,
+        include_staff=(request.GET.get('apercu') == '1'),
+    )
 
     if not a_acces:
         meta = GRANDES_ETAPES_META.get(lecon.module.numero, {}) if lecon.module else {}

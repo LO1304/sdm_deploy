@@ -59,7 +59,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=40">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=41">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -81,15 +81,15 @@
     <!-- FOND ÉTOILÉ (Global) -->
     <canvas id="sdm-cosmos"></canvas>
 
-    <!-- FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & KHASSIDAS FLOTTANTS (Opacité faible GPU) -->
+    <!-- FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & KHASSIDAS FAVORIS FLOTTANTS -->
     <div id="sdm-ambient-stage" aria-hidden="true">
         <div class="sdm-bg-touba" style="background-image: url('{% static 'images/mosque_touba.png' %}');"></div>
         <div class="sdm-bg-touba-veil"></div>
-        <div class="sdm-bg-khassida sdm-k-1"><img src="{% static 'images/khassida.png' %}" alt="" loading="lazy"></div>
-        <div class="sdm-bg-khassida sdm-k-2"><img src="{% static 'images/audio_thumbs/khassida.jpg' %}" alt="" loading="lazy"></div>
-        <div class="sdm-bg-khassida sdm-k-3"><img src="{% static 'images/sdm_rappels/sdm_parchemin_royal.jpg' %}" alt="" loading="lazy"></div>
-        <div class="sdm-bg-khassida sdm-k-4"><img src="{% static 'images/audio_thumbs/parchemin.jpg' %}" alt="" loading="lazy"></div>
-        <div class="sdm-bg-khassida sdm-k-5"><img src="{% static 'images/mouride.jpg' %}" alt="" loading="lazy"></div>
+        <div class="sdm-bg-khassida sdm-k-1" data-kh-slot="0"><img src="{% static 'images/khassida.png' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Masaalikul Jinaan</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-2" data-kh-slot="1"><img src="{% static 'images/audio_thumbs/khassida.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Mawâhibu Nâfi</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-3" data-kh-slot="2"><img src="{% static 'images/sdm_rappels/sdm_parchemin_royal.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Mafâtîhul Bichr</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-4" data-kh-slot="3"><img src="{% static 'images/audio_thumbs/parchemin.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Jazbul Qulûb</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-5" data-kh-slot="4"><img src="{% static 'images/mouride.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Tazawwudu-ç-Çighâr</span></div></div>
     </div>
 
     <!-- BARRE D'APPLICATION NATIVE MOBILE (iOS / ANDROID) -->
@@ -133,14 +133,14 @@
         </div>
     </header>
 
-    <!-- STUDIO DE SÉLECTION DES 8 MODÈLES VISUELS (ANDROID BOTTOM-SHEET & MODAL) -->
+    <!-- STUDIO DE SÉLECTION DES THÈMES & CARTES KHASSIDAS ANIMÉES -->
     <div id="sdm-model-modal" class="fixed inset-0 z-[1200] hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-0 sm:p-4" onclick="if(event.target===this) closeSdmModelPicker()">
         <div class="w-full max-w-lg rounded-t-3xl sm:rounded-3xl glass mihrab-card border border-gold-500/35 p-5 md:p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-3 sm:hidden"></div>
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
                 <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400 block">Personnalisation Android & Web</span>
-                    <h3 class="text-base md:text-lg font-black text-white">Choisissez votre Modèle Visuel (8 Thèmes)</h3>
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400 block">Personnalisation &amp; Ambiance</span>
+                    <h3 class="text-base md:text-lg font-black text-white">Thèmes &amp; Khassidas Animés</h3>
                 </div>
                 <button type="button" onclick="closeSdmModelPicker()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
@@ -220,18 +220,185 @@
                     </div>
                 </button>
             </div>
+
+            <!-- SÉLECTEUR DE KHASSIDAS FAVORIS ANIMÉS EN ARRIÈRE-PLAN -->
+            <div id="sdm-ambient-picker-section" class="mt-5 pt-4 border-t border-white/10 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300 block">Cartes Flottantes d'Arrière-Plan</span>
+                        <h4 class="text-sm font-black text-white">Choisissez vos Khassidas favoris (max 5)</h4>
+                    </div>
+                    <button type="button" id="sdm-amb-reset-btn" onclick="resetSdmAmbientKhassidas()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-bold text-gold-300">
+                        Mes Favoris ★
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <input type="search" id="sdm-amb-search" oninput="renderSdmAmbientPicker()" placeholder="Rechercher un Khassida…" class="flex-1 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-gold-400">
+                    <button type="button" id="sdm-amb-fav-filter" onclick="toggleSdmAmbFavFilter()" class="px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-[10.5px] font-bold text-gold-300 flex-shrink-0">
+                        ★ Favoris
+                    </button>
+                </div>
+
+                <p id="sdm-amb-status" class="text-[10.5px] text-emerald-300/85 font-semibold"></p>
+                <div id="sdm-amb-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
         </div>
     </div>
 
     <script>
-        function openSdmModelPicker() {
+        const SDM_AMB_SEL_KEY = 'sdm_ambient_khassidas_v1';
+        const SDM_AMB_CACHE_KEY = 'sdm_ambient_catalog_v1';
+        let _ambItems = [];
+        let _ambFavOnly = false;
+        let _ambLoaded = false;
+
+        function getSavedAmbIds() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SDM_AMB_SEL_KEY) || '[]');
+                return Array.isArray(raw) ? raw.map(Number).filter(Boolean).slice(0, 5) : [];
+            } catch (e) { return []; }
+        }
+
+        function setSavedAmbIds(ids) {
+            try { localStorage.setItem(SDM_AMB_SEL_KEY, JSON.stringify((ids || []).slice(0, 5))); } catch (e) {}
+        }
+
+        function applyAmbientCards(items) {
+            const slots = document.querySelectorAll('#sdm-ambient-stage .sdm-bg-khassida[data-kh-slot]');
+            if (!slots.length || !items || !items.length) return;
+            const chosenIds = getSavedAmbIds();
+            let chosen = [];
+            if (chosenIds.length) {
+                chosen = chosenIds.map(id => items.find(x => Number(x.id) === Number(id))).filter(Boolean);
+            }
+            if (!chosen.length) {
+                const favs = items.filter(x => x.is_fav);
+                chosen = favs.length ? favs.slice(0, 5) : items.slice(0, 5);
+            }
+            if (!chosen.length) return;
+            slots.forEach((slotEl, idx) => {
+                const item = chosen[idx % chosen.length];
+                const img = slotEl.querySelector('img');
+                const ttl = slotEl.querySelector('.sdm-bg-khassida-title');
+                if (img && item.cover_url) {
+                    img.onerror = function() { this.onerror = null; this.src = '/static/images/khassida.png'; };
+                    img.src = item.cover_url;
+                    img.alt = item.titre || '';
+                }
+                if (ttl) ttl.textContent = item.titre || 'Khassida';
+            });
+        }
+
+        async function loadAmbientCatalog(force) {
+            if (!force && _ambLoaded && _ambItems.length) return _ambItems;
+            try {
+                const cached = sessionStorage.getItem(SDM_AMB_CACHE_KEY);
+                if (!force && cached) {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length) {
+                        _ambItems = parsed;
+                        _ambLoaded = true;
+                        applyAmbientCards(_ambItems);
+                    }
+                }
+            } catch (e) {}
+            try {
+                const res = await fetch('/ambient-khassidas-api/', { credentials: 'same-origin' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.items) && data.items.length) {
+                        _ambItems = data.items;
+                        _ambLoaded = true;
+                        try { sessionStorage.setItem(SDM_AMB_CACHE_KEY, JSON.stringify(_ambItems)); } catch (e) {}
+                        applyAmbientCards(_ambItems);
+                    }
+                }
+            } catch (e) {}
+            return _ambItems;
+        }
+
+        window.renderSdmAmbientPicker = function() {
+            const listEl = document.getElementById('sdm-amb-list');
+            const stEl = document.getElementById('sdm-amb-status');
+            if (!listEl) return;
+            const q = (document.getElementById('sdm-amb-search')?.value || '').trim().toLowerCase();
+            const sel = getSavedAmbIds();
+            if (stEl) {
+                stEl.textContent = sel.length
+                    ? `${sel.length}/5 Khassida(s) sélectionnés en mouvement sur tout l'écran.`
+                    : `Mode automatique : vos Khassidas favoris flottent en arrière-plan.`;
+            }
+            const filtered = _ambItems.filter(it => {
+                if (_ambFavOnly && !it.is_fav && !sel.includes(Number(it.id))) return false;
+                if (q && !(it.titre || '').toLowerCase().includes(q) && !(it.auteur || '').toLowerCase().includes(q)) return false;
+                return true;
+            }).slice(0, 40);
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<p class="text-[11px] text-white/55 col-span-full text-center py-3">Aucun Khassida correspondant.</p>`;
+                return;
+            }
+            listEl.innerHTML = filtered.map(it => {
+                const active = sel.includes(Number(it.id));
+                return `<button type="button" onclick="toggleSdmAmbKhassida(${Number(it.id)})" class="p-2 rounded-xl border text-left flex items-center gap-2 transition-all ${active ? 'bg-amber-500/20 border-amber-400' : 'bg-white/5 border-white/10 hover:border-white/25'}">` +
+                    `<img src="${it.cover_url || '/static/images/khassida.png'}" onerror="this.src='/static/images/khassida.png'" class="w-8 h-10 rounded-lg object-cover flex-shrink-0 border border-white/15">` +
+                    `<div class="min-w-0 flex-1">` +
+                        `<p class="text-[11px] font-bold text-white truncate">${it.is_fav ? '★ ' : ''}${String(it.titre || '').replace(/</g, '&lt;')}</p>` +
+                        `<p class="text-[9.5px] text-white/50 truncate">${String(it.auteur || '').replace(/</g, '&lt;')}</p>` +
+                    `</div>` +
+                    `<span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black flex-shrink-0 ${active ? 'bg-amber-400 text-black' : 'bg-white/10 text-white/40'}">${active ? '✓' : '+'}</span>` +
+                `</button>`;
+            }).join('');
+        };
+
+        window.toggleSdmAmbKhassida = function(id) {
+            id = Number(id);
+            let sel = getSavedAmbIds();
+            if (sel.includes(id)) {
+                sel = sel.filter(x => x !== id);
+            } else {
+                if (sel.length >= 5) sel.shift();
+                sel.push(id);
+            }
+            setSavedAmbIds(sel);
+            applyAmbientCards(_ambItems);
+            renderSdmAmbientPicker();
+        };
+
+        window.toggleSdmAmbFavFilter = function() {
+            _ambFavOnly = !_ambFavOnly;
+            const b = document.getElementById('sdm-amb-fav-filter');
+            if (b) b.className = _ambFavOnly
+                ? 'px-2.5 py-2 rounded-xl bg-amber-400 text-black text-[10.5px] font-black flex-shrink-0'
+                : 'px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-[10.5px] font-bold text-gold-300 flex-shrink-0';
+            renderSdmAmbientPicker();
+        };
+
+        window.resetSdmAmbientKhassidas = function() {
+            try { localStorage.removeItem(SDM_AMB_SEL_KEY); } catch (e) {}
+            applyAmbientCards(_ambItems);
+            renderSdmAmbientPicker();
+        };
+
+        async function openSdmModelPicker(scrollToAmb) {
             const modal = document.getElementById('sdm-model-modal');
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 highlightCurrentSdmModel();
+                await loadAmbientCatalog(true);
+                renderSdmAmbientPicker();
+                if (scrollToAmb) {
+                    const sec = document.getElementById('sdm-ambient-picker-section');
+                    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
         }
+        window.openSdmAmbientPicker = function() { openSdmModelPicker(true); };
+
+        document.addEventListener('DOMContentLoaded', () => { loadAmbientCatalog(false); });
+        window.addEventListener('sdm:page-rendered', () => { loadAmbientCatalog(false); });
         function closeSdmModelPicker() {
             const modal = document.getElementById('sdm-model-modal');
             if (modal) {
@@ -387,7 +554,7 @@
                 <button type="button" onclick="document.getElementById('sdm-ios-install-modal').style.display='none'" style="background:none;border:none;color:rgba(255,255,255,0.6);font-size:16px;cursor:pointer;">✕</button>
             </div>
             <p style="font-size:12px;color:rgba(255,255,255,0.85);line-height:1.5;margin-bottom:12px;">
-                En attendant la sortie officielle sur App Store et Play Store, installez SDM en 2 secondes :
+                Ajoutez l'application sur votre écran d'accueil en 2 secondes :
             </p>
             <div style="display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:#fff;">
                 <div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);">
@@ -542,13 +709,13 @@
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_search.js' %}?v=40"></script>
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=40" defer></script>
-    <script src="{% static 'js/sdm_notifications.js' %}?v=40" defer></script>
-    <script src="{% static 'js/sdm_offline_vault.js' %}?v=40"></script>
-    <script src="{% static 'js/sdm_audio_engine.js' %}?v=40"></script>
-    <script src="{% static 'js/sdm_main.js' %}?v=40" defer></script>
+    <!-- Scripts Globaux -->
+    <script src="{% static 'js/sdm_search.js' %}?v=41"></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=41" defer></script>
+    <script src="{% static 'js/sdm_notifications.js' %}?v=41" defer></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=41"></script>
+    <script src="{% static 'js/sdm_audio_engine.js' %}?v=41"></script>
+    <script src="{% static 'js/sdm_main.js' %}?v=41" defer></script>
     
     <div id="sdm-pjax-scripts" hidden>{% block extra_js %}{% endblock %}</div>
     <script>
@@ -561,7 +728,7 @@
                 });
                 navigator.serviceWorker.addEventListener('message', function(ev) {
                     if (ev.data && ev.data.type === 'SDM_SW_UPDATED') {
-                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v40');
+                        const flag = 'sdm_reloaded_' + (ev.data.version || 'v41');
                         if (!sessionStorage.getItem(flag)) {
                             sessionStorage.setItem(flag, '1');
                             window.location.reload();

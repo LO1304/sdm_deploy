@@ -322,15 +322,27 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertIn('1 000 FCFA', verr)
         self.assertIn('100 Questions', verr)
 
-        # Un utilisateur ayant payé ou staff obtient bien 100 questions à l'Examen Final Tazawwud
+        # Un utilisateur ayant payé OU un staff avec ?apercu=1 obtient bien 100 questions à l'Examen Final Tazawwud
+        # (sans ?apercu=1 ni paiement, même l'admin voit d'abord l'écran de paiement !)
         self.user.is_staff = True
         self.user.save(update_fields=['is_staff'])
-        ok_resp = self.client.get(f'/tazawwud/revision/{fin_l.id}/')
+        still_verr = self.client.get(f'/tazawwud/revision/{fin_l.id}/').content.decode('utf-8')
+        self.assertIn('1 000 FCFA', still_verr)
+        self.assertIn('?apercu=1', still_verr)
+
+        ok_resp = self.client.get(f'/tazawwud/revision/{fin_l.id}/?apercu=1')
         self.assertEqual(ok_resp.status_code, 200)
         import re as _re
         m_json = _re.search(r'<script id="sdm-tz-quiz-data" type="application/json">(.*?)</script>', ok_resp.content.decode('utf-8'), _re.S)
         self.assertIsNotNone(m_json)
         self.assertEqual(len(json.loads(m_json.group(1))), 100)
+
+        # Un utilisateur non-staff ne peut pas contourner via ?apercu=1
+        self.user.is_staff = False
+        self.user.save(update_fields=['is_staff'])
+        blocked = self.client.get(f'/tazawwud/revision/{fin_l.id}/?apercu=1').content.decode('utf-8')
+        self.assertIn('1 000 FCFA', blocked)
+        self.assertNotIn('?apercu=1', blocked)
 
     def test_seo_google_search_console_and_twa_assetlinks(self):
         r_rob = self.client.get('/robots.txt')
@@ -451,3 +463,31 @@ class SdmFeatureRegressionTests(TestCase):
             self.assertTrue(ver['success'])
             self.assertEqual(ver['status'], 'approved')
             self.assertIn('/checkout-sessions/reference/MSJ-TEST-REF', mock_get.call_args[0][0])
+
+    def test_ambient_khassidas_api_prioritizes_favorites_and_masaalik_paywall_for_admin(self):
+        from .models import Khassida, Favori
+        from django.contrib.contenttypes.models import ContentType
+
+        k1 = Khassida.objects.create(titre='Mafatihoul Bichr', auteur='Cheikh Ahmadou Bamba', fichier_pdf='khassidas/mb.pdf')
+        k2 = Khassida.objects.create(titre='Mawahibou Nafi', auteur='Cheikh Ahmadou Bamba', fichier_pdf='khassidas/mn.pdf')
+        Favori.objects.create(user=self.user, content_type=ContentType.objects.get_for_model(Khassida), object_id=k1.id)
+
+        self.client.force_login(self.user)
+        amb = self.client.get('/ambient-khassidas-api/')
+        self.assertEqual(amb.status_code, 200)
+        data = amb.json()
+        self.assertIn(k1.id, data['favorite_ids'])
+        self.assertEqual(data['items'][0]['id'], k1.id)
+        self.assertTrue(data['items'][0]['is_fav'])
+
+        # Même pour un staff sans achat approuvé, /masaalik/examen/examen-final/ montre le paiement par défaut
+        self.user.is_staff = True
+        self.user.save(update_fields=['is_staff'])
+        mj_gate = self.client.get('/masaalik/examen/examen-final/')
+        self.assertEqual(mj_gate.status_code, 200)
+        mj_html = mj_gate.content.decode('utf-8')
+        self.assertIn('2500 FCFA', mj_html)
+        self.assertIn('?apercu=1', mj_html)
+        mj_ok = self.client.get('/masaalik/examen/examen-final/?apercu=1')
+        self.assertEqual(mj_ok.status_code, 200)
+        self.assertIn('ex-total', mj_ok.content.decode('utf-8'))

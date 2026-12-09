@@ -4291,6 +4291,55 @@ def google_site_verification_file(request, token):
     return HttpResponse("Not configured", status=404)
 
 
+def api_khassidas_ambient(request):
+    """Retourne la liste des Khassidas (favoris en tête) pour les cartes animées d'arrière-plan."""
+    fallback_covers = [
+        '/static/images/khassida.png',
+        '/static/images/audio_thumbs/khassida.jpg',
+        '/static/images/sdm_rappels/sdm_parchemin_royal.jpg',
+        '/static/images/audio_thumbs/parchemin.jpg',
+        '/static/images/mouride.jpg',
+    ]
+    fav_ids = set()
+    if request.user.is_authenticated:
+        try:
+            kh_ct = ContentType.objects.get_for_model(Khassida)
+            fav_ids = set(
+                Favori.objects.filter(user=request.user, content_type=kh_ct)
+                .values_list('object_id', flat=True)
+            )
+        except Exception:
+            fav_ids = set()
+
+    items = []
+    try:
+        qs = list(Khassida.objects.order_by('-id')[:120])
+        for idx, kh in enumerate(qs):
+            cover_url = ''
+            try:
+                if kh.image_couverture and getattr(kh.image_couverture, 'name', ''):
+                    cover_url = kh.image_couverture.url
+            except Exception:
+                cover_url = ''
+            if not cover_url or '/raw/upload/' in cover_url:
+                cover_url = fallback_covers[idx % len(fallback_covers)]
+            items.append({
+                'id': kh.id,
+                'titre': kh.clean_titre_display(),
+                'auteur': (kh.auteur or 'Cheikh Ahmadou Bamba').strip(),
+                'cover_url': cover_url,
+                'is_fav': kh.id in fav_ids,
+            })
+        items.sort(key=lambda x: (0 if x['is_fav'] else 1, -x['id']))
+    except Exception:
+        items = []
+
+    return JsonResponse({
+        'items': items,
+        'favorite_ids': sorted(fav_ids),
+    })
+
+
 def assetlinks_json(request):
     """Fichier Digital Asset Links (/.well-known/assetlinks.json) pour Google Play Store (TWA)."""
     pkg = (os.environ.get('ANDROID_TWA_PACKAGE') or 'com.sdmmouride.app').strip()

@@ -749,11 +749,11 @@ class TazawwudAchat(models.Model):
         return f"{self.user.username} - {self.type_achat} - {self.statut} ({self.montant} FCFA)"
 
     @classmethod
-    def a_acces_revision(cls, user, module=None):
+    def a_acces_revision(cls, user, module=None, include_staff=False):
         """Vérifie si l'utilisateur a débloqué la révision d'un module ou tout le livre."""
         if not user or not user.is_authenticated:
             return False
-        if user.is_superuser or user.is_staff:
+        if include_staff and (user.is_superuser or user.is_staff):
             return True
         # Forfait complet valide ?
         if cls.objects.filter(user=user, type_achat='COMPLET', statut='APPROVED').exists():
@@ -901,13 +901,13 @@ class MasaalikAchat(models.Model):
         return f"{self.user.username} - {self.target_slug} - {self.statut} ({self.montant} FCFA)"
 
     @classmethod
-    def get_access_summary(cls, user):
-        """Tout le parcours et les 4 Portes sont gratuits ; seul le Grand Examen Final coûte 1 000 FCFA."""
+    def get_access_summary(cls, user, include_staff=False):
+        """Tout le parcours et les 4 Portes sont gratuits ; seul le Grand Examen Final coûte 2 500 FCFA."""
         all_doors = {1, 2, 3, 4}
         free_exams = {'porte-1', 'porte-2', 'porte-3', 'porte-4'}
 
         is_staff = bool(user and user.is_authenticated and (user.is_superuser or user.is_staff))
-        final_unlocked = is_staff
+        final_unlocked = bool(include_staff and is_staff)
         if not final_unlocked and user and user.is_authenticated:
             final_unlocked = cls.objects.filter(
                 user=user,
@@ -941,7 +941,7 @@ class MasaalikAchat(models.Model):
 
     @classmethod
     def get_required_unlock_target_for_exam(cls, summary, exam_slug):
-        """Seul le Grand Examen Final (examen-final) requiert le paiement de 1 000 FCFA."""
+        """Seul le Grand Examen Final (examen-final) requiert le paiement de 2 500 FCFA."""
         if exam_slug == 'examen-final' and not summary.get('final_exam_unlocked'):
             return 'examen-final'
         return None

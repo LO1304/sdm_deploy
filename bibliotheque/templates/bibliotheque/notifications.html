@@ -510,7 +510,7 @@
         const btn = document.getElementById('btn-bg-push-test');
         if (!window.SDMNotifications) return;
         if (btn) btn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Connexion Web Push arrière-plan…';
+        if (statusEl) statusEl.textContent = 'Activation des rappels en cours…';
         try {
             const res = await window.SDMNotifications.testBackgroundPush('citation', 5);
             await refreshPermissionStatusUi();
@@ -532,7 +532,7 @@
                 if (btn) btn.disabled = false;
             }
         } catch (e) {
-            if (statusEl) statusEl.textContent = 'Erreur réseau lors du test push. Vérifiez votre connexion.';
+            if (statusEl) statusEl.textContent = 'Impossible d\'envoyer le test pour le moment. Vérifiez votre connexion.';
             if (btn) btn.disabled = false;
         }
     };

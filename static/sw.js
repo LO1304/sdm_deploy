@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v40';
+const CACHE_NAME = 'sdm-premium-v41';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
@@ -13,13 +13,13 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=40',
-  '/static/js/sdm_main.js?v=40',
-  '/static/js/sdm_instant_nav.js?v=40',
-  '/static/js/sdm_notifications.js?v=40',
-  '/static/js/sdm_offline_vault.js?v=40',
-  '/static/js/sdm_audio_engine.js?v=40',
-  '/static/js/sdm_search.js?v=40',
+  '/static/css/sdm_theme.css?v=41',
+  '/static/js/sdm_main.js?v=41',
+  '/static/js/sdm_instant_nav.js?v=41',
+  '/static/js/sdm_notifications.js?v=41',
+  '/static/js/sdm_offline_vault.js?v=41',
+  '/static/js/sdm_audio_engine.js?v=41',
+  '/static/js/sdm_search.js?v=41',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/mosque_touba.png',

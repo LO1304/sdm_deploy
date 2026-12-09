@@ -55,8 +55,9 @@ urlpatterns = [
     path('thumb-pdf/<str:categorie>/<int:id>/', views.thumb_pdf, name='thumb_pdf'),
     path('api/auth/restore-session/', views.api_restore_session, name='api_restore_session'),
 
-    # Khassida externe
+    # Khassida externe & Cartes animées
     path('khassida-externe/', views.khassida_external, name='khassida_external'),
+    path('ambient-khassidas-api/', views.api_khassidas_ambient, name='api_khassidas_ambient'),
     
     # Recherche globale
     path('recherche/', views.recherche_globale, name='recherche_globale'),

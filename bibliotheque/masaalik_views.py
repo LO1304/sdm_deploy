@@ -55,7 +55,10 @@ def _get_session_progress(request):
 
 def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=None):
     """Affiche l'écran de paiement Wave / DexPay (2 500 FCFA) pour le Grand Examen Final 250 questions."""
-    summary = MasaalikAchat.get_access_summary(request.user)
+    summary = MasaalikAchat.get_access_summary(
+        request.user,
+        include_staff=(request.GET.get("apercu") == "1"),
+    )
     target_slug = "examen-final"
     target_label = "Grand Examen Final (250 Questions) · Masaalikul Jinaan"
 
@@ -132,7 +135,10 @@ def masaalik_home(request):
     prog = _get_session_progress(request)
     all_ch = get_all_chapitres()
     mj_stats = get_masaalik_stats()
-    summary = MasaalikAchat.get_access_summary(request.user)
+    summary = MasaalikAchat.get_access_summary(
+        request.user,
+        include_staff=(request.GET.get("apercu") == "1"),
+    )
 
     today = datetime.date.today()
     today_iso = today.isoformat()
@@ -292,7 +298,10 @@ def masaalik_examen(request, exam_slug):
     if not exam:
         raise Http404("Examen Masaalik-ul Jinaan introuvable")
 
-    summary = MasaalikAchat.get_access_summary(request.user)
+    summary = MasaalikAchat.get_access_summary(
+        request.user,
+        include_staff=(request.GET.get("apercu") == "1"),
+    )
     missing_target = MasaalikAchat.get_required_unlock_target_for_exam(summary, exam_slug)
     if missing_target:
         return _render_masaalik_paywall(
@@ -321,7 +330,10 @@ def masaalik_debloquer(request):
 @require_POST
 def masaalik_initier_paiement(request):
     """Initie un paiement Wave vérifié via DexPay (2 500 FCFA pour le Grand Examen Final 250 Q)."""
-    summary = MasaalikAchat.get_access_summary(request.user)
+    summary = MasaalikAchat.get_access_summary(
+        request.user,
+        include_staff=(request.GET.get("apercu") == "1"),
+    )
     if summary.get("final_exam_unlocked"):
         return redirect("masaalik_examen", exam_slug="examen-final")
 
