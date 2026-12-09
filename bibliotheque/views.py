@@ -4281,11 +4281,12 @@ def sitemap_xml(request):
 
 
 def google_site_verification_file(request, token):
-    """Sert automatiquement le fichier HTML de validation Google Search Console si configuré."""
+    """Sert automatiquement le fichier HTML de validation Google Search Console."""
     expected = (os.environ.get('GOOGLE_SITE_VERIFICATION_FILE') or '').strip()
     meta_code = (os.environ.get('GOOGLE_SITE_VERIFICATION') or '').strip()
+    builtin_tokens = {'21ec32c689efd725'}
     fname = f"google{token}.html"
-    if (expected and expected in (fname, token)) or (meta_code and meta_code == token):
+    if (token in builtin_tokens) or (expected and expected in (fname, token)) or (meta_code and meta_code == token):
         return HttpResponse(f"google-site-verification: {fname}", content_type="text/html; charset=utf-8")
     return HttpResponse("Not configured", status=404)
 

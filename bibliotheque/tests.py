@@ -352,3 +352,7 @@ class SdmFeatureRegressionTests(TestCase):
             g_file = self.client.get('/googleabc123verify.html')
             self.assertEqual(g_file.status_code, 200)
             self.assertIn('google-site-verification: googleabc123verify.html', g_file.content.decode('utf-8'))
+
+        live_gsc = self.client.get('/google21ec32c689efd725.html')
+        self.assertEqual(live_gsc.status_code, 200)
+        self.assertEqual(live_gsc.content.decode('utf-8').strip(), 'google-site-verification: google21ec32c689efd725.html')
