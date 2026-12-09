@@ -53,7 +53,7 @@
     </script>
 
     <!-- Global CSS -->
-    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=35">
+    <link rel="stylesheet" href="{% static 'css/sdm_theme.css' %}?v=36">
 
     {% block extra_head %}{% endblock %}
     {% block extra_css %}{% endblock %}
@@ -520,13 +520,18 @@
     })();
     </script>
 
+    <!-- Bouton Flottant Retour en Haut -->
+    <button type="button" id="sdm-back-to-top" aria-label="Retour en haut" title="Haut de page" class="sdm-back-to-top mag-btn">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
     <!-- Scripts Globaux (Optimisés Mobile : zéro blocage AOS, navigation instantanée, notifications intelligentes) -->
-    <script src="{% static 'js/sdm_search.js' %}?v=35"></script>
-    <script src="{% static 'js/sdm_instant_nav.js' %}?v=35" defer></script>
-    <script src="{% static 'js/sdm_notifications.js' %}?v=35" defer></script>
-    <script src="{% static 'js/sdm_offline_vault.js' %}?v=35"></script>
-    <script src="{% static 'js/sdm_audio_engine.js' %}?v=35"></script>
-    <script src="{% static 'js/sdm_main.js' %}?v=35" defer></script>
+    <script src="{% static 'js/sdm_search.js' %}?v=36"></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=36" defer></script>
+    <script src="{% static 'js/sdm_notifications.js' %}?v=36" defer></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=36"></script>
+    <script src="{% static 'js/sdm_audio_engine.js' %}?v=36"></script>
+    <script src="{% static 'js/sdm_main.js' %}?v=36" defer></script>
     
     <div id="sdm-pjax-scripts" hidden>{% block extra_js %}{% endblock %}</div>
     <script>

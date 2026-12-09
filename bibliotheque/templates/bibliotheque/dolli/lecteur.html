@@ -11,6 +11,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=36"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         if (window.pdfjsLib) {
@@ -293,6 +294,9 @@
             </div>
 
             <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" id="dr-offline-btn" class="dr-icon-btn" onclick="saveCurrentDolliOffline()" title="Enregistrer hors-ligne dans l'application">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                </button>
                 <button type="button" class="dr-icon-btn" onclick="openDrawer('toc-modal')" title="Sommaire & Répétitions">
                     <i class="fa-solid fa-list-ol"></i>
                 </button>
@@ -370,6 +374,9 @@
     const PDF_URL = "{{ pdf_url|escapejs }}";
     const SAVE_PROGRESS_URL = "{{ save_progress_url|escapejs }}";
     const START_PAGE = {{ page_reprise|default:1 }};
+    const RECUEIL_ID = "{{ recueil.id }}";
+    const RECUEIL_TITLE = "{{ recueil.titre|escapejs }}";
+    const RECUEIL_AUTEUR = "{{ items_count }} Khassida(s) · {{ total_reps }}×";
 
     const container = document.getElementById('dolli-pages-container');
     const indicator = document.getElementById('dr-page-indicator');
@@ -549,10 +556,79 @@
         }
     }
 
+    function markDolliOfflineBtn(isSaved) {
+        const b = document.getElementById('dr-offline-btn');
+        if (!b) return;
+        if (isSaved) {
+            b.style.color = '#34D399';
+            b.style.borderColor = 'rgba(52, 211, 153, 0.65)';
+            b.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            b.title = 'Disponible hors-ligne ✓';
+        } else {
+            b.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>';
+        }
+    }
+
+    let cachedDolliBlob = null;
+    window.saveCurrentDolliOffline = async function() {
+        if (!window.SDMOfflineVault) return;
+        const b = document.getElementById('dr-offline-btn');
+        if (b) b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        try {
+            await window.SDMOfflineVault.saveItem({
+                categorie: 'dolli',
+                sousCategorie: 'DOLLI',
+                dossier: 'Mes Dollis PDF',
+                id: RECUEIL_ID,
+                titre: RECUEIL_TITLE,
+                auteur: RECUEIL_AUTEUR,
+                pdfUrl: PDF_URL,
+                readUrl: window.location.pathname,
+                existingBlob: cachedDolliBlob || undefined,
+            });
+            markDolliOfflineBtn(true);
+            window.SDMOfflineVault.showToast(`« ${RECUEIL_TITLE} » enregistré hors-ligne ✓`, true);
+        } catch (err) {
+            markDolliOfflineBtn(false);
+            window.SDMOfflineVault.showToast('Erreur d\'enregistrement hors-ligne.', false);
+        }
+    };
+
     async function initReader() {
         try {
-            const loadingTask = pdfjsLib.getDocument({ url: PDF_URL, withCredentials: true });
-            pdfDoc = await loadingTask.promise;
+            let sourceData = null;
+            if (window.SDMOfflineVault) {
+                try {
+                    const offBuf = await window.SDMOfflineVault.getOfflineArrayBuffer('dolli', RECUEIL_ID);
+                    if (offBuf && offBuf.byteLength > 500) {
+                        sourceData = offBuf;
+                        markDolliOfflineBtn(true);
+                    }
+                } catch (e) {}
+            }
+
+            if (sourceData) {
+                pdfDoc = await pdfjsLib.getDocument({ data: sourceData }).promise;
+            } else {
+                const resp = await fetch(PDF_URL, { credentials: 'same-origin' });
+                if (!resp.ok) throw new Error('pdf-fetch-failed');
+                const blob = await resp.blob();
+                cachedDolliBlob = blob;
+                const ab = await blob.arrayBuffer();
+                pdfDoc = await pdfjsLib.getDocument({ data: ab.slice(0) }).promise;
+                if (window.SDMOfflineVault && blob.size > 500) {
+                    window.SDMOfflineVault.storeExistingBlob({
+                        categorie: 'dolli',
+                        sousCategorie: 'DOLLI',
+                        dossier: 'Mes Dollis PDF',
+                        id: RECUEIL_ID,
+                        titre: RECUEIL_TITLE,
+                        auteur: RECUEIL_AUTEUR,
+                        readUrl: window.location.pathname,
+                        mediaUrl: PDF_URL,
+                    }, blob).then(() => markDolliOfflineBtn(true));
+                }
+            }
             totalPages = pdfDoc.numPages;
 
             const loadCard = document.getElementById('dr-loading-card');

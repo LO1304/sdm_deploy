@@ -1,8 +1,11 @@
-const CACHE_NAME = 'sdm-premium-v35';
+const CACHE_NAME = 'sdm-premium-v36';
+const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
+const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
   '/',
   '/offline/',
   '/apprentissage/',
+  '/coran/',
   '/dolli/',
   '/masaalik/',
   '/masaalik/livre/',
@@ -10,13 +13,13 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=35',
-  '/static/js/sdm_main.js?v=35',
-  '/static/js/sdm_instant_nav.js?v=35',
-  '/static/js/sdm_offline_vault.js?v=35',
-  '/static/js/sdm_audio_engine.js?v=35',
-  '/static/js/sdm_notifications.js?v=35',
-  '/static/js/sdm_search.js?v=35',
+  '/static/css/sdm_theme.css?v=36',
+  '/static/js/sdm_main.js?v=36',
+  '/static/js/sdm_instant_nav.js?v=36',
+  '/static/js/sdm_notifications.js?v=36',
+  '/static/js/sdm_offline_vault.js?v=36',
+  '/static/js/sdm_audio_engine.js?v=36',
+  '/static/js/sdm_search.js?v=36',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/serigne_touba_splash.jpg',
@@ -26,6 +29,9 @@ const SHELL_ASSETS = [
   '/static/images/sdm_rappels/thumbs/sdm_kaaba_or.jpg',
   '/static/images/sdm_rappels/thumbs/sdm_firdaws_jade.jpg',
   '/static/images/sdm_rappels/thumbs/sdm_sufi_dawn.jpg',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
   'https://cdn.tailwindcss.com'
 ];
 
@@ -45,7 +51,10 @@ const INSTANT_SHELL_PATHS = new Set([
   '/offline/'
 ]);
 
-function fetchWithTimeout(req, ms = 3800) {
+function fetchWithTimeout(req, ms = 2500) {
+  if (typeof self.navigator !== 'undefined' && self.navigator.onLine === false) {
+    return Promise.reject(new Error('offline-fast-fallback'));
+  }
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('network-timeout')), ms);
     fetch(req).then((res) => {
@@ -56,6 +65,19 @@ function fetchWithTimeout(req, ms = 3800) {
       reject(err);
     });
   });
+}
+
+async function matchAnyOfflineCache(req) {
+  const exact = await caches.match(req);
+  if (exact) return exact;
+  const offCache = await caches.open(OFFLINE_PAGES_CACHE);
+  const offExact = await offCache.match(req);
+  if (offExact) return offExact;
+  const loose = await caches.match(req, { ignoreSearch: true });
+  if (loose) return loose;
+  const offLoose = await offCache.match(req, { ignoreSearch: true });
+  if (offLoose) return offLoose;
+  return null;
 }
 
 self.addEventListener('install', (event) => {
@@ -79,7 +101,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.map((n) => (n !== CACHE_NAME ? caches.delete(n) : null))))
+      .then((names) => Promise.all(names.map((n) => (!PRESERVED_CACHES.has(n) ? caches.delete(n) : null))))
       .then(() => self.clients.claim())
       .then(() =>
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((winClients) => {
@@ -146,11 +168,11 @@ self.addEventListener('fetch', (event) => {
   let parsedUrl = null;
   try { parsedUrl = new URL(url); } catch (e) {}
 
-  // 3. Écrans principaux de l'app mobile : Network-First (6s) puis repli Cache Hors-Ligne (garantit de voir chaque mise à jour !)
+  // 3. Écrans principaux de l'app mobile : Network-First (2.5s) puis repli Cache Hors-Ligne
   if (parsedUrl && parsedUrl.origin === self.location.origin && INSTANT_SHELL_PATHS.has(parsedUrl.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
-        fetchWithTimeout(event.request, 6000)
+        fetchWithTimeout(event.request, 2500)
           .then((networkRes) => {
             if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
               cache.put(event.request, networkRes.clone());
@@ -158,8 +180,7 @@ self.addEventListener('fetch', (event) => {
             return networkRes;
           })
           .catch(() =>
-            cache.match(event.request)
-              .then((exactCached) => exactCached || cache.match(event.request, { ignoreSearch: true }))
+            matchAnyOfflineCache(event.request)
               .then((cached) => cached || cache.match('/') || cache.match('/telechargements/') || cache.match('/offline/'))
           )
       )
@@ -167,10 +188,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Autres pages HTML (/tazawwud/, /quiz/, /lire/, /profile/, etc.) : Network (timeout 6s) puis Cache Hors-Ligne
+  // 4. Autres pages HTML (/tazawwud/, /quiz/, /lire/, /dolli/lire/, etc.) : Network (timeout 2.8s) puis Cache Hors-Ligne
   if (event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetchWithTimeout(event.request, 6000)
+      fetchWithTimeout(event.request, 2800)
         .then((networkRes) => {
           if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
             const clone = networkRes.clone();
@@ -179,8 +200,7 @@ self.addEventListener('fetch', (event) => {
           return networkRes;
         })
         .catch(() =>
-          caches.match(event.request)
-            .then((r) => r || caches.match(event.request, { ignoreSearch: true }))
+          matchAnyOfflineCache(event.request)
             .then((r) => r || caches.match('/'))
             .then((r) => r || caches.match('/telechargements/'))
             .then((r) => r || caches.match('/offline/'))

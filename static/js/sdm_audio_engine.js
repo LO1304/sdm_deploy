@@ -160,11 +160,12 @@
         if (!el) {
             el = document.createElement('audio');
             el.id = 'sdm-global-audio';
-            el.preload = 'none';
+            el.preload = 'auto';
             el.setAttribute('playsinline', '');
             el.setAttribute('webkit-playsinline', '');
             document.body.appendChild(el);
         } else {
+            el.preload = 'auto';
             el.setAttribute('playsinline', '');
             el.setAttribute('webkit-playsinline', '');
         }
@@ -176,6 +177,10 @@
     let currentTrack = null;
     let lastPersistMs = 0;
     let lastPosStateMs = 0;
+    let lastMediaSessionKey = '';
+    let mediaSessionHandlersBound = false;
+    let stallRecoveryTimer = null;
+    let userPausedIntent = false;
     let activeBlobUrl = null;
 
     function loadSavedState() {
@@ -263,36 +268,43 @@
         }
     }
 
-    function updateMediaSession() {
+    function updateMediaSession(forceMeta = false) {
         if (!('mediaSession' in navigator) || !currentTrack) return;
         try {
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: currentTrack.titre || 'SDM Mouride Audio',
-                artist: currentTrack.auteur || 'SDM Mouride',
-                album: 'Audiothèque SDM Mouride',
-                artwork: [
-                    { src: '/static/images/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-                    { src: '/static/images/icons/icon-512x512.png', sizes: '512x512', type: 'image/png' }
-                ]
-            });
+            const trackKey = `${currentTrack.id || ''}|${currentTrack.titre || ''}|${currentTrack.auteur || ''}`;
+            if (forceMeta || trackKey !== lastMediaSessionKey) {
+                lastMediaSessionKey = trackKey;
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: currentTrack.titre || 'SDM Mouride Audio',
+                    artist: currentTrack.auteur || 'SDM Mouride',
+                    album: 'Audiothèque SDM Mouride',
+                    artwork: [
+                        { src: '/static/images/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+                        { src: '/static/images/icons/icon-512x512.png', sizes: '512x512', type: 'image/png' }
+                    ]
+                });
+            }
             navigator.mediaSession.playbackState = (aud && !aud.paused) ? 'playing' : 'paused';
-            navigator.mediaSession.setActionHandler('play', () => window.SDMAudioEngine.play());
-            navigator.mediaSession.setActionHandler('pause', () => window.SDMAudioEngine.pause());
-            navigator.mediaSession.setActionHandler('previoustrack', () => window.SDMAudioEngine.prev());
-            navigator.mediaSession.setActionHandler('nexttrack', () => window.SDMAudioEngine.next());
-            navigator.mediaSession.setActionHandler('seekto', (details) => {
-                if (aud && details.seekTime !== undefined && isFinite(details.seekTime)) {
-                    aud.currentTime = details.seekTime;
-                    updatePositionState(true);
-                }
-            });
+            if (!mediaSessionHandlersBound) {
+                mediaSessionHandlersBound = true;
+                navigator.mediaSession.setActionHandler('play', () => window.SDMAudioEngine.play());
+                navigator.mediaSession.setActionHandler('pause', () => window.SDMAudioEngine.pause());
+                navigator.mediaSession.setActionHandler('previoustrack', () => window.SDMAudioEngine.prev());
+                navigator.mediaSession.setActionHandler('nexttrack', () => window.SDMAudioEngine.next());
+                navigator.mediaSession.setActionHandler('seekto', (details) => {
+                    if (aud && details.seekTime !== undefined && isFinite(details.seekTime)) {
+                        aud.currentTime = details.seekTime;
+                        updatePositionState(true);
+                    }
+                });
+            }
         } catch (e) {}
     }
 
     function updatePositionState(force = false) {
         if (!('mediaSession' in navigator) || !aud) return;
         const now = Date.now();
-        if (!force && now - lastPosStateMs < 5000) return;
+        if (!force && now - lastPosStateMs < 8500) return;
         lastPosStateMs = now;
         if ('setPositionState' in navigator.mediaSession && isFinite(aud.duration) && aud.duration > 0) {
             try {
@@ -429,25 +441,73 @@
         return track.url;
     }
 
+    function clearStallWatchdog() {
+        if (stallRecoveryTimer) {
+            clearTimeout(stallRecoveryTimer);
+            stallRecoveryTimer = null;
+        }
+    }
+
+    function scheduleStallRecovery() {
+        if (userPausedIntent || !aud || aud.paused || !currentTrack || !navigator.onLine) return;
+        clearStallWatchdog();
+        stallRecoveryTimer = setTimeout(() => {
+            if (!aud || userPausedIntent || aud.paused || aud.ended || !currentTrack) return;
+            if (aud.readyState < 3) {
+                const pos = Number(aud.currentTime || 0);
+                const curSrc = aud.currentSrc || aud.src || '';
+                const proxyUrl = currentTrack.id ? `/proxy-audio/${currentTrack.id}/` : curSrc;
+                try {
+                    if (proxyUrl && !curSrc.includes('/proxy-audio/') && !curSrc.startsWith('blob:')) {
+                        aud.src = proxyUrl;
+                        if (pos > 1) {
+                            aud.addEventListener('loadedmetadata', () => {
+                                try { aud.currentTime = pos; } catch (e) {}
+                            }, { once: true });
+                        }
+                    }
+                    aud.play().catch(() => {});
+                } catch (e) {}
+            }
+        }, 4200);
+    }
+
     function bindAudioEvents() {
         if (!aud || aud.dataset.sdmEngineBound) return;
         aud.dataset.sdmEngineBound = '1';
 
         aud.addEventListener('play', () => {
+            userPausedIntent = false;
             anotherTabIsPlaying = false;
+            clearStallWatchdog();
             try { sessionStorage.setItem(TAB_PLAYING_KEY, '1'); } catch (e) {}
             saveState({ isPlaying: true }, true);
-            updateMediaSession();
+            updateMediaSession(false);
             updatePositionState(true);
             renderMiniWidgets(true);
             if (bus) bus.postMessage({ type: 'CLAIM_PLAYBACK', tabId: TAB_ID, track: currentTrack });
             window.dispatchEvent(new CustomEvent('sdm-audio-state', { detail: { isPlaying: true, track: currentTrack } }));
         });
 
+        aud.addEventListener('playing', () => {
+            clearStallWatchdog();
+        });
+
+        aud.addEventListener('waiting', () => {
+            scheduleStallRecovery();
+        });
+
+        aud.addEventListener('stalled', () => {
+            scheduleStallRecovery();
+        });
+
         aud.addEventListener('pause', () => {
+            clearStallWatchdog();
             try { sessionStorage.removeItem(TAB_PLAYING_KEY); } catch (e) {}
             saveState({ isPlaying: false }, true);
-            updateMediaSession();
+            if ('mediaSession' in navigator) {
+                try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+            }
             renderMiniWidgets(false);
             if (bus) bus.postMessage({ type: 'REMOTE_PAUSED', tabId: TAB_ID, track: currentTrack });
             window.dispatchEvent(new CustomEvent('sdm-audio-state', { detail: { isPlaying: false, track: currentTrack } }));
@@ -465,6 +525,7 @@
         });
 
         aud.addEventListener('ended', () => {
+            clearStallWatchdog();
             if (!aud.loop) {
                 window.SDMAudioEngine.next();
             }
@@ -584,6 +645,7 @@
 
         play() {
             if (!aud) aud = getOrCreateGlobalAudio();
+            userPausedIntent = false;
             anotherTabIsPlaying = false;
             if (!aud.src && currentTrack && currentTrack.url) {
                 return this.loadAndPlay(currentTrack);
@@ -592,6 +654,8 @@
         },
 
         pause() {
+            userPausedIntent = true;
+            clearStallWatchdog();
             if (anotherTabIsPlaying && bus) {
                 bus.postMessage({ type: 'CMD_PAUSE', tabId: TAB_ID });
                 anotherTabIsPlaying = false;

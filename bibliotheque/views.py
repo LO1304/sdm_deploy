@@ -43,7 +43,7 @@ def trigger_daily_tasks(request):
 from .models import (
     Khassida, Coran, Zikr, Wird, EtapeWird, HistoriqueWird, ProgressionWird, Son, Profile, HistoriqueConsultation, Favori, Telechargement, ContenuDuJour, ParametresPriere, ProgressionLecture, Historique, HistoriqueZikr, ProgressionGenerale,
     SessionZikrCommunautaire, ParticipationZikrCommunautaire, Notification,
-    SessionKaamil, JukkiKaamil
+    SessionKaamil, JukkiKaamil, clean_khassida_title, infer_coran_jukki_num
 )
 from .forms import ModernRegisterForm
 
@@ -494,9 +494,11 @@ def home(request):
             Khassida.objects
             .exclude(fichier_pdf='')
             .exclude(fichier_pdf__isnull=True)
-            .only('id', 'titre', 'auteur', 'image_couverture')
+            .only('id', 'titre', 'auteur', 'image_couverture', 'fichier_pdf')
             .order_by('-id')[:6]
         )
+        for kh in recents_khassidas:
+            kh.titre = clean_khassida_title(kh.titre, getattr(kh.fichier_pdf, 'name', ''), kh.id)
         config = ParametresPriere.objects.first()
         total_khassidas = Khassida.objects.count()
         total_corans = Coran.objects.count()
@@ -612,10 +614,10 @@ def liste_dynamique(request, categorie):
     items = []
 
     if categorie == 'khassida':
-        compact_kh = cache.get('sdm_khassidas_list_v1')
+        compact_kh = cache.get('sdm_khassidas_list_v2')
         if compact_kh is None:
             compact_kh = []
-            for kh in Khassida.objects.only('id', 'titre', 'auteur', 'est_premium', 'image_couverture').order_by('titre', 'id'):
+            for kh in Khassida.objects.only('id', 'titre', 'auteur', 'est_premium', 'image_couverture', 'fichier_pdf').order_by('titre', 'id'):
                 cover = ''
                 if kh.image_couverture:
                     try:
@@ -624,12 +626,13 @@ def liste_dynamique(request, categorie):
                         cover = ''
                 compact_kh.append([
                     kh.id,
-                    kh.titre or 'Khassida',
+                    clean_khassida_title(kh.titre, getattr(kh.fichier_pdf, 'name', ''), kh.id),
                     kh.auteur or 'Cheikh Ahmadou Bamba',
                     1 if getattr(kh, 'est_premium', False) else 0,
                     cover,
                 ])
-            cache.set('sdm_khassidas_list_v1', compact_kh, 300)
+            compact_kh.sort(key=lambda item: (item[1].lower(), item[0]))
+            cache.set('sdm_khassidas_list_v2', compact_kh, 300)
         if query:
             filtered_kh = _sdm_search_rank_items(query, compact_kh, lambda k: (k[1], k[2]))
         else:
@@ -655,9 +658,16 @@ def liste_dynamique(request, categorie):
         all_wirds = list(Wird.objects.all())
         items = _sdm_search_rank_items(query, all_wirds, lambda w: (w.titre, getattr(w, 'description', ''))) if query else all_wirds
     elif categorie == 'coran':
-        all_corans = Coran.objects.exclude(fichier_pdf='').exclude(fichier_pdf__isnull=True)
-        jukkis_pdfs = list(all_corans.filter(numero__isnull=False).order_by('numero', 'id'))
-        mushafs_pdfs = list(all_corans.filter(numero__isnull=True).order_by('id'))
+        all_corans = list(Coran.objects.exclude(fichier_pdf='').exclude(fichier_pdf__isnull=True).order_by('numero', 'id'))
+        jukki_by_num = {}
+        mushafs_pdfs = []
+        for c in all_corans:
+            inferred_num = c.numero if (c.numero and 1 <= c.numero <= 30) else infer_coran_jukki_num(c.titre, getattr(c.fichier_pdf, 'name', ''))
+            if inferred_num and inferred_num not in jukki_by_num:
+                jukki_by_num[inferred_num] = c
+            elif not inferred_num:
+                mushafs_pdfs.append(c)
+        jukkis_pdfs = [jukki_by_num[n] for n in sorted(jukki_by_num)]
 
         # Métadonnées officielles des 30 Jukkis (Juz 1 à 30) : nom arabe, sourate de début, plage de sourates
         JUKKI_INFOS = {
@@ -692,7 +702,7 @@ def liste_dynamique(request, categorie):
             29: ("الجزء ٢٩ · تبارك الذي", "Al-Mulk (67:1) → Al-Mursalât (77:50)", 67),
             30: ("الجزء ٣٠ · عمّ يتساءلون", "Juz Amma : An-Naba' (78) → An-Nâs (114)", 78),
         }
-        jukki_by_num = {j.numero: j for j in jukkis_pdfs}
+        jukki_by_num = jukki_by_num
         jukkis_list = []
         for num in range(1, 31):
             ar_lbl, fr_range, start_surah = JUKKI_INFOS[num]
@@ -851,9 +861,10 @@ def _get_pdf_bytes_cached(categorie, document):
         secure=True,
     )
 
-    # Tentative A : URL directe rapide si accessible
+    # Tentative A : URL directe rapide si accessible (ignorer Cloudinary raw/upload qui renvoie toujours 401)
     full_direct_url = ('https:' + pdf_url) if pdf_url.startswith('//') else pdf_url
-    if full_direct_url.startswith('http'):
+    is_cloudinary_raw = ('res.cloudinary.com/' in full_direct_url and '/raw/upload/' in full_direct_url)
+    if full_direct_url.startswith('http') and not is_cloudinary_raw:
         try:
             r_direct = requests.get(full_direct_url, headers=browser_headers, timeout=(6, 16), allow_redirects=True)
             if r_direct.status_code == 200 and len(r_direct.content) > 500 and (r_direct.content[:4] == b'%PDF' or b'%PDF' in r_direct.content[:1024]):
@@ -1385,9 +1396,6 @@ def liste_sons(request):
     return render(request, 'bibliotheque/liste_sons.html', {
         'sons_count': len(filtered_tracks),
         'sons_json': json.dumps(filtered_tracks, ensure_ascii=False, separators=(',', ':')),
-        'all_tracks_json': json.dumps(all_tracks, ensure_ascii=False, separators=(',', ':')),
-        'folders_tree_json': json.dumps(all_folders, ensure_ascii=False, separators=(',', ':')),
-        'title_folders_json': json.dumps(title_folders, ensure_ascii=False, separators=(',', ':')),
         'favoris_ids_json': json.dumps(favoris_ids),
         'categories': categories,
         'categories_with_counts': categories_with_counts,
@@ -1684,8 +1692,8 @@ def api_liste_sons_json(request):
 
 def proxy_audio(request, son_id):
     """
-    Proxy Audio CORS-safe pour le téléchargement hors-ligne fiable dans IndexedDB
-    (contourne les restrictions CORS des hébergeurs audio externes comme Podcloud / MP3Quran).
+    Proxy Audio CORS-safe avec support complet HTTP Range (206 Partial Content)
+    pour streaming fluide sans micro-pauses et téléchargement hors-ligne fiable.
     """
     from django.http import StreamingHttpResponse, FileResponse
     son = get_object_or_404(Son, id=son_id)
@@ -1696,32 +1704,67 @@ def proxy_audio(request, son_id):
     if not url:
         return HttpResponse("Aucun fichier audio associé.", status=404)
 
+    range_header = (request.META.get('HTTP_RANGE') or '').strip()
+
     # Cas d'un fichier stocké localement dans /static/audios_locaux/
     if url.startswith('/static/'):
         rel_path = url[len('/static/'):].lstrip('/')
         abs_path = os.path.join(settings.BASE_DIR, 'static', rel_path)
         if os.path.isfile(abs_path):
-            resp = FileResponse(open(abs_path, 'rb'), content_type='audio/mpeg')
-            resp['Access-Control-Allow-Origin'] = '*'
+            file_size = os.path.getsize(abs_path)
+            m_range = re.match(r'^bytes=(\d+)-(\d*)$', range_header) if range_header else None
+            if m_range:
+                start = int(m_range.group(1))
+                end = int(m_range.group(2)) if m_range.group(2) else (file_size - 1)
+                end = min(end, file_size - 1)
+                if start >= file_size or start > end:
+                    resp = HttpResponse(status=416)
+                    resp['Content-Range'] = f'bytes */{file_size}'
+                    return resp
+                length = (end - start) + 1
+                def _file_range_gen(path, offset, remaining):
+                    with open(path, 'rb') as fh:
+                        fh.seek(offset)
+                        while remaining > 0:
+                            chunk = fh.read(min(65536, remaining))
+                            if not chunk:
+                                break
+                            remaining -= len(chunk)
+                            yield chunk
+                resp = StreamingHttpResponse(_file_range_gen(abs_path, start, length), status=206, content_type='audio/mpeg')
+                resp['Content-Range'] = f'bytes {start}-{end}/{file_size}'
+                resp['Content-Length'] = str(length)
+            else:
+                resp = FileResponse(open(abs_path, 'rb'), content_type='audio/mpeg')
+                resp['Content-Length'] = str(file_size)
             resp['Accept-Ranges'] = 'bytes'
+            resp['Access-Control-Allow-Origin'] = '*'
+            resp['Cache-Control'] = 'public, max-age=604800'
             return resp
         return HttpResponse("Fichier audio local introuvable.", status=404)
 
     try:
+        req_headers = {'User-Agent': 'Mozilla/5.0 (compatible; SDMMouride/2.0)'}
+        if range_header:
+            req_headers['Range'] = range_header
         upstream = requests.get(
             url,
             stream=True,
             timeout=30,
-            headers={'User-Agent': 'Mozilla/5.0 (compatible; SDMMouride/2.0)'},
+            headers=req_headers,
         )
-        upstream.raise_for_status()
+        if upstream.status_code not in (200, 206):
+            upstream.raise_for_status()
         content_type = upstream.headers.get('Content-Type') or 'audio/mpeg'
         resp = StreamingHttpResponse(
-            upstream.iter_content(chunk_size=32768),
+            upstream.iter_content(chunk_size=65536),
+            status=upstream.status_code,
             content_type=content_type,
         )
-        if upstream.headers.get('Content-Length'):
-            resp['Content-Length'] = upstream.headers['Content-Length']
+        for h_name in ('Content-Length', 'Content-Range', 'ETag', 'Last-Modified'):
+            if upstream.headers.get(h_name):
+                resp[h_name] = upstream.headers[h_name]
+        resp['Accept-Ranges'] = upstream.headers.get('Accept-Ranges') or 'bytes'
         resp['Access-Control-Allow-Origin'] = '*'
         resp['Cache-Control'] = 'public, max-age=604800'
         return resp
@@ -2268,8 +2311,9 @@ def ajouter_telechargement(request, model_name, object_id):
     if not request.user.is_authenticated:
         return JsonResponse({'status': 'local_only'})
     from django.apps import apps
+    resolved_model = 'dollirecueil' if str(model_name).lower() == 'dolli' else model_name
     try:
-        model_class = apps.get_model('bibliotheque', model_name)
+        model_class = apps.get_model('bibliotheque', resolved_model)
     except LookupError:
         return JsonResponse({'status': 'error', 'message': 'Modèle introuvable'})
         
@@ -2316,6 +2360,11 @@ def _sdm_search_norm_phonetic(basic):
         .replace('gh', 'g')
         .replace('ph', 'f')
         .replace('ou', 'u')
+        .replace('oo', 'u')
+        .replace('ee', 'i')
+        .replace('ie', 'i')
+        .replace('y', 'i')
+        .replace('tch', 'j')
         .replace('dj', 'j')
         .replace('dy', 'j')
         .replace('ch', 's')
@@ -2332,29 +2381,66 @@ def _sdm_search_norm_loose(phon):
     return phon.replace('z', 's').replace('v', 'w').replace('c', 'k') if phon else ''
 
 
-def _sdm_edit1(a, b):
+def _sdm_damerau_within(a, b, max_dist=1):
+    """Distance de Damerau-Levenshtein bornée (tolère fautes de frappe + inversions adjacentes)."""
     la, lb = len(a), len(b)
-    if abs(la - lb) > 1:
+    if abs(la - lb) > max_dist:
         return False
-    i = j = diffs = 0
-    while i < la and j < lb:
-        if a[i] == b[j]:
-            i += 1
-            j += 1
-        else:
-            diffs += 1
-            if diffs > 1:
-                return False
-            if la > lb:
-                i += 1
-            elif lb > la:
-                j += 1
-            else:
-                i += 1
-                j += 1
-    if i < la or j < lb:
-        diffs += 1
-    return diffs <= 1
+    if a == b:
+        return True
+    if max_dist == 0:
+        return False
+    # Parcours DP léger pour petits mots
+    d = [[i + j if i * j == 0 else 0 for j in range(lb + 1)] for i in range(la + 1)]
+    for i in range(1, la + 1):
+        row_min = max_dist + 1
+        for j in range(1, lb + 1):
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            val = min(
+                d[i - 1][j] + 1,
+                d[i][j - 1] + 1,
+                d[i - 1][j - 1] + cost,
+            )
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                val = min(val, d[i - 2][j - 2] + 1)
+            d[i][j] = val
+            if val < row_min:
+                row_min = val
+        if row_min > max_dist and i + abs(la - lb) > la:
+            pass
+    return d[la][lb] <= max_dist
+
+
+def _sdm_subseq_ratio(needle, haystack):
+    """Sous-séquence ordonnée tolérante aux omissions (ex: 'mkhdmt' -> 'moukhadimatoul')."""
+    if not needle or not haystack or len(needle) < 4:
+        return 0.0
+    ni = 0
+    nl = len(needle)
+    for ch in haystack:
+        if ch == needle[ni]:
+            ni += 1
+            if ni == nl:
+                return 1.0
+    return ni / nl
+
+
+def _sdm_token_fuzzy_match(tok, joined_l, words_l):
+    if not tok:
+        return True
+    if tok in joined_l:
+        return True
+    max_d = 2 if len(tok) >= 6 else (1 if len(tok) >= 3 else 0)
+    if max_d > 0:
+        for w in words_l:
+            if w.startswith(tok[:3]) and len(w) >= len(tok) and abs(len(w) - len(tok)) <= max_d + 2:
+                if _sdm_damerau_within(tok, w[:len(tok)], 1):
+                    return True
+            if abs(len(w) - len(tok)) <= max_d and _sdm_damerau_within(tok, w, max_d):
+                return True
+    if len(tok) >= 5 and _sdm_subseq_ratio(tok, joined_l) >= 0.85:
+        return True
+    return False
 
 
 def _sdm_search_score(query_raw, title_raw, extra_raw=''):
@@ -2394,10 +2480,13 @@ def _sdm_search_score(query_raw, title_raw, extra_raw=''):
 
     ql = _sdm_search_norm_loose(qp)
     all_l = _sdm_search_norm_loose(all_p)
-    words_l = [w for w in all_l.split(' ') if len(w) >= 4]
+    joined_l = all_l.replace(' ', '')
+    words_l = [w for w in all_l.split(' ') if len(w) >= 2]
     toks_l = [t for t in ql.split(' ') if t]
-    if toks_l and all((t in all_l) or (len(t) >= 5 and any(_sdm_edit1(t, w) for w in words_l)) for t in toks_l):
-        return 30
+    if toks_l and all(_sdm_token_fuzzy_match(t, joined_l, words_l) for t in toks_l):
+        return 35
+    if len(ql.replace(' ', '')) >= 5 and _sdm_damerau_within(ql.replace(' ', ''), _sdm_search_norm_loose(tp).replace(' ', ''), 2):
+        return 28
     return 0
 
 
@@ -3064,12 +3153,40 @@ def _get_player_identity(request):
     return f"g:{gid}", guest
 
 
-def _get_lobby_state(code):
-    key = f"sdm_defi_lobby_{code.upper()}"
-    state = cache.get(key)
-    if not state:
-        state = {'players': {}, 'started_at': None, 'theme': 'mixte', 'round': 1}
-    return key, state
+def _remember_recent_defi(request, code):
+    codes = list(request.session.get('sdm_recent_defi_codes') or [])
+    c = (code or '').strip().upper()
+    if c:
+        codes = [c] + [x for x in codes if x != c]
+        request.session['sdm_recent_defi_codes'] = codes[:6]
+
+
+def _get_lobby_state(defi_or_code):
+    """Lit l'état persistant du lobby directement depuis la base de données."""
+    if isinstance(defi_or_code, DefiMultijoueur):
+        defi = defi_or_code
+    else:
+        defi = DefiMultijoueur.objects.filter(code_partage__iexact=str(defi_or_code).strip()).first()
+    if not defi:
+        return 'sdm_defi_lobby_missing', {'players': {}, 'started_at': None, 'theme': 'mixte', 'round': 1, 'nb_questions': 10, 'feed': []}
+    raw = dict(defi.lobby_state or {}) if isinstance(defi.lobby_state, dict) else {}
+    raw.setdefault('players', {})
+    raw.setdefault('feed', [])
+    raw['theme'] = defi.theme_slug or raw.get('theme') or 'mixte'
+    raw['nb_questions'] = int(defi.nb_questions or raw.get('nb_questions') or 10)
+    raw['round'] = int(defi.round_num or raw.get('round') or 1)
+    raw['started_at'] = defi.started_at if defi.started_at is not None else raw.get('started_at')
+    return f"sdm_defi_lobby_{defi.code_partage.upper()}", raw
+
+
+def _save_lobby_state(defi, lobby):
+    defi.theme_slug = (lobby.get('theme') or 'mixte')[:40]
+    defi.nb_questions = max(5, min(20, int(lobby.get('nb_questions') or 10)))
+    defi.round_num = max(1, int(lobby.get('round') or 1))
+    defi.started_at = lobby.get('started_at')
+    defi.lobby_state = lobby
+    defi.save(update_fields=['theme_slug', 'nb_questions', 'round_num', 'started_at', 'lobby_state'])
+    cache.set(f"sdm_defi_lobby_{defi.code_partage.upper()}", lobby, 3600)
 
 
 def quiz_home(request):
@@ -3078,12 +3195,26 @@ def quiz_home(request):
     if request.user.is_authenticated:
         score, _ = ScoreJoueur.objects.get_or_create(utilisateur=request.user)
         score.verifier_niveau()
-        defis_recents = ParticipationDefi.objects.filter(utilisateur=request.user).select_related('defi', 'defi__niveau_choisi').order_by('-date_participation')[:6]
+        defis_recents = list(ParticipationDefi.objects.filter(utilisateur=request.user).select_related('defi', 'defi__niveau_choisi').order_by('-date_participation')[:6])
+        created_rooms = DefiMultijoueur.objects.filter(createur=request.user, est_actif=True).select_related('niveau_choisi').order_by('-date_creation')[:4]
+        seen_codes = {p.defi.code_partage for p in defis_recents}
+        for d in created_rooms:
+            if d.code_partage not in seen_codes:
+                defis_recents.append({'defi': d, 'score': ((d.lobby_state or {}).get('players') or {}).get(f'u:{request.user.id}', {}).get('score', 0)})
     else:
         class _GuestScore:
             points_totaux = int(request.session.get('sdm_guest_quiz_pts', 0))
             niveau_actuel = None
         score = _GuestScore()
+        session_codes = list(request.session.get('sdm_recent_defi_codes') or [])
+        if session_codes:
+            pid, _ = _get_player_identity(request)
+            rooms = {d.code_partage: d for d in DefiMultijoueur.objects.filter(code_partage__in=session_codes)}
+            for sc in session_codes:
+                if sc in rooms:
+                    d = rooms[sc]
+                    p_sc = ((d.lobby_state or {}).get('players') or {}).get(pid, {}).get('score', 0)
+                    defis_recents.append({'defi': d, 'score': p_sc})
 
     niveaux = NiveauQuiz.objects.all().order_by('numero')
     total_bank_q, theme_counts = get_quiz_bank_stats()
@@ -3102,16 +3233,23 @@ def quiz_home(request):
     return render(request, 'bibliotheque/quiz/quiz_home.html', context)
 
 
-@login_required(login_url='/login/')
 def quiz_play_random(request, theme_slug='mixte'):
-    """Lance une manche aléatoire de 10 questions uniques (sans répétition) depuis la banque massive."""
+    """Lance une manche aléatoire de 5 à 20 questions uniques (connecté ou invité)."""
     diff_param = request.GET.get('diff')
     diff = int(diff_param) if diff_param in ('1', '2', '3') else None
-    seen = request.session.get('sdm_quiz_seen_ids', [])
+    try:
+        q_count = max(5, min(20, int(request.GET.get('count', 10))))
+    except Exception:
+        q_count = 10
+
+    seen = list(request.session.get('sdm_quiz_seen_ids', []) or [])
     if len(seen) > 400:
         seen = seen[-150:]
 
-    questions_data = sample_quiz_questions(theme_slug=theme_slug, difficulty=diff, count=10, exclude_ids=seen)
+    questions_data = sample_quiz_questions(theme_slug=theme_slug, difficulty=diff, count=q_count, exclude_ids=seen)
+    if len(questions_data) < q_count:
+        questions_data = sample_quiz_questions(theme_slug=theme_slug, difficulty=diff, count=q_count, exclude_ids=[])
+        seen = []
     seen.extend([q['id'] for q in questions_data])
     request.session['sdm_quiz_seen_ids'] = seen
 
@@ -3120,12 +3258,11 @@ def quiz_play_random(request, theme_slug='mixte'):
     return render(request, 'bibliotheque/quiz/quiz_play.html', {
         'theme': {'nom': theme_meta['nom'], 'slug': theme_slug},
         'total_bank_q': total_bank_q,
-        'questions_json': json.dumps(questions_data, ensure_ascii=False),
+        'questions_json': json.dumps(questions_data, ensure_ascii=False).replace('</', '<\\/'),
         'replay_url': request.get_full_path(),
     })
 
 
-@login_required(login_url='/login/')
 def quiz_play(request, niveau_id):
     niveau = get_object_or_404(NiveauQuiz, id=niveau_id)
     if request.user.is_authenticated:
@@ -3133,10 +3270,16 @@ def quiz_play(request, niveau_id):
         if score.points_totaux < niveau.points_requis:
             messages.error(request, "Vous n'avez pas assez de points pour débloquer ce niveau.")
             return redirect('quiz_home')
+    elif int(request.session.get('sdm_guest_quiz_pts', 0)) < niveau.points_requis:
+        messages.error(request, "Cumulez davantage de points pour débloquer ce niveau.")
+        return redirect('quiz_home')
 
     diff = min(3, max(1, int(getattr(niveau, 'numero', 1) or 1)))
-    seen = request.session.get('sdm_quiz_seen_ids', [])
+    seen = list(request.session.get('sdm_quiz_seen_ids', []) or [])
     questions_data = sample_quiz_questions(theme_slug='mixte', difficulty=diff, count=10, exclude_ids=seen)
+    if len(questions_data) < 10:
+        questions_data = sample_quiz_questions(theme_slug='mixte', difficulty=diff, count=10, exclude_ids=[])
+        seen = []
     seen.extend([q['id'] for q in questions_data])
     request.session['sdm_quiz_seen_ids'] = seen[-400:]
 
@@ -3144,12 +3287,11 @@ def quiz_play(request, niveau_id):
     return render(request, 'bibliotheque/quiz/quiz_play.html', {
         'niveau': niveau,
         'total_bank_q': total_bank_q,
-        'questions_json': json.dumps(questions_data, ensure_ascii=False),
+        'questions_json': json.dumps(questions_data, ensure_ascii=False).replace('</', '<\\/'),
         'replay_url': request.get_full_path(),
     })
 
 
-@login_required(login_url='/login/')
 def quiz_play_theme(request, categorie_id):
     categorie = get_object_or_404(CategorieQuiz, id=categorie_id)
     cn = (categorie.nom or '').lower()
@@ -3181,11 +3323,15 @@ def quiz_result(request, score, total):
 
 
 def defi_create(request):
-    """Crée une salle de Défi Multijoueur en temps réel avec code partagé et questions identiques."""
+    """Crée une salle de Défi Multijoueur en temps réel persistée en DB pour camarades & amis."""
     niveaux = NiveauQuiz.objects.all().order_by('numero')
     if request.method == 'POST':
         niveau_id = request.POST.get('niveau_id')
         theme_slug = (request.POST.get('theme_slug') or 'mixte').strip()
+        try:
+            nb_q = max(5, min(20, int(request.POST.get('nb_questions', 10))))
+        except Exception:
+            nb_q = 10
         guest_name = (request.POST.get('guest_name') or '').strip()
         if not request.user.is_authenticated:
             if guest_name:
@@ -3198,19 +3344,36 @@ def defi_create(request):
 
         from django.contrib.auth.models import User as AuthUser
         creator = request.user if request.user.is_authenticated else (AuthUser.objects.filter(is_superuser=True).first() or AuthUser.objects.first())
-        defi = DefiMultijoueur.objects.create(createur=creator, niveau_choisi=niveau)
-        key, lobby = _get_lobby_state(defi.code_partage)
-        lobby['theme'] = theme_slug
         pid, pname = _get_player_identity(request)
-        lobby['host_pid'] = pid
-        lobby['players'][pid] = {
-            'name': pname or 'Créateur',
-            'status': 'PRET',
-            'score': 0,
-            'q_num': 0,
-            'seen_at': timezone.now().timestamp(),
+        now_ts = timezone.now().timestamp()
+        init_lobby = {
+            'theme': theme_slug,
+            'nb_questions': nb_q,
+            'round': 1,
+            'started_at': None,
+            'host_pid': pid,
+            'feed': [{'by': pname or 'Hôte', 'msg': 'Salle ouverte ! En attente des camarades.', 'ts': now_ts}],
+            'players': {
+                pid: {
+                    'name': pname or 'Créateur',
+                    'status': 'PRET',
+                    'ready': True,
+                    'score': 0,
+                    'q_num': 0,
+                    'seen_at': now_ts,
+                }
+            },
         }
-        cache.set(key, lobby, 3600)
+        defi = DefiMultijoueur.objects.create(
+            createur=creator,
+            niveau_choisi=niveau,
+            theme_slug=theme_slug[:40],
+            nb_questions=nb_q,
+            round_num=1,
+            lobby_state=init_lobby,
+        )
+        _save_lobby_state(defi, init_lobby)
+        _remember_recent_defi(request, defi.code_partage)
         return redirect('defi_detail', code=defi.code_partage)
 
     return render(request, 'bibliotheque/quiz/defi_create.html', {
@@ -3220,8 +3383,10 @@ def defi_create(request):
 
 
 def defi_join_by_code(request):
-    """Permet à un ami de rejoindre directement une salle en saisissant son code de défi."""
-    code = (request.POST.get('code') or request.GET.get('code') or '').strip().upper()
+    """Permet à un ami de rejoindre directement une salle via code OU lien complet."""
+    raw = (request.POST.get('code') or request.GET.get('code') or '').strip()
+    m = re.search(r'([A-Za-z0-9]{4,10})(?:/)?(?:\?.*)?$', raw)
+    code = (m.group(1) if m else raw).upper()
     if not code:
         messages.error(request, "Veuillez saisir le code du défi de votre ami.")
         return redirect('quiz_home')
@@ -3233,10 +3398,9 @@ def defi_join_by_code(request):
 
 
 def defi_detail(request, code):
-    """Salle d'attente & classement EN DIRECT : les deux amis se voient instantanément sans perdre le lien."""
+    """Salle d'attente & classement EN DIRECT persistée en base (cross-appareils & multi-workers)."""
     defi = get_object_or_404(DefiMultijoueur, code_partage__iexact=code)
 
-    # Permettre à l'ami invité d'entrer son prénom en 1 clic sans redirection bloquante vers /login/
     if request.method == 'POST' and request.POST.get('guest_name'):
         request.session['sdm_guest_name'] = request.POST.get('guest_name').strip()[:28]
         return redirect('defi_detail', code=defi.code_partage)
@@ -3244,17 +3408,25 @@ def defi_detail(request, code):
     pid, pname = _get_player_identity(request)
     needs_name = (not request.user.is_authenticated and not pname)
 
-    key, lobby = _get_lobby_state(defi.code_partage)
+    _, lobby = _get_lobby_state(defi)
     if not needs_name:
+        _remember_recent_defi(request, defi.code_partage)
         existing = lobby['players'].get(pid, {})
+        now_ts = timezone.now().timestamp()
+        joined_before = pid in lobby['players']
         lobby['players'][pid] = {
             'name': pname,
             'status': existing.get('status') or 'PRET',
+            'ready': existing.get('ready', True),
             'score': existing.get('score', 0),
             'q_num': existing.get('q_num', 0),
-            'seen_at': timezone.now().timestamp(),
+            'seen_at': now_ts,
         }
-        cache.set(key, lobby, 3600)
+        if not joined_before:
+            feed = list(lobby.get('feed') or [])
+            feed.append({'by': pname, 'msg': 'a rejoint la salle 👋', 'ts': now_ts})
+            lobby['feed'] = feed[-12:]
+        _save_lobby_state(defi, lobby)
 
     participations = defi.participations.select_related('utilisateur').all().order_by('-score')
     a_deja_joue = (request.user.is_authenticated and participations.filter(utilisateur=request.user).exists()) or (
@@ -3277,16 +3449,20 @@ def defi_detail(request, code):
         'share_url': share_url,
         'whatsapp_text': whatsapp_text,
         'theme_nom': theme_meta['nom'],
+        'theme_slug': lobby.get('theme', 'mixte'),
+        'nb_questions': lobby.get('nb_questions', 10),
+        'themes_cards': QUIZ_THEMES,
     })
 
 
 @csrf_exempt
 def api_defi_lobby(request, code):
-    """Synchronisation temps réel (toutes les 2,5s) de la salle de défi entre amis : présence, lancement synchronisé & scores."""
+    """Synchronisation temps réel de la salle (présence, prêt, réactions, lancement & scores live)."""
     defi = get_object_or_404(DefiMultijoueur, code_partage__iexact=code)
     pid, pname = _get_player_identity(request)
-    key, lobby = _get_lobby_state(defi.code_partage)
+    _, lobby = _get_lobby_state(defi)
     now_ts = timezone.now().timestamp()
+    dirty = False
 
     if request.method == 'POST':
         try:
@@ -3295,39 +3471,75 @@ def api_defi_lobby(request, code):
             body = {}
         action = body.get('action', 'ping')
         if pname:
-            cur = lobby['players'].get(pid, {'name': pname, 'status': 'PRET', 'score': 0, 'q_num': 0})
+            cur = lobby['players'].get(pid, {'name': pname, 'status': 'PRET', 'ready': True, 'score': 0, 'q_num': 0})
             cur['name'] = pname
             cur['seen_at'] = now_ts
             if action == 'progress':
                 cur['status'] = 'EN_COURS'
                 cur['score'] = int(body.get('score', cur.get('score', 0)))
                 cur['q_num'] = int(body.get('q_num', cur.get('q_num', 0)))
+                dirty = True
             elif action == 'finish':
                 cur['status'] = 'TERMINE'
                 cur['score'] = int(body.get('score', cur.get('score', 0)))
-                cur['q_num'] = 10
+                cur['q_num'] = int(lobby.get('nb_questions', 10))
+                dirty = True
+            elif action == 'toggle_ready':
+                new_ready = not bool(cur.get('ready', True))
+                cur['ready'] = new_ready
+                cur['status'] = 'PRET' if new_ready else 'ATTENTE'
+                dirty = True
+            elif action == 'cheer':
+                msg_txt = str(body.get('message') or 'Salam la famille !').strip()[:60]
+                feed = list(lobby.get('feed') or [])
+                feed.append({'by': pname, 'msg': msg_txt, 'ts': now_ts})
+                lobby['feed'] = feed[-12:]
+                dirty = True
+            elif action == 'update_config':
+                new_theme = str(body.get('theme') or '').strip()
+                if any(t['slug'] == new_theme for t in QUIZ_THEMES):
+                    lobby['theme'] = new_theme
+                if body.get('nb_questions'):
+                    lobby['nb_questions'] = max(5, min(20, int(body.get('nb_questions'))))
+                feed = list(lobby.get('feed') or [])
+                feed.append({'by': pname, 'msg': f"Paramètres mis à jour ({lobby['nb_questions']} Q)", 'ts': now_ts})
+                lobby['feed'] = feed[-12:]
+                dirty = True
             elif action == 'start_all':
                 lobby['started_at'] = now_ts
                 cur['status'] = 'EN_COURS'
+                feed = list(lobby.get('feed') or [])
+                feed.append({'by': pname, 'msg': 'a lancé le duel ! 🚀', 'ts': now_ts})
+                lobby['feed'] = feed[-12:]
+                dirty = True
             elif action == 'new_round':
                 lobby['round'] = int(lobby.get('round', 1)) + 1
                 lobby['started_at'] = now_ts
                 for p in lobby['players'].values():
                     p['status'] = 'PRET'
+                    p['ready'] = True
                     p['score'] = 0
                     p['q_num'] = 0
+                feed = list(lobby.get('feed') or [])
+                feed.append({'by': pname, 'msg': f"Manche {lobby['round']} lancée ! 🔥", 'ts': now_ts})
+                lobby['feed'] = feed[-12:]
+                dirty = True
+            else:
+                dirty = True
             lobby['players'][pid] = cur
-            cache.set(key, lobby, 3600)
+            if dirty:
+                _save_lobby_state(defi, lobby)
 
-    # Construire la liste unifiée (joueurs live dans la salle + participations DB)
     players_out = []
     seen_names = set()
+    nb_q = int(lobby.get('nb_questions', 10))
     for p_id, info in lobby['players'].items():
         online = (now_ts - info.get('seen_at', 0)) < 25
         players_out.append({
             'pid': p_id,
             'name': info.get('name', 'Joueur'),
             'status': info.get('status', 'PRET'),
+            'ready': bool(info.get('ready', True)),
             'score': int(info.get('score', 0)),
             'q_num': int(info.get('q_num', 0)),
             'online': online,
@@ -3342,56 +3554,65 @@ def api_defi_lobby(request, code):
                 'pid': f'u:{part.utilisateur_id}',
                 'name': uname,
                 'status': 'TERMINE',
+                'ready': True,
                 'score': part.score,
-                'q_num': 10,
+                'q_num': nb_q,
                 'online': False,
                 'is_me': (request.user.is_authenticated and part.utilisateur_id == request.user.id),
             })
 
     players_out.sort(key=lambda x: (-x['score'], not x['online'], x['name'].lower()))
+    theme_meta = next((t for t in QUIZ_THEMES if t['slug'] == lobby.get('theme', 'mixte')), QUIZ_THEMES[0])
     return JsonResponse({
         'code': defi.code_partage,
         'started_at': lobby.get('started_at'),
         'round': lobby.get('round', 1),
+        'theme': lobby.get('theme', 'mixte'),
+        'theme_nom': theme_meta['nom'],
+        'nb_questions': nb_q,
         'players': players_out,
+        'feed': (lobby.get('feed') or [])[-8:],
         'online_count': sum(1 for p in players_out if p['online']),
+        'ready_count': sum(1 for p in players_out if p['online'] and p['ready']),
     })
 
 
 def defi_play(request, code):
-    """Lance exactement les MÊMES 10 questions aléatoires pour tous les amis de la salle."""
+    """Lance exactement les MÊMES questions aléatoires pour tous les camarades de la salle."""
     defi = get_object_or_404(DefiMultijoueur, code_partage__iexact=code)
     pid, pname = _get_player_identity(request)
     if not pname:
         return redirect('defi_detail', code=defi.code_partage)
 
-    key, lobby = _get_lobby_state(defi.code_partage)
+    _, lobby = _get_lobby_state(defi)
     theme_slug = lobby.get('theme', 'mixte')
+    nb_q = max(5, min(20, int(lobby.get('nb_questions', 10))))
     round_num = int(lobby.get('round', 1))
     diff = min(3, max(1, int(getattr(defi.niveau_choisi, 'numero', 1) or 1))) if defi.niveau_choisi else None
 
-    # Tirage DÉTERMINISTE par code + numéro de manche -> TOUS les amis ont exactement les mêmes questions !
     questions_data = sample_quiz_questions(
         theme_slug=theme_slug,
         difficulty=diff,
-        count=10,
+        count=nb_q,
         seed=f"sdm_defi_{defi.code_partage}_r{round_num}",
     )
 
     lobby['players'][pid] = {
         'name': pname,
         'status': 'EN_COURS',
+        'ready': True,
         'score': 0,
         'q_num': 1,
         'seen_at': timezone.now().timestamp(),
     }
-    cache.set(key, lobby, 3600)
+    _save_lobby_state(defi, lobby)
 
     return render(request, 'bibliotheque/quiz/defi_play.html', {
         'defi': defi,
         'player_name': pname,
         'round_num': round_num,
-        'questions_json': json.dumps(questions_data, ensure_ascii=False),
+        'nb_questions': len(questions_data),
+        'questions_json': json.dumps(questions_data, ensure_ascii=False).replace('</', '<\\/'),
     })
 
 
@@ -3405,15 +3626,17 @@ def api_defi_save_score(request):
             defi = get_object_or_404(DefiMultijoueur, code_partage__iexact=code)
             pid, pname = _get_player_identity(request)
 
-            key, lobby = _get_lobby_state(defi.code_partage)
+            _, lobby = _get_lobby_state(defi)
+            nb_q = int(lobby.get('nb_questions', 10))
             lobby['players'][pid] = {
                 'name': pname or 'Joueur SDM',
                 'status': 'TERMINE',
+                'ready': True,
                 'score': points_gagnes,
-                'q_num': 10,
+                'q_num': nb_q,
                 'seen_at': timezone.now().timestamp(),
             }
-            cache.set(key, lobby, 3600)
+            _save_lobby_state(defi, lobby)
 
             if request.user.is_authenticated:
                 part, created = ParticipationDefi.objects.get_or_create(
@@ -3426,6 +3649,8 @@ def api_defi_save_score(request):
                 score_joueur, _ = ScoreJoueur.objects.get_or_create(utilisateur=request.user)
                 score_joueur.points_totaux += points_gagnes
                 score_joueur.verifier_niveau()
+            else:
+                request.session['sdm_guest_quiz_pts'] = int(request.session.get('sdm_guest_quiz_pts', 0)) + points_gagnes
 
             return JsonResponse({'status': 'success'})
         except Exception as e:

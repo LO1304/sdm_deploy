@@ -8,7 +8,7 @@
     const DB_NAME = 'sdm_offline_vault_db';
     const DB_VERSION = 1;
     const STORE_NAME = 'offline_items';
-    const CACHE_NAME = 'sdm-premium-v6';
+    const CACHE_NAME = 'sdm-offline-pages-v1';
     const FOLDERS_LS_KEY = 'sdm_offline_custom_folders_v1';
 
     const CATEGORY_LABELS = {
@@ -21,6 +21,7 @@
         'ADHAN': 'Adhan',
         'khassida': 'Khassidas PDF',
         'coran': 'Coran PDF',
+        'dolli': 'Mes Dollis PDF',
         'son': 'Audios'
     };
 
@@ -150,22 +151,69 @@
         });
     }
 
+    function defaultReadUrl(meta) {
+        if (meta.readUrl) return meta.readUrl;
+        if (meta.categorie === 'son') return `/collection/son/?autoplay=${meta.id}`;
+        if (meta.categorie === 'dolli') return String(meta.id).startsWith('local_') ? '/dolli/' : `/dolli/lire/${meta.id}/`;
+        return `/lire/${meta.categorie}/${meta.id}/`;
+    }
+
+    function defaultMediaUrl(meta) {
+        if (meta.pdfUrl || meta.audioUrl || meta.mediaUrl) return meta.pdfUrl || meta.audioUrl || meta.mediaUrl;
+        if (meta.categorie === 'son') return `/proxy-audio/${meta.id}/`;
+        if (meta.categorie === 'dolli') return `/api/dolli/recueil/${meta.id}/pdf/`;
+        return `/proxy-pdf/${meta.categorie}/${meta.id}/`;
+    }
+
+    async function cacheOfflinePages(readUrl) {
+        if (!('caches' in window)) return;
+        try {
+            const cache = await caches.open(CACHE_NAME);
+            const urls = new Set([
+                readUrl,
+                '/telechargements/',
+                '/offline/',
+                '/coran/',
+                '/dolli/',
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+            ]);
+            const baseNoQs = String(readUrl || '').split('?')[0];
+            if (baseNoQs) urls.add(baseNoQs);
+            await Promise.allSettled(
+                [...urls].map(async (u) => {
+                    try {
+                        const r = await fetch(u, { credentials: u.startsWith('/') ? 'same-origin' : 'omit' });
+                        if (r && (r.status === 200 || r.type === 'opaque')) {
+                            await cache.put(u, r);
+                        }
+                    } catch (e) {}
+                })
+            );
+        } catch (e) {}
+    }
+
     async function fetchMediaWithFallback(meta) {
-        const mediaUrl = meta.pdfUrl || meta.audioUrl || `/proxy-pdf/${meta.categorie}/${meta.id}/`;
+        const mediaUrl = defaultMediaUrl(meta);
         try {
             const resp = await fetch(mediaUrl, {
                 credentials: mediaUrl.startsWith('/') ? 'same-origin' : 'omit'
             });
-            if (resp.ok) return resp;
+            const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+            if (resp.ok && !ctype.includes('text/html')) return resp;
         } catch (e) {}
 
-        // Fallback CORS via notre proxy Django pour garantir 100% de réussite hors-ligne
         if (String(meta.categorie) === 'son') {
             const proxyResp = await fetch(`/proxy-audio/${meta.id}/`, { credentials: 'same-origin' });
             if (proxyResp.ok) return proxyResp;
-        } else {
+        } else if (String(meta.categorie) === 'dolli' && !String(meta.id).startsWith('local_')) {
+            const dolliResp = await fetch(`/api/dolli/recueil/${meta.id}/pdf/`, { credentials: 'same-origin' });
+            const ct = (dolliResp.headers.get('content-type') || '').toLowerCase();
+            if (dolliResp.ok && ct.includes('pdf')) return dolliResp;
+        } else if (String(meta.categorie) !== 'dolli') {
             const proxyResp = await fetch(`/proxy-pdf/${meta.categorie}/${meta.id}/`, { credentials: 'same-origin' });
-            if (proxyResp.ok) return proxyResp;
+            const ct = (proxyResp.headers.get('content-type') || '').toLowerCase();
+            if (proxyResp.ok && ct.includes('pdf')) return proxyResp;
         }
         throw new Error('Échec du téléchargement du fichier média');
     }
@@ -175,41 +223,46 @@
 
         async saveItem(meta, onProgress) {
             const key = `${meta.categorie}_${meta.id}`;
-            const mediaUrl = meta.pdfUrl || meta.audioUrl || `/proxy-pdf/${meta.categorie}/${meta.id}/`;
-            const readUrl = meta.readUrl || (meta.categorie === 'son' ? `/collection/son/?autoplay=${meta.id}` : `/lire/${meta.categorie}/${meta.id}/`);
-            const thumbUrl = meta.thumbUrl || `/thumb-pdf/${meta.categorie}/${meta.id}/`;
+            const mediaUrl = defaultMediaUrl(meta);
+            const readUrl = defaultReadUrl(meta);
+            const thumbUrl = meta.thumbUrl || (meta.categorie === 'dolli' ? '' : `/thumb-pdf/${meta.categorie}/${meta.id}/`);
             const sousCategorie = (meta.sousCategorie || (meta.categorie === 'son' ? 'KHASSIDA' : String(meta.categorie).toUpperCase())).toUpperCase();
             const dossier = computeDefaultFolder({ ...meta, sousCategorie });
 
             if (onProgress) onProgress(10, 'Téléchargement...');
 
-            // 1. Télécharger le binaire (PDF ou Audio) avec fallback CORS automatique
-            const response = await fetchMediaWithFallback(meta);
-            const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
-            let blob;
-
-            if (response.body && contentLength > 0 && onProgress) {
-                const reader = response.body.getReader();
-                const chunks = [];
-                let received = 0;
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    chunks.push(value);
-                    received += value.length;
-                    const pct = Math.min(90, Math.round((received / contentLength) * 85) + 10);
-                    onProgress(pct, `${pct}%`);
+            let blob = meta.existingBlob || null;
+            if (!blob) {
+                const response = await fetchMediaWithFallback(meta);
+                const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+                if (response.body && contentLength > 0 && onProgress) {
+                    const reader = response.body.getReader();
+                    const chunks = [];
+                    let received = 0;
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value);
+                        received += value.length;
+                        const pct = Math.min(90, Math.round((received / contentLength) * 85) + 10);
+                        onProgress(pct, `${pct}%`);
+                    }
+                    const fallbackType = meta.categorie === 'son' ? 'audio/mpeg' : 'application/pdf';
+                    blob = new Blob(chunks, { type: response.headers.get('content-type') || fallbackType });
+                } else {
+                    blob = await response.blob();
+                    if (onProgress) onProgress(85, '85%');
                 }
-                const fallbackType = meta.categorie === 'son' ? 'audio/mpeg' : 'application/pdf';
-                blob = new Blob(chunks, { type: response.headers.get('content-type') || fallbackType });
-            } else {
-                blob = await response.blob();
-                if (onProgress) onProgress(85, '85%');
+            } else if (onProgress) {
+                onProgress(85, '85%');
             }
 
-            // 2. Récupérer la miniature de la 1re page en Base64 pour les PDF
+            if (!blob || blob.size < 200) {
+                throw new Error('Fichier vide ou invalide');
+            }
+
             let thumbDataUrl = meta.thumbDataUrl || null;
-            if (!thumbDataUrl && meta.categorie !== 'son') {
+            if (!thumbDataUrl && thumbUrl && meta.categorie !== 'son' && meta.categorie !== 'dolli') {
                 try {
                     const tRes = await fetch(thumbUrl);
                     if (tRes.ok) {
@@ -219,19 +272,8 @@
                 } catch (e) {}
             }
 
-            // 3. Mettre en cache les pages clés dans CacheStorage
-            if ('caches' in window) {
-                try {
-                    const cache = await caches.open(CACHE_NAME);
-                    await Promise.allSettled([
-                        cache.add(readUrl),
-                        cache.add('/telechargements/'),
-                        cache.add('/offline/'),
-                    ]);
-                } catch (e) {}
-            }
+            await cacheOfflinePages(readUrl);
 
-            // 4. Stocker dans IndexedDB avec Catégorie + Sous-Catégorie + Dossier
             const record = {
                 key: key,
                 categorie: String(meta.categorie),
@@ -257,12 +299,13 @@
                 tx.onerror = (e) => reject(e.target.error);
             });
 
-            // 5. Synchroniser l'historique côté serveur si connecté
-            fetch(`/telechargements/ajouter/${meta.categorie}/${meta.id}/`, {
-                method: 'GET',
-                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-                credentials: 'same-origin'
-            }).catch(() => {});
+            if (/^\d+$/.test(String(meta.id))) {
+                fetch(`/telechargements/ajouter/${meta.categorie}/${meta.id}/`, {
+                    method: 'GET',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                }).catch(() => {});
+            }
 
             if (onProgress) onProgress(100, 'Disponible hors-ligne');
             return record;
@@ -270,11 +313,14 @@
 
         async storeExistingBlob(meta, blob) {
             try {
+                if (!blob || blob.size < 200) return false;
                 const key = `${meta.categorie}_${meta.id}`;
                 const db = await openVaultDB();
                 const existing = await this.getItem(meta.categorie, meta.id);
                 const sousCategorie = (meta.sousCategorie || (existing && existing.sousCategorie) || String(meta.categorie).toUpperCase()).toUpperCase();
                 const dossier = (meta.dossier || (existing && existing.dossier)) || computeDefaultFolder({ ...meta, sousCategorie });
+                const readUrl = defaultReadUrl(meta);
+                const mediaUrl = defaultMediaUrl(meta);
                 const record = {
                     key: key,
                     categorie: String(meta.categorie),
@@ -283,10 +329,10 @@
                     id: String(meta.id),
                     titre: meta.titre || (existing && existing.titre) || 'Manuscrit Sacré',
                     auteur: meta.auteur || (existing && existing.auteur) || 'Cheikh Ahmadou Bamba',
-                    readUrl: meta.readUrl || `/lire/${meta.categorie}/${meta.id}/`,
-                    mediaUrl: meta.mediaUrl || `/proxy-pdf/${meta.categorie}/${meta.id}/`,
-                    thumbUrl: meta.thumbUrl || `/thumb-pdf/${meta.categorie}/${meta.id}/`,
-                    thumbDataUrl: (existing && existing.thumbDataUrl) || null,
+                    readUrl: readUrl,
+                    mediaUrl: mediaUrl,
+                    thumbUrl: meta.thumbUrl || (meta.categorie === 'dolli' ? '' : `/thumb-pdf/${meta.categorie}/${meta.id}/`),
+                    thumbDataUrl: meta.thumbDataUrl || (existing && existing.thumbDataUrl) || null,
                     blob: blob,
                     sizeBytes: blob.size,
                     savedAt: Date.now(),
@@ -297,10 +343,7 @@
                     tx.oncomplete = () => resolve();
                     tx.onerror = (e) => reject(e.target.error);
                 });
-                if ('caches' in window) {
-                    const cache = await caches.open(CACHE_NAME);
-                    cache.add(record.readUrl).catch(() => {});
-                }
+                cacheOfflinePages(readUrl);
                 return true;
             } catch (e) {
                 return false;

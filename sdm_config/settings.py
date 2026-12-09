@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ── Lecture du fichier .env (local uniquement) ──
 dot_env_path = os.path.join(BASE_DIR, '.env')
-if os.path.exists(dot_env_path):
+if os.path.exists(dot_env_path) and os.environ.get('SDM_IGNORE_DOTENV') != '1':
     environ.Env.read_env(dot_env_path, overwrite=True)
 
 # ── SÉCURITÉ ──
@@ -116,15 +116,17 @@ WSGI_APPLICATION = 'sdm_config.wsgi.application'
 
 # ── BASE DE DONNÉES ──
 # Render avec PostgreSQL → sinon SQLite (local)
-if 'DATABASE_URL' in os.environ:
+if os.environ.get('DATABASE_URL', '').strip() and os.environ.get('SDM_USE_SQLITE') != '1':
     import dj_database_url
-    DATABASES = {
-        'default': dj_database_url.config(
-            default=os.environ.get('DATABASE_URL'),
-            conn_max_age=0,  # 0 indispensable pour Supabase/PgBouncer (évite toute saturation/503)
-            conn_health_checks=True,
-        )
-    }
+    db_cfg = dj_database_url.config(
+        default=os.environ.get('DATABASE_URL'),
+        conn_max_age=0,  # 0 indispensable pour Supabase/PgBouncer (évite toute saturation/503)
+        conn_health_checks=True,
+    )
+    db_opts = dict(db_cfg.get('OPTIONS') or {})
+    db_opts.setdefault('connect_timeout', 5)
+    db_cfg['OPTIONS'] = db_opts
+    DATABASES = {'default': db_cfg}
 else:
     DATABASES = {
         'default': {

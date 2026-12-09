@@ -34,7 +34,11 @@ class PersistentAuthMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        is_logout = request.path.startswith('/logout')
+        path = request.path
+        if path.startswith(('/static/', '/media/', '/thumb-pdf/', '/sw.js')):
+            return self.get_response(request)
+
+        is_logout = path.startswith('/logout')
 
         if not is_logout and hasattr(request, 'user') and not request.user.is_authenticated:
             token = (

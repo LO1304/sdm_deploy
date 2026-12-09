@@ -654,10 +654,14 @@
                 <div class="jukki-prog-bar-wrap">
                     <div class="jukki-prog-bar-fill" id="jukkiProgBarFill"></div>
                 </div>
-                <div class="jukki-prog-footer">
+                <div class="jukki-prog-footer" style="flex-wrap:wrap; gap:6px;">
                     <button type="button" id="btnResumeNextJukki" onclick="scrollToNextJukki()"
                             style="padding:7px 12px; border-radius:11px; border:none; background:linear-gradient(135deg,var(--gold-lt),var(--gold)); color:#040B08; font-size:11px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
                         <i class="fa-solid fa-bookmark"></i> <span id="btnResumeNextJukkiLbl">Aller au Jukki 1</span>
+                    </button>
+                    <button type="button" id="btnDownloadAllJukkis" onclick="downloadAllJukkisOffline()"
+                            style="padding:7px 12px; border-radius:11px; border:1px solid rgba(16,185,129,0.55); background:rgba(16,185,129,0.16); color:#6EE7B7; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> <span id="btnDownloadAllJukkisLbl">Tout télécharger hors-ligne</span>
                     </button>
                     <button type="button" id="btnResetJukkis" onclick="resetJukkiProgress()" style="display:none; padding:6px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.06); color:var(--dim); font-size:10px; font-weight:800; cursor:pointer;">
                         <i class="fa-solid fa-rotate-left"></i> Nouveau Kaamil
@@ -714,8 +718,12 @@
                             <i class="fa-regular fa-circle-check"></i> <span>Lu</span>
                         </button>
                         {% if j.pdf_id %}
-                        <button type="button" class="j-btn j-btn-dl btn-coran-dl" data-offline-key="coran_{{ j.pdf_id }}"
-                                onclick="saveCoranPdfOffline(event, {{ j.pdf_id }}, 'Jukki {{ j.numero }} (Juz {{ j.numero }})', 'Coran — Les 30 Jukkis', this)"
+                        <button type="button" class="j-btn j-btn-dl btn-coran-dl"
+                                data-offline-key="coran_{{ j.pdf_id }}"
+                                data-coran-id="{{ j.pdf_id }}"
+                                data-coran-title="Jukki {{ j.numero }} (Juz {{ j.numero }})"
+                                data-jukki-num="{{ j.numero }}"
+                                onclick="saveCoranPdfOffline(event, {{ j.pdf_id }}, 'Jukki {{ j.numero }} (Juz {{ j.numero }})', 'Coran — Les 30 Jukkis', this, {{ j.numero }})"
                                 title="Télécharger Jukki {{ j.numero }} hors-ligne">
                             <i class="fa-solid fa-cloud-arrow-down"></i>
                         </button>
@@ -821,7 +829,17 @@
                     </select>
                     <button type="button" onclick="playEntireSurah()" class="icon-btn active" style="width:auto; padding:0 14px; font-size:12px; font-weight:800; gap:6px; background:linear-gradient(135deg, var(--gold-lt), var(--gold)); color:#040B08; border:none;">
                         <i class="fa-solid fa-play"></i>
-                        <span>Écouter la Sourate</span>
+                        <span>Écouter</span>
+                    </button>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                    <button type="button" id="btnDlSurahAudio" onclick="downloadCurrentSurahOffline()"
+                            style="flex:1; min-width:155px; padding:7px 10px; border-radius:11px; border:1px solid rgba(16,185,129,0.5); background:rgba(16,185,129,0.14); color:#6EE7B7; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                        <i class="fa-solid fa-headphones"></i> <span id="btnDlSurahAudioLbl">Sauvegarder audio Sourate</span>
+                    </button>
+                    <button type="button" id="btnDlAllSurahsText" onclick="downloadAll114SurahsTextOffline()"
+                            style="flex:1; min-width:170px; padding:7px 10px; border-radius:11px; border:1px solid rgba(212,175,55,0.45); background:rgba(212,175,55,0.12); color:var(--gold-lt); font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> <span id="btnDlAllSurahsTextLbl">Tout le Coran hors-ligne (114)</span>
                     </button>
                 </div>
 
@@ -1180,7 +1198,47 @@
             }
         }
 
-        // 2. Chargement de la Sourate en 4 éditions (Arabe Uthmani + Phonétique + Français + Anglais) avec cache local permanent
+        // IndexedDB dédiée pour les 114 Sourates (Texte 4 Langues + Audio par verset 100% hors-ligne)
+        const QURAN_IDB_NAME = 'sdm_quran_offline_v1';
+        let quranIdbPromise = null;
+        function openQuranOfflineDb() {
+            if (quranIdbPromise) return quranIdbPromise;
+            quranIdbPromise = new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('no-idb'));
+                const req = indexedDB.open(QURAN_IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('surahs')) db.createObjectStore('surahs', { keyPath: 'num' });
+                    if (!db.objectStoreNames.contains('ayah_audio')) db.createObjectStore('ayah_audio', { keyPath: 'key' });
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return quranIdbPromise;
+        }
+        async function qdbPut(store, obj) {
+            const db = await openQuranOfflineDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(store, 'readwrite');
+                tx.objectStore(store).put(obj);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        async function qdbGet(store, key) {
+            try {
+                const db = await openQuranOfflineDb();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(store, 'readonly');
+                    const r = tx.objectStore(store).get(key);
+                    r.onsuccess = () => resolve(r.result || null);
+                    r.onerror = () => resolve(null);
+                });
+            } catch (e) { return null; }
+        }
+        let activeAyahBlobUrl = null;
+
+        // 2. Chargement de la Sourate en 4 éditions (Arabe Uthmani + Phonétique + Français + Anglais) avec cache local permanent (IndexedDB + localStorage)
         async function loadSurah(surahNumber) {
             currentSurah = surahNumber;
             playingAyahIdx = -1;
@@ -1202,11 +1260,19 @@
             const container = document.getElementById('ayahs-container');
             const cacheKey = `sdm_quran_surah_v1_${surahNumber}`;
 
-            // Vérifier le cache permanent local
+            // Vérifier IndexedDB d'abord puis localStorage
             try {
+                const idbRec = await qdbGet('surahs', Number(surahNumber));
+                if (idbRec && Array.isArray(idbRec.ayahs) && idbRec.ayahs.length) {
+                    currentAyahs = idbRec.ayahs;
+                    document.getElementById('offline-surah-status').style.display = 'inline';
+                    renderAyahs();
+                    return;
+                }
                 const cached = localStorage.getItem(cacheKey);
                 if (cached) {
                     currentAyahs = JSON.parse(cached);
+                    qdbPut('surahs', { num: Number(surahNumber), ayahs: currentAyahs, savedAt: Date.now() }).catch(() => {});
                     document.getElementById('offline-surah-status').style.display = 'inline';
                     renderAyahs();
                     return;
@@ -1241,6 +1307,7 @@
                     }));
 
                     try {
+                        await qdbPut('surahs', { num: Number(surahNumber), ayahs: currentAyahs, savedAt: Date.now() });
                         localStorage.setItem(cacheKey, JSON.stringify(currentAyahs));
                         document.getElementById('offline-surah-status').style.display = 'inline';
                     } catch (e) {}
@@ -1302,7 +1369,7 @@
             return `https://cdn.islamic.network/quran/audio/128/${reciterCode}/${globalAyahNum}.mp3`;
         }
 
-        function playAyahByIndex(idx) {
+        async function playAyahByIndex(idx) {
             if (idx < 0 || idx >= currentAyahs.length) return;
             const ayah = currentAyahs[idx];
             playingAyahIdx = idx;
@@ -1327,6 +1394,17 @@
             const meta = SURAHS_META[currentSurah - 1] || [currentSurah, 'Sourate'];
             document.getElementById('qp-verse-lbl').textContent = `${meta[1]} · Verset ${ayah.numInSurah} / ${currentAyahs.length}`;
             document.getElementById('qp-play-icon').className = 'fa-solid fa-pause';
+
+            // 1. Priorité audio hors-ligne IndexedDB si téléchargé
+            const recKey = `${currentReciter}_${ayah.globalNum}`;
+            const offRec = await qdbGet('ayah_audio', recKey);
+            if (offRec && offRec.blob) {
+                if (activeAyahBlobUrl) { try { URL.revokeObjectURL(activeAyahBlobUrl); } catch (e) {} }
+                activeAyahBlobUrl = URL.createObjectURL(offRec.blob);
+                qAudio.src = activeAyahBlobUrl;
+                qAudio.play().catch(() => {});
+                return;
+            }
 
             qAudio.src = getAyahAudioUrl(ayah.globalNum, currentReciter);
             qAudio.play().catch(() => {
@@ -1579,12 +1657,14 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        async function saveCoranPdfOffline(e, coranId, titre, dossier, btnEl) {
-            e.preventDefault();
-            e.stopPropagation();
+        async function saveCoranPdfOffline(e, coranId, titre, dossier, btnEl, jukkiNum) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
             if (!window.SDMOfflineVault) return;
-            btnEl.disabled = true;
-            btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+            }
+            const rUrl = jukkiNum ? `/lire/coran/${coranId}/?jukki=${jukkiNum}` : `/lire/coran/${coranId}/`;
             try {
                 await window.SDMOfflineVault.saveItem({
                     categorie: 'coran',
@@ -1594,19 +1674,122 @@
                     titre: titre,
                     auteur: 'Le Saint Coran',
                     pdfUrl: `/proxy-pdf/coran/${coranId}/`,
-                    readUrl: `/lire/coran/${coranId}/`,
+                    readUrl: rUrl,
                     thumbUrl: `/thumb-pdf/coran/${coranId}/`
                 });
-                btnEl.style.color = '#10B981';
-                btnEl.style.borderColor = '#10B981';
-                btnEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+                if (btnEl) {
+                    btnEl.style.color = '#10B981';
+                    btnEl.style.borderColor = '#10B981';
+                    btnEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+                }
                 window.SDMOfflineVault.showToast(`Enregistré hors-ligne → Dossier « ${dossier} » ✓`);
+                return true;
             } catch (err) {
-                btnEl.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>';
-                window.SDMOfflineVault.showToast('Erreur de téléchargement hors-ligne', false);
+                if (btnEl) btnEl.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>';
+                if (!btnEl?.dataset?.batch) window.SDMOfflineVault.showToast('Erreur de téléchargement hors-ligne', false);
+                return false;
             } finally {
-                btnEl.disabled = false;
+                if (btnEl) btnEl.disabled = false;
             }
+        }
+
+        let batchJukkiRunning = false;
+        async function downloadAllJukkisOffline() {
+            if (!window.SDMOfflineVault || batchJukkiRunning) return;
+            const btns = Array.from(document.querySelectorAll('.btn-coran-dl[data-coran-id]'));
+            if (!btns.length) {
+                window.SDMOfflineVault.showToast('Aucun Jukki PDF disponible à télécharger pour le moment.', false);
+                return;
+            }
+            const savedSet = await window.SDMOfflineVault.getSavedKeysSet();
+            const pending = btns.filter(b => !savedSet.has(b.dataset.offlineKey));
+            if (!pending.length) {
+                window.SDMOfflineVault.showToast('Tous les Jukkis disponibles sont déjà enregistrés hors-ligne ✓');
+                return;
+            }
+            batchJukkiRunning = true;
+            const mainLbl = document.getElementById('btnDownloadAllJukkisLbl');
+            let ok = 0;
+            for (let i = 0; i < pending.length; i++) {
+                const b = pending[i];
+                if (mainLbl) mainLbl.textContent = `Téléchargement ${i + 1}/${pending.length}...`;
+                b.dataset.batch = '1';
+                const res = await saveCoranPdfOffline(null, b.dataset.coranId, b.dataset.coranTitle, 'Coran — Les 30 Jukkis', b, b.dataset.jukkiNum);
+                delete b.dataset.batch;
+                if (res) ok++;
+            }
+            batchJukkiRunning = false;
+            if (mainLbl) mainLbl.textContent = ok === pending.length ? 'Tous les Jukkis hors-ligne ✓' : `Hors-ligne (${ok}/${pending.length}) ✓`;
+            window.SDMOfflineVault.showToast(`${ok} Jukki(s) enregistrés dans « Mes Téléchargements » ✓`);
+        }
+
+        async function downloadCurrentSurahOffline() {
+            if (!currentAyahs || !currentAyahs.length) return;
+            const lbl = document.getElementById('btnDlSurahAudioLbl');
+            const btn = document.getElementById('btnDlSurahAudio');
+            if (btn) btn.disabled = true;
+            let saved = 0;
+            for (let i = 0; i < currentAyahs.length; i++) {
+                const ayah = currentAyahs[i];
+                if (lbl) lbl.textContent = `Audio ${i + 1}/${currentAyahs.length}...`;
+                const recKey = `${currentReciter}_${ayah.globalNum}`;
+                const exists = await qdbGet('ayah_audio', recKey);
+                if (exists) { saved++; continue; }
+                try {
+                    const r = await fetch(getAyahAudioUrl(ayah.globalNum, currentReciter));
+                    if (r.ok) {
+                        const blob = await r.blob();
+                        await qdbPut('ayah_audio', { key: recKey, blob, savedAt: Date.now() });
+                        saved++;
+                    }
+                } catch (e) {}
+            }
+            if (btn) btn.disabled = false;
+            if (lbl) lbl.textContent = `Audio Sourate hors-ligne (${saved}/${currentAyahs.length}) ✓`;
+            window.SDMOfflineVault?.showToast(`Sourate ${currentSurah} : ${saved} verset(s) audio disponibles hors-ligne ✓`);
+        }
+
+        let batchSurahTextRunning = false;
+        async function downloadAll114SurahsTextOffline() {
+            if (batchSurahTextRunning) return;
+            batchSurahTextRunning = true;
+            const btn = document.getElementById('btnDlAllSurahsText');
+            const lbl = document.getElementById('btnDlAllSurahsTextLbl');
+            if (btn) btn.disabled = true;
+            let done = 0;
+            for (let s = 1; s <= 114; s++) {
+                if (lbl) lbl.textContent = `Coran ${s}/114...`;
+                const existing = await qdbGet('surahs', s);
+                if (existing && Array.isArray(existing.ayahs) && existing.ayahs.length) {
+                    done++;
+                    continue;
+                }
+                try {
+                    const url = `https://api.alquran.cloud/v1/surah/${s}/editions/quran-uthmani,en.transliteration,fr.hamidullah,en.sahih`;
+                    const res = await fetch(url);
+                    const js = await res.json();
+                    if (js && js.code === 200 && Array.isArray(js.data) && js.data.length === 4) {
+                        const arList = js.data[0].ayahs || [];
+                        const phList = js.data[1].ayahs || [];
+                        const frList = js.data[2].ayahs || [];
+                        const enList = js.data[3].ayahs || [];
+                        const ayahs = arList.map((a, idx) => ({
+                            globalNum: a.number,
+                            numInSurah: a.numberInSurah,
+                            ar: a.text,
+                            phonetic: (phList[idx] && phList[idx].text) || '',
+                            fr: (frList[idx] && frList[idx].text) || '',
+                            en: (enList[idx] && enList[idx].text) || '',
+                        }));
+                        await qdbPut('surahs', { num: s, ayahs, savedAt: Date.now() });
+                        done++;
+                    }
+                } catch (e) {}
+            }
+            batchSurahTextRunning = false;
+            if (btn) btn.disabled = false;
+            if (lbl) lbl.textContent = done === 114 ? 'Coran 114/114 hors-ligne ✓' : `Coran (${done}/114) hors-ligne`;
+            window.SDMOfflineVault?.showToast(`${done}/114 Sourates (4 langues) enregistrées hors-ligne ✓`);
         }
 
         // ══════════════════════════════════════════════════════════════

@@ -668,7 +668,7 @@
                             id: DOC_ID,
                             titre: DOC_TITLE,
                             auteur: DOC_AUTEUR,
-                            readUrl: window.location.pathname,
+                            readUrl: window.location.pathname + window.location.search,
                             mediaUrl: PROXY_URL,
                             thumbUrl: THUMB_URL,
                         }, blob).then(() => markOfflineReadyUI());
@@ -677,8 +677,8 @@
                 }
             } catch (err) {}
 
-            // 3. Fallback URL directe
-            if (DIRECT_URL) {
+            // 3. Fallback URL directe (ignorer Cloudinary raw/upload qui retourne toujours 401)
+            if (DIRECT_URL && !(DIRECT_URL.includes('res.cloudinary.com') && DIRECT_URL.includes('/raw/upload/'))) {
                 try {
                     pdfDoc = await loadPdfDocument(DIRECT_URL);
                     onPdfLoaded();
@@ -702,7 +702,7 @@
                     auteur: DOC_AUTEUR,
                     pdfUrl: PROXY_URL,
                     thumbUrl: THUMB_URL,
-                    readUrl: window.location.pathname,
+                    readUrl: window.location.pathname + window.location.search,
                 }, (pct) => {
                     if (sheetLbl) sheetLbl.textContent = `Téléchargement hors-ligne : ${pct}%`;
                 });

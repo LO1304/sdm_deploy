@@ -1,3 +1,217 @@
-from django.test import TestCase
+import json
+import os
+import tempfile
+from unittest.mock import patch
 
-# Create your tests here.
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.test import Client, TestCase, override_settings
+
+from .models import (
+    Coran,
+    DefiMultijoueur,
+    DolliRecueil,
+    Khassida,
+    NiveauQuiz,
+    Son,
+    Telechargement,
+    clean_khassida_title,
+    infer_coran_jukki_num,
+)
+from .views import _sdm_search_score
+
+
+class SdmFeatureRegressionTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='talibe_test', password='secret123')
+        self.niveau = NiveauQuiz.objects.create(numero=1, nom='Débutant', points_requis=0)
+
+    def test_clean_khassida_title_sanitizes_bad_and_preserves_valid(self):
+        self.assertEqual(clean_khassida_title('4 5976669716503071529', 'media/khassidas/tg_kourel_123_Mawahibou.pdf', 7), 'Mawahibou')
+        self.assertEqual(clean_khassida_title('Diiwane_Inna ma amraho', '', 546), 'Diiwane Inna ma amraho')
+        self.assertEqual(clean_khassida_title('', '', 99), 'Khassida N°99')
+        self.assertEqual(clean_khassida_title('مواهب النّافع', 'media/khassidas/tg_17123.pdf', 5), 'مواهب النّافع')
+
+        kh = Khassida.objects.create(titre='4 5872871730032150606', fichier_pdf='media/khassidas/tg_khassida_monde_222_4_5872871730032150606.pdf')
+        self.assertTrue(kh.titre.startswith('Khassida N°'))
+
+    def test_coran_jukki_inference_and_page_links(self):
+        c1 = Coran.objects.create(titre='Jukki 1', numero=None, fichier_pdf='media/coran_pdf/01-quran1-ar_uzg27v.pdf')
+        c12 = Coran.objects.create(titre='Juz 12', numero=None, fichier_pdf='media/coran_pdf/12-quran12-ar_etmq4h.pdf')
+        c_mushaf = Coran.objects.create(titre='Kamil Darou Minane', numero=None, fichier_pdf='pdfs/coran/darou.pdf')
+
+        self.assertEqual(infer_coran_jukki_num(c1.titre, str(c1.fichier_pdf)), 1)
+        self.assertEqual(infer_coran_jukki_num(c12.titre, str(c12.fichier_pdf)), 12)
+        self.assertIsNone(infer_coran_jukki_num(c_mushaf.titre, str(c_mushaf.fichier_pdf)))
+
+        resp = self.client.get('/coran/')
+        self.assertEqual(resp.status_code, 200)
+        jukkis = {j['numero']: j['pdf_id'] for j in resp.context['jukkis_list']}
+        self.assertEqual(jukkis[1], c1.id)
+        self.assertEqual(jukkis[12], c12.id)
+        mushaf_ids = [m.id for m in resp.context['mushafs_pdfs']]
+        self.assertIn(c_mushaf.id, mushaf_ids)
+        self.assertNotIn(c1.id, mushaf_ids)
+
+    def test_search_typo_and_phonetic_tolerance(self):
+        self.assertGreater(_sdm_search_score('moukhadimatul', 'Moukhadimatoul Amdah'), 0)
+        self.assertGreater(_sdm_search_score('mkhadimat', 'Moukhadimatoul Amdah'), 0)
+        self.assertGreater(_sdm_search_score('sindiidi', 'Sindidi'), 0)
+        self.assertGreater(_sdm_search_score('touhfatoul', 'Tuhfatul Awwaah'), 0)
+        self.assertGreater(_sdm_search_score('xamxam', 'Xam Xam Dounya'), 0)
+        self.assertEqual(_sdm_search_score('zzzzzqqq', 'Allaahu'), 0)
+
+    def test_quiz_solo_works_without_login_and_saves_guest_score(self):
+        r_home = self.client.get('/quiz/')
+        self.assertEqual(r_home.status_code, 200)
+
+        r_solo = self.client.get('/quiz/aleatoire/mixte/?count=5')
+        self.assertEqual(r_solo.status_code, 200)
+        self.assertContains(r_solo, 'id="sdm-quiz-questions"')
+        self.assertContains(r_solo, 'id="sdm-pjax-scripts"')
+
+        r_save = self.client.post(
+            '/api/quiz/save-score/',
+            data=json.dumps({'score': 30}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_save.status_code, 200)
+        self.assertEqual(r_save.json()['nouveau_total'], 30)
+
+    def test_multiplayer_db_persisted_lobby_and_cross_client_sync(self):
+        host = Client()
+        host.force_login(self.user)
+        r_create = host.post('/quiz/defi/creer/', {
+            'theme_slug': 'coran',
+            'niveau_id': self.niveau.id,
+            'nb_questions': '5',
+        })
+        self.assertEqual(r_create.status_code, 302)
+        defi = DefiMultijoueur.objects.first()
+        self.assertIsNotNone(defi)
+        self.assertEqual(defi.theme_slug, 'coran')
+        self.assertEqual(defi.nb_questions, 5)
+
+        friend = Client()
+        r_join = friend.post('/quiz/defi/rejoindre/', {'code': f'https://sdm-mourit.onrender.com/quiz/defi/{defi.code_partage}/'})
+        self.assertEqual(r_join.status_code, 302)
+        r_name = friend.post(f'/quiz/defi/{defi.code_partage}/', {'guest_name': 'ModouCamarade'})
+        self.assertEqual(r_name.status_code, 302)
+
+        r_toggle = friend.post(
+            f'/api/defi/{defi.code_partage}/lobby/',
+            data=json.dumps({'action': 'toggle_ready'}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_toggle.status_code, 200)
+        r_cheer = friend.post(
+            f'/api/defi/{defi.code_partage}/lobby/',
+            data=json.dumps({'action': 'cheer', 'message': 'On lance !'}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_cheer.status_code, 200)
+
+        r_start = host.post(
+            f'/api/defi/{defi.code_partage}/lobby/',
+            data=json.dumps({'action': 'start_all'}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_start.status_code, 200)
+        payload = r_start.json()
+        self.assertIsNotNone(payload['started_at'])
+        names = {p['name'] for p in payload['players']}
+        self.assertIn('talibe_test', names)
+        self.assertIn('ModouCamarade', names)
+
+        r_play = friend.get(f'/quiz/defi/{defi.code_partage}/jouer/')
+        self.assertEqual(r_play.status_code, 200)
+        self.assertEqual(r_play.context['nb_questions'], 5)
+
+        r_finish = friend.post(
+            '/api/defi/save-score/',
+            data=json.dumps({'score': 45, 'code': defi.code_partage}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_finish.status_code, 200)
+        defi.refresh_from_db()
+        lobby_players = defi.lobby_state.get('players', {})
+        self.assertTrue(any(p.get('score') == 45 and p.get('status') == 'TERMINE' for p in lobby_players.values()))
+
+    def test_proxy_audio_range_206_support(self):
+        rel_audio_dir = os.path.join(settings.BASE_DIR, 'static', 'audios_locaux')
+        os.makedirs(rel_audio_dir, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=rel_audio_dir, suffix='.mp3', delete=False) as tf:
+            tf.write(b'ID3-SDM-TEST-AUDIO-BYTES-0123456789')
+            fname = os.path.basename(tf.name)
+        try:
+            son = Son.objects.create(titre='Test Audio', categorie='KHASSIDA', lien_audio_externe=f'/static/audios_locaux/{fname}')
+            r = self.client.get(f'/proxy-audio/{son.id}/', HTTP_RANGE='bytes=0-9')
+            self.assertEqual(r.status_code, 206)
+            self.assertEqual(r['Accept-Ranges'], 'bytes')
+            self.assertTrue(r['Content-Range'].startswith('bytes 0-9/'))
+            content = b''.join(r.streaming_content)
+            self.assertEqual(content, b'ID3-SDM-TE')
+        finally:
+            try:
+                os.remove(os.path.join(rel_audio_dir, fname))
+            except OSError:
+                pass
+
+    def test_dolli_and_telechargements_views(self):
+        self.client.force_login(self.user)
+        kh = Khassida.objects.create(titre='Mawahibou', fichier_pdf='media/khassidas/mawahibou.pdf')
+        rec = DolliRecueil.objects.create(user=self.user, titre='Mon Dolli Test', items_json=[{'id': kh.id, 'reps': 3}])
+        self.assertEqual(self.client.get('/dolli/').status_code, 200)
+        self.assertEqual(self.client.get(f'/dolli/lire/{rec.id}/').status_code, 200)
+        self.assertEqual(self.client.get('/telechargements/').status_code, 200)
+
+        r_add = self.client.get(f'/telechargements/ajouter/dolli/{rec.id}/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(r_add.status_code, 200)
+        self.assertEqual(r_add.json().get('status'), 'success')
+        self.assertEqual(Telechargement.objects.filter(user=self.user).count(), 1)
+
+    def test_cloudinary_pdf_proxy_skips_401_raw_and_uses_zip(self):
+        import io
+        import zipfile
+        from .views import _get_pdf_bytes_cached
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as zf:
+            zf.writestr('Allaahu.pdf', b'%PDF-1.4\n' + (b'0' * 600))
+        zip_bytes = buf.getvalue()
+
+        kh = Khassida.objects.create(titre='Allaahu Proxy Test', fichier_pdf='media/khassidas/Allaahu_test_unique.pdf')
+        cache_file = os.path.join(tempfile.gettempdir(), 'sdm_pdf_cache', f'khassida_{kh.id}.pdf')
+        if os.path.exists(cache_file):
+            os.remove(cache_file)
+        called_urls = []
+
+        class _FakeResp:
+            def __init__(self, status_code, content):
+                self.status_code = status_code
+                self.content = content
+
+        def _fake_get(url, *args, **kwargs):
+            called_urls.append(url)
+            if 'download_tag' in url or 'zip' in url:
+                return _FakeResp(200, zip_bytes)
+            raise AssertionError(f"Ne doit pas appeler l'URL directe Cloudinary 401 : {url}")
+
+        try:
+            with patch('bibliotheque.views._resolve_pdf_url', return_value='https://res.cloudinary.com/dcajqzg2h/raw/upload/v1/media/khassidas/Allaahu_test_unique.pdf'), \
+                 patch('cloudinary.utils.download_zip_url', return_value='https://api.cloudinary.com/v1_1/dcajqzg2h/raw/generate_archive?zip=1'), \
+                 patch('bibliotheque.views.requests.get', side_effect=_fake_get):
+                data = _get_pdf_bytes_cached('khassida', kh)
+
+            self.assertIsNotNone(data)
+            self.assertTrue(data.startswith(b'%PDF-1.4'))
+            self.assertEqual(len(called_urls), 1)
+        finally:
+            if os.path.exists(cache_file):
+                os.remove(cache_file)
+
+    def test_core_pages_render_without_error(self):
+        Khassida.objects.create(titre='Mawahibul Nafi', fichier_pdf='media/khassidas/mawahibul.pdf')
+        for url in ['/', '/collection/khassida/', '/collection/son/', '/recherche/?q=mawahib']:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f"Unexpected status on {url}")

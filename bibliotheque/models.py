@@ -5,7 +5,74 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
+import os
+import re
 import uuid
+
+
+_BAD_KH_TITLE_EXACT = {'', 'khassida', 'sans titre', 'untitled', 'document', 'pdf', 'none', 'null'}
+_TELEGRAM_FILE_PREFIX_RE = re.compile(r'^(?:tg|telegram)[_\-](?:[a-z0-9_]+?)[_\-]\d+[_\-]*', re.I)
+_TELEGRAM_PURE_NUM_RE = re.compile(r'^(?:tg[_\-\s]*|\d+\s+)*\d{5,}$')
+_CLOUDINARY_HASH_RE = re.compile(r'_[a-z0-9]{5,7}$', re.I)
+
+
+def clean_khassida_title(raw_title, fichier_pdf='', fallback_id=None):
+    """Nettoie et garantit un titre lisible pour chaque Khassida (jamais vide ni ID brut)."""
+    def _polish(txt):
+        s = str(txt or '').strip()
+        if not s:
+            return ''
+        s = re.sub(r'\.pdf$', '', s, flags=re.I)
+        s = _TELEGRAM_FILE_PREFIX_RE.sub('', s)
+        s = re.sub(r'^[\d\s_\-\.]{1,6}(?=[A-Za-zÀ-ÿ\u0600-\u06FF])', '', s)
+        s = re.sub(r'[_\s]+', ' ', s).strip(' .-_')
+        return s
+
+    candidate = _polish(raw_title)
+    is_numeric_garbage = (
+        not candidate
+        or candidate.lower() in _BAD_KH_TITLE_EXACT
+        or bool(_TELEGRAM_PURE_NUM_RE.match(candidate))
+        or bool(re.match(r'^[\d\s_\-\.]+$', candidate))
+    )
+
+    if is_numeric_garbage and fichier_pdf:
+        base = os.path.splitext(os.path.basename(str(fichier_pdf)))[0]
+        base = _CLOUDINARY_HASH_RE.sub('', base)
+        from_file = _polish(base)
+        if (
+            from_file
+            and from_file.lower() not in _BAD_KH_TITLE_EXACT
+            and not _TELEGRAM_PURE_NUM_RE.match(from_file)
+            and not re.match(r'^[\d\s_\-\.]+$', from_file)
+        ):
+            candidate = from_file
+
+    if (
+        not candidate
+        or candidate.lower() in _BAD_KH_TITLE_EXACT
+        or _TELEGRAM_PURE_NUM_RE.match(candidate)
+        or re.match(r'^[\d\s_\-\.]+$', candidate)
+    ):
+        return f"Khassida N°{fallback_id}" if fallback_id else "Khassida (Manuscrit)"
+
+    return candidate[:255]
+
+
+def infer_coran_jukki_num(titre='', fichier_pdf=''):
+    """Déduit le numéro de Jukki (1..30) à partir du titre ou nom de fichier."""
+    hay = f"{titre or ''} {os.path.basename(str(fichier_pdf or ''))}"
+    m = re.search(r'\b(?:jukki|juz|juzz|partie)\s*#?\s*(\d{1,2})\b', hay, flags=re.I)
+    if m:
+        n = int(m.group(1))
+        if 1 <= n <= 30:
+            return n
+    m2 = re.search(r'(?:^|[/_-])0?([1-9]|[12]\d|30)[_-]*quran', hay, flags=re.I)
+    if m2:
+        n = int(m2.group(1))
+        if 1 <= n <= 30:
+            return n
+    return None
 
 
 # ── KHASSIDA ──
@@ -16,8 +83,18 @@ class Khassida(models.Model):
     image_couverture = models.ImageField(upload_to='couvertures/', blank=True, null=True)
     est_premium = models.BooleanField(default=False, help_text="Cocher pour réserver ce contenu aux utilisateurs Premium")
 
+    def clean_titre_display(self):
+        return clean_khassida_title(self.titre, getattr(self.fichier_pdf, 'name', ''), self.id)
+
+    def save(self, *args, **kwargs):
+        self.titre = clean_khassida_title(self.titre, getattr(self.fichier_pdf, 'name', ''), self.id)
+        super().save(*args, **kwargs)
+        if self.titre == 'Khassida (Manuscrit)' and self.id:
+            self.titre = f'Khassida N°{self.id}'
+            type(self).objects.filter(pk=self.pk).update(titre=self.titre)
+
     def __str__(self):
-        return self.titre
+        return self.clean_titre_display()
 
 
 # ── CORAN ──
@@ -471,6 +548,11 @@ class DefiMultijoueur(models.Model):
     createur = models.ForeignKey(User, on_delete=models.CASCADE, related_name='defis_crees')
     code_partage = models.CharField(max_length=10, unique=True, blank=True)
     niveau_choisi = models.ForeignKey(NiveauQuiz, on_delete=models.CASCADE)
+    theme_slug = models.CharField(max_length=40, default='mixte')
+    nb_questions = models.PositiveSmallIntegerField(default=10)
+    round_num = models.PositiveIntegerField(default=1)
+    started_at = models.FloatField(null=True, blank=True)
+    lobby_state = models.JSONField(default=dict, blank=True)
     date_creation = models.DateTimeField(auto_now_add=True)
     est_actif = models.BooleanField(default=True)
 

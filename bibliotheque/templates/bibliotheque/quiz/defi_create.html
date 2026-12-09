@@ -55,6 +55,28 @@
         </div>
         {% endif %}
 
+        <div>
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-white/60 block mb-2">3. Nombre de Questions</label>
+            <div class="grid grid-cols-4 gap-2">
+                <label class="cursor-pointer">
+                    <input type="radio" name="nb_questions" value="5" class="hidden peer">
+                    <div class="p-2 rounded-xl text-center bg-white/[0.04] border border-white/10 peer-checked:border-gold-400 peer-checked:bg-gold-500/15 text-xs font-black text-white">5 Q</div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="nb_questions" value="10" class="hidden peer" checked>
+                    <div class="p-2 rounded-xl text-center bg-white/[0.04] border border-white/10 peer-checked:border-gold-400 peer-checked:bg-gold-500/15 text-xs font-black text-white">10 Q</div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="nb_questions" value="15" class="hidden peer">
+                    <div class="p-2 rounded-xl text-center bg-white/[0.04] border border-white/10 peer-checked:border-gold-400 peer-checked:bg-gold-500/15 text-xs font-black text-white">15 Q</div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="nb_questions" value="20" class="hidden peer">
+                    <div class="p-2 rounded-xl text-center bg-white/[0.04] border border-white/10 peer-checked:border-gold-400 peer-checked:bg-gold-500/15 text-xs font-black text-white">20 Q</div>
+                </label>
+            </div>
+        </div>
+
         <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 text-black font-black text-sm shadow-lg tap-card">
             <i class="fa-solid fa-bolt mr-1.5"></i> Ouvrir la Salle de Défi
         </button>

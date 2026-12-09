@@ -542,13 +542,15 @@
         addHistoryEntry(title, body, url, opts.kind || (isPrayer ? 'prayer' : 'general'));
         showInAppBanner(title, body, url);
 
-        if (mode === 'sound') {
+        const mainAudio = document.getElementById('sdm-global-audio') || document.getElementById('aud');
+        const mainAudioPlaying = Boolean(mainAudio && !mainAudio.paused && mainAudio.currentSrc);
+        if (mode === 'sound' && (!mainAudioPlaying || isPrayer || Boolean(opts.isTest))) {
             playNotificationSound(soundUrl, isPrayer ? 12000 : 9000, Boolean(opts.isTest), {
                 spokenText: `${title}. ${body}`
             });
             try { if (navigator.vibrate) navigator.vibrate([160, 80, 160]); } catch (e) {}
-        } else if (mode === 'vibrate') {
-            try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch (e) {}
+        } else if (mode === 'vibrate' || (mode === 'sound' && mainAudioPlaying)) {
+            try { if (navigator.vibrate) navigator.vibrate([180, 90, 160]); } catch (e) {}
         }
 
         showOsNotification(title, body, url, tag, mode);
@@ -1008,6 +1010,7 @@
     }
 
     function guardedCheck(force) {
+        if (!force && document.hidden) return;
         const nowTs = Date.now();
         if (!force && (nowTs - lastCheckTs) < 20000) return;
         lastCheckTs = nowTs;

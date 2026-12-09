@@ -252,6 +252,15 @@
             curRoot.className = newRoot.className;
             curRoot.innerHTML = newRoot.innerHTML;
 
+            // Exécuter d'éventuels scripts inline restés dans le contenu PJAX (sauf JSON)
+            curRoot.querySelectorAll('script').forEach(oldSc => {
+                if (oldSc.type && oldSc.type !== 'text/javascript') return;
+                const runSc = document.createElement('script');
+                if (oldSc.src) runSc.src = oldSc.src;
+                else runSc.textContent = oldSc.textContent;
+                oldSc.replaceWith(runSc);
+            });
+
             const parsedU = new URL(urlPath, window.location.origin);
             updateBottomNavActive(parsedU.pathname);
 

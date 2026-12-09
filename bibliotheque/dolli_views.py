@@ -30,24 +30,26 @@ DEFAULT_AUTHOR_LABEL = 'Cheikh Ahmadou Bamba (KLM)'
 
 def _get_khassida_catalog_compact():
     """Retourne le catalogue compact [id, titre, auteur, est_premium, cover] en réutilisant le cache existant."""
-    compact_kh = cache.get('sdm_khassidas_list_v1')
+    from .models import clean_khassida_title
+    compact_kh = cache.get('sdm_khassidas_list_v2')
     if compact_kh is None:
         compact_kh = []
-        for kh in Khassida.objects.only('id', 'titre', 'auteur', 'est_premium', 'image_couverture').order_by('titre', 'id'):
+        for kh in Khassida.objects.only('id', 'titre', 'auteur', 'est_premium', 'image_couverture', 'fichier_pdf').order_by('titre', 'id'):
             cover = ''
             if kh.image_couverture:
                 try:
                     cover = kh.image_couverture.url
                 except Exception:
                     cover = ''
+            clean_t = clean_khassida_title(kh.titre, getattr(kh.fichier_pdf, 'name', ''), kh.id)
             compact_kh.append([
                 kh.id,
-                kh.titre or 'Khassida',
+                clean_t,
                 kh.auteur or DEFAULT_AUTHOR_LABEL,
                 1 if getattr(kh, 'est_premium', False) else 0,
                 cover,
             ])
-        cache.set('sdm_khassidas_list_v1', compact_kh, 300)
+        cache.set('sdm_khassidas_list_v2', compact_kh, 300)
     return compact_kh
 
 

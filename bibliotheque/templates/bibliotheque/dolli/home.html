@@ -377,6 +377,10 @@
                 <p id="dolli-modal-meta" class="text-[10px] text-white/75 truncate">Chargement des pages…</p>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="dolli-modal-save-offline" onclick="DolliApp.saveInlinePdfOffline()"
+                        class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[11px] font-black flex items-center gap-1">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Hors-Ligne
+                </button>
                 <a id="dolli-modal-download" href="#" download="Dolli_Khassidas.pdf" data-no-pjax="1"
                    class="px-3 py-1.5 rounded-xl bg-gold-400 text-black text-[11px] font-black flex items-center gap-1" style="text-decoration:none;">
                     <i class="fa-solid fa-download"></i> PDF
@@ -756,18 +760,21 @@
             const items = Array.isArray(p.items) ? p.items : [];
             const totalR = items.reduce((acc, x) => acc + clampReps(x.reps), 0);
             const hasDb = Boolean(p.dbId);
+            const dolliOffId = hasDb ? String(p.dbId) : ('local_' + String(p.id || idx).replace(/[^a-zA-Z0-9_-]/g, '_'));
+            const isSavedOff = offlineDolliSet.has('dolli_' + dolliOffId);
             const namesPreview = items.slice(0, 3).map((x) => {
                 const cat = CATALOG_MAP.get(Number(x.id));
                 return esc((cat ? cat.titre : x.titre) || 'Khassida') + ` (${clampReps(x.reps)}×)`;
             }).join(' · ');
 
             return `
-            <div class="rounded-2xl bg-black/45 border border-gold-400/35 p-3 space-y-2">
+            <div class="rounded-2xl bg-black/45 border ${isSavedOff ? 'border-emerald-400/50' : 'border-gold-400/35'} p-3 space-y-2">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="text-xs font-black text-gold-300 truncate">${esc(p.title)}</span>
                             ${hasDb ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[8.5px] font-black">Synchronisé</span>' : ''}
+                            ${isSavedOff ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[8.5px] font-black"><i class="fa-solid fa-circle-check mr-0.5"></i>Hors-Ligne</span>' : ''}
                             ${p.lastPage > 1 ? `<span class="px-1.5 py-0.5 rounded bg-white/10 text-white/75 text-[8.5px] font-bold">p.${p.lastPage}</span>` : ''}
                         </div>
                         <p class="text-[10px] text-white/60 truncate mt-0.5">${items.length} Khassida(s) · ${totalR}× au total</p>
@@ -777,15 +784,14 @@
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
-                <div class="grid grid-cols-3 gap-1.5 pt-1">
-                    ${hasDb
-                        ? `<a href="${esc(p.readUrl)}" data-no-pjax="1" class="col-span-1 py-2 px-2 rounded-xl bg-emerald-500 text-black font-black text-[10px] flex items-center justify-center gap-1 text-center tap-card" style="text-decoration:none;"><i class="fa-solid fa-book-open-reader"></i> Lire</a>
-                           <a href="${esc(p.pdfUrl)}?download=1" data-no-pjax="1" download class="col-span-1 py-2 px-2 rounded-xl bg-gold-400/20 border border-gold-400/45 text-gold-300 font-black text-[10px] flex items-center justify-center gap-1 tap-card" style="text-decoration:none;"><i class="fa-solid fa-download"></i> PDF</a>`
-                        : `<button type="button" onclick="DolliApp.readSavedPackInline(${idx})" class="col-span-1 py-2 px-2 rounded-xl bg-emerald-500 text-black font-black text-[10px] flex items-center justify-center gap-1 tap-card"><i class="fa-solid fa-book-open-reader"></i> Lire</button>
-                           <button type="button" onclick="DolliApp.downloadSavedPack(${idx})" class="col-span-1 py-2 px-2 rounded-xl bg-gold-400/20 border border-gold-400/45 text-gold-300 font-black text-[10px] flex items-center justify-center gap-1 tap-card"><i class="fa-solid fa-download"></i> PDF</button>`
-                    }
+                <div class="grid grid-cols-4 gap-1.5 pt-1">
+                    <button type="button" onclick="DolliApp.readSavedPackInline(${idx})" class="col-span-1 py-2 px-2 rounded-xl bg-emerald-500 text-black font-black text-[10px] flex items-center justify-center gap-1 tap-card"><i class="fa-solid fa-book-open-reader"></i> Lire</button>
+                    <button type="button" onclick="DolliApp.saveSavedPackOffline(${idx}, this)" class="col-span-1 py-2 px-1.5 rounded-xl ${isSavedOff ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200' : 'bg-sky-500/15 border-sky-400/40 text-sky-200'} border font-black text-[10px] flex items-center justify-center gap-1 tap-card" title="Enregistrer hors-ligne dans l'application">
+                        <i class="fa-solid ${isSavedOff ? 'fa-check' : 'fa-cloud-arrow-down'}"></i> ${isSavedOff ? 'Prêt' : 'Off'}
+                    </button>
+                    <button type="button" onclick="DolliApp.downloadSavedPack(${idx})" class="col-span-1 py-2 px-2 rounded-xl bg-gold-400/20 border border-gold-400/45 text-gold-300 font-black text-[10px] flex items-center justify-center gap-1 tap-card"><i class="fa-solid fa-download"></i> PDF</button>
                     <button type="button" onclick="DolliApp.loadPack(${idx})" class="col-span-1 py-2 px-2 rounded-xl bg-white/10 border border-white/15 text-white font-extrabold text-[10px] flex items-center justify-center gap-1 tap-card">
-                        <i class="fa-solid fa-pen"></i> Modifier
+                        <i class="fa-solid fa-pen"></i> Éditer
                     </button>
                 </div>
             </div>`;
@@ -898,14 +904,38 @@
         updateStats();
     }
 
-    async function renderInlinePdfJs(bytesArrayBuffer, title, totalPagesHeader, blobUrl, filename) {
+    let offlineDolliSet = new Set();
+    let lastInlinePdfContext = null;
+
+    async function refreshOfflineDolliSet() {
+        if (!window.SDMOfflineVault) return;
+        try {
+            offlineDolliSet = await window.SDMOfflineVault.getSavedKeysSet();
+            renderSavedPacks();
+        } catch (e) {}
+    }
+
+    function getPackOfflineId(p, idx) {
+        if (p && p.dbId) return String(p.dbId);
+        return 'local_' + String((p && p.id) || idx || 'pack').replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    async function renderInlinePdfJs(bytesArrayBuffer, title, totalPagesHeader, blobUrl, filename, offlineMeta) {
         const modal = document.getElementById('dolli-pdf-modal');
         const wrap = document.getElementById('dolli-inline-pages');
         const mTitle = document.getElementById('dolli-modal-title');
         const mMeta = document.getElementById('dolli-modal-meta');
         const mDl = document.getElementById('dolli-modal-download');
+        const mOffBtn = document.getElementById('dolli-modal-save-offline');
         if (!modal || !wrap || !window.pdfjsLib) return false;
 
+        lastInlinePdfContext = { bytesArrayBuffer, title, filename, meta: offlineMeta || null };
+        if (mOffBtn) {
+            const already = offlineMeta && offlineDolliSet.has(`dolli_${offlineMeta.id}`);
+            mOffBtn.innerHTML = already
+                ? '<i class="fa-solid fa-circle-check"></i> Hors-Ligne ✓'
+                : '<i class="fa-solid fa-cloud-arrow-down"></i> Hors-Ligne';
+        }
         if (mTitle) mTitle.textContent = title;
         if (mDl) {
             mDl.href = blobUrl;
@@ -1054,7 +1084,18 @@
             const filename = safeName + '.pdf';
 
             if (outputMode === 'inline') {
-                await renderInlinePdfJs(arrBuf, targetTitle, totalPages, blobUrl, filename);
+                const offMeta = {
+                    categorie: 'dolli',
+                    id: overridePayload ? getPackOfflineId(overridePayload, 0) : (state.activeDbId ? String(state.activeDbId) : ('local_draft_' + safeName.slice(0, 24))),
+                    titre: targetTitle || 'Mon Programme Dolli',
+                    auteur: `${targetItems.length} Khassida(s)`,
+                    dossier: 'Mes Dollis PDF',
+                    readUrl: (overridePayload && overridePayload.readUrl) || '/dolli/',
+                };
+                await renderInlinePdfJs(arrBuf, targetTitle, totalPages, blobUrl, filename, offMeta);
+                if (window.SDMOfflineVault && blob.size > 500) {
+                    window.SDMOfflineVault.storeExistingBlob(offMeta, blob).then(() => refreshOfflineDolliSet());
+                }
             } else {
                 const a = document.createElement('a');
                 a.href = blobUrl;
@@ -1283,14 +1324,101 @@
             }
             generatePdf('inline');
         },
-        readSavedPackInline(idx) {
+        async readSavedPackInline(idx) {
             const p = state.packs[idx];
             if (!p) return;
-            if (p.readUrl) {
+            const offId = getPackOfflineId(p, idx);
+            if (window.SDMOfflineVault) {
+                try {
+                    const buf = await window.SDMOfflineVault.getOfflineArrayBuffer('dolli', offId);
+                    if (buf && buf.byteLength > 500) {
+                        const blob = new Blob([buf], { type: 'application/pdf' });
+                        const blobUrl = URL.createObjectURL(blob);
+                        const safeName = (p.title || 'Dolli').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.pdf';
+                        await renderInlinePdfJs(buf, p.title || 'Mes Dollis', '?', blobUrl, safeName, {
+                            categorie: 'dolli',
+                            id: offId,
+                            titre: p.title || 'Mes Dollis',
+                            auteur: `${(p.items || []).length} Khassida(s)`,
+                            dossier: 'Mes Dollis PDF',
+                            readUrl: p.readUrl || '/dolli/',
+                        });
+                        return;
+                    }
+                } catch (e) {}
+            }
+            if (p.readUrl && navigator.onLine !== false) {
                 window.location.href = p.readUrl;
                 return;
             }
             generatePdf('inline', p);
+        },
+        async saveSavedPackOffline(idx, btnEl) {
+            const p = state.packs[idx];
+            if (!p || !window.SDMOfflineVault) return;
+            const offId = getPackOfflineId(p, idx);
+            const origHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
+            try {
+                let blob = null;
+                if (p.pdfUrl && p.dbId) {
+                    const resp = await fetch(p.pdfUrl, { credentials: 'same-origin' });
+                    if (resp.ok && (resp.headers.get('content-type') || '').toLowerCase().includes('pdf')) {
+                        blob = await resp.blob();
+                    }
+                }
+                if (!blob) {
+                    const itemsPayload = (p.items || []).map(x => ({ id: Number(x.id), reps: clampReps(x.reps) }));
+                    const resp = await fetch(MERGE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                        body: JSON.stringify({
+                            title: p.title || 'Mon Programme Dolli',
+                            include_cover: p.includeCover !== false,
+                            divider_mode: p.dividerMode || 'section',
+                            output_mode: 'inline',
+                            items: itemsPayload,
+                        }),
+                    });
+                    if (!resp.ok || !(resp.headers.get('content-type') || '').toLowerCase().includes('pdf')) {
+                        throw new Error('merge-failed');
+                    }
+                    blob = await resp.blob();
+                }
+                await window.SDMOfflineVault.saveItem({
+                    categorie: 'dolli',
+                    sousCategorie: 'DOLLI',
+                    dossier: 'Mes Dollis PDF',
+                    id: offId,
+                    titre: p.title || 'Mon Programme Dolli',
+                    auteur: `${(p.items || []).length} Khassida(s)`,
+                    readUrl: p.readUrl || '/dolli/',
+                    pdfUrl: p.pdfUrl || MERGE_URL,
+                    existingBlob: blob,
+                });
+                await refreshOfflineDolliSet();
+                window.SDMOfflineVault.showToast(`Dolli « ${p.title || 'Programme'} » enregistré hors-ligne ✓`, true);
+            } catch (err) {
+                if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
+                window.SDMOfflineVault.showToast('Impossible d\'enregistrer ce Dolli hors-ligne. Vérifiez la connexion.', false);
+            }
+        },
+        async saveInlinePdfOffline() {
+            if (!lastInlinePdfContext || !lastInlinePdfContext.bytesArrayBuffer || !window.SDMOfflineVault) return;
+            const meta = lastInlinePdfContext.meta || {
+                categorie: 'dolli',
+                id: 'local_inline_' + Date.now(),
+                titre: lastInlinePdfContext.title || 'Mes Dollis',
+                auteur: 'Compilation Dolli SDM',
+                dossier: 'Mes Dollis PDF',
+                readUrl: '/dolli/',
+            };
+            const blob = new Blob([lastInlinePdfContext.bytesArrayBuffer], { type: 'application/pdf' });
+            await window.SDMOfflineVault.storeExistingBlob(meta, blob);
+            await refreshOfflineDolliSet();
+            const mOffBtn = document.getElementById('dolli-modal-save-offline');
+            if (mOffBtn) mOffBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Hors-Ligne ✓';
+            window.SDMOfflineVault.showToast(`« ${meta.titre} » disponible hors-ligne ✓`, true);
         },
         downloadSavedPack(idx) {
             const p = state.packs[idx];
@@ -1331,6 +1459,7 @@
 
     loadLocalState();
     renderAll();
+    refreshOfflineDolliSet();
 })();
 </script>
 {% endblock %}

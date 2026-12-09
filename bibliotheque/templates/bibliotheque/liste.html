@@ -640,7 +640,7 @@
             <div class="search-wrap">
                 <i class="fa-solid fa-magnifying-glass search-icon"></i>
                 <input type="text" id="live-search-input" name="search" value="{{ query|default:'' }}"
-                       oninput="filterItemsInstant()"
+                       oninput="debouncedFilterItems()"
                        placeholder="Rechercher (ex: Mawahibul, Xassida, Matlaboul, ذلت, Bamba...)"
                        class="search-input" autocomplete="off">
                 <button type="button" id="clear-kh-search" class="search-clear-btn" onclick="clearKhSearch()" title="Effacer">
@@ -996,7 +996,9 @@
         const RAW_KH = IS_VIRTUAL_KH ? (() => { try { return JSON.parse(khDataEl.textContent || '[]'); } catch(e) { return []; } })() : [];
         const HAS_SEARCH_LIB = Boolean(window.SDMSearch);
         const VIRTUAL_ITEMS = RAW_KH.map((r, i) => {
-            const titre = r[1] || 'Khassida';
+            const rawT = String(r[1] || '').trim();
+            const isBadT = !rawT || /^[\d\s_\-\.]+$/.test(rawT) || /^(sans titre|untitled|none|null)$/i.test(rawT);
+            const titre = isBadT ? `Khassida N°${r[0] || (i + 1)}` : rawT.replace(/_/g, ' ');
             const auteur = r[2] || 'Cheikh Ahmadou Bamba';
             return {
                 id: r[0],
@@ -1226,6 +1228,12 @@
                 moreBtn.style.display = (shownCount < totalMatching) ? 'inline-block' : 'none';
                 moreBtn.textContent = `Afficher la suite (${shownCount} / ${totalMatching})`;
             }
+        }
+
+        let searchDebounceTimer = null;
+        function debouncedFilterItems() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => filterItemsInstant(false), 85);
         }
 
         function loadNextBatch() {

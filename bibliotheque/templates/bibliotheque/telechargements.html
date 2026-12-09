@@ -11,8 +11,14 @@
     <title>Hors-Ligne Organisé (Catégories & Dossiers) — SDM Mouride</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="{% static 'js/sdm_instant_nav.js' %}" defer></script>
-    <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
+    <script src="{% static 'js/sdm_instant_nav.js' %}?v=36" defer></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=36"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
     <style>
         :root {
             --gold: #D4AF37; --gold-lt: #FDE047;
@@ -318,6 +324,10 @@
                 <i class="fa-solid fa-book-quran"></i>
                 <span>Coran PDF</span>
             </button>
+            <button type="button" class="cat-tab-btn" data-cat="dolli" onclick="setCategoryTab('dolli', this)">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Mes Dollis</span>
+            </button>
         </div>
 
         <!-- 2. SOUS-CATÉGORIES AUDIO (Visibles quand Tout ou Audios est actif) -->
@@ -461,8 +471,26 @@
         </a>
     </nav>
 
+    <!-- LECTEUR PDF HORS-LIGNE INTÉGRÉ (0% RÉSEAU VIA INDEXEDDB) -->
+    <div id="vault-pdf-modal" style="display:none; position:fixed; inset:0; z-index:10050; background:#040B08; flex-direction:column;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:#081A12; border-bottom:1px solid rgba(212,175,55,0.3);">
+            <div style="min-width:0; flex:1;">
+                <div id="vpm-title" style="font-size:13px; font-weight:800; color:#FDE047; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Document Hors-Ligne</div>
+                <div id="vpm-meta" style="font-size:10.5px; color:rgba(255,255,255,0.7);">Chargement depuis le coffre...</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" onclick="zoomVaultPdf(-0.15)" style="padding:6px 10px; border-radius:10px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:11px; font-weight:800; cursor:pointer;">A-</button>
+                <button type="button" onclick="zoomVaultPdf(0.15)" style="padding:6px 10px; border-radius:10px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:11px; font-weight:800; cursor:pointer;">A+</button>
+                <button type="button" onclick="closeVaultPdfModal()" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.14); border:none; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div id="vpm-pages" style="flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; align-items:center; gap:12px; -webkit-overflow-scrolling:touch;"></div>
+    </div>
+
     <audio id="sdm-global-audio" preload="auto" playsinline webkit-playsinline></audio>
-    <script src="{% static 'js/sdm_audio_engine.js' %}"></script>
+    <script src="{% static 'js/sdm_audio_engine.js' %}?v=36"></script>
 
     <script>
         let allVaultItems = [];
@@ -655,12 +683,14 @@
                         </button>
                     `;
                 } else {
-                    const thumbSrc = item.thumbDataUrl || item.thumbUrl || `/thumb-pdf/${item.categorie}/${item.id}/`;
+                    const thumbSrc = item.thumbDataUrl || item.thumbUrl || (item.categorie === 'dolli' ? '' : `/thumb-pdf/${item.categorie}/${item.id}/`);
+                    const safeArgCat = String(item.categorie || '').replace(/'/g, "\\'");
+                    const safeArgId = String(item.id || '').replace(/'/g, "\\'");
                     card.innerHTML = `
-                        <a href="${item.readUrl}" class="offline-thumb">
-                            <span>1re Page</span>
-                            <img src="${thumbSrc}" alt="${item.titre}" onerror="this.remove()">
-                        </a>
+                        <button type="button" onclick="openOfflinePdf('${safeArgCat}', '${safeArgId}', '${safeTitle}', '${escAttr(item.readUrl)}')" class="offline-thumb" style="border:none; cursor:pointer; padding:0;">
+                            <span>${item.categorie === 'dolli' ? 'Dolli' : (item.categorie === 'coran' ? 'Coran' : '1re Page')}</span>
+                            ${thumbSrc ? `<img src="${thumbSrc}" alt="${safeTitle}" onerror="this.remove()">` : ''}
+                        </button>
                         <div class="offline-info">
                             <div class="offline-title">${item.titre}</div>
                             <div class="offline-meta">
@@ -669,19 +699,138 @@
                                 <span>${sizeMb} Mo</span>
                             </div>
                         </div>
-                        <a href="${item.readUrl}" class="btn-read-offline">
+                        <button type="button" onclick="openOfflinePdf('${safeArgCat}', '${safeArgId}', '${safeTitle}', '${escAttr(item.readUrl)}')" class="btn-read-offline">
                             <i class="fa-solid fa-book-open"></i> Lire
-                        </a>
-                        <button type="button" class="btn-icon-sm" title="Changer de dossier" onclick="openMoveFolderModal('${item.categorie}', '${item.id}', '${safeTitle}', '${safeFolder}')">
+                        </button>
+                        <button type="button" class="btn-icon-sm" title="Changer de dossier" onclick="openMoveFolderModal('${safeArgCat}', '${safeArgId}', '${safeTitle}', '${safeFolder}')">
                             <i class="fa-solid fa-folder-open"></i>
                         </button>
-                        <button type="button" class="btn-del-offline" title="Supprimer de l'appareil" onclick="removeVaultItem('${item.categorie}', '${item.id}')">
+                        <button type="button" class="btn-del-offline" title="Supprimer de l'appareil" onclick="removeVaultItem('${safeArgCat}', '${safeArgId}')">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     `;
                 }
                 container.appendChild(card);
             });
+        }
+
+        function escAttr(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
+        }
+
+        let vaultPdfDoc = null, vaultPdfObs = null, vaultPdfZoom = 1.0, vaultRendered = new Set();
+        async function openOfflinePdf(cat, id, titre, fallbackUrl) {
+            const modal = document.getElementById('vault-pdf-modal');
+            const pagesEl = document.getElementById('vpm-pages');
+            const titleEl = document.getElementById('vpm-title');
+            const metaEl = document.getElementById('vpm-meta');
+
+            if (!window.pdfjsLib || !window.SDMOfflineVault) {
+                if (fallbackUrl) window.location.href = fallbackUrl;
+                return;
+            }
+            const buf = await window.SDMOfflineVault.getOfflineArrayBuffer(cat, id);
+            if (!buf || buf.byteLength < 200) {
+                if (navigator.onLine && fallbackUrl) { window.location.href = fallbackUrl; return; }
+                window.SDMOfflineVault.showToast('Document introuvable dans la mémoire hors-ligne.', false);
+                return;
+            }
+            if (titleEl) titleEl.textContent = titre || 'Document Hors-Ligne';
+            if (metaEl) metaEl.textContent = 'Ouverture depuis le coffre hors-ligne...';
+            if (pagesEl) pagesEl.innerHTML = '';
+            if (vaultPdfObs) { try { vaultPdfObs.disconnect(); } catch (e) {} vaultPdfObs = null; }
+            vaultRendered.clear();
+            vaultPdfZoom = 1.0;
+            modal.style.display = 'flex';
+
+            try {
+                vaultPdfDoc = await pdfjsLib.getDocument({
+                    data: buf,
+                    cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+                    cMapPacked: true,
+                    isEvalSupported: false,
+                }).promise;
+                const total = vaultPdfDoc.numPages;
+                if (metaEl) metaEl.textContent = `Mode Hors-Ligne · ${total} pages`;
+                const p1 = await vaultPdfDoc.getPage(1);
+                const vp1 = p1.getViewport({ scale: 1 });
+                const estW = Math.max(280, Math.min(780, pagesEl.clientWidth - 24));
+                const estH = Math.round(estW * (vp1.height / vp1.width));
+
+                const frag = document.createDocumentFragment();
+                for (let p = 1; p <= total; p++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'vpm-slot';
+                    slot.dataset.p = String(p);
+                    slot.style.cssText = `position:relative; width:100%; max-width:780px; min-height:${estH}px; background:#0C2219; border:1px solid rgba(212,175,55,0.28); border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center;`;
+                    slot.innerHTML = `<span style="position:absolute;top:6px;right:8px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,0.65);color:#FDE047;font-size:10px;font-weight:800;z-index:2;">${p}/${total}</span>`;
+                    frag.appendChild(slot);
+                }
+                pagesEl.appendChild(frag);
+
+                const renderSlot = async (p) => {
+                    if (vaultRendered.has(p) || !vaultPdfDoc) return;
+                    vaultRendered.add(p);
+                    const slot = pagesEl.querySelector(`.vpm-slot[data-p="${p}"]`);
+                    if (!slot) return;
+                    try {
+                        const page = await vaultPdfDoc.getPage(p);
+                        const w = Math.max(280, Math.min(780, pagesEl.clientWidth - 24)) * vaultPdfZoom;
+                        const uVp = page.getViewport({ scale: 1 });
+                        const dpr = Math.min(2, window.devicePixelRatio || 1);
+                        const vp = page.getViewport({ scale: (w / uVp.width) * dpr });
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.floor(vp.width);
+                        canvas.height = Math.floor(vp.height);
+                        canvas.style.cssText = 'width:100%;height:auto;display:block;background:#FFFDF7;';
+                        await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp }).promise;
+                        slot.querySelectorAll('canvas').forEach(c => c.remove());
+                        slot.prepend(canvas);
+                        slot.style.minHeight = 'auto';
+                    } catch (e) {}
+                };
+
+                if ('IntersectionObserver' in window) {
+                    vaultPdfObs = new IntersectionObserver((entries) => {
+                        entries.forEach(en => {
+                            if (en.isIntersecting) {
+                                const p = parseInt(en.target.dataset.p, 10);
+                                renderSlot(p);
+                                if (metaEl) metaEl.textContent = `Mode Hors-Ligne · Page ${p} / ${total}`;
+                            }
+                        });
+                    }, { root: pagesEl, rootMargin: '650px 0px', threshold: 0.05 });
+                    pagesEl.querySelectorAll('.vpm-slot').forEach(s => vaultPdfObs.observe(s));
+                } else {
+                    renderSlot(1);
+                }
+            } catch (err) {
+                if (fallbackUrl && navigator.onLine) {
+                    closeVaultPdfModal();
+                    window.location.href = fallbackUrl;
+                } else if (metaEl) {
+                    metaEl.textContent = 'Erreur de lecture du PDF.';
+                }
+            }
+        }
+        function zoomVaultPdf(delta) {
+            if (!vaultPdfDoc) return;
+            vaultPdfZoom = Math.max(0.75, Math.min(2.0, vaultPdfZoom + delta));
+            vaultRendered.clear();
+            const pagesEl = document.getElementById('vpm-pages');
+            if (pagesEl && vaultPdfObs) {
+                pagesEl.querySelectorAll('.vpm-slot canvas').forEach(c => c.remove());
+                pagesEl.querySelectorAll('.vpm-slot').forEach(s => { vaultPdfObs.unobserve(s); vaultPdfObs.observe(s); });
+            }
+        }
+        function closeVaultPdfModal() {
+            const modal = document.getElementById('vault-pdf-modal');
+            const pagesEl = document.getElementById('vpm-pages');
+            if (vaultPdfObs) { try { vaultPdfObs.disconnect(); } catch (e) {} vaultPdfObs = null; }
+            vaultPdfDoc = null;
+            vaultRendered.clear();
+            if (pagesEl) pagesEl.innerHTML = '';
+            if (modal) modal.style.display = 'none';
         }
 
         // Lecture Audio 100% Hors-Ligne depuis IndexedDB (connecté au moteur global & au micro-widget à côté du nom)
@@ -736,7 +885,7 @@
 
             const sel = document.getElementById('moveFolderSelect');
             const names = new Set([
-                'Khassidas Audio', 'Coran Audio', 'Xam Xam Audio', 'Wakhtane', 'Zikr Audio', 'Rajass', 'Khassidas PDF', 'Coran PDF'
+                'Khassidas Audio', 'Coran Audio', 'Xam Xam Audio', 'Wakhtane', 'Zikr Audio', 'Rajass', 'Khassidas PDF', 'Coran PDF', 'Mes Dollis PDF'
             ]);
             window.SDMOfflineVault.getCustomFolders().forEach(f => names.add(f.name));
             allVaultItems.forEach(i => { if (i.dossier) names.add(i.dossier); });

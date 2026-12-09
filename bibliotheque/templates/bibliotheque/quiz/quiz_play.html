@@ -92,16 +92,27 @@
     </div>
 </div>
 
+<script id="sdm-quiz-questions" type="application/json">{{ questions_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-    const questions = JSON.parse('{{ questions_json|escapejs }}');
+(function() {
+    if (!document.getElementById('quiz-app')) return;
+    let questions = [];
+    try {
+        const el = document.getElementById('sdm-quiz-questions');
+        questions = JSON.parse(el ? el.textContent : '[]');
+    } catch (e) { questions = []; }
+
     const csrfToken = '{{ csrf_token }}';
     const TOTAL_TIME = 15;
-    
     let currentIdx = 0;
     let score = 0;
-    let timerInterval;
+    let streak = 0;
+    let timerInterval = null;
     let timeLeft = TOTAL_TIME;
-    
+
     const ui = {
         question: document.getElementById('question-text'),
         choices: document.getElementById('choices-container'),
@@ -117,55 +128,68 @@
         explicationArea: document.getElementById('explication-area'),
         explicationText: document.getElementById('explication-text'),
     };
-    
-    const circumference = 2 * Math.PI * 24; // r=24
+
+    window.__sdmPageCleanup = () => {
+        if (timerInterval) clearInterval(timerInterval);
+    };
+
+    if (!Array.isArray(questions) || questions.length === 0) {
+        if (ui.question) ui.question.innerText = "Aucune question disponible pour ce thème pour le moment.";
+        if (ui.choices) ui.choices.innerHTML = '<a href="{% url "quiz_home" %}" class="block text-center py-3 rounded-2xl bg-emerald-500 text-black font-black text-sm">Retour au Quizz</a>';
+        return;
+    }
+
+    const circumference = 2 * Math.PI * 24;
     ui.totalQ.innerText = questions.length;
-    
+
     function loadQuestion() {
         if (currentIdx >= questions.length) { endGame(); return; }
-        
+
         ui.actionArea.classList.add('hidden');
         ui.nextBtn.classList.add('hidden');
         ui.finishBtn.classList.add('hidden');
         ui.explicationArea.classList.add('hidden');
-        
+
         const q = questions[currentIdx];
         ui.question.innerText = q.texte;
         ui.question.classList.add('slide-in');
         setTimeout(() => ui.question.classList.remove('slide-in'), 400);
         ui.currentQ.innerText = currentIdx + 1;
         ui.progress.style.width = ((currentIdx / questions.length) * 100) + '%';
-        
+
         ui.choices.innerHTML = '';
-        q.choix.forEach((c, idx) => {
+        (q.choix || []).forEach((c, idx) => {
             const btn = document.createElement('button');
-            btn.className = "choice-btn w-full py-4 px-5 text-left rounded-2xl border border-white/10 bg-white/[0.03] font-semibold text-white/80 text-sm slide-in";
-            btn.style.animationDelay = (idx * 80) + 'ms';
-            btn.innerHTML = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 text-[11px] font-bold mr-3 text-white/50">${String.fromCharCode(65+idx)}</span>${c.texte}`;
-            btn.onclick = () => handleAnswer(c.est_correct, q.points, btn);
+            btn.type = 'button';
+            btn.className = "choice-btn w-full py-4 px-5 text-left rounded-2xl border border-white/10 bg-white/[0.03] font-semibold text-white/85 text-sm slide-in flex items-center";
+            btn.style.animationDelay = (idx * 65) + 'ms';
+            btn.innerHTML = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 text-[11px] font-bold mr-3 text-white/60 flex-shrink-0">${String.fromCharCode(65 + idx)}</span><span class="flex-1">${c.texte}</span>`;
+            btn.onclick = () => handleAnswer(Boolean(c.est_correct), Number(q.points || 10), btn);
             ui.choices.appendChild(btn);
         });
-        
+
         startTimer();
     }
-    
+
     function startTimer() {
         timeLeft = TOTAL_TIME;
         ui.timer.innerText = timeLeft;
         ui.timer.style.color = '#fff';
-        ui.timerRing.style.stroke = '#34d399';
-        ui.timerRing.style.strokeDashoffset = '0';
+        if (ui.timerRing) {
+            ui.timerRing.style.stroke = '#34d399';
+            ui.timerRing.style.strokeDashoffset = '0';
+        }
         clearInterval(timerInterval);
-        
+
         timerInterval = setInterval(() => {
             timeLeft--;
-            ui.timer.innerText = timeLeft;
-            const offset = circumference * (1 - timeLeft / TOTAL_TIME);
-            ui.timerRing.style.strokeDashoffset = offset;
-            
+            ui.timer.innerText = Math.max(0, timeLeft);
+            if (ui.timerRing) {
+                ui.timerRing.style.strokeDashoffset = circumference * (1 - Math.max(0, timeLeft) / TOTAL_TIME);
+            }
             if (timeLeft <= 5) {
                 ui.timer.style.color = '#f87171';
-                ui.timerRing.style.stroke = '#ef4444';
+                if (ui.timerRing) ui.timerRing.style.stroke = '#ef4444';
             }
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
@@ -173,104 +197,97 @@
             }
         }, 1000);
     }
-    
+
     function handleAnswer(isCorrect, points, selectedBtn) {
         clearInterval(timerInterval);
         disableAllButtons();
-        
         const q = questions[currentIdx];
-        
+
         if (isCorrect) {
+            streak++;
             score += points;
             selectedBtn.classList.add('correct');
-            ui.feedback.innerText = `Bonne reponse ! +${points} pts`;
+            ui.feedback.innerText = streak > 1 ? `Bonne réponse ! +${points} pts · Série ${streak} 🔥` : `Bonne réponse ! +${points} pts`;
             ui.feedback.className = "text-lg font-bold mb-4 text-emerald-400";
         } else {
-            selectedBtn.classList.add('wrong');
-            selectedBtn.classList.add('shake');
-            ui.feedback.innerText = "Mauvaise reponse !";
+            streak = 0;
+            selectedBtn.classList.add('wrong', 'shake');
+            ui.feedback.innerText = "Mauvaise réponse !";
             ui.feedback.className = "text-lg font-bold mb-4 text-red-400";
             highlightCorrectAnswer();
         }
-        
-        // Show explication
+
         if (q.explication) {
             ui.explicationText.innerText = q.explication;
             ui.explicationArea.classList.remove('hidden');
         }
-        
         showNextAction();
     }
-    
+
     function handleTimeOut() {
+        streak = 0;
         disableAllButtons();
-        ui.feedback.innerText = "Temps ecoule !";
+        ui.feedback.innerText = "Temps écoulé !";
         ui.feedback.className = "text-lg font-bold mb-4 text-yellow-400";
         highlightCorrectAnswer();
-        
         const q = questions[currentIdx];
         if (q.explication) {
             ui.explicationText.innerText = q.explication;
             ui.explicationArea.classList.remove('hidden');
         }
-        
         showNextAction();
     }
-    
+
     function highlightCorrectAnswer() {
         const q = questions[currentIdx];
         const buttons = ui.choices.children;
-        q.choix.forEach((c, idx) => {
-            if (c.est_correct) {
+        (q.choix || []).forEach((c, idx) => {
+            if (c.est_correct && buttons[idx]) {
                 buttons[idx].classList.add('correct');
-                buttons[idx].innerHTML += ' <i class="fa-solid fa-check text-emerald-400 float-right mt-1"></i>';
+                buttons[idx].innerHTML += ' <i class="fa-solid fa-check text-emerald-400 ml-2"></i>';
             }
         });
     }
-    
+
     function disableAllButtons() {
-        const buttons = ui.choices.children;
-        for (let i = 0; i < buttons.length; i++) {
-            buttons[i].disabled = true;
-        }
+        for (const btn of ui.choices.children) btn.disabled = true;
     }
-    
+
     function showNextAction() {
         ui.actionArea.classList.remove('hidden');
-        if (currentIdx < questions.length - 1) {
-            ui.nextBtn.classList.remove('hidden');
-        } else {
-            ui.finishBtn.classList.remove('hidden');
-        }
+        if (currentIdx < questions.length - 1) ui.nextBtn.classList.remove('hidden');
+        else ui.finishBtn.classList.remove('hidden');
     }
-    
+
     ui.nextBtn.onclick = () => { currentIdx++; loadQuestion(); };
     ui.finishBtn.onclick = () => { endGame(); };
-    
+
     function endGame() {
+        clearInterval(timerInterval);
         ui.progress.style.width = '100%';
         ui.question.innerText = "Sauvegarde en cours...";
         ui.choices.innerHTML = '<div class="flex justify-center py-8"><div class="w-10 h-10 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin"></div></div>';
         ui.actionArea.classList.add('hidden');
         ui.explicationArea.classList.add('hidden');
         ui.timer.innerText = "-";
-        
+
         fetch("{% url 'api_quiz_save_score' %}", {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
             body: JSON.stringify({ score: score })
         })
         .then(res => res.json())
-        .then(data => {
-            window.location.href = `/quiz/resultat/${score}/${questions.length * 10}/`;
+        .then(() => {
+            const targetUrl = `/quiz/resultat/${score}/${questions.length * 10}/`;
+            if (window.sdmSoftNavigate) window.sdmSoftNavigate(targetUrl, true);
+            else window.location.href = targetUrl;
         })
-        .catch(err => {
-            console.error(err);
+        .catch(() => {
             window.location.href = "{% url 'quiz_home' %}";
         });
     }
-    
-    // Init
+
     loadQuestion();
+})();
 </script>
 {% endblock %}

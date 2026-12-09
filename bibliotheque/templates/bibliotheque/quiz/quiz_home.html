@@ -26,22 +26,30 @@
         <div class="grid grid-cols-2 gap-2.5 mt-4">
             <a href="{% url 'quiz_play_random' 'mixte' %}" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 text-black font-black text-xs flex items-center justify-center gap-2 shadow-lg tap-card" style="text-decoration:none;">
                 <i class="fa-solid fa-shuffle"></i>
-                <span>Partie Aléatoire</span>
+                <span>Jouer en Solo</span>
             </a>
             <a href="{% url 'defi_create' %}" class="py-3 px-3 rounded-2xl bg-white/15 border border-white/25 text-white font-extrabold text-xs flex items-center justify-center gap-2 tap-card" style="text-decoration:none;">
                 <i class="fa-solid fa-bolt text-gold-300"></i>
                 <span>Défier un Ami</span>
             </a>
         </div>
+        <div class="flex items-center gap-1.5 mt-3 overflow-x-auto no-scrollbar text-[10.5px] font-bold">
+            <span class="text-emerald-200/75 flex-shrink-0">Sprint :</span>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?count=5" class="px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-white flex-shrink-0" style="text-decoration:none;">5 Q</a>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?count=10" class="px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-gold-300 flex-shrink-0" style="text-decoration:none;">10 Q</a>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?count=15" class="px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-white flex-shrink-0" style="text-decoration:none;">15 Q</a>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?diff=1" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 flex-shrink-0" style="text-decoration:none;">Facile</a>
+            <a href="{% url 'quiz_play_random' 'mixte' %}?diff=3" class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 flex-shrink-0" style="text-decoration:none;">Expert</a>
+        </div>
     </div>
 
-    <!-- REJOINDRE UN AMI PAR CODE (FIX MULTIJOUEUR DIRECT) -->
+    <!-- REJOINDRE UN AMI OU CAMARADE PAR CODE (FIX MULTIJOUEUR DIRECT) -->
     <form method="POST" action="{% url 'defi_join_by_code' %}" class="glass rounded-2xl p-3.5 border border-gold-500/30 flex items-center gap-2">
         {% csrf_token %}
         <div class="w-9 h-9 rounded-xl bg-gold-500/15 text-gold-300 flex items-center justify-center flex-shrink-0">
             <i class="fa-solid fa-user-group text-sm"></i>
         </div>
-        <input type="text" name="code" placeholder="Code du défi d'un ami (ex: A1B2C3)" maxlength="12"
+        <input type="text" name="code" placeholder="Code ou lien d'un ami (ex: A1B2C3)" maxlength="80"
                class="flex-1 min-w-0 bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-extrabold uppercase text-white placeholder-white/40 outline-none focus:border-gold-400">
         <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs flex-shrink-0 tap-card">
             Rejoindre

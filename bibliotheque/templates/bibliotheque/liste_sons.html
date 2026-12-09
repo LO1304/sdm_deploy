@@ -1309,10 +1309,6 @@ function playTrackObj(track, pos, openFullscreen = true) {
 
     fetch(`/api/ecoute-son/${track.id}/`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } }).catch(() => {});
 
-    if (window.SDMAudioEngine) {
-        window.SDMAudioEngine.syncFromPageTrack({ id: track.id, titre, auteur, url }, true);
-    }
-
     (async function startSrc() {
         let playUrl = url;
         if (window.SDMOfflineVault) {
@@ -1329,6 +1325,7 @@ function playTrackObj(track, pos, openFullscreen = true) {
         if (reqToken !== playRequestToken || _disposed) return;
         audioFallbackTried = false;
         audioErrorBusy = false;
+        aud.preload = 'auto';
         aud.src = playUrl;
         aud.play().then(() => {
             if (reqToken !== playRequestToken || _disposed) return;
@@ -1598,18 +1595,27 @@ seekEl.addEventListener('change', e => {
 });
 document.getElementById('vol').addEventListener('input', e => { aud.volume = e.target.value; });
 
+let lastFmtCur = '', lastFmtDur = '';
 aud.addEventListener('timeupdate', () => {
     if (document.hidden || !aud.duration || isSeeking) return;
     const now = Date.now();
-    if (now - lastUiUpdateMs < 300) return;
+    if (now - lastUiUpdateMs < 480) return;
     lastUiUpdateMs = now;
     const pct = aud.currentTime / aud.duration;
     seekEl.value = Math.round(pct * 1000);
     seekEl.style.setProperty('--value', (pct * 100) + '%');
-    const cEl = document.getElementById('p-cur');
-    const dEl = document.getElementById('p-dur');
-    if (cEl) cEl.textContent = fmt(aud.currentTime);
-    if (dEl) dEl.textContent = fmt(aud.duration);
+    const cStr = fmt(aud.currentTime);
+    const dStr = fmt(aud.duration);
+    if (cStr !== lastFmtCur) {
+        lastFmtCur = cStr;
+        const cEl = document.getElementById('p-cur');
+        if (cEl) cEl.textContent = cStr;
+    }
+    if (dStr !== lastFmtDur) {
+        lastFmtDur = dStr;
+        const dEl = document.getElementById('p-dur');
+        if (dEl) dEl.textContent = dStr;
+    }
 }, _sig);
 
 aud.addEventListener('loadedmetadata', () => {

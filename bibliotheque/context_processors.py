@@ -1,20 +1,29 @@
+from django.core.cache import cache
 from .models import Notification, Profile
 from django.db.utils import OperationalError, ProgrammingError
 
 
 def notifications_processor(request):
-    if request.user.is_authenticated:
+    if request.path.startswith(('/static/', '/media/', '/thumb-pdf/', '/proxy-')):
+        return {'unread_notifications_count': 0, 'user_is_certified': False}
+    user = getattr(request, 'user', None)
+    if user and user.is_authenticated:
+        ck = f'sdm_ctx_user_v1_{user.id}'
+        cached = cache.get(ck)
+        if cached is not None:
+            return cached
         try:
-            unread_count = Notification.objects.filter(user=request.user, est_lue=False).count()
+            unread_count = Notification.objects.filter(user=user, est_lue=False).count()
             is_certified = bool(
-                request.user.is_superuser
-                or Profile.objects.filter(user=request.user, est_certifie=True).exists()
+                user.is_superuser
+                or Profile.objects.filter(user=user, est_certifie=True).exists()
             )
-            return {
+            data = {
                 'unread_notifications_count': unread_count,
                 'user_is_certified': is_certified,
             }
+            cache.set(ck, data, 30)
+            return data
         except (OperationalError, ProgrammingError):
-            # Évite de planter tout le site si les migrations ne sont pas encore passées sur le serveur
             return {'unread_notifications_count': 0, 'user_is_certified': False}
     return {'unread_notifications_count': 0, 'user_is_certified': False}

@@ -60,15 +60,20 @@ function initCosmos() {
 
     function init() {
         resize();
-        const count = window.innerWidth < 768 ? 36 : 90;
+        const count = window.innerWidth < 1024 ? 28 : 42;
         P = Array.from({ length: count }, mk);
     }
 
-    function draw() {
+    let lastFrameTs = 0;
+    function draw(ts) {
         if (document.hidden) {
             rafId = null;
             return;
         }
+        rafId = requestAnimationFrame(draw);
+        if (ts && (ts - lastFrameTs) < 42) return;
+        lastFrameTs = ts || performance.now();
+
         ctx.clearRect(0, 0, W, H);
         for (let i = 0; i < P.length; i++) {
             const p = P[i];
@@ -76,14 +81,12 @@ function initCosmos() {
             if (p.a >= 0.55 || p.a <= 0.04) p.da *= -1;
             p.x = (p.x + p.vx + W) % W;
             p.y = (p.y + p.vy + H) % H;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.fillStyle = p.gold
-                ? `rgba(212,175,55,${p.a * 0.65})`
-                : `rgba(255,255,255,${p.a * 0.4})`;
-            ctx.fill();
+                ? `rgba(212,175,55,${(p.a * 0.65).toFixed(2)})`
+                : `rgba(255,255,255,${(p.a * 0.4).toFixed(2)})`;
+            const s = p.r * 2;
+            ctx.fillRect(p.x, p.y, s, s);
         }
-        rafId = requestAnimationFrame(draw);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -249,3 +252,97 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
     })
     .catch(err => console.error('Erreur AJAX favoris:', err));
 };
+
+// ── ANIMATIONS UI FLUIDES GPU (MAGNETIC BUTTONS, CURSOR SPOTLIGHT, SMOOTH SCROLL, BACK TO TOP) ──
+(function initSdmMotion() {
+    if (window.__SDM_MOTION_INIT__) return;
+    window.__SDM_MOTION_INIT__ = true;
+
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // 1. Back-to-top button (sur toutes les pages + compatible PJAX)
+    let scrollTicking = false;
+    function syncBackToTop() {
+        scrollTicking = false;
+        const btn = document.getElementById('sdm-back-to-top');
+        if (!btn) return;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        btn.classList.toggle('is-visible', y > 320);
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(syncBackToTop);
+        }
+    }, { passive: true });
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('#sdm-back-to-top') : null;
+        if (btn) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncBackToTop, { once: true });
+    } else {
+        syncBackToTop();
+    }
+
+    // 2. Cursor Spotlight & Magnetic Buttons (Desktop / Pointer uniquement pour 0 overhead tactile)
+    if (!reducedMotion && finePointer) {
+        let pendingEvt = null;
+        let rafPending = false;
+        let activeMagnet = null;
+
+        document.addEventListener('pointermove', (e) => {
+            pendingEvt = e;
+            if (!rafPending) {
+                rafPending = true;
+                requestAnimationFrame(() => {
+                    rafPending = false;
+                    const ev = pendingEvt;
+                    if (!ev || !ev.target || !ev.target.closest) return;
+
+                    // Cursor spotlight sur cartes interactives
+                    const card = ev.target.closest('.glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile, .item-card');
+                    if (card) {
+                        const rect = card.getBoundingClientRect();
+                        if (rect.width > 0 && rect.height > 0) {
+                            card.style.setProperty('--spot-x', `${Math.round(ev.clientX - rect.left)}px`);
+                            card.style.setProperty('--spot-y', `${Math.round(ev.clientY - rect.top)}px`);
+                        }
+                    }
+
+                    // Magnetic button sur CTA principaux
+                    const mag = ev.target.closest('.mag-btn, .hero-play-btn, .read-pill-btn, .search-btn');
+                    if (activeMagnet && activeMagnet !== mag) {
+                        activeMagnet.style.transform = '';
+                        activeMagnet = null;
+                    }
+                    if (mag) {
+                        const r = mag.getBoundingClientRect();
+                        if (r.width > 0 && r.height > 0 && r.width < 320) {
+                            const dx = ((ev.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 5;
+                            const dy = ((ev.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 4;
+                            mag.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+                            activeMagnet = mag;
+                        }
+                    }
+                });
+            }
+        }, { passive: true });
+
+        document.addEventListener('pointerout', (e) => {
+            if (activeMagnet && e.target && e.target.closest && e.target.closest('.mag-btn, .hero-play-btn, .read-pill-btn, .search-btn') === activeMagnet) {
+                if (!e.relatedTarget || !activeMagnet.contains(e.relatedTarget)) {
+                    activeMagnet.style.transform = '';
+                    activeMagnet = null;
+                }
+            }
+        }, { passive: true });
+    }
+})();
