@@ -278,3 +278,56 @@ class SdmFeatureRegressionTests(TestCase):
         # Vérifie qu'un joueur derrière avec > 0 pts reçoit un verdict encourageant 'points'
         r_lobby2 = c2.get(f'/api/defi/{code}/lobby/').json()
         self.assertEqual(r_lobby2['verdict']['kind'], 'points')
+
+    def test_prayer_serigne_mountakha_restored_and_no_cron_debug_in_notifications(self):
+        from .models import Notification
+        self.client.force_login(self.user)
+
+        home_html = self.client.get('/').content.decode('utf-8')
+        self.assertIn('89764721-63418109.jpg', home_html)
+        self.assertIn('id="sdm-ambient-stage"', home_html)
+
+        # Simuler une rafale de 40 notifications NOUVEAU non lues
+        Notification.objects.bulk_create([
+            Notification(user=self.user, titre=f'Son {i}', message='test', type_notif='NOUVEAU', est_lue=False)
+            for i in range(40)
+        ])
+        notif_html = self.client.get('/notifications/').content.decode('utf-8')
+        self.assertNotIn('Diagnostic Push', notif_html)
+        self.assertNotIn('cron-job.org', notif_html)
+        self.assertNotIn('Copier URL Cron', notif_html)
+        self.assertLessEqual(Notification.objects.filter(user=self.user, est_lue=False).count(), 5)
+
+    def test_final_exams_and_pricing(self):
+        from .masaalik_data import get_masaalik_exam
+        from .models import MasaalikAchat, TazawwudModule, TazawwudLecon, TazawwudQuestion, TazawwudChoix
+
+        ex = get_masaalik_exam('examen-final')
+        self.assertEqual(len(ex['questions']), 250)
+        qtypes = {q.get('type') for q in ex['questions']}
+        self.assertTrue({'qcm', 'quiz', 'completer', 'associer', 'vrai_faux'}.issubset(qtypes))
+        self.assertEqual(MasaalikAchat.FINAL_EXAM_PRICE, 2500)
+
+        self.client.force_login(self.user)
+        ab_html = self.client.get('/abonnement/').content.decode('utf-8')
+        self.assertIn('1 000', ab_html)
+        self.assertIn('amount=1000', ab_html)
+
+        mod = TazawwudModule.objects.create(numero=1, titre='Mod Test', description='Desc')
+        fin_l = TazawwudLecon.objects.create(module=mod, numero=99, titre='Révision Finale', texte_source='A', explication='F', est_revision_finale=True)
+        for i in range(105):
+            q = TazawwudQuestion.objects.create(lecon=fin_l, texte=f'Q test {i}', type_question='qcm', explication_reponse='Ex')
+            TazawwudChoix.objects.create(question=q, texte='Oui', est_correct=True)
+        verr = self.client.get(f'/tazawwud/revision/{fin_l.id}/').content.decode('utf-8')
+        self.assertIn('1 000 FCFA', verr)
+        self.assertIn('100 Questions', verr)
+
+        # Un utilisateur ayant payé ou staff obtient bien 100 questions à l'Examen Final Tazawwud
+        self.user.is_staff = True
+        self.user.save(update_fields=['is_staff'])
+        ok_resp = self.client.get(f'/tazawwud/revision/{fin_l.id}/')
+        self.assertEqual(ok_resp.status_code, 200)
+        import re as _re
+        m_json = _re.search(r'<script id="sdm-tz-quiz-data" type="application/json">(.*?)</script>', ok_resp.content.decode('utf-8'), _re.S)
+        self.assertIsNotNone(m_json)
+        self.assertEqual(len(json.loads(m_json.group(1))), 100)

@@ -1090,37 +1090,266 @@ def build_masaalik_deck(chapitre):
     return deck
 
 
-def get_masaalik_exam(exam_slug):
+MASAALIK_FINAL_COMPLETER = [
+    ("Porte I · Ch.1 (v.4)", "Dans l'Introduction, Cheikh Ahmadou Bamba affirme qu'Allah considère chez Ses serviteurs le _____ et les qualités spirituelles.", ["cœur", "coeur", "qalb"], "cœur", ["cœur", "visage", "rang", "trésor"], "v.4 : Allah regarde le cœur et la sincérité, non l'apparence extérieure."),
+    ("Porte I · Ch.1 (v.8)", "Le Paradis est promis à celui qui lutte contre Satan, son âme charnelle et sa _____ profane.", ["passion", "hawa"], "passion", ["passion", "fortune", "fatigue", "colère"], "v.8 : les trois ennemis intérieurs sont Satan, le nafs et la passion profane."),
+    ("Porte I · Ch.1 (v.25)", "Cheikh Ahmadou Bamba versifie l'ouvrage en prose « Hâtimat at-Tasawwuf » composé par _____.", ["Al-Yadâlî", "Al-Yadali", "Yadali", "Daymani"], "Al-Yadâlî", ["Al-Yadâlî", "Ibn Mâlik", "Sîbawayh", "Al-Bukhârî"], "v.25 : Masaalikul Jinaan met en vers l'œuvre d'Al-Yadâlî (Ad-Daymânî)."),
+    ("Porte I · Ch.1 (v.42)", "Dans Masaalikul Jinaan, quand le Cheikh écrit simplement « il dit » sans préciser de nom, il s'agit de l'Imam _____.", ["Al-Ghazâlî", "Al-Ghazali", "Ghazali"], "Al-Ghazâlî", ["Al-Ghazâlî", "Ash-Shâfi'î", "Al-Qurtubî", "At-Tabarî"], "v.42 précise que « qâla » sans nom renvoie toujours à l'Imam Al-Ghazâlî."),
+    ("Porte I · Ch.1 (v.48)", "L'homme le plus noble et estimé auprès d'Allah est celui qui Le _____ le plus, sans discrimination.", ["craint", "redoute", "taqwa"], "craint", ["craint", "connaît", "loue", "serve"], "v.48 reprend le principe coranique : la piété (Taqwâ) est le seul critère d'estime."),
+    ("Porte I · Ch.2 (v.87)", "Selon la célèbre règle de l'Imam _____, celui qui réunit fiqh et soufisme est un beau modèle.", ["Mâlik", "Malik", "Imam Malik"], "Mâlik", ["Mâlik", "Hanbal", "Al-Ash'arî", "An-Nawawî"], "v.87–90 : la règle d'or d'équilibre entre Fiqh et Tasawwuf est de l'Imam Mâlik."),
+    ("Porte I · Ch.2 (v.91)", "La science et l'_____ constituent les deux moyens indissociables menant au bonheur éternel.", ["action", "pratique", "amal"], "action", ["action", "richesse", "parole", "solitude"], "v.91 : al-'ilm (science) et al-'amal (action) vont toujours ensemble."),
+    ("Porte I · Ch.3 (v.114)", "Le premier devoir pour tout musulman adulte et sain d'esprit est de connaître ce dont il a besoin pour son _____.", ["culte", "adoration", "religion"], "culte", ["culte", "commerce", "voyage", "pouvoir"], "v.114 : le savoir obligatoire (fard 'ayn) concerne d'abord le dogme et les actes d'adoration."),
+    ("Porte I · Ch.4 (v.184)", "Un seul instant de vie présente vaut mieux qu'un trésor d'or car le _____ passé ne revient jamais.", ["temps", "instant"], "temps", ["temps", "savoir", "jeûne", "voyage"], "v.184–191 rappelle la valeur irrécupérable de chaque heure de la vie."),
+    ("Porte I · Ch.5 (v.200)", "La nuit et le jour comprennent ensemble _____ heures qu'il faut vivifier par l'obéissance.", ["24", "vingt-quatre", "vingt quatre"], "24", ["24", "12", "40", "7"], "v.192–223 détaille l'emploi du temps spirituel sur les 24 heures du jour et de la nuit."),
+    ("Porte I · Ch.6 (v.240)", "Le 10 du mois de Muharram est appelé _____ (Tamkharit) et comporte 12 pratiques recommandées.", ["Achoura", "Achourah", "Ashura", "Tamkharit"], "Achoura", ["Achoura", "Laylatul Qadr", "Arafa", "Mawlid"], "v.234–254 énumère les 12 pratiques méritoires d'Achoura dont le jeûne et le pardon."),
+    ("Porte I · Ch.7 (v.270)", "Le disciple (murîd) qui suit un guide spirituel authentique bénéficie d'un _____ (oraison régulière) structuré.", ["wird"], "wird", ["wird", "waqf", "jizya", "rihlah"], "v.267–298 explique la nécessité du wird et les qualités du guide spirituel accompli."),
+    ("Porte I · Ch.8 (v.304)", "La mention d'Allah (Dhikr) est le début de la sainteté et son abandon est l'égarement ; la meilleure formule est _____.", ["Lâ ilâha illâ Allâh", "La ilaha illa Allah", "Shahada", "Tahlil"], "Lâ ilâha illâ Allâh", ["Lâ ilâha illâ Allâh", "Subhânallâh", "Allâhu Akbar", "Al-Hamdulillâh"], "v.304–355 : le Tahlîl (« Lâ ilâha illâ Allâh ») est la clé du Paradis."),
+    ("Porte I · Ch.8 (v.375)", "En plus du Dhikr, la prière abondante sur le _____ (Salât 'alâ an-Nabî) dissipe les soucis et attire la lumière.", ["Prophète", "Prophete", "Muhammad", "Messager"], "Prophète", ["Prophète", "Calife", "Savant", "Compagnon"], "v.360–408 exalte les bienfaits immenses de la Salât sur le Prophète (PSL)."),
+    ("Porte I · Ch.9 (v.410)", "La méditation profonde sur les bienfaits d'Allah et la finitude du monde s'appelle en arabe _____.", ["Fikr", "Al-Fikr"], "Fikr", ["Fikr", "Qiyâs", "Riyâ", "Kasb"], "v.409–459 montre qu'une heure de Fikr sincère équivaut à de longues adorations distraites."),
+    ("Porte I · Ch.10 (v.499)", "Dans l'aumône (Sadaqa), l'ordre de priorité est : soi-même, puis ceux à notre charge, puis nos _____.", ["voisins", "voisin"], "voisins", ["voisins", "inconnus", "rois", "voyageurs"], "v.498–500 fixe la hiérarchie fraternelle de la dépense pieuse."),
+    ("Porte I · Ch.11 (v.530)", "Pour réciter le Saint _____ avec révérence, il faut avoir les ablutions, orienter le cœur et méditer le sens.", ["Coran", "Qur'an", "Quran"], "Coran", ["Coran", "Poème", "Serment", "Commentaire"], "v.528–601 décrit les règles d'adab extérieures et intérieures de la lecture du Coran."),
+    ("Porte II · Ch.12 (v.602)", "Le premier des ennemis invisibles qui tente de corrompre l'adorateur par des suggestions (waswâs) est _____.", ["Satan", "Iblis", "Chaytan"], "Satan", ["Satan", "Le pauvre", "Le sommeil", "La maladie"], "v.602–684 dévoile les ruses de Satan et comment l'invocation et la vigilance le neutralisent."),
+    ("Porte II · Ch.13 (v.686)", "L'âme charnelle instigatrice du mal qui réclame les plaisirs immédiats se nomme _____.", ["Nafs", "An-Nafs"], "Nafs", ["Nafs", "Rûh", "Sirr", "Qalam"], "v.685–694 enseigne comment éduquer et dompter le nafs avec mesure et persévérance."),
+    ("Porte II · Ch.14 (v.698)", "Le bas-monde (Dunyâ) n'est blâmable que lorsqu'il fait oublier l'_____ et l'obéissance à Allah.", ["Au-delà", "Au-dela", "Akhira"], "Au-delà", ["Au-delà", "Aumône", "Amitié", "Histoire"], "v.695–727 distingue l'usage licite du monde de l'attachement aveugle à la dunyâ."),
+    ("Porte II · Ch.15 (v.730)", "Avec les autres créatures, le croyant garde la justice, évite de nuire et privilégie le bon _____.", ["voisinage", "comportement", "pardon"], "comportement", ["comportement", "isolement", "débat", "reproche"], "v.728–741 traite de la droiture sociale et de la paix avec autrui."),
+    ("Porte II · Ch.16 (v.745)", "La condition qui donne toute sa valeur à l'action dévote devant Allah est la pureté de l'_____ (Ikhlâs).", ["intention", "ikhlas", "sincérité", "sincerite"], "intention", ["intention", "apparence", "vitesse", "coutume"], "v.742–872 approfondit l'action sincère exempte d'ostentation."),
+    ("Porte III · Ch.17 (v.875)", "Cheikh Ahmadou Bamba classe les péchés en deux catégories : les vices apparents des membres et les vices _____ du cœur.", ["cachés", "caches", "intérieurs", "interieurs"], "cachés", ["cachés", "oubliés", "lointains", "mineurs"], "v.873–920 énumère les 7 organes externes et les maladies cachées du cœur."),
+    ("Porte III · Ch.18 (v.922)", "Se croire supérieur aux autres créatures d'Allah constitue le vice grave appelé l'_____ (Kibr).", ["orgueil", "kibr"], "orgueil", ["orgueil", "scrupule", "courage", "jeûne"], "v.921–932 met en garde contre le kibr, première faute d'Iblîs."),
+    ("Porte III · Ch.19 (v.935)", "Admirer ses propres œuvres avec autosatisfaction s'appelle _____ ('Ujb), tandis que chercher le regard des gens s'appelle Riyâ.", ["présomption", "presomption", "ujb", "'ujb"], "présomption", ["présomption", "jalousie", "avarice", "colère"], "v.933–968 analyse la frontière fine entre 'Ujb et Riyâ (ostentation)."),
+    ("Porte III · Ch.20 (v.970)", "Souhaiter la disparition d'un bienfait accordé par Allah à un frère s'appelle la _____ (Hasad).", ["jalousie", "hasad", "envie"], "jalousie", ["jalousie", "pitié", "fierté", "pudeur"], "v.969–983 condamne le Hasad et le Hiqd (rancune cachée)."),
+    ("Porte III · Ch.21 (v.985)", "Il faut embellir son for intérieur plus que son aspect extérieur et fuir la recherche du _____ mondain.", ["prestige", "pouvoir", "renom"], "prestige", ["prestige", "travail", "savoir", "repos"], "v.984–997 enseigne la modestie sincère loin de l'amour des honneurs."),
+    ("Porte III · Ch.22 (v.1000)", "Se plaindre des épreuves auprès des créatures avec impatience s'oppose à l'acceptation du _____ divin.", ["décret", "decret", "qadar"], "décret", ["décret", "voyage", "pardon", "savoir"], "v.998–1029 invite à accepter avec sérénité le décret d'Allah."),
+    ("Porte III · Ch.23 (v.1031)", "Remettre toujours ses bonnes œuvres à demain est un piège nommé la _____ (taswîf).", ["procrastination", "taswif", "remise au lendemain"], "procrastination", ["procrastination", "diligence", "constance", "gratitude"], "v.1030–1035 avertit contre le mot « demain » qui détruit les résolutions."),
+    ("Porte III · Ch.24 (v.1038)", "L'effort professionnel licite s'appelle _____ et doit s'unir à la confiance totale en Allah.", ["Kasb", "Al-Kasb", "travail"], "Kasb", ["Kasb", "Kibr", "Hasad", "Riyâ"], "v.1036–1056 réconcilie le travail actif (Kasb) avec l'abandon confiant (Tawakkul)."),
+    ("Porte III · Ch.24 (v.1048)", "S'appuyer exclusivement sur Allah dans son cœur tout en fournissant les causes permises se nomme _____.", ["Tawakkul", "At-Tawakkul"], "Tawakkul", ["Tawakkul", "Takbîr", "Tahlîl", "Tawba"], "v.1036–1056 définit le véritable Tawakkul du croyant."),
+    ("Porte III · Ch.25 (v.1060)", "Nourrir de longs espoirs matériels tout en négligeant sa fin prochaine durcit le _____.", ["cœur", "coeur", "qalb"], "cœur", ["cœur", "visage", "bras", "pas"], "v.1057–1082 avertit contre tûl al-amal (le long espoir illusoire)."),
+    ("Porte III · Ch.26 (v.1084)", "Pour ne pas tomber dans le mauvais caractère, le croyant doit maîtriser sa _____ lors des contrariétés.", ["colère", "colere", "impatience"], "colère", ["colère", "joie", "lecture", "prière"], "v.1083–1087 conclut les vices à éradiquer, notamment l'emportement."),
+    ("Porte IV · Ch.27 (v.1089)", "Selon le vers 1089, la meilleure parure dont l'homme puisse se parer partout où il passe est la bonne _____ (al-adab).", ["conduite", "éducation", "education", "adab", "al-adab"], "conduite", ["conduite", "fortune", "force", "noblesse"], "v.1089 : le célèbre vers sur al-adab (la bienséance et le noble comportement)."),
+    ("Porte IV · Ch.28 (v.1140)", "Parmi les joyaux de la conduite intérieure figure la prière nocturne volontaire dans le calme, le _____.", ["Tahajjud", "Qiyam", "priere de nuit"], "Tahajjud", ["Tahajjud", "Witr", "Dhikr", "Zakat"], "v.1113–1189 met en lumière les fruits spirituels de la veille nocturne."),
+    ("Porte IV · Ch.29 (v.1195)", "La gratitude envers Allah pour Ses bienfaits apparents et cachés se dit en arabe _____.", ["Shukr", "Ash-Shukr", "reconnaissance"], "Shukr", ["Shukr", "Sabr", "Kasb", "Fikr"], "v.1190–1227 & v.1362–1384 développent les piliers de la reconnaissance."),
+    ("Porte IV · Ch.30 (v.1230)", "L'endurance persévérante dans l'obéissance, face aux péchés et devant l'épreuve se nomme _____.", ["Sabr", "As-Sabr", "patience", "longanimité", "longanimite"], "Sabr", ["Sabr", "Shukr", "Riyâ", "Kufr"], "v.1228–1317 enseigne les trois degrés de la patience (Sabr)."),
+    ("Porte IV · Ch.31 (v.1325)", "Dans l'invocation (Du'â), le dernier tiers de la _____ compte parmi les moments privilégiés d'exaucement.", ["nuit"], "nuit", ["nuit", "matinée", "semaine", "saison"], "v.1318–1361 cite les temps et lieux propices à l'invocation."),
+    ("Porte IV · Ch.32 (v.1390)", "Dans le dernier chapitre, le Cheikh appelle au _____ envers les saints (Awliyâ) et conclut par les vertus des sourates.", ["respect", "amour", "vénération"], "respect", ["respect", "débat", "silence", "mépris"], "v.1385–1562 invite à respecter les saints et rappelle les mérites de sourates clés."),
+    ("Porte IV · Ch.32 (v.1562)", "Le poème intégral de Masaalik-ul Jinaan achève sa course au vers numéro _____.", ["1562", "1 562"], "1562", ["1562", "308", "1000", "500"], "Masaalik-ul Jinaan comporte exactement 1 562 vers répartis du Préambule au Chapitre 3."),
+]
+
+MASAALIK_FINAL_VRAI_FAUX = [
+    ("Porte I · Ch.1 (v.48)", "Cheikh Ahmadou Bamba affirme au vers 48 que la couleur de la peau détermine la valeur spirituelle d'un savant.", False, "Faux ! Il proclame l'égalité totale : seule la crainte d'Allah (piété) élève le serviteur."),
+    ("Porte I · Ch.1 (v.42)", "Dans Masaalikul Jinaan, l'expression anonyme « il dit » désigne systématiquement l'Imam Al-Ghazâlî.", True, "Vrai ! Le vers 42 précise explicitement cette convention de citation."),
+    ("Porte I · Ch.2 (v.83)", "Selon le Cheikh, il faut négliger le Fiqh et commencer immédiatement par le soufisme pur.", False, "Faux ! Le vers 83 rend obligatoire de commencer par le Fiqh puis de réunir Fiqh et Tasawwuf."),
+    ("Porte I · Ch.2 (v.102)", "Différer le repentir par peur de retomber dans le péché est présenté comme une ruse de Satan.", True, "Vrai ! Le vers 102 met en garde contre ce piège qui repousse indéfiniment le retour vers Allah."),
+    ("Porte I · Ch.2 (v.105)", "Un grand nombre d'actes accomplis dans l'ignorance vaut toujours mieux que peu d'actions guidées par la science.", False, "Faux ! Un peu d'actions fondées sur la science vaut bien plus que beaucoup d'actions dans l'ignorance."),
+    ("Porte I · Ch.3 (v.110)", "La science est qualifiée de nuisible lorsqu'elle est recherchée uniquement par orgueil ou pour écraser les autres.", True, "Vrai ! La science utile rapproche d'Allah et rend humble."),
+    ("Porte I · Ch.4 (v.186)", "Le temps écoulé peut être racheté par de grandes aumônes ultérieures.", False, "Faux ! Le temps qui passe est perdu à jamais ; chaque instant présent est irremplaçable."),
+    ("Porte I · Ch.5 (v.195)", "Les actions d'oraison quotidiennes servent à préserver les 24 heures du jour et de la nuit contre l'oubli d'Allah.", True, "Vrai ! L'oraison régulière sanctifie l'emploi du temps du croyant."),
+    ("Porte I · Ch.6 (v.230)", "Le jeûne des organes consiste uniquement à s'abstenir de manger et de boire sans surveiller la langue ni le regard.", False, "Faux ! Le jeûne véritable exige de préserver les yeux, les oreilles, la langue et tous les membres."),
+    ("Porte I · Ch.6 (v.245)", "Le 10 Muharram (Achoura / Tamkharit) est présenté avec 12 bonnes œuvres recommandées.", True, "Vrai ! Le chapitre 6 détaille ces 12 pratiques vertueuses."),
+    ("Porte I · Ch.7 (v.280)", "Le disciple peut se passer de tout respect envers son guide dès qu'il mémorise quelques poèmes.", False, "Faux ! Le chapitre 7 enseigne le discernement dans le choix du maître et l'adab constant envers lui."),
+    ("Porte I · Ch.8 (v.331)", "La formule de la Shahâda (« Lâ ilâha illâ Allâh ») résume les fruits des autres formules et mène au Paradis.", True, "Vrai ! Elle couronne tout le Dhikr selon les vers 331–355."),
+    ("Porte I · Ch.8 (v.370)", "Prier fréquemment sur le Prophète (PSL) efface les péchés et ouvre les portes de la grâce divine.", True, "Vrai ! Les vers 360–408 développent les immenses vertus de la Salât 'alâ an-Nabî."),
+    ("Porte I · Ch.9 (v.420)", "La méditation (Fikr) sur les signes d'Allah vaut parfois mieux qu'une longue veille accomplie sans conscience.", True, "Vrai ! Le chapitre 9 souligne le poids immense du Fikr lucide."),
+    ("Porte I · Ch.10 (v.475)", "Donner l'aumône avec reproche ou humiliation envers le bénéficiaire augmente sa récompense.", False, "Faux ! Le rappel blessant ou l'arrogance annule le mérite de la Sadaqa."),
+    ("Porte I · Ch.11 (v.540)", "La récitation du Coran requiert la pureté rituelle, l'humilité du cœur et le respect de l'articulation.", True, "Vrai ! Le chapitre 11 réunit ces règles extérieures et intérieures."),
+    ("Porte II · Ch.12 (v.615)", "Satan attaque principalement le serviteur par le doute, la colère, l'illusion et l'oubli de la mort.", True, "Vrai ! Le chapitre 12 dévoile ses principales portes d'entrée."),
+    ("Porte II · Ch.13 (v.688)", "Il faut détruire son corps par la privation totale au point de ne plus pouvoir prier ni travailler.", False, "Faux ! Éduquer le nafs vise la maîtrise équilibrée, jamais le préjudice physique empêchant le culte."),
+    ("Porte II · Ch.14 (v.705)", "Le détachement du bas-monde (Zuhd) signifie que la dunyâ soit dans la main sans jamais régner sur le cœur.", True, "Vrai ! Utiliser les biens licitement sans en devenir esclave est l'esprit des vers 695–727."),
+    ("Porte II · Ch.15 (v.735)", "La piété dispense d'honorer ses engagements envers ses voisins et ses parents.", False, "Faux ! Les rapports justes et généreux avec les créatures font partie intégrante de la voie."),
+    ("Porte II · Ch.16 (v.760)", "Sans sincérité pour la Face d'Allah, même les plus grandes œuvres apparentes perdent leur lumière.", True, "Vrai ! L'Ikhlâs est la sève de toute action dévote."),
+    ("Porte III · Ch.17 (v.890)", "Les maladies cachées du cœur sont souvent plus difficiles à repérer et tout aussi graves que les fautes des membres.", True, "Vrai ! D'où l'importance de la vigilance et de l'examen intérieur."),
+    ("Porte III · Ch.18 (v.924)", "L'humilité véritable consiste à se rabaisser uniquement devant les puissants et à mépriser les faibles.", False, "Faux ! L'humilité sincère rejette le mépris envers quiconque et reconnaît la grandeur d'Allah seul."),
+    ("Porte III · Ch.19 (v.940)", "L'ostentation (Riyâ) consiste à embellir une adoration pour obtenir l'éloge ou le regard des hommes.", True, "Vrai ! Le Riyâ corrompt l'intention pure."),
+    ("Porte III · Ch.20 (v.974)", "La jalousie (Hasad) ronge d'abord le cœur de celui qui l'entretient avant même d'atteindre autrui.", True, "Vrai ! Le jaloux s'oppose intérieurement au partage sage d'Allah."),
+    ("Porte III · Ch.21 (v.990)", "Embellir son for intérieur devant Allah passe avant la recherche d'une réputation brillante parmi les gens.", True, "Vrai ! Vers 984–997 met en garde contre l'amour du prestige."),
+    ("Porte III · Ch.22 (v.1010)", "Il faut placer sa confiance en Allah et rejeter l'angoisse permanente devant les épreuves.", True, "Vrai ! Vers 1010 appelle à délaisser tergiversation et tristesse stérile."),
+    ("Porte III · Ch.23 (v.1032)", "Remettre le repentir au lendemain garantit que la mort attendra notre disponibilité.", False, "Faux ! Personne ne possède son lendemain ; l'urgence de l'instant présent est vitale."),
+    ("Porte III · Ch.24 (v.1045)", "Le véritable Tawakkul interdit à l'individu de travailler ou de gagner sa vie honnêtement.", False, "Faux ! Le Cheikh unit Kasb (travail licite) et Tawakkul (confiance intérieure en Allah)."),
+    ("Porte III · Ch.25 (v.1065)", "Entretenir un long espoir terrestre sans penser à l'Au-delà endurcit le cœur.", True, "Vrai ! Vers 1057–1082 avertit contre cette illusion."),
+    ("Porte III · Ch.26 (v.1085)", "Maîtriser l'impatience et la colère protège l'adorateur contre les paroles et actes qu'il regretterait.", True, "Vrai ! La maîtrise de soi achève le chapitre sur les vices."),
+    ("Porte IV · Ch.27 (v.1089)", "La bonne conduite (Al-Adab) est qualifiée de meilleure parure que puisse porter le croyant partout où il passe.", True, "Vrai ! C'est le célèbre vers 1089 du livre."),
+    ("Porte IV · Ch.28 (v.1155)", "La veille de nuit (Tahajjud) illumine le cœur et renforce la sérénité du serviteur face à son Seigneur.", True, "Vrai ! Vers 1113–1189 décrit la douceur du recueillement nocturne."),
+    ("Porte IV · Ch.29 (v.1205)", "La reconnaissance (Ash-Shukr) accroît les bienfaits tandis que l'ingratitude risque de les faire disparaître.", True, "Vrai ! Conformément au principe coranique développé aux vers 1190–1227."),
+    ("Porte IV · Ch.32 (v.1420)", "Manquer de respect aux saints serviteurs d'Allah expose à de graves pertes spirituelles.", True, "Vrai ! Le chapitre 32 appelle au respect profond des Awliyâ et des sourates bénies."),
+]
+
+
+def _build_masaalik_final_250_exam():
     """
-    Construit un examen de fin de Grande Porte (porte-1..porte-4) ou le Grand Examen Final (examen-final)
-    en puisant de manière équilibrée dans les chapitres authentiques de Masaalik-ul Jinaan.
+    Construit le Grand Examen Final de 250 questions couvrant tout Masaalik-ul Jinaan
+    (4 Grandes Portes · 32 Chapitres · v.1 à v.1562) dans tous les formats :
+    QCM, Quizz, À Compléter, Associer (Paires), Vrai / Faux.
     """
-    if exam_slug == "examen-final":
-        questions = []
-        # Prendre 1 question équilibrée par chapitre jusqu'à 25 questions couvrant les 4 Grandes Portes
-        all_ch = get_all_chapitres()
-        step = max(1, len(all_ch) / 25)
-        for i in range(25):
-            ch = all_ch[min(len(all_ch) - 1, int(i * step))]
+    all_ch = get_all_chapitres()
+
+    # 1. Pool QCM & Quizz : 140 questions tirées de manière équilibrée des 32 chapitres
+    qcm_pool = []
+    seen_qcm_keys = set()
+    for round_i in range(7):
+        for ch in all_ch:
             qs = ch.get("questions") or []
-            if qs:
-                q_i = i % len(qs)
-                q = qs[q_i]
-                questions.append({
-                    "key": f"{ch['slug']}:q{q_i + 1}",
+            if round_i < len(qs) and len(qcm_pool) < 140:
+                q = qs[round_i]
+                k = f"{ch['slug']}:q{round_i + 1}"
+                if k in seen_qcm_keys:
+                    continue
+                seen_qcm_keys.add(k)
+                is_quiz = (len(qcm_pool) % 2 == 1)
+                qcm_pool.append({
+                    "key": k,
+                    "type": "quiz" if is_quiz else "qcm",
                     "slug": ch["slug"],
-                    "chapitre": f"Ch.{ch['num']} · {ch['titre']}",
+                    "chapitre": f"Ch.{ch['num']} · {ch['titre']} ({ch['versets']})",
                     "question": q["q"],
                     "options": q["options"],
                     "answer": q["answer"],
                     "explication": q["explication"],
                 })
+        if len(qcm_pool) >= 140:
+            break
+
+    # 2. Pool À Compléter : 40 questions couvrant les 4 Portes
+    completer_pool = []
+    for idx, (chap, prompt, accepts, disp, chips, expl) in enumerate(MASAALIK_FINAL_COMPLETER[:40], start=1):
+        completer_pool.append({
+            "key": f"final:completer:{idx}",
+            "type": "completer",
+            "slug": "examen-final",
+            "chapitre": chap,
+            "question": prompt,
+            "accepts": accepts,
+            "correct_display": disp,
+            "chips": chips,
+            "explication": expl,
+        })
+
+    # 3. Pool Associer (Paires) : 35 questions (1 par chapitre avec >=3 passages + synthèses thématiques)
+    assoc_pool = []
+    for ch in all_ch:
+        passages = ch.get("passages") or []
+        if len(passages) >= 3 and len(assoc_pool) < 31:
+            paires = []
+            seen_g = set()
+            seen_d = set()
+            for p in passages:
+                g = str(p.get("ref") or "").strip()
+                d = str(p.get("titre") or "").strip()
+                if g and d and g not in seen_g and d not in seen_d:
+                    paires.append({"gauche": g, "droite": d})
+                    seen_g.add(g)
+                    seen_d.add(d)
+                if len(paires) >= 3:
+                    break
+            if len(paires) == 3:
+                assoc_pool.append({
+                    "key": f"final:assoc:{ch['slug']}",
+                    "type": "associer",
+                    "slug": ch["slug"],
+                    "chapitre": f"Ch.{ch['num']} · {ch['titre']} ({ch['versets']})",
+                    "question": f"Associez chaque passage de « {ch['titre']} » à son enseignement principal :",
+                    "paires": paires,
+                    "explication": ch.get("resume") or "",
+                })
+
+    thematic_assocs = [
+        ("Porte I · Synthèse (v.25–42)", "Associez chaque référence ou formule de Masaalik à son sens :", [
+            {"gauche": "« Il dit » sans nom", "droite": "L'Imam Al-Ghazâlî"},
+            {"gauche": "Hâtimat at-Tasawwuf", "droite": "Ouvrage d'Al-Yadâlî"},
+            {"gauche": "Trois chapitres + Préambule", "droite": "Structure de Masaalikul Jinaan"},
+        ], "L'Introduction et le Préambule posent les sources et l'architecture du livre."),
+        ("Porte II · Combats de l'âme (v.602–872)", "Associez chaque réalité spirituelle à sa définition juste :", [
+            {"gauche": "Satan (Iblîs)", "droite": "Suggestions subtiles & ruses"},
+            {"gauche": "Âme charnelle (Nafs)", "droite": "Désirs immédiats à discipliner"},
+            {"gauche": "Ikhlâs", "droite": "Pureté d'intention pour Allah"},
+        ], "La deuxième Porte enseigne la défense intérieure contre Satan, le nafs et l'insincérité."),
+        ("Porte III · Vices du cœur (v.921–1056)", "Associez chaque vice ou notion arabe à sa traduction exacte :", [
+            {"gauche": "'Ujb", "droite": "Autosatisfaction / présomption"},
+            {"gauche": "Hasad", "droite": "Jalousie destructrice"},
+            {"gauche": "Kasb + Tawakkul", "droite": "Effort licite + confiance en Allah"},
+        ], "La troisième Porte diagnostique et guérit les maladies intérieures du cœur."),
+        ("Porte IV · Vertus d'excellence (v.1088–1562)", "Associez chaque vertu finale à son domaine :", [
+            {"gauche": "Al-Adab (v.1089)", "droite": "La meilleure parure en tout lieu"},
+            {"gauche": "Ash-Shukr", "droite": "Reconnaissance des bienfaits"},
+            {"gauche": "As-Sabr", "droite": "Longanimité face aux épreuves"},
+        ], "La quatrième Porte couronne l'ouvrage par le noble caractère, la patience et le dhikr."),
+    ]
+    for idx, (chap, prompt, paires, expl) in enumerate(thematic_assocs, start=1):
+        if len(assoc_pool) < 35:
+            assoc_pool.append({
+                "key": f"final:assoc:theme{idx}",
+                "type": "associer",
+                "slug": "examen-final",
+                "chapitre": chap,
+                "question": prompt,
+                "paires": paires,
+                "explication": expl,
+            })
+
+    # 4. Pool Vrai / Faux : 35 questions
+    vf_pool = []
+    for idx, (chap, stmt, ans, expl) in enumerate(MASAALIK_FINAL_VRAI_FAUX[:35], start=1):
+        vf_pool.append({
+            "key": f"final:vf:{idx}",
+            "type": "vrai_faux",
+            "slug": "examen-final",
+            "chapitre": chap,
+            "question": stmt,
+            "options": ["Vrai", "Faux"],
+            "answer": 0 if ans else 1,
+            "explication": expl,
+        })
+
+    # Compléter le reliquat éventuel avec les QCM restants pour atteindre exactement 250 questions
+    combined = []
+    max_len = max(len(qcm_pool), len(completer_pool), len(assoc_pool), len(vf_pool))
+    q_idx = c_idx = a_idx = v_idx = 0
+    while len(combined) < 250 and (q_idx < len(qcm_pool) or c_idx < len(completer_pool) or a_idx < len(assoc_pool) or v_idx < len(vf_pool)):
+        for _ in range(4):
+            if q_idx < len(qcm_pool) and len(combined) < 250:
+                combined.append(qcm_pool[q_idx])
+                q_idx += 1
+        if c_idx < len(completer_pool) and len(combined) < 250:
+            combined.append(completer_pool[c_idx])
+            c_idx += 1
+        if a_idx < len(assoc_pool) and len(combined) < 250:
+            combined.append(assoc_pool[a_idx])
+            a_idx += 1
+        if v_idx < len(vf_pool) and len(combined) < 250:
+            combined.append(vf_pool[v_idx])
+            v_idx += 1
+
+    # S'il manque quelques questions (ex: si moins de 35 assoc), compléter depuis all_ch
+    if len(combined) < 250:
+        for ch in all_ch:
+            for qi, q in enumerate(ch.get("questions") or []):
+                k = f"{ch['slug']}:q{qi + 1}"
+                if k not in seen_qcm_keys and len(combined) < 250:
+                    seen_qcm_keys.add(k)
+                    combined.append({
+                        "key": k,
+                        "type": "quiz",
+                        "slug": ch["slug"],
+                        "chapitre": f"Ch.{ch['num']} · {ch['titre']} ({ch['versets']})",
+                        "question": q["q"],
+                        "options": q["options"],
+                        "answer": q["answer"],
+                        "explication": q["explication"],
+                    })
+
+    return combined[:250]
+
+
+def get_masaalik_exam(exam_slug):
+    """
+    Construit un examen de fin de Grande Porte (porte-1..porte-4) ou le Grand Examen Final 250 Q (examen-final)
+    en puisant de manière équilibrée dans tout Masaalik-ul Jinaan (v.1 à v.1562).
+    """
+    if exam_slug == "examen-final":
+        questions = _build_masaalik_final_250_exam()
         return {
             "slug": "examen-final",
             "is_final": True,
-            "badge": "🎓 Grand Examen Final Certifiant",
-            "titre": "Examen Final · Masaalik-ul Jinaan",
-            "sous_titre": "4 Grandes Portes · 32 Chapitres · Versets 1 à 1562",
+            "badge": "🎓 Grand Examen Final · 250 Questions",
+            "titre": "Examen Final Intégral · Masaalik-ul Jinaan",
+            "sous_titre": "250 questions · Tout le livre (4 Portes, 32 Chapitres, v.1–1562) · QCM, Compléter, Associer, Vrai/Faux & Quizz",
             "questions": questions,
         }
 

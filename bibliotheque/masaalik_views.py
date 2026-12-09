@@ -54,10 +54,10 @@ def _get_session_progress(request):
 
 
 def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=None):
-    """Affiche l'écran de paiement Wave / DexPay (1 000 FCFA) pour le Grand Examen Final."""
+    """Affiche l'écran de paiement Wave / DexPay (2 500 FCFA) pour le Grand Examen Final 250 questions."""
     summary = MasaalikAchat.get_access_summary(request.user)
     target_slug = "examen-final"
-    target_label = "Grand Examen Final · Masaalikul Jinaan"
+    target_label = "Grand Examen Final (250 Questions) · Masaalikul Jinaan"
 
     pending_achat = None
     if request.user.is_authenticated:
@@ -71,7 +71,7 @@ def _render_masaalik_paywall(request, target_slug="examen-final", reason_label=N
         "target_label": target_label,
         "reason_label": reason_label or (
             "Toutes les 4 Grandes Portes, les 32 chapitres et les 4 Tests de Fin de Porte sont gratuits. "
-            "Seul le Grand Examen Final Certifiant requiert le règlement de 1 000 FCFA par Wave (DexPay)."
+            "Seul le Grand Examen Final Certifiant (250 questions multi-formats sur tout le livre) requiert 2 500 FCFA par Wave (DexPay)."
         ),
         "final_price": MasaalikAchat.FINAL_EXAM_PRICE,
         "access_summary": summary,
@@ -269,7 +269,7 @@ def masaalik_chapitre(request, slug):
 
 @login_required(login_url='/login/')
 def masaalik_examen(request, exam_slug):
-    """Test de fin de Porte (gratuit), Grand Examen Final (1 000 FCFA) ou Révision des erreurs."""
+    """Test de fin de Porte (gratuit), Grand Examen Final 250 Q (2 500 FCFA) ou Révision des erreurs."""
     if exam_slug == "mes-erreurs":
         prog = _get_session_progress(request)
         session_wrongs = list((prog.get("wrong_questions") or {}).values())
@@ -300,7 +300,7 @@ def masaalik_examen(request, exam_slug):
             target_slug=missing_target,
             reason_label=(
                 f"Les 4 Grandes Portes et leurs tests sont entièrement gratuits. "
-                f"Le Grand Examen Final Certifiant coûte {MasaalikAchat.FINAL_EXAM_PRICE} FCFA via Wave (DexPay)."
+                f"Le Grand Examen Final Certifiant (250 questions variées sur tout le livre) coûte {MasaalikAchat.FINAL_EXAM_PRICE} FCFA via Wave (DexPay)."
             ),
         )
 
@@ -313,14 +313,14 @@ def masaalik_examen(request, exam_slug):
 
 @login_required(login_url='/login/')
 def masaalik_debloquer(request):
-    """Page de paiement Wave / DexPay pour le Grand Examen Final (1 000 FCFA)."""
+    """Page de paiement Wave / DexPay pour le Grand Examen Final 250 Q (2 500 FCFA)."""
     return _render_masaalik_paywall(request, target_slug="examen-final")
 
 
 @login_required(login_url='/login/')
 @require_POST
 def masaalik_initier_paiement(request):
-    """Initie un paiement Wave vérifié via DexPay (1 000 FCFA pour le Grand Examen Final)."""
+    """Initie un paiement Wave vérifié via DexPay (2 500 FCFA pour le Grand Examen Final 250 Q)."""
     summary = MasaalikAchat.get_access_summary(request.user)
     if summary.get("final_exam_unlocked"):
         return redirect("masaalik_examen", exam_slug="examen-final")
@@ -328,7 +328,7 @@ def masaalik_initier_paiement(request):
     target_slug = "examen-final"
     type_achat = "FINAL"
     montant = MasaalikAchat.FINAL_EXAM_PRICE
-    item_name = f"Masaalikul Jinaan - Grand Examen Final Certifiant ({montant} FCFA)"
+    item_name = f"Masaalikul Jinaan - Grand Examen Final 250 Questions ({montant} FCFA)"
 
     reference = f"MSJ-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
     achat = MasaalikAchat.objects.create(

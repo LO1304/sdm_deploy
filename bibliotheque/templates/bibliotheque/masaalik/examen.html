@@ -69,9 +69,18 @@
     <!-- CARTE QUESTION D'EXAMEN -->
     <div id="ex-box" class="mj-exam-stage rounded-[26px] p-5 sm:p-7 flex flex-col justify-between space-y-5">
         <div>
-            <span id="ex-chap" class="inline-block px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider mb-3">
-                {{ exam.titre }}
-            </span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span id="ex-chap" class="inline-block px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider">
+                    {{ exam.titre }}
+                </span>
+                <span id="ex-format-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black uppercase tracking-wider">
+                    QCM
+                </span>
+            </div>
+            <div id="ex-draft-banner" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] text-amber-200 flex items-center justify-between gap-2">
+                <span id="ex-draft-msg">Progression restaurée</span>
+                <button type="button" onclick="restartExamFromZero()" class="underline font-black text-gold-300 flex-shrink-0">Recommencer à 0</button>
+            </div>
             <h2 id="ex-question" class="text-[16px] sm:text-lg font-extrabold text-white leading-relaxed"></h2>
             <div id="ex-options" class="space-y-2.5 mt-5"></div>
             <div id="ex-feedback" class="mt-4 rounded-2xl p-3.5 text-xs leading-relaxed hidden"></div>
@@ -180,11 +189,36 @@
         return c;
     }
 
+    function normalizeTxt(s) {
+        return String(s || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/['’`-]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
     function shuffleQ(q) {
+        const qtype = q.type || 'qcm';
+        if (qtype === 'completer' || qtype === 'associer') {
+            return Object.assign({}, q, { key: qKey(q), type: qtype });
+        }
+        if (qtype === 'vrai_faux') {
+            return Object.assign({}, q, {
+                key: qKey(q),
+                type: 'vrai_faux',
+                options: ['Vrai', 'Faux'],
+                answer: Number(q.answer),
+                origOptions: ['Vrai', 'Faux'],
+                origAnswer: Number(q.answer),
+            });
+        }
         const opts = (q.options || []).map((txt, i) => ({ txt, ok: i === Number(q.answer) }));
         const mixed = shuffleCopy(opts);
         return Object.assign({}, q, {
             key: qKey(q),
+            type: qtype,
             origOptions: (q.options || []).slice(),
             origAnswer: Number(q.answer),
             options: mixed.map(o => o.txt),
@@ -202,6 +236,7 @@
         return Object.values(merged);
     }
 
+    const DRAFT_KEY = 'sdm_mj_exam_draft_' + RAW_SLUG;
     let BASE_QUESTIONS = loadBaseQuestions();
     let activeQuestions = [];
     let isReplayWrong = IS_ERRORS_MODE;
@@ -211,7 +246,23 @@
     let missedItems = [];
     let fixedKeys = [];
 
-    function startRound(list, replayMode, shuffleOrder) {
+    function saveDraft() {
+        if (isReplayWrong || activeQuestions.length < 40) return;
+        try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({ idx, correct, missedItems, fixedKeys, total: activeQuestions.length }));
+        } catch (e) {}
+    }
+
+    function clearDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    }
+
+    window.restartExamFromZero = function() {
+        clearDraft();
+        startRound(BASE_QUESTIONS, IS_ERRORS_MODE, false, true);
+    };
+
+    function startRound(list, replayMode, shuffleOrder, skipDraft) {
         isReplayWrong = Boolean(replayMode || IS_ERRORS_MODE);
         const mapped = (list || []).map(shuffleQ);
         activeQuestions = shuffleOrder ? shuffleCopy(mapped) : mapped;
@@ -220,6 +271,25 @@
         answered = false;
         missedItems = [];
         fixedKeys = [];
+
+        const dBanner = document.getElementById('ex-draft-banner');
+        if (dBanner) dBanner.classList.add('hidden');
+        if (!skipDraft && !isReplayWrong && activeQuestions.length >= 40) {
+            try {
+                const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+                if (draft && draft.total === activeQuestions.length && draft.idx > 0 && draft.idx < activeQuestions.length) {
+                    idx = draft.idx;
+                    correct = draft.correct || 0;
+                    missedItems = Array.isArray(draft.missedItems) ? draft.missedItems : [];
+                    fixedKeys = Array.isArray(draft.fixedKeys) ? draft.fixedKeys : [];
+                    if (dBanner) {
+                        const dm = document.getElementById('ex-draft-msg');
+                        if (dm) dm.textContent = `Reprise automatique à Q${idx + 1}/${activeQuestions.length} (${correct} bonnes)`;
+                        dBanner.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {}
+        }
 
         document.getElementById('ex-result').classList.add('hidden');
         document.getElementById('ex-replay-banner').classList.toggle('hidden', !isReplayWrong);
@@ -245,10 +315,20 @@
         }
         answered = false;
         const q = activeQuestions[idx];
+        const qtype = q.type || 'qcm';
+        const fmtLabels = {
+            qcm: '۞ QCM',
+            quiz: '⚡ Quizz',
+            completer: '✍️ À Compléter',
+            associer: '🔗 Associer',
+            vrai_faux: '✓✗ Vrai / Faux',
+        };
         document.getElementById('ex-counter').textContent = `${idx + 1}/${activeQuestions.length}`;
         document.getElementById('ex-score').textContent = String(correct);
-        document.getElementById('ex-bar').style.width = `${Math.max(5, Math.round(((idx + 1) / activeQuestions.length) * 100))}%`;
+        document.getElementById('ex-bar').style.width = `${Math.max(3, Math.round(((idx + 1) / activeQuestions.length) * 100))}%`;
         document.getElementById('ex-chap').textContent = '📖 ' + (q.chapitre || EXAM_TITLE);
+        const fPill = document.getElementById('ex-format-pill');
+        if (fPill) fPill.textContent = fmtLabels[qtype] || '۞ QCM';
         document.getElementById('ex-question').textContent = q.question;
 
         const wrap = document.getElementById('ex-options');
@@ -260,43 +340,214 @@
         btn.style.opacity = '0.42';
         btn.textContent = 'Choisis une réponse…';
 
-        q.options.forEach((opt, i) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'mj-opt-btn w-full text-left px-3.5 py-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-white text-[13px] font-semibold flex items-center gap-3';
-            b.innerHTML = `<span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 text-xs font-black flex items-center justify-center flex-shrink-0">${['A','B','C','D'][i] || i+1}</span><span class="flex-1 leading-snug">${esc(opt)}</span>`;
-            b.addEventListener('click', () => choose(i, q));
-            wrap.appendChild(b);
-        });
-    }
-
-    function choose(chosen, q) {
-        if (answered) return;
-        answered = true;
-        const ok = (chosen === q.answer);
-        if (ok) {
-            correct++;
-            fixedKeys.push(q.key);
+        if (qtype === 'completer') {
+            renderCompleter(q, wrap);
+        } else if (qtype === 'associer') {
+            renderAssocier(q, wrap);
+        } else if (qtype === 'vrai_faux') {
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-2 gap-3';
+            ['Vrai', 'Faux'].forEach((lbl, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `mj-opt-btn p-5 rounded-2xl border ${i === 0 ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200' : 'border-rose-500/35 bg-rose-500/10 text-rose-200'} font-black text-sm flex flex-col items-center justify-center gap-1.5`;
+                b.innerHTML = `<i class="fa-solid ${i === 0 ? 'fa-check-circle' : 'fa-times-circle'} text-xl"></i><span>${lbl.toUpperCase()}</span>`;
+                b.addEventListener('click', () => chooseChoice(i, q));
+                grid.appendChild(b);
+            });
+            wrap.appendChild(grid);
         } else {
-            missedItems.push({
-                key: q.key,
-                slug: q.slug || RAW_SLUG,
-                chapitre: q.chapitre || EXAM_TITLE,
-                question: q.question,
-                chosenText: q.options[chosen] || '',
-                correctText: q.options[q.answer] || '',
-                origOptions: q.origOptions,
-                origAnswer: q.origAnswer,
-                explication: q.explication || '',
+            (q.options || []).forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'mj-opt-btn w-full text-left px-3.5 py-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-white text-[13px] font-semibold flex items-center gap-3';
+                b.innerHTML = `<span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 text-xs font-black flex items-center justify-center flex-shrink-0">${['A','B','C','D'][i] || i+1}</span><span class="flex-1 leading-snug">${esc(opt)}</span>`;
+                b.addEventListener('click', () => chooseChoice(i, q));
+                wrap.appendChild(b);
             });
         }
-        document.getElementById('ex-score').textContent = String(correct);
+    }
 
+    function renderCompleter(q, wrap) {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.id = 'mj-completer-input';
+        inp.placeholder = 'Tapez le mot manquant ou touchez une suggestion ci-dessous…';
+        inp.className = 'w-full p-3.5 rounded-2xl bg-black/45 border border-white/20 text-white placeholder-white/40 text-sm font-bold focus:outline-none focus:border-gold-400';
+        wrap.appendChild(inp);
+
+        const chips = shuffleCopy(q.chips || []);
+        if (chips.length) {
+            const cRow = document.createElement('div');
+            cRow.className = 'flex flex-wrap gap-2 pt-1';
+            chips.forEach((chip) => {
+                const cb = document.createElement('button');
+                cb.type = 'button';
+                cb.className = 'px-3 py-1.5 rounded-xl bg-white/8 border border-gold-400/30 text-gold-200 text-xs font-extrabold hover:bg-gold-400/20 tap-card';
+                cb.textContent = chip;
+                cb.onclick = () => { if (!answered) inp.value = chip; };
+                cRow.appendChild(cb);
+            });
+            wrap.appendChild(cRow);
+        }
+
+        const subBtn = document.createElement('button');
+        subBtn.type = 'button';
+        subBtn.className = 'w-full py-3 rounded-2xl bg-emerald-500 text-black font-black text-xs uppercase tracking-wider mt-2 tap-card';
+        subBtn.textContent = 'Valider ma réponse ✓';
+        const doCheck = () => {
+            if (answered) return;
+            const raw = inp.value.trim();
+            if (!raw) { inp.focus(); return; }
+            const normUser = normalizeTxt(raw);
+            const accepted = (q.accepts || [q.correct_display || '']).map(normalizeTxt);
+            const ok = accepted.some((a) => a && (normUser === a || (a.length >= 4 && normUser.includes(a))));
+            inp.disabled = true;
+            subBtn.disabled = true;
+            finalizeAnswer(ok, raw, q.correct_display || (q.accepts && q.accepts[0]) || '', q);
+        };
+        inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); doCheck(); } };
+        subBtn.onclick = doCheck;
+        wrap.appendChild(subBtn);
+    }
+
+    function renderAssocier(q, wrap) {
+        const paires = q.paires || [];
+        let sel = { g: null, d: null };
+        const matched = {};
+        const droites = shuffleCopy(paires.map(p => p.droite));
+
+        const hint = document.createElement('p');
+        hint.className = 'text-[11px] text-white/60 mb-2';
+        hint.textContent = 'Touchez un élément à gauche puis son correspondant à droite :';
+        wrap.appendChild(hint);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-2 text-xs';
+        const colG = document.createElement('div');
+        colG.className = 'space-y-2';
+        const colD = document.createElement('div');
+        colD.className = 'space-y-2';
+        const gBtns = [], dBtns = [];
+
+        const pairColors = [
+            'border-gold-400 bg-gold-500/20 text-gold-200',
+            'border-emerald-400 bg-emerald-500/20 text-emerald-200',
+            'border-sky-400 bg-sky-500/20 text-sky-200',
+        ];
+        const statusDiv = document.createElement('div');
+        statusDiv.className = 'text-[11px] text-amber-200/85 space-y-1 pt-1';
+
+        const refreshAssocUi = () => {
+            gBtns.forEach(b => {
+                const gi = b.dataset.val;
+                b.className = 'w-full p-2.5 rounded-xl border text-left font-bold transition-all ';
+                if (matched[gi]) b.className += 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200';
+                else if (sel.g === gi) b.className += 'border-gold-400 bg-gold-500/25 text-white ring-1 ring-gold-400';
+                else b.className += 'border-white/15 bg-white/[0.04] text-white/90';
+            });
+            dBtns.forEach(b => {
+                const di = b.dataset.val;
+                const used = Object.values(matched).includes(di);
+                b.className = 'w-full p-2.5 rounded-xl border text-left font-bold transition-all ';
+                if (used) b.className += 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200';
+                else if (sel.d === di) b.className += 'border-gold-400 bg-gold-500/25 text-white ring-1 ring-gold-400';
+                else b.className += 'border-white/15 bg-white/[0.04] text-white/90';
+            });
+            statusDiv.innerHTML = Object.entries(matched).map(([k, v], idxP) =>
+                `<div class="px-2.5 py-1 rounded-lg border ${pairColors[idxP % pairColors.length]}">${esc(k)} ➔ ${esc(v)}</div>`
+            ).join('');
+            valBtn.disabled = Object.keys(matched).length < paires.length;
+            valBtn.style.opacity = valBtn.disabled ? '0.45' : '1';
+        };
+
+        const tryMatch = () => {
+            if (sel.g && sel.d) {
+                Object.keys(matched).forEach(k => { if (matched[k] === sel.d) delete matched[k]; });
+                matched[sel.g] = sel.d;
+                sel = { g: null, d: null };
+                refreshAssocUi();
+            }
+        };
+
+        paires.forEach(p => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.val = p.gauche;
+            b.textContent = p.gauche;
+            b.onclick = () => { if (!answered) { sel.g = p.gauche; refreshAssocUi(); tryMatch(); } };
+            gBtns.push(b);
+            colG.appendChild(b);
+        });
+        droites.forEach(d => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.val = d;
+            b.textContent = d;
+            b.onclick = () => { if (!answered) { sel.d = d; refreshAssocUi(); tryMatch(); } };
+            dBtns.push(b);
+            colD.appendChild(b);
+        });
+
+        grid.appendChild(colG);
+        grid.appendChild(colD);
+        wrap.appendChild(grid);
+        wrap.appendChild(statusDiv);
+
+        const rowBtn = document.createElement('div');
+        rowBtn.className = 'flex gap-2 pt-2';
+        const resetB = document.createElement('button');
+        resetB.type = 'button';
+        resetB.className = 'px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white/80';
+        resetB.textContent = 'Effacer';
+        resetB.onclick = () => { if (!answered) { Object.keys(matched).forEach(k => delete matched[k]); sel = { g: null, d: null }; refreshAssocUi(); } };
+
+        const valBtn = document.createElement('button');
+        valBtn.type = 'button';
+        valBtn.disabled = true;
+        valBtn.style.opacity = '0.45';
+        valBtn.className = 'flex-1 py-2.5 rounded-xl bg-emerald-500 text-black font-black text-xs uppercase tracking-wider tap-card';
+        valBtn.textContent = 'Valider les paires ✓';
+        valBtn.onclick = () => {
+            if (answered || Object.keys(matched).length < paires.length) return;
+            const ok = paires.every(p => normalizeTxt(matched[p.gauche]) === normalizeTxt(p.droite));
+            const chosenSummary = paires.map(p => `${p.gauche} → ${matched[p.gauche] || '?'}`).join(' · ');
+            const corrSummary = paires.map(p => `${p.gauche} → ${p.droite}`).join(' · ');
+            [...gBtns, ...dBtns, resetB, valBtn].forEach(x => x.disabled = true);
+            finalizeAnswer(ok, chosenSummary, corrSummary, q);
+        };
+        rowBtn.appendChild(resetB);
+        rowBtn.appendChild(valBtn);
+        wrap.appendChild(rowBtn);
+        refreshAssocUi();
+    }
+
+    function chooseChoice(chosen, q) {
+        if (answered) return;
+        const ok = (chosen === q.answer);
         document.querySelectorAll('#ex-options .mj-opt-btn').forEach((b, i) => {
             b.disabled = true;
             if (i === q.answer) b.classList.add('correct');
             else if (i === chosen && !ok) b.classList.add('wrong');
         });
+        finalizeAnswer(ok, q.options[chosen] || '', q.options[q.answer] || '', q);
+    }
+
+    function finalizeAnswer(ok, chosenText, correctText, q) {
+        if (answered) return;
+        answered = true;
+        if (ok) {
+            correct++;
+            fixedKeys.push(q.key);
+        } else {
+            missedItems.push(Object.assign({}, q, {
+                chosenText,
+                correctText,
+                origOptions: q.origOptions || q.options,
+                origAnswer: q.origAnswer !== undefined ? q.origAnswer : q.answer,
+            }));
+        }
+        document.getElementById('ex-score').textContent = String(correct);
 
         const fb = document.getElementById('ex-feedback');
         fb.classList.remove('hidden');
@@ -305,7 +556,7 @@
             : 'mt-4 rounded-2xl p-3.5 text-xs leading-relaxed bg-rose-950/85 border border-rose-400/50 text-rose-100';
         const hdr = ok
             ? (isReplayWrong ? '✅ Maîtrisée ! Retirée des erreurs à revoir' : '✅ Bonne réponse !')
-            : `💡 À revoir · Bonne réponse : ${esc(q.options[q.answer] || '')}`;
+            : `💡 À revoir · Bonne réponse : ${esc(correctText)}`;
         fb.innerHTML = `<strong class="${ok ? 'text-emerald-300' : 'text-rose-300'} block mb-0.5">${hdr}</strong>${esc(q.explication || '')}`;
 
         const nxt = document.getElementById('ex-next-btn');
@@ -314,6 +565,7 @@
         nxt.innerHTML = (idx + 1 >= activeQuestions.length)
             ? 'Voir mon bilan final /20 <i class="fa-solid fa-trophy ml-1"></i>'
             : 'Question suivante <i class="fa-solid fa-arrow-right ml-1"></i>';
+        saveDraft();
     }
 
     window.nextExamQuestion = function() {
@@ -324,25 +576,22 @@
 
     window.replayExamWrong = function() {
         if (!missedItems.length) { window.replayExamAll(); return; }
-        startRound(missedItems.map(m => ({
-            key: m.key,
-            slug: m.slug,
-            chapitre: m.chapitre,
-            question: m.question,
-            options: m.origOptions,
-            answer: m.origAnswer,
-            explication: m.explication,
-        })), true, true);
+        startRound(missedItems.map(m => Object.assign({}, m, {
+            options: m.origOptions || m.options,
+            answer: m.origAnswer !== undefined ? m.origAnswer : m.answer,
+        })), true, true, true);
     };
 
     window.replayExamAll = function() {
+        clearDraft();
         if (IS_ERRORS_MODE) {
             BASE_QUESTIONS = loadBaseQuestions();
         }
-        startRound(BASE_QUESTIONS, IS_ERRORS_MODE, true);
+        startRound(BASE_QUESTIONS, IS_ERRORS_MODE, true, true);
     };
 
     function showResult() {
+        clearDraft();
         document.getElementById('ex-box').classList.add('hidden');
         document.getElementById('ex-replay-banner').classList.add('hidden');
         document.getElementById('ex-result').classList.remove('hidden');

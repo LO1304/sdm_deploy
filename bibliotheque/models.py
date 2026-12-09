@@ -720,10 +720,10 @@ class TazawwudReponseHistorique(models.Model):
         return f"{self.user.username} - {self.question.texte[:30]} ({'OK' if self.est_correct else 'ERR'})"
 
 class TazawwudAchat(models.Model):
-    """Gestion des paiements FedaPay pour les révisions intensives."""
+    """Gestion des paiements Wave / DexPay pour les révisions intensives et l'Examen Final."""
     TYPE_ACHAT_CHOICES = [
         ('MODULE', 'Révision Intensive par Chapitre (500 FCFA)'),
-        ('COMPLET', 'Forfait Complet Révisions & Finale (2000 FCFA)'),
+        ('COMPLET', 'Examen Final 100 Questions & Forfait Complet (1000 FCFA)'),
     ]
     STATUT_CHOICES = [
         ('PENDING', 'En attente'),
@@ -734,7 +734,7 @@ class TazawwudAchat(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="tazawwud_achats")
     type_achat = models.CharField(max_length=20, choices=TYPE_ACHAT_CHOICES)
     module = models.ForeignKey(TazawwudModule, on_delete=models.SET_NULL, null=True, blank=True, related_name="achats")
-    montant = models.IntegerField(help_text="Montant en FCFA (500 ou 2000)")
+    montant = models.IntegerField(help_text="Montant en FCFA (500 ou 1000)")
     reference = models.CharField(max_length=100, unique=True)
     fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='PENDING')
@@ -857,24 +857,24 @@ class WebPushSubscription(models.Model):
 
 
 class MasaalikAchat(models.Model):
-    """Gestion des paiements Wave / DexPay pour le Grand Examen Final de Masaalikul Jinaan (1 000 FCFA)."""
+    """Gestion des paiements Wave / DexPay pour le Grand Examen Final (250 Q) de Masaalikul Jinaan (2 500 FCFA)."""
 
-    FINAL_EXAM_PRICE = 1000
-    UNIT_PRICE = 1000
-    FULL_RAW_PRICE = 1000
-    FULL_PROMO_PRICE = 1000
+    FINAL_EXAM_PRICE = 2500
+    UNIT_PRICE = 2500
+    FULL_RAW_PRICE = 2500
+    FULL_PROMO_PRICE = 2500
     ORDERED_TARGETS = ['examen-final']
     DOOR_MAX_VERSE = {1: 601, 2: 872, 3: 1087, 4: 1562}
 
     TARGET_LABELS = {
-        'examen-final': 'Grand Examen Final · Masaalikul Jinaan (1 000 FCFA)',
-        'COMPLET': 'Grand Examen Final · Masaalikul Jinaan (1 000 FCFA)',
+        'examen-final': 'Grand Examen Final · 250 Questions · Masaalikul Jinaan (2 500 FCFA)',
+        'COMPLET': 'Grand Examen Final · 250 Questions · Masaalikul Jinaan (2 500 FCFA)',
     }
 
     TYPE_ACHAT_CHOICES = [
         ('PORTE', 'Test Final de Grande Porte'),
-        ('FINAL', 'Grand Examen Final (1 000 FCFA)'),
-        ('COMPLET', 'Accès Complet Masaalikul Jinaan (1 000 FCFA)'),
+        ('FINAL', 'Grand Examen Final 250 Q (2 500 FCFA)'),
+        ('COMPLET', 'Accès Complet Masaalikul Jinaan (2 500 FCFA)'),
     ]
     STATUT_CHOICES = [
         ('PENDING', 'En attente'),
@@ -886,7 +886,7 @@ class MasaalikAchat(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="masaalik_achats")
     type_achat = models.CharField(max_length=20, choices=TYPE_ACHAT_CHOICES)
     target_slug = models.CharField(max_length=40, db_index=True, default='examen-final')
-    montant = models.IntegerField(help_text="Montant en FCFA (1 000 FCFA pour le Test Final)")
+    montant = models.IntegerField(help_text="Montant en FCFA (2 500 FCFA pour le Grand Examen Final)")
     reference = models.CharField(max_length=100, unique=True)
     fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='PENDING')

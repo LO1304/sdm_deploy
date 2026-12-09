@@ -790,11 +790,11 @@
             }
         }
 
-        // 6. Rappel d'Étude Quotidien (Masaalik-ul Jinaan & Tazawwudu-ç-Çighâr)
+        // 6. Rappel d'Étude Quotidien (Masaalik-ul Jinaan & Tazawwudu-ç-Çighâr) — fenêtre bornée [dm, dm+90 min]
         if (prefs.studyEnabled) {
             const dm = toMin(prefs.studyTime);
             const dKey = `study_${today}`;
-            if (dm >= 0 && !fired[dKey] && nowMin >= dm) {
+            if (dm >= 0 && !fired[dKey] && nowMin >= dm && nowMin <= dm + 90) {
                 let mjDoneToday = false, mjMissed = false, mjStreak = 0;
                 try {
                     const mj = JSON.parse(localStorage.getItem('sdm_masaalik_progress_v1') || '{}');
@@ -944,7 +944,7 @@
                 dispatchNotification(
                     '۞ Notifications SDM Activées !',
                     pushRes.subscribed
-                        ? 'Actif dans la barre système MÊME EN DEHORS de l\'application (Web Push activé ✓).'
+                        ? 'Prières, Wird Mahuz, Versets et Rappels actifs dans votre barre système ✓.'
                         : 'Prières, Wird Mahuz, Versets, Citations, Nouveaux Sons & Khassidas actifs dans votre barre de notification.',
                     '/notifications/',
                     'sdm-welcome-' + Date.now(),
@@ -1036,6 +1036,6 @@
         setInterval(() => guardedCheck(false), 45000);
     });
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) guardedCheck(true);
+        if (!document.hidden) guardedCheck(false);
     });
 })();

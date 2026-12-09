@@ -2950,7 +2950,28 @@ def notifications_list(request):
     """Centre de notifications & réglages horaires personnalisés (Prières, Verset, Citation, Khassidas, Coach Duolingo)."""
     notifications = []
     if request.user.is_authenticated:
-        notifications = Notification.objects.filter(user=request.user).order_by('-date_creation')[:50]
+        # Nettoyer les anciennes rafales "NOUVEAU" non lues au-delà des 5 plus récentes
+        keep_ids = list(
+            Notification.objects.filter(user=request.user, est_lue=False, type_notif='NOUVEAU')
+            .order_by('-date_creation')
+            .values_list('id', flat=True)[:5]
+        )
+        qs_stale = Notification.objects.filter(user=request.user, est_lue=False, type_notif='NOUVEAU')
+        if keep_ids:
+            qs_stale = qs_stale.exclude(id__in=keep_ids)
+        qs_stale.update(est_lue=True)
+
+        # Limiter l'historique non lu au maximum aux 15 plus récentes pour éviter tout compteur anormal
+        recent_unread = list(
+            Notification.objects.filter(user=request.user, est_lue=False)
+            .order_by('-date_creation')
+            .values_list('id', flat=True)[:15]
+        )
+        if recent_unread:
+            Notification.objects.filter(user=request.user, est_lue=False).exclude(id__in=recent_unread).update(est_lue=True)
+        cache.delete(f'sdm_ctx_user_v1_{request.user.id}')
+
+        notifications = Notification.objects.filter(user=request.user).order_by('-date_creation')[:30]
     return render(request, 'bibliotheque/notifications.html', {
         'notifications': notifications
     })
@@ -3092,8 +3113,9 @@ def api_notifications_sync_feed(request):
 @login_required
 @require_POST
 def mark_notifications_read(request):
-    """Marque toutes les notifications non lues comme lues."""
+    """Marque toutes les notifications non lues comme lues et purge immédiatement le badge en cache."""
     Notification.objects.filter(user=request.user, est_lue=False).update(est_lue=True)
+    cache.delete(f'sdm_ctx_user_v1_{request.user.id}')
     return JsonResponse({"status": "success"})
 
 @login_required

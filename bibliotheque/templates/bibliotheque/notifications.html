@@ -52,23 +52,6 @@
         <div id="notif-denied-help" class="hidden rounded-2xl bg-rose-500/15 border border-rose-400/40 px-3 py-2 text-[11px] text-rose-200 leading-snug">
             <i class="fa-solid fa-triangle-exclamation mr-1"></i> Les notifications sont bloquées par votre navigateur. Touchez l'icône cadenas/paramètres à côté de l'adresse web → <strong>Notifications → Autoriser</strong>, puis rechargez la page.
         </div>
-
-        <!-- DIAGNOSTIC TEMPS RÉEL & CRON HORS-APP -->
-        <div class="rounded-2xl bg-black/45 border border-white/10 p-3 space-y-2 text-[10.5px]">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="font-extrabold uppercase tracking-wider text-gold-300">Diagnostic Push &amp; Prières</span>
-                <span id="notif-diag-badge" class="text-white/75 font-bold">Vérification…</span>
-            </div>
-            <p id="notif-diag-prayers" class="text-white/60 leading-snug">Horaires locaux : en attente de synchronisation…</p>
-            <div class="pt-1 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span class="text-[10px] text-white/55 leading-snug">
-                    Sur Render (app fermée), ajoutez un ping gratuit toutes les 5 min (ex. cron-job.org) sur <code class="text-gold-300">/api/push/tick/</code> pour éviter la mise en veille du serveur.
-                </span>
-                <button type="button" onclick="copyPushTickUrl(this)" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-bold text-gold-300 flex-shrink-0">
-                    Copier URL Cron
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- CHOIX DU MODE SONORE (SON / VIBRATION / SILENCIEUX) & SÉLECTEUR PAR CATÉGORIES + AUDIO-TEXTE + TÉLÉPHONE -->
@@ -476,17 +459,12 @@
                     pushOn = Boolean(sub);
                 }
             } catch (e) {}
-            st.textContent = pushOn
-                ? 'Actif dans la barre système MÊME hors de l\'application (Web Push ✓)'
-                : 'Autorisé ✓ · Connexion Web Push arrière-plan…';
+            st.textContent = 'Actif dans votre barre de notifications (même application fermée ✓)';
             st.className = 'text-[11px] text-emerald-400 font-bold';
             btn.textContent = 'Actif ✓';
             if (deniedHelp) deniedHelp.classList.add('hidden');
             if (!pushOn && window.SDMNotifications && window.SDMNotifications.ensurePushSubscribed) {
-                const r = await window.SDMNotifications.ensurePushSubscribed(false);
-                if (r && r.subscribed) {
-                    st.textContent = 'Actif dans la barre système MÊME hors de l\'application (Web Push ✓)';
-                }
+                window.SDMNotifications.ensurePushSubscribed(false).catch(() => {});
             }
         } else if (Notification.permission === 'denied') {
             st.textContent = 'Notifications bloquées dans les réglages du navigateur';
@@ -525,37 +503,7 @@
 
         renderLocalNotifHistory();
         refreshPermissionStatusUi();
-        renderDiagnostics();
     }
-
-    async function renderDiagnostics() {
-        const badgeEl = document.getElementById('notif-diag-badge');
-        const prayEl = document.getElementById('notif-diag-prayers');
-        if (!window.SDMNotifications || !window.SDMNotifications.getDiagnostics) return;
-        const d = await window.SDMNotifications.getDiagnostics();
-        if (badgeEl) {
-            badgeEl.textContent = d.pushSubscribed
-                ? `Web Push connecté (${d.pushDomain || 'actif'}) ✓`
-                : `Permission: ${d.permission}`;
-            badgeEl.className = d.pushSubscribed ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold';
-        }
-        if (prayEl) {
-            prayEl.textContent = d.prayersCount >= 5
-                ? `Horaires synchronisés (${d.prayersCount}/5) : ${d.prayersSample}`
-                : 'Horaires non synchronisés sur cet appareil — ouvrez l\'Accueil 1 fois pour enregistrer vos heures de prière locales.';
-        }
-    }
-
-    window.copyPushTickUrl = function(btn) {
-        const fullUrl = window.location.origin + '/api/push/tick/';
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(fullUrl).then(() => {
-                const old = btn.textContent;
-                btn.textContent = 'Copié ✓';
-                setTimeout(() => { btn.textContent = old; }, 1600);
-            }).catch(() => {});
-        }
-    };
 
     window.runBgPushTest = async function() {
         const statusEl = document.getElementById('bg-push-status');
@@ -568,14 +516,14 @@
             await refreshPermissionStatusUi();
             if (res && res.status === 'scheduled') {
                 let left = res.delaySec || 5;
-                if (statusEl) statusEl.textContent = `⏳ ${left}s… Quittez ou réduisez l'application maintenant ! La notification va arriver dans votre barre OS.`;
+                if (statusEl) statusEl.textContent = `⏳ ${left}s… Quittez ou réduisez l'application maintenant ! La notification va arriver dans votre barre système.`;
                 const iv = setInterval(() => {
                     left--;
                     if (left > 0) {
                         if (statusEl) statusEl.textContent = `⏳ ${left}s… Quittez ou réduisez l'application maintenant !`;
                     } else {
                         clearInterval(iv);
-                        if (statusEl) statusEl.textContent = '✅ Push envoyé depuis le serveur ! Vérifiez votre barre de notification système.';
+                        if (statusEl) statusEl.textContent = '✅ Notification envoyée ! Vérifiez votre barre de notification système.';
                         if (btn) btn.disabled = false;
                     }
                 }, 1000);

@@ -1,5 +1,6 @@
 import os
 import sys
+from django.core.cache import cache
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import Khassida, Coran, Son, Zikr, Wird
@@ -11,17 +12,26 @@ def _is_bulk_or_cli_import():
         return True
     argv_joined = ' '.join(sys.argv).lower()
     bulk_markers = (
-        'deploy_sons.py',
-        'enrich_audiotheque.py',
-        'enrich_grandes_etapes.py',
-        'enrich_paid_revisions.py',
+        'deploy_sons',
+        'enrich_',
+        'sync_khassida',
+        'scrape_',
+        'populate_',
+        'load_',
+        'generate_',
         'loaddata',
         'migrate',
         'makemigrations',
+        'shell',
         'test',
         'import_',
     )
-    return any(m in argv_joined for m in bulk_markers)
+    if any(m in argv_joined for m in bulk_markers):
+        return True
+    # Anti-rafale : si plusieurs ajouts surviennent en moins de 15 s (upload ou script en série), ne pas inonder les utilisateurs
+    if not cache.add('sdm_notif_signal_rate_lock', '1', timeout=15):
+        return True
+    return False
 
 
 @receiver(post_save, sender=Khassida)

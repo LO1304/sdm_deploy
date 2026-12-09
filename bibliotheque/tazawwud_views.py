@@ -998,8 +998,7 @@ def tazawwud_quiz(request, lecon_id):
 @login_required
 def tazawwud_revision(request, lecon_id):
     """
-    Révision intensive de fin de module ou révision finale.
-    Payante : 500 FCFA par module ou 2000 FCFA forfait complet.
+    Révision intensive de fin de module (500 FCFA) ou Examen Final 100 Questions (1 000 FCFA).
     """
     lecon = TazawwudLecon.objects.filter(id=lecon_id).first()
     if not lecon and int(lecon_id) == 99:
@@ -1054,17 +1053,34 @@ def tazawwud_revision(request, lecon_id):
             'exemple_question': exemple_question,
             'modules_inclus': modules_inclus,
             'prix_module': 500,
-            'prix_complet': 2000,
+            'prix_complet': 1000,
         }
         return render(request, 'bibliotheque/tazawwud/verrouille.html', context)
 
     # Si c'est la révision finale de tout le livre (lecon 99 ou titre 'Révision Finale')
     if is_finale_livre:
-        # Tirer 30 questions variées couvrant tout le livre (en incluant les questions de synthèse)
-        all_q_ids = list(TazawwudQuestion.objects.values_list('id', flat=True))
-        selected_ids = random.sample(all_q_ids, min(len(all_q_ids), 30))
-        questions = list(TazawwudQuestion.objects.filter(id__in=selected_ids))
-        random.shuffle(questions)
+        # Tirer 100 questions variées et équilibrées couvrant tout le livre (QCM, V/F, Associations, Texte court)
+        all_qs = list(TazawwudQuestion.objects.select_related('lecon__module').prefetch_related('choix').all())
+        by_type = {}
+        for q in all_qs:
+            by_type.setdefault(q.type_question or 'qcm', []).append(q)
+        selected = []
+        used_ids = set()
+        # Assurer la représentation de chaque format de question puis compléter jusqu'à 100
+        for t_list in by_type.values():
+            random.shuffle(t_list)
+            for item in t_list[:20]:
+                if len(selected) < 100 and item.id not in used_ids:
+                    selected.append(item)
+                    used_ids.add(item.id)
+        remaining = [q for q in all_qs if q.id not in used_ids]
+        random.shuffle(remaining)
+        for item in remaining:
+            if len(selected) >= 100:
+                break
+            selected.append(item)
+        random.shuffle(selected)
+        questions = selected
     else:
         # Révision du module : les 15 questions exclusives de la révision + 5 questions du chapitre = 20 questions
         rev_q_ids = list(lecon.questions.values_list('id', flat=True))
@@ -1269,9 +1285,9 @@ def api_tazawwud_save_score(request):
 @login_required
 def tazawwud_initier_paiement(request):
     """
-    Initie une transaction FedaPay :
+    Initie une transaction Wave / DexPay :
     - 500 FCFA par module (type_achat='MODULE')
-    - 2000 FCFA pour le forfait complet (type_achat='COMPLET')
+    - 1000 FCFA pour le forfait complet & Examen Final 100 questions (type_achat='COMPLET')
     """
     if request.method != 'POST':
         return redirect('tazawwud_dashboard')
@@ -1285,7 +1301,7 @@ def tazawwud_initier_paiement(request):
         montant = 500
     else:
         type_achat = 'COMPLET'
-        montant = 2000
+        montant = 1000
 
     reference = f"TZW-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 

@@ -125,7 +125,7 @@
                     <span>3. Épreuve Intensive Multi-Formats Certifiante</span>
                 </span>
                 <span class="text-[10px] font-extrabold text-black bg-amber-400 px-2.5 py-0.5 rounded-full">
-                    {% if is_finale_livre %}30 Questions / tirage (Banque de {{ total_questions_banque }} Q){% else %}20 Questions dont {{ nb_questions_exclusives }} Cas Pratiques exclusifs{% endif %}
+                    {% if is_finale_livre %}100 Questions / épreuve (Banque de {{ total_questions_banque }} Q){% else %}20 Questions dont {{ nb_questions_exclusives }} Cas Pratiques exclusifs{% endif %}
                 </span>
             </div>
 
@@ -204,24 +204,24 @@
         </div>
         {% endif %}
 
-        <!-- FORMULE 2 : Forfait Complet Intégral (2 000 FCFA) -->
+        <!-- FORMULE 2 : Examen Final 100 Questions & Forfait Complet (1 000 FCFA) -->
         <div class="glass mihrab-card p-6 border-2 border-yellow-500/60 bg-gradient-to-br from-amber-950/50 via-[#07160F] to-black/80 relative overflow-hidden shadow-2xl">
             <div class="absolute top-3 right-3 bg-gradient-to-r from-yellow-400 to-amber-500 text-black text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow">
-                Recommandé · Économisez 500 F ✨
+                Examen Final · Meilleure Offre ✨
             </div>
 
             <div class="flex items-start justify-between gap-3 mb-4 pt-2 sm:pt-0">
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">Pack Intégral Tazawwudu-ç-Çighâr</span>
                     <h3 class="font-black text-white text-lg md:text-xl flex items-center gap-2">
-                        <span>Forfait Complet de Tout le Livre</span>
+                        <span>Examen Final (100 Q) &amp; Tout le Livre</span>
                     </h3>
                     <p class="text-xs text-white/70 mt-0.5">
-                        Débloquez les <strong>5 Révisions Intensives de Chapitre</strong> + la <strong>Grande Révision Finale des 308 Vers</strong>
+                        Débloquez les <strong>5 Révisions Intensives de Chapitre</strong> + le <strong>Grand Examen Final de 100 questions sur les 308 Vers</strong>
                     </p>
                 </div>
                 <div class="text-right flex-shrink-0">
-                    <span class="text-2xl font-black text-yellow-400">2 000 FCFA</span>
+                    <span class="text-2xl font-black text-yellow-400">1 000 FCFA</span>
                     <p class="text-[11px] text-white/40 line-through">2 500 FCFA</p>
                 </div>
             </div>
@@ -229,7 +229,7 @@
             <!-- Liste détaillée des 6 modules inclus dans le Forfait Complet -->
             <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10 mb-4 space-y-2">
                 <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">
-                    Contenu intégral inclus dans le Forfait 2 000 FCFA :
+                    Contenu intégral inclus dans le Forfait 1 000 FCFA :
                 </p>
                 {% for item in modules_inclus %}
                 <div class="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-0">
@@ -251,9 +251,9 @@
                         <span class="w-5 h-5 rounded-full bg-yellow-500 text-black text-[10px] font-black flex items-center justify-center flex-shrink-0">
                             ★
                         </span>
-                        <span class="text-yellow-300 font-bold">Grande Révision Finale de Tout le Livre (308 Vers)</span>
+                        <span class="text-yellow-300 font-bold">Grand Examen Final 100 Questions (308 Vers)</span>
                     </div>
-                    <span class="text-[9px] font-black text-black bg-yellow-400 px-2 py-0.5 rounded-full flex-shrink-0">Banque {{ total_questions_banque }} Q</span>
+                    <span class="text-[9px] font-black text-black bg-yellow-400 px-2 py-0.5 rounded-full flex-shrink-0">100 Q · Banque {{ total_questions_banque }} Q</span>
                 </div>
             </div>
 
@@ -262,7 +262,7 @@
                 <input type="hidden" name="type_achat" value="COMPLET">
                 <button type="submit" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-yellow-500 via-amber-500 to-yellow-400 hover:from-yellow-400 hover:to-amber-400 text-black font-black text-xs md:text-sm transition-all active:scale-98 flex items-center justify-center gap-2 shadow-xl shadow-yellow-500/25">
                     <i class="fas fa-crown"></i>
-                    <span>Débloquer Tout le Livre via DexPay (2 000 FCFA)</span>
+                    <span>Débloquer Tout le Livre &amp; l'Examen (1 000 FCFA)</span>
                 </button>
             </form>
         </div>
