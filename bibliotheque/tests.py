@@ -311,7 +311,12 @@ class SdmFeatureRegressionTests(TestCase):
         self.client.force_login(self.user)
         ab_html = self.client.get('/abonnement/').content.decode('utf-8')
         self.assertIn('1 000', ab_html)
-        self.assertIn('amount=1000', ab_html)
+        self.assertIn('Payer 1 000 FCFA avec Wave', ab_html)
+
+        # Sécurité Abonnement : un GET sur /paiement-confirmation/ ne doit JAMAIS activer Premium gratuitement
+        self.client.get('/paiement-confirmation/')
+        self.user.profile.refresh_from_db()
+        self.assertFalse(self.user.profile.est_premium)
 
         mod = TazawwudModule.objects.create(numero=1, titre='Mod Test', description='Desc')
         fin_l = TazawwudLecon.objects.create(module=mod, numero=99, titre='Révision Finale', texte_source='A', explication='F', est_revision_finale=True)
@@ -520,3 +525,49 @@ class SdmFeatureRegressionTests(TestCase):
         mj_ok = self.client.get('/masaalik/examen/examen-final/?apercu=1')
         self.assertEqual(mj_ok.status_code, 200)
         self.assertIn('ex-total', mj_ok.content.decode('utf-8'))
+
+    def test_payment_security_webhook_spoof_and_idor_blocked(self):
+        from django.contrib.auth import get_user_model
+        from .models import MasaalikAchat, TazawwudAchat
+
+        User = get_user_model()
+        attacker = User.objects.create_user(username='attacker_u', password='Password123!')
+        vict_msj = MasaalikAchat.objects.create(
+            user=self.user, type_achat='FINAL', target_slug='examen-final',
+            montant=2500, reference='MSJ-SEC-001', statut='PENDING',
+        )
+        vict_tzw = TazawwudAchat.objects.create(
+            user=self.user, type_achat='COMPLET',
+            montant=1000, reference='TZW-SEC-001', statut='PENDING',
+        )
+
+        # 1) Webhook falsifié sans signature HMAC et rejeté par vérification serveur -> 403 et statut reste PENDING
+        with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+            mock_get.return_value.status_code = 404
+            mock_get.return_value.content = b'{}'
+            mock_get.return_value.json.return_value = {}
+            r_wh_m = self.client.post(
+                '/masaalik/paiement/webhook/',
+                json.dumps({'reference': 'MSJ-SEC-001', 'status': 'completed'}),
+                content_type='application/json',
+            )
+            r_wh_t = self.client.post(
+                '/tazawwud/paiement/webhook/',
+                json.dumps({'reference': 'TZW-SEC-001', 'status': 'paid'}),
+                content_type='application/json',
+            )
+            self.assertEqual(r_wh_m.status_code, 403)
+            self.assertEqual(r_wh_t.status_code, 403)
+
+        vict_msj.refresh_from_db()
+        vict_tzw.refresh_from_db()
+        self.assertEqual(vict_msj.statut, 'PENDING')
+        self.assertEqual(vict_tzw.statut, 'PENDING')
+
+        # 2) Un autre utilisateur ne peut ni lire ni modifier les achats d'un autre (IDOR -> 404)
+        self.client.force_login(attacker)
+        self.assertEqual(self.client.get(f'/masaalik/paiement/statut/{vict_msj.id}/').status_code, 404)
+        self.assertEqual(
+            self.client.post(f'/tazawwud/paiement/wave/{vict_tzw.id}/', {'telephone': '771112233'}).status_code,
+            404,
+        )

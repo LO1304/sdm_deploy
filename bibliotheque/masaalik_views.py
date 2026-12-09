@@ -14,6 +14,7 @@ from .fedapay_service import (
     build_wave_direct_url,
     creer_transaction_masaalik,
     enregistrer_declaration_wave,
+    traiter_webhook_paiement,
     valider_achat_confirme,
     verifier_transaction_fedapay,
 )
@@ -463,10 +464,7 @@ def masaalik_paiement_callback(request):
     })
 
 
-@login_required(login_url='/login/')
-def masaalik_verifier_paiement_id(request, achat_id):
-    """Vérifie le statut d'un achat Masaalik sans exposer de référence interne dans l'URL."""
-    achat = get_object_or_404(MasaalikAchat, id=achat_id)
+def _render_masaalik_verify_response(request, achat):
     if achat.user_id != request.user.id and not request.user.is_superuser:
         raise Http404("Transaction introuvable.")
     outcome, msg = _verify_and_finalize_masaalik_achat(achat)
@@ -479,90 +477,19 @@ def masaalik_verifier_paiement_id(request, achat_id):
         "message": msg,
         "next_url": next_url,
         "next_label": next_label,
-    })
-
-
-@login_required(login_url='/login/')
-@require_POST
-def masaalik_declarer_wave(request, achat_id):
-    """Enregistre le numéro Wave et l'info de transfert après paiement sur Wave."""
-    achat = get_object_or_404(MasaalikAchat, id=achat_id)
-    if achat.user_id != request.user.id and not request.user.is_superuser:
-        raise Http404("Transaction introuvable.")
-
-    if achat.statut == "APPROVED":
-        next_url, next_label = _post_unlock_redirect_info(achat)
-        return render(request, "bibliotheque/masaalik/paiement_status.html", {
-            "achat": achat,
-            "statut_visuel": "succes",
-            "message": "Votre accès au Grand Examen Final est déjà activé !",
-            "next_url": next_url,
-            "next_label": next_label,
-        })
-
-    wave_phone = (request.POST.get("telephone") or "").strip()
-    wave_info = (request.POST.get("wave_info") or "").strip()
-    digits = "".join(ch for ch in wave_phone if ch.isdigit())
-    if len(digits) < 8:
-        return render(request, "bibliotheque/masaalik/paiement_status.html", {
-            "achat": achat,
-            "statut_visuel": "wave_direct",
-            "wave_direct_url": build_wave_direct_url(achat.montant),
-            "prefill_phone": wave_phone,
-            "form_error": "Veuillez indiquer votre numéro Wave complet (ex : 77 123 45 67) pour que nous puissions identifier votre transfert.",
-            "message": "Finalisez votre paiement sur Wave puis confirmez votre transfert.",
-        })
-
-    enregistrer_declaration_wave(
-        achat,
-        wave_phone=wave_phone,
-        wave_info=wave_info,
-        product_label=f"Grand Examen Final Masaalikul Jinaan ({achat.montant} FCFA)",
-    )
-    return render(request, "bibliotheque/masaalik/paiement_status.html", {
-        "achat": achat,
-        "statut_visuel": "attente",
-        "message": f"Merci ! Votre transfert Wave ({wave_phone}) est transmis pour vérification. Dès validation, votre accès s'ouvre et vous recevrez une notification.",
     })
 
 
 @login_required(login_url='/login/')
 def masaalik_verifier_paiement(request, reference):
-    """Permet de revérifier manuellement auprès de DexPay une transaction Wave en attente."""
-    achat = get_object_or_404(MasaalikAchat, reference=reference)
-    if achat.user_id != request.user.id and not request.user.is_superuser:
-        raise Http404("Transaction introuvable.")
-
-    outcome, msg = _verify_and_finalize_masaalik_achat(achat)
-    next_url, next_label = _post_unlock_redirect_info(achat)
-    visual = {"approved": "succes", "pending": "attente", "wave_direct": "wave_direct"}.get(outcome, "echec")
-    return render(request, "bibliotheque/masaalik/paiement_status.html", {
-        "achat": achat,
-        "statut_visuel": visual,
-        "wave_direct_url": build_wave_direct_url(achat.montant),
-        "message": msg,
-        "next_url": next_url,
-        "next_label": next_label,
-    })
+    """Vérifie le statut d'un achat Masaalik par référence."""
+    return _render_masaalik_verify_response(request, get_object_or_404(MasaalikAchat, reference=reference))
 
 
 @login_required(login_url='/login/')
 def masaalik_verifier_paiement_id(request, achat_id):
     """Vérifie le statut d'un achat Masaalik sans exposer de référence interne dans l'URL."""
-    achat = get_object_or_404(MasaalikAchat, id=achat_id)
-    if achat.user_id != request.user.id and not request.user.is_superuser:
-        raise Http404("Transaction introuvable.")
-    outcome, msg = _verify_and_finalize_masaalik_achat(achat)
-    next_url, next_label = _post_unlock_redirect_info(achat)
-    visual = {"approved": "succes", "pending": "attente", "wave_direct": "wave_direct"}.get(outcome, "echec")
-    return render(request, "bibliotheque/masaalik/paiement_status.html", {
-        "achat": achat,
-        "statut_visuel": visual,
-        "wave_direct_url": build_wave_direct_url(achat.montant),
-        "message": msg,
-        "next_url": next_url,
-        "next_label": next_label,
-    })
+    return _render_masaalik_verify_response(request, get_object_or_404(MasaalikAchat, id=achat_id))
 
 
 @login_required(login_url='/login/')
@@ -611,43 +538,9 @@ def masaalik_declarer_wave(request, achat_id):
 
 @csrf_exempt
 def masaalik_paiement_webhook(request):
-    """Webhook IPN DexPay pour valider de manière idempotente les achats Masaalikul Jinaan."""
-    if request.method != "POST":
-        return HttpResponse("Method not allowed", status=405)
-    try:
-        payload = json.loads(request.body.decode("utf-8"))
-        event_name = str(payload.get("event") or payload.get("name") or payload.get("type") or "").lower()
-        entity = payload.get("data") or payload.get("entity") or payload
-        ref = entity.get("reference") or payload.get("reference")
-        tx_id = entity.get("id") or payload.get("id")
-
-        achat = None
-        if ref:
-            achat = MasaalikAchat.objects.filter(reference=str(ref)).first()
-        if not achat and tx_id:
-            achat = MasaalikAchat.objects.filter(fedapay_transaction_id=str(tx_id)).first()
-        if not achat:
-            return HttpResponse("No matching Masaalik transaction", status=400)
-
-        raw_status = str(entity.get("status") or payload.get("status") or "").lower()
-        if raw_status in ("completed", "paid", "success", "succeeded", "approved") or any(
-            k in event_name for k in ("completed", "paid", "success", "approved")
-        ):
-            reported_amount = entity.get("amount")
-            if reported_amount is not None and int(float(reported_amount)) < int(achat.montant):
-                achat.statut = "DECLINED"
-                achat.save(update_fields=["statut"])
-                return HttpResponse("Amount mismatch", status=400)
-            valider_achat_confirme(achat, payload)
-        elif raw_status in ("failed", "declined", "canceled", "cancelled", "expired") or any(
-            k in event_name for k in ("failed", "declined", "cancel")
-        ):
-            achat.statut = "CANCELED" if "cancel" in (raw_status + event_name) else "DECLINED"
-            achat.save(update_fields=["statut"])
-
-        return HttpResponse("Webhook processed successfully", status=200)
-    except Exception as exc:
-        return HttpResponse(f"Webhook error: {exc}", status=400)
+    """Webhook sécurisé (HMAC ou double vérification serveur) pour Masaalikul Jinaan."""
+    code, body = traiter_webhook_paiement(request, MasaalikAchat, validate_amount=True)
+    return HttpResponse(body, status=code)
 
 
 @login_required(login_url='/login/')

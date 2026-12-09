@@ -1,3 +1,6 @@
+import hashlib
+import hmac
+import json
 import logging
 import requests
 from urllib.parse import urlparse
@@ -490,3 +493,103 @@ def valider_achat_et_notifier(achat, product_label='Votre contenu', unlock_url='
         )
     except Exception as exc:
         logger.warning("Notification confirmation étudiant non envoyée: %s", exc)
+
+
+def _verify_wave_hmac_signature(request, raw_body_bytes):
+    """Vérifie la signature Wave-Signature (t=...,v1=...) si WAVE_WEBHOOK_SECRET est configuré."""
+    secret = str(getattr(settings, 'WAVE_WEBHOOK_SECRET', '') or '').strip()
+    sig_header = str(request.headers.get('Wave-Signature') or '').strip()
+    if not secret or not sig_header:
+        return False
+    parts = {}
+    for kv in sig_header.split(','):
+        if '=' in kv:
+            k, v = kv.split('=', 1)
+            parts[k.strip()] = v.strip()
+    ts = parts.get('t', '')
+    v1 = parts.get('v1', '')
+    if not ts or not v1:
+        return False
+    signed_payload = f"{ts}".encode('utf-8') + raw_body_bytes
+    expected = hmac.new(secret.encode('utf-8'), signed_payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, v1)
+
+
+def traiter_webhook_paiement(request, model_class, validate_amount=True):
+    """
+    Traite un webhook Wave/DexPay de façon cryptographiquement sûre :
+    - Vérifie HMAC Wave-Signature si présent et secret configuré ;
+    - Sinon, ne fait JAMAIS confiance au JSON entrant seul et re-interroge le serveur passerelle.
+    """
+    if request.method != 'POST':
+        return 405, "Method not allowed"
+
+    raw_bytes = request.body or b''
+    try:
+        payload = json.loads(raw_bytes.decode('utf-8'))
+    except Exception:
+        return 400, "Invalid JSON"
+
+    event_name = str(payload.get('event') or payload.get('name') or payload.get('type') or '').lower()
+    entity = payload.get('data') or payload.get('entity') or payload
+    if not isinstance(entity, dict):
+        entity = {}
+
+    ref = (
+        entity.get('client_reference')
+        or entity.get('reference')
+        or payload.get('reference')
+        or (entity.get('custom_metadata') or {}).get('reference')
+    )
+    tx_id = entity.get('id') or payload.get('id')
+
+    achat = None
+    if ref:
+        achat = model_class.objects.filter(reference=str(ref)).first()
+    if not achat and tx_id:
+        achat = model_class.objects.filter(fedapay_transaction_id=str(tx_id)).first()
+    if not achat:
+        return 400, "No matching transaction"
+
+    hmac_verified = _verify_wave_hmac_signature(request, raw_bytes)
+
+    raw_status = str(entity.get('payment_status') or entity.get('status') or payload.get('status') or '').lower()
+    claims_approved = raw_status in ('completed', 'paid', 'success', 'succeeded', 'approved') or any(
+        k in event_name for k in ('completed', 'paid', 'success', 'approved')
+    )
+    claims_declined = raw_status in ('failed', 'declined', 'canceled', 'cancelled', 'expired') or any(
+        k in event_name for k in ('failed', 'declined', 'cancel')
+    )
+
+    if not claims_approved and not claims_declined:
+        return 200, "Webhook ignored"
+
+    # Anti-spoofing : sans HMAC vérifié, re-interroger impérativement l'API officielle Wave/DexPay
+    server_data = entity
+    server_status = 'approved' if claims_approved else ('canceled' if 'cancel' in (raw_status + event_name) else 'declined')
+    if not hmac_verified:
+        tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference)
+        if not tx_check.get('success'):
+            logger.warning("Webhook non vérifié rejeté pour %s", achat.reference)
+            return 403, "Unverified webhook payload"
+        server_status = str(tx_check.get('status') or '').lower()
+        server_data = tx_check.get('data') or {}
+
+    if server_status == 'approved':
+        if validate_amount:
+            reported_amount = server_data.get('amount')
+            if reported_amount is not None:
+                try:
+                    if int(float(reported_amount)) < int(achat.montant):
+                        achat.statut = 'DECLINED'
+                        achat.save(update_fields=['statut'])
+                        return 400, "Amount mismatch"
+                except (TypeError, ValueError):
+                    pass
+        valider_achat_confirme(achat, server_data or payload)
+    elif server_status in ('declined', 'canceled'):
+        if achat.statut != 'APPROVED':
+            achat.statut = 'CANCELED' if server_status == 'canceled' else 'DECLINED'
+            achat.save(update_fields=['statut'])
+
+    return 200, "Webhook processed successfully"

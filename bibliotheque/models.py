@@ -987,3 +987,35 @@ class DolliRecueil(models.Model):
         return len(self.items_json or [])
 
 
+class AbonnementAchat(models.Model):
+    """Gestion sécurisée des abonnements SDM Premium (1 000 FCFA / mois via Wave)."""
+
+    ABONNEMENT_PRICE = 1000
+    STATUT_CHOICES = [
+        ('PENDING', 'En attente'),
+        ('APPROVED', 'Payé / Validé'),
+        ('DECLINED', 'Refusé'),
+        ('CANCELED', 'Annulé'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="abonnement_achats")
+    type_achat = models.CharField(max_length=20, default='ABONNEMENT')
+    montant = models.IntegerField(default=ABONNEMENT_PRICE)
+    reference = models.CharField(max_length=100, unique=True)
+    fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='PENDING')
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_confirmation = models.DateTimeField(null=True, blank=True)
+    metadata_json = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ['-date_creation']
+
+    def __str__(self):
+        return f"{self.user.username} - Abonnement ({self.statut} · {self.montant} FCFA)"
+
+    def get_type_achat_display(self):
+        return f"Abonnement SDM Premium (1 mois · {self.montant} FCFA)"
+
+
+

@@ -19,6 +19,9 @@ urlpatterns = [
     # Profil et Abonnement
     path('profile/', views.profil_view, name='profile'),
     path('abonnement/', views.page_abonnement, name='abonnement'),
+    path('abonnement/paiement/initier/', views.abonnement_initier_paiement, name='abonnement_initier_paiement'),
+    path('abonnement/paiement/callback/', views.abonnement_paiement_callback, name='abonnement_paiement_callback'),
+    path('abonnement/paiement/webhook/', views.abonnement_paiement_webhook, name='abonnement_paiement_webhook'),
     path('paiement-confirmation/', views.paiement_reussi, name='paiement_reussi'),
     path('wird/<slug:slug>/', views.lire_wird, name='lire_wird'),
     path('api/wird/save-progress/', views.save_wird_progress, name='save_wird_progress'),

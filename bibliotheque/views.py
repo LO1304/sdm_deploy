@@ -5,7 +5,9 @@ import datetime
 import requests
 import json
 import hashlib
+import uuid
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
@@ -44,7 +46,7 @@ def trigger_daily_tasks(request):
 from .models import (
     Khassida, Coran, Zikr, Wird, EtapeWird, HistoriqueWird, ProgressionWird, Son, Profile, HistoriqueConsultation, Favori, Telechargement, ContenuDuJour, ParametresPriere, ProgressionLecture, Historique, HistoriqueZikr, ProgressionGenerale,
     SessionZikrCommunautaire, ParticipationZikrCommunautaire, Notification,
-    SessionKaamil, JukkiKaamil, clean_khassida_title, infer_coran_jukki_num
+    SessionKaamil, JukkiKaamil, AbonnementAchat, clean_khassida_title, infer_coran_jukki_num
 )
 from .forms import ModernRegisterForm
 
@@ -2092,17 +2094,171 @@ def profil_view(request):
 
 # --- ABONNEMENT ---
 
+def _activate_user_premium(user, achat=None):
+    prof, _ = Profile.objects.get_or_create(user=user)
+    prof.est_premium = True
+    prof.type_soutien = 'ABO'
+    prof.date_expiration = timezone.now().date() + datetime.timedelta(days=30)
+    prof.save()
+    return prof
+
+
+def _get_abonnement_context(request, extra=None):
+    from .fedapay_service import build_wave_direct_url
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    pending_obj = AbonnementAchat.objects.filter(user=request.user, statut='PENDING').order_by('-date_creation').first()
+    abo_pending = None
+    if pending_obj and ((pending_obj.metadata_json or {}).get('declared_at')):
+        abo_pending = {
+            'id': pending_obj.id,
+            'wave_phone': (pending_obj.metadata_json or {}).get('wave_phone', ''),
+        }
+    ctx = {
+        'is_premium': bool(profile.est_premium),
+        'wave_direct_url': build_wave_direct_url(AbonnementAchat.ABONNEMENT_PRICE),
+        'abo_pending': abo_pending,
+    }
+    if extra:
+        ctx.update(extra)
+    return ctx
+
+
 @login_required
 def page_abonnement(request):
-    return render(request, 'bibliotheque/abonnement.html')
+    return render(request, 'bibliotheque/abonnement.html', _get_abonnement_context(request))
+
+
+@login_required
+@require_POST
+def abonnement_initier_paiement(request):
+    """Initie le paiement Abonnement Premium via Wave Business API (si configurée) ou redirection Wave directe."""
+    from .fedapay_service import build_wave_direct_url, creer_session_dexpay
+
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if profile.est_premium:
+        return redirect('abonnement')
+
+    ref = f"ABO-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    achat = AbonnementAchat.objects.create(
+        user=request.user,
+        montant=AbonnementAchat.ABONNEMENT_PRICE,
+        reference=ref,
+        statut='PENDING',
+    )
+    callback_url = request.build_absolute_uri(reverse('abonnement_paiement_callback'))
+    webhook_url = request.build_absolute_uri(reverse('abonnement_paiement_webhook'))
+    res = creer_session_dexpay(
+        achat,
+        "SDM Mouride — Abonnement Premium 1 mois",
+        {'phone': ''},
+        callback_url,
+        webhook_url=webhook_url,
+        default_callback_path='/abonnement/paiement/callback/',
+        default_webhook_path='/abonnement/paiement/webhook/',
+    )
+    checkout_url = str(res.get('checkout_url') or '').strip()
+    if res.get('success') and (checkout_url.startswith('http://') or checkout_url.startswith('https://')):
+        return redirect(checkout_url)
+
+    return redirect(build_wave_direct_url(AbonnementAchat.ABONNEMENT_PRICE))
+
+
+@login_required
+def abonnement_paiement_callback(request):
+    """Vérifie strictement auprès du serveur Wave/passerelle avant d'activer Premium."""
+    from .fedapay_service import valider_achat_confirme, verifier_transaction_fedapay
+
+    ref = request.GET.get('reference') or request.GET.get('ref')
+    tx_id = request.GET.get('id')
+    achat = None
+    if ref:
+        achat = AbonnementAchat.objects.filter(reference=str(ref), user=request.user).first()
+    if not achat and tx_id:
+        achat = AbonnementAchat.objects.filter(fedapay_transaction_id=str(tx_id), user=request.user).first()
+    if not achat:
+        return redirect('abonnement')
+
+    if achat.statut == 'APPROVED':
+        _activate_user_premium(request.user, achat)
+        return redirect('abonnement')
+
+    tx_check = verifier_transaction_fedapay(achat.fedapay_transaction_id or achat.reference)
+    if tx_check.get('success') and tx_check.get('status') == 'approved':
+        valider_achat_confirme(achat, tx_check.get('data'))
+        _activate_user_premium(request.user, achat)
+        return redirect('abonnement')
+
+    return render(
+        request,
+        'bibliotheque/abonnement.html',
+        _get_abonnement_context(request, {'abo_msg': "Paiement en attente de confirmation Wave."}),
+    )
+
+
+@csrf_exempt
+def abonnement_paiement_webhook(request):
+    """Webhook sécurisé (HMAC ou vérification serveur) pour Abonnement Premium."""
+    from .fedapay_service import traiter_webhook_paiement
+
+    code, body = traiter_webhook_paiement(request, AbonnementAchat, validate_amount=True)
+    if code == 200:
+        try:
+            payload = json.loads((request.body or b'{}').decode('utf-8'))
+            ent = payload.get('data') or payload.get('entity') or payload
+            ref = ent.get('client_reference') or ent.get('reference') or payload.get('reference')
+            tx_id = ent.get('id') or payload.get('id')
+            achat = (
+                AbonnementAchat.objects.filter(reference=str(ref)).first()
+                if ref else None
+            ) or (
+                AbonnementAchat.objects.filter(fedapay_transaction_id=str(tx_id)).first()
+                if tx_id else None
+            )
+            if achat and achat.statut == 'APPROVED':
+                _activate_user_premium(achat.user, achat)
+        except Exception:
+            pass
+    return HttpResponse(body, status=code)
+
 
 @login_required
 def paiement_reussi(request):
-    """Active le mode Premium après confirmation du paiement."""
-    profile, created = Profile.objects.get_or_create(user=request.user)
-    profile.est_premium = True
-    profile.save()
-    return redirect('home')
+    """Enregistre une déclaration de transfert Wave sans jamais auto-activer Premium sans preuve."""
+    if request.method != 'POST':
+        return redirect('abonnement')
+
+    from .fedapay_service import enregistrer_declaration_wave
+
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if profile.est_premium:
+        return redirect('abonnement')
+
+    wave_phone = (request.POST.get('telephone') or '').strip()
+    wave_info = (request.POST.get('wave_info') or '').strip()
+    digits = ''.join(ch for ch in wave_phone if ch.isdigit())
+    if len(digits) < 8:
+        return render(
+            request,
+            'bibliotheque/abonnement.html',
+            _get_abonnement_context(request, {'abo_msg': "Veuillez saisir votre numéro Wave complet (ex : 77 123 45 67)."}),
+        )
+
+    achat = AbonnementAchat.objects.filter(user=request.user, statut='PENDING').order_by('-date_creation').first()
+    if not achat:
+        ref = f"ABO-{timezone.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+        achat = AbonnementAchat.objects.create(
+            user=request.user,
+            montant=AbonnementAchat.ABONNEMENT_PRICE,
+            reference=ref,
+            statut='PENDING',
+        )
+    enregistrer_declaration_wave(
+        achat,
+        wave_phone=wave_phone,
+        wave_info=wave_info,
+        product_label="Abonnement SDM Premium (1 000 FCFA)",
+    )
+    return render(request, 'bibliotheque/abonnement.html', _get_abonnement_context(request))
 
 # --- HISTORIQUE & DÉTAILS ---
 

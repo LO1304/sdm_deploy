@@ -19,7 +19,9 @@ from .models import (
     TazawwudCompagnon, TazawwudDefi, TazawwudBadge
 )
 from .fedapay_service import (
-    creer_transaction_fedapay, verifier_transaction_fedapay, valider_achat_confirme
+    build_wave_direct_url, creer_transaction_fedapay,
+    enregistrer_declaration_wave, traiter_webhook_paiement,
+    verifier_transaction_fedapay, valider_achat_confirme
 )
 from .tazawwud_data import (
     TAZAWWUD_EDITION_META,
@@ -1503,46 +1505,9 @@ def tazawwud_declarer_wave(request, achat_id):
 
 @csrf_exempt
 def tazawwud_paiement_webhook(request):
-    """
-    Webhook IPN DexPay (reçu côté serveur en asynchrone).
-    Gère les notifications multiples de manière idempotente.
-    """
-    if request.method != 'POST':
-        return HttpResponse("Method not allowed", status=405)
-
-    try:
-        payload = json.loads(request.body.decode('utf-8'))
-        event_name = str(payload.get('event') or payload.get('name') or payload.get('type') or '').lower()
-        entity = payload.get('data') or payload.get('entity') or payload
-        ref = entity.get('reference') or payload.get('reference') or (entity.get('custom_metadata') or {}).get('reference')
-        tx_id = entity.get('id') or payload.get('id')
-
-        achat = None
-        if ref:
-            achat = TazawwudAchat.objects.filter(reference=str(ref)).first()
-        if not achat and tx_id:
-            achat = TazawwudAchat.objects.filter(fedapay_transaction_id=str(tx_id)).first()
-
-        if not achat:
-            return HttpResponse("No matching transaction", status=400)
-
-        raw_status = str(entity.get('status') or payload.get('status') or '').lower()
-        if (
-            raw_status in ['completed', 'paid', 'success', 'succeeded', 'approved']
-            or any(k in event_name for k in ['completed', 'paid', 'success', 'approved'])
-        ):
-            valider_achat_confirme(achat, payload)
-        elif (
-            raw_status in ['failed', 'declined', 'canceled', 'cancelled', 'expired']
-            or any(k in event_name for k in ['failed', 'declined', 'cancel'])
-        ):
-            achat.statut = 'CANCELED' if 'cancel' in (raw_status + event_name) else 'DECLINED'
-            achat.save()
-
-        return HttpResponse("Webhook processed successfully", status=200)
-
-    except Exception as e:
-        return HttpResponse(f"Webhook error: {str(e)}", status=400)
+    """Webhook sécurisé (HMAC ou double vérification serveur) pour Tazawwudu-ç-Çighâr."""
+    code, body = traiter_webhook_paiement(request, TazawwudAchat, validate_amount=True)
+    return HttpResponse(body, status=code)
 
 
 @login_required

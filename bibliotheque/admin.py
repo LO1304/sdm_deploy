@@ -1,7 +1,9 @@
+from datetime import timedelta
+from django.utils import timezone
 from django.contrib import admin, messages
 from .models import (
     Khassida, Coran, Zikr, Wird, ContenuDuJour, ParametresPriere,
-    HistoriqueZikr, Son, Profile, MasaalikAchat, TazawwudAchat
+    HistoriqueZikr, Son, Profile, MasaalikAchat, TazawwudAchat, AbonnementAchat
 )
 from .fedapay_service import valider_achat_et_notifier
 
@@ -119,3 +121,24 @@ class TazawwudAchatAdmin(BaseWaveAchatAdmin):
         if achat.module_id:
             return (f"Tazawwudu-ç-Çighâr · {achat.module.titre}", f"/tazawwud/module/{achat.module_id}/")
         return ("Grand Examen Final · Tazawwudu-ç-Çighâr", "/tazawwud/")
+
+
+@admin.register(AbonnementAchat)
+class AbonnementAchatAdmin(BaseWaveAchatAdmin):
+    list_display = ('user', 'montant', 'statut', 'numero_wave', 'info_transfert', 'date_creation')
+
+    def _unlock_target_info(self, achat):
+        return ("Abonnement SDM Premium (1 mois)", "/")
+
+    @admin.action(description="✅ Valider le transfert Wave et activer Premium")
+    def valider_paiements_wave(self, request, queryset):
+        count = 0
+        for achat in queryset.select_related('user'):
+            prof, _ = Profile.objects.get_or_create(user=achat.user)
+            prof.est_premium = True
+            prof.type_soutien = 'ABO'
+            prof.date_expiration = (timezone.now() + timedelta(days=30)).date()
+            prof.save()
+            valider_achat_et_notifier(achat, product_label="Abonnement SDM Premium", unlock_url="/", source=f"admin:{request.user.username}")
+            count += 1
+        self.message_user(request, f"{count} abonnement(s) Wave validé(s) et activé(s).", messages.SUCCESS)
