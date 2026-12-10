@@ -81,15 +81,15 @@
     <!-- FOND ÉTOILÉ (Global) -->
     <canvas id="sdm-cosmos"></canvas>
 
-    <!-- FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & PORTRAITS DES SERIGNES FLOTTANTS ALÉATOIREMENT -->
+    <!-- FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & VRAIES PHOTOS DES SERIGNES FLOTTANTES -->
     <div id="sdm-ambient-stage" aria-hidden="true">
         <div class="sdm-bg-touba" style="background-image: url('{% static 'images/mosque_touba.png' %}');"></div>
         <div class="sdm-bg-touba-veil"></div>
         <div class="sdm-bg-khassida sdm-k-1" data-kh-slot="0"><img src="{% static 'images/serigne_touba_splash.jpg' %}" alt="Cheikh Ahmadou Bamba" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Touba</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-2" data-kh-slot="1"><img src="{% static 'images/serignes/serigne_fallou.svg' %}" alt="Serigne Fallou Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Fallou Mbacké</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-3" data-kh-slot="2"><img src="{% static 'images/serignes/serigne_saliou.jpg' %}" alt="Serigne Saliou Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Saliou Mbacké</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-4" data-kh-slot="3"><img src="{% static 'images/serignes/serigne_mountakha.svg' %}" alt="Serigne Mountakha Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Mountakha</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-5" data-kh-slot="4"><img src="{% static 'images/serignes/serigne_mourtada.svg' %}" alt="Serigne Mourtada Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Mourtada Mbacké</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-2" data-kh-slot="1"><img src="{% static 'images/serignes/serigne_fallou.jpg' %}" alt="Serigne Fallou Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Fallou Mbacké</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-3" data-kh-slot="2"><img src="{% static 'images/serignes/serigne_abdou_ahad.jpg' %}" alt="Serigne Abdou Ahad Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Abdou Ahad Mbacké</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-4" data-kh-slot="3"><img src="{% static 'images/serignes/serigne_mountakha.jpg' %}" alt="Serigne Mountakha Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Mountakha Mbacké</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-5" data-kh-slot="4"><img src="{% static 'images/serignes/serigne_saliou.jpg' %}" alt="Serigne Saliou Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Saliou Mbacké</span></div></div>
     </div>
 
     <!-- BARRE D'APPLICATION NATIVE MOBILE (iOS / ANDROID) -->
@@ -267,13 +267,13 @@
         const SDM_SERIGNES_AMBIENT = [
             { nom: 'Serigne Touba', img: '/static/images/serigne_touba_splash.jpg' },
             { nom: 'Cheikh Ahmadou Bamba (1918)', img: '/static/images/serignes/serigne_touba_1918.jpg' },
-            { nom: 'Serigne Fallou Mbacké', img: '/static/images/serignes/serigne_fallou.svg' },
+            { nom: 'Serigne Fallou Mbacké', img: '/static/images/serignes/serigne_fallou.jpg' },
+            { nom: 'Serigne Abdou Ahad Mbacké', img: '/static/images/serignes/serigne_abdou_ahad.jpg' },
             { nom: 'Serigne Saliou Mbacké', img: '/static/images/serignes/serigne_saliou.jpg' },
-            { nom: 'Serigne Mountakha Mbacké', img: '/static/images/serignes/serigne_mountakha.svg' },
-            { nom: 'Serigne Mourtada Mbacké', img: '/static/images/serignes/serigne_mourtada.svg' },
-            { nom: 'Serigne Bassirou Mbacké', img: '/static/images/serignes/serigne_bassirou.svg' },
-            { nom: 'Serigne Modou Moustapha', img: '/static/images/serignes/serigne_modou_moustapha.svg' },
-            { nom: 'Serigne Abdou Lahad', img: '/static/images/serignes/serigne_abdou_lahad.svg' },
+            { nom: 'Serigne Mountakha Mbacké', img: '/static/images/serignes/serigne_mountakha.jpg' },
+            { nom: 'Serigne Mourtada Mbacké', img: '/static/images/serignes/serigne_mourtada.jpg' },
+            { nom: 'Serigne Bassirou Mbacké', img: '/static/images/serignes/serigne_bassirou.jpg' },
+            { nom: 'Serigne Modou Moustapha', img: '/static/images/serignes/serigne_modou_moustapha.jpg' },
             { nom: 'Khadimou Rassoul', img: '/static/images/audio_thumbs/serigne_touba.jpg' }
         ];
 

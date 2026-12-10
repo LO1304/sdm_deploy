@@ -4598,51 +4598,52 @@ def _next_hijri_occurrence(h_month, h_day):
 
 
 def calendrier_mouride(request):
-    """Calendrier Musulman & Programmes Mourides avec épingle et rappels quotidiens."""
+    """Calendrier Musulman & Programmes Mourides (Agenda réel par mois hégirien)."""
     import datetime
     import json
     today = datetime.date.today()
     months_fr = ('', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
                  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre')
 
+    # Dates hégiriennes vérifiées (mois 1..12, jour 1..30)
     specs = [
+        ('nouvel-an-hegirien', 'islam', 'Nouvel An Hégirien (1er Muharram)', 1, 1, '1er Muharram',
+         'Premier jour de l’année hégirienne.',
+         '/static/images/sdm_rappels/sdm_touba_emerald.jpg', 'Jour Islamique', '#10B981'),
+        ('tamkharit-achoura', 'islam', 'Tamkharit (Achoura)', 1, 10, '10 Muharram',
+         'Jour béni d’Achoura : jeûne recommandé, prières et partage.',
+         '/static/images/sdm_rappels/sdm_kaaba_or.jpg', 'Jour Islamique', '#10B981'),
+        ('magal-darou-khoudoss', 'mouride', 'Magal de Darou Khoudoss (Serigne Modou Moustapha Mbacké)', 1, 20, '19–20 Muharram',
+         'Commémoration du rappel à Dieu de Cheikh Ahmadou Bamba, instaurée par Serigne Modou Moustapha Mbacké.',
+         '/static/images/serignes/serigne_modou_moustapha.jpg', 'Programme Mouride', '#D4AF37'),
         ('magal-touba', 'mouride', 'Grand Magal de Touba', 2, 18, '18 Safar',
          'Commémoration du départ en exil de Cheikh Ahmadou Bamba (Serigne Touba).',
-         '/static/images/serigne_touba_splash.jpg', 'Programme Mouride'),
-        ('gamou-serigne-fallou', 'mouride', 'Gamou · Mawlid (Serigne Fallou Mbacké)', 3, 12, '12 Rabi’ al-Awwal',
-         'Célébration de la naissance du Prophète Muhammad ﷺ & zikr à Touba.',
-         '/static/images/serignes/serigne_fallou.svg', 'Programme Mouride'),
-        ('kazou-rajab', 'mouride', 'Kazou Rajab (Serigne Fallou Mbacké)', 7, 27, '27 Rajab',
-         'Nuit du Mi’raj et célébration spirituelle dédiée à Serigne Fallou Mbacké.',
-         '/static/images/serignes/serigne_fallou.svg', 'Programme Mouride'),
-        ('magal-porokhane', 'mouride', 'Magal de Porokhane (Mame Diarra Bousso)', 8, 15, 'Sha’ban',
+         '/static/images/serigne_touba_splash.jpg', 'Programme Mouride', '#D4AF37'),
+        ('gamou-mawlid', 'islam', 'Gamou (Mawlid al-Nabi ﷺ)', 3, 12, '12 Rabi’ al-Awwal',
+         'Célébration de la naissance du Prophète Muhammad ﷺ.',
+         '/static/images/sdm_rappels/sdm_nuit_medine.jpg', 'Jour Islamique', '#10B981'),
+        ('magal-porokhane', 'mouride', 'Magal de Porokhane (Sokhna Mame Diarra Bousso)', 7, 18, '18 Rajab',
          'Hommage annuel à Sokhna Mame Diarra Bousso à Porokhane.',
-         '/static/images/mosque_touba.png', 'Programme Mouride'),
-        ('magal-darou-khoudoss', 'mouride', 'Magal de Darou Khoudoss', 4, 24, 'Rabi’ ath-Thâni',
-         'Commémoration à Darou Khoudoss (Serigne Modou Moustapha Mbacké).',
-         '/static/images/serignes/serigne_modou_moustapha.svg', 'Programme Mouride'),
-        ('magal-serigne-saliou', 'mouride', 'Ziarra & Magal Serigne Saliou Mbacké', 12, 28, 'Dhul Hijjah',
-         'Recueillement et lecture du Coran en hommage à Serigne Saliou Mbacké.',
-         '/static/images/serignes/serigne_saliou.jpg', 'Programme Mouride'),
-        ('tamkharit-achoura', 'islam', 'Tamkharit (Achoura)', 1, 10, '10 Muharram',
-         'Jour béni de Achoura : jeûne recommandé, prières et partage.',
-         '/static/images/sdm_rappels/sdm_kaaba_or.jpg', 'Jour Islamique'),
+         '/static/images/mosque_touba.png', 'Programme Mouride', '#D4AF37'),
+        ('kazu-rajab', 'mouride', 'Kazu Rajab · Magal de Serigne Fallou Mbacké', 7, 27, '27 Rajab',
+         'Magal de Serigne Fallou Mbacké (et nuit d’Al-Isrâ wal-Mi’râj).',
+         '/static/images/serignes/serigne_fallou.jpg', 'Programme Mouride', '#D4AF37'),
         ('debut-ramadan', 'islam', 'Début du Ramadan', 9, 1, '1 Ramadan',
-         'Entrée dans le mois sacré du jeûne et de la révélation du Coran.',
-         '/static/images/sdm_rappels/sdm_nuit_medine.jpg', 'Jour Islamique'),
+         'Entrée dans le mois sacré du jeûne et du Coran.',
+         '/static/images/sdm_rappels/sdm_nuit_medine.jpg', 'Jour Islamique', '#10B981'),
         ('laylatul-qadr', 'islam', 'Laylatul Qadr (Nuit du Destin)', 9, 27, '27 Ramadan',
          'Nuit meilleure que mille mois — veillée de Coran, Khassidas et invocations.',
-         '/static/images/sdm_rappels/sdm_touba_emerald.jpg', 'Jour Islamique'),
-        ('korite-aid-fitr', 'islam', 'Korité (Aïd al-Fitr)', 10, 1, '1 Chawwal',
+         '/static/images/sdm_rappels/sdm_touba_emerald.jpg', 'Jour Islamique', '#10B981'),
+        ('korite-aid-fitr', 'islam', 'Korité (Aïd al-Fitr)', 10, 1, '1 Chawwâl',
          'Fête de la rupture du jeûne du Ramadan.',
-         '/static/images/sdm_rappels/sdm_firdaws_jade.jpg', 'Jour Islamique'),
-        ('tabaski-aid-adha', 'islam', 'Tabaski (Aïd al-Adha)', 12, 10, '10 Dhul Hijjah',
+         '/static/images/sdm_rappels/sdm_firdaws_jade.jpg', 'Jour Islamique', '#10B981'),
+        ('tabaski-aid-adha', 'islam', 'Tabaski (Aïd al-Adha)', 12, 10, '10 Dhoul Hijja',
          'Grande fête du sacrifice et prière de l’Aïd.',
-         '/static/images/sdm_rappels/sdm_kaaba_or.jpg', 'Jour Islamique'),
+         '/static/images/sdm_rappels/sdm_kaaba_or.jpg', 'Jour Islamique', '#10B981'),
     ]
 
     events = []
-    for slug, cat, titre, hm, hd, hijri_lbl, desc, img, badge in specs:
+    for slug, cat, titre, hm, hd, hijri_lbl, desc, img, badge, color in specs:
         gdate, hy = _next_hijri_occurrence(hm, hd)
         days_left = (gdate - today).days
         if days_left == 0:
@@ -4655,6 +4656,8 @@ def calendrier_mouride(request):
             'slug': slug,
             'categorie': cat,
             'titre': titre,
+            'h_month': hm,
+            'h_day': hd,
             'date_hijri': f"{hijri_lbl} {hy} H",
             'date_greg': f"~{gdate.day} {months_fr[gdate.month]} {gdate.year}",
             'days_left': days_left,
@@ -4662,6 +4665,7 @@ def calendrier_mouride(request):
             'description': desc,
             'image': img,
             'badge': badge,
+            'color': color,
         })
 
     events.sort(key=lambda e: e['days_left'])

@@ -238,6 +238,14 @@
                 <span class="tile-sub">Collectif</span>
             </a>
 
+            <a href="{% url 'calendrier_mouride' %}" class="app-launcher-tile">
+                <div class="tile-icon" style="background:linear-gradient(135deg,#0EA5E9,#065F46); color:#FEF08A; border:1.5px solid rgba(250,204,21,0.5);">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <span class="tile-title">Calendrier</span>
+                <span class="tile-sub">Mois · Magals</span>
+            </a>
+
             <button type="button" onclick="openHomeRappels()" class="app-launcher-tile border-0 bg-transparent cursor-pointer">
                 <div class="tile-icon" style="background:linear-gradient(135deg,#D97706,#064E3B); color:#FEF08A; border:1.5px solid rgba(250,204,21,0.55);">
                     <i class="fa-solid fa-moon"></i>
@@ -277,16 +285,16 @@
             </a>
         </div>
 
-        <!-- 📌 Programme Épinglé & Calendrier Mouride (Gamou / Magal) -->
+        <!-- 📌 Programme Épinglé & Calendrier Mouride (Kazu Rajab / Magal) -->
         <a href="{% url 'calendrier_mouride' %}" id="home-pinned-program" class="glass rounded-2xl p-3 mt-2.5 border border-gold-400/40 flex items-center gap-3 tap-card" style="text-decoration:none;">
-            <img src="{% static 'images/serignes/serigne_fallou.svg' %}" id="hpp-img" alt="Programme Mouride" class="w-12 h-12 rounded-xl object-cover border border-gold-400/60 flex-shrink-0">
+            <img src="{% static 'images/serignes/serigne_fallou.jpg' %}" id="hpp-img" alt="Serigne Fallou Mbacké" class="w-12 h-12 rounded-xl object-cover border border-gold-400/60 flex-shrink-0">
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5">
                     <span class="text-[9px] font-black uppercase tracking-wider text-gold-300">📌 Programme Épinglé</span>
-                    <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">Rappel quotidien</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-extrabold">Agenda & Rappels</span>
                 </div>
-                <div id="hpp-title" class="text-[12.5px] font-black text-white truncate mt-0.5">Gamou & Magal · Calendrier Mouride</div>
-                <div id="hpp-sub" class="text-[10.5px] text-white/65 truncate">Serigne Fallou Mbacké · Voir les dates & activer les rappels</div>
+                <div id="hpp-title" class="text-[12.5px] font-black text-white truncate mt-0.5">Kazu Rajab · Magal de Serigne Fallou Mbacké</div>
+                <div id="hpp-sub" class="text-[10.5px] text-white/65 truncate">Calendrier Musulman & Programmes Mourides · Ouvrir l'agenda</div>
             </div>
             <i class="fa-solid fa-chevron-right text-xs text-gold-400 flex-shrink-0"></i>
         </a>

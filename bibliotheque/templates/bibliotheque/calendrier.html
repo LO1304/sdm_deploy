@@ -1,83 +1,185 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Calendrier Musulman & Programmes Mourides — SDM Mouride{% endblock %}
+{% block title %}Calendrier Musulman & Agenda Mouride — SDM Mouride{% endblock %}
 
 {% block content %}
 <style>
-    .cal-hero {
-        background: linear-gradient(145deg, rgba(10,36,25,0.92), rgba(4,12,9,0.96));
-        border: 1px solid rgba(212,175,55,0.38);
-        border-radius: 22px;
-        padding: 16px;
-        margin-bottom: 14px;
+    .gcal-shell {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 8px 10px 92px;
     }
-    .cal-pin-card {
+    .gcal-topbar {
+        background: linear-gradient(145deg, rgba(10,36,25,0.94), rgba(4,12,9,0.97));
+        border: 1px solid rgba(212,175,55,0.35);
+        border-radius: 20px;
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+    .gcal-nav-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+    .gcal-nav-btn {
+        padding: 7px 11px;
+        border-radius: 11px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.16);
+        color: #F8FAFC;
+        font-size: 11.5px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .gcal-nav-btn.active, .gcal-nav-btn.gold {
+        background: linear-gradient(135deg, #FDE047, #D4AF37);
+        color: #040B08;
+        border-color: #FDE047;
+    }
+    .gcal-months-strip {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 4px 0 8px;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+    }
+    .gcal-months-strip::-webkit-scrollbar { display: none; }
+    .gcal-month-pill {
+        flex-shrink: 0;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(8,24,18,0.86);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: rgba(255,255,255,0.75);
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .gcal-month-pill.active {
+        background: linear-gradient(135deg, #FDE047, #D4AF37);
+        color: #040B08;
+        border-color: #FDE047;
+    }
+    .gcal-pin-card {
         display: flex;
         align-items: center;
         gap: 12px;
-        background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(16,185,129,0.10));
+        background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(16,185,129,0.10));
         border: 1px solid rgba(253,224,71,0.48);
         border-radius: 18px;
-        padding: 12px;
-        margin-bottom: 14px;
+        padding: 11px 12px;
+        margin-bottom: 12px;
     }
-    .cal-pin-avatar {
-        width: 58px;
-        height: 58px;
+    .gcal-pin-avatar {
+        width: 54px;
+        height: 54px;
         border-radius: 14px;
         object-fit: cover;
         border: 2px solid #FDE047;
         flex-shrink: 0;
         background: #061811;
     }
-    .cal-tabs {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        padding-bottom: 6px;
+    .gcal-grid-wrap {
+        background: rgba(6,19,14,0.92);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        overflow: hidden;
         margin-bottom: 12px;
-        scrollbar-width: none;
     }
-    .cal-tabs::-webkit-scrollbar { display: none; }
-    .cal-tab {
-        flex-shrink: 0;
-        padding: 7px 13px;
-        border-radius: 999px;
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.12);
-        color: rgba(255,255,255,0.72);
-        font-size: 11px;
-        font-weight: 800;
+    .gcal-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        background: rgba(212,175,55,0.1);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .gcal-wd {
+        text-align: center;
+        padding: 8px 2px;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #FDE047;
+        letter-spacing: 0.04em;
+    }
+    .gcal-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+    }
+    .gcal-cell {
+        min-height: 70px;
+        border-right: 1px solid rgba(255,255,255,0.06);
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        padding: 4px;
         cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: transparent;
+        text-align: left;
+        transition: background 0.15s ease;
     }
-    .cal-tab.active {
-        background: linear-gradient(135deg, #FDE047, #D4AF37);
-        color: #040B08;
-        border-color: #FDE047;
-    }
-    .cal-event-card {
+    .gcal-cell:nth-child(7n) { border-right: none; }
+    .gcal-cell:hover { background: rgba(255,255,255,0.04); }
+    .gcal-cell.is-empty { background: rgba(0,0,0,0.22); cursor: default; }
+    .gcal-cell.is-selected { background: rgba(212,175,55,0.14); outline: 1.5px solid #FDE047; outline-offset: -1.5px; }
+    .gcal-cell.is-friday { background: rgba(16,185,129,0.06); }
+    .gcal-cell-top {
         display: flex;
         align-items: center;
-        gap: 12px;
-        background: rgba(10,30,22,0.82);
-        border: 1px solid rgba(255,255,255,0.1);
+        justify-content: space-between;
+        gap: 2px;
+    }
+    .gcal-hnum {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 900;
+        color: #F8FAFC;
+        font-variant-numeric: tabular-nums;
+    }
+    .gcal-cell.is-today .gcal-hnum {
+        background: #FDE047;
+        color: #040B08;
+    }
+    .gcal-gnum {
+        font-size: 8.5px;
+        font-weight: 700;
+        color: rgba(255,255,255,0.45);
+    }
+    .gcal-chip {
+        font-size: 8.5px;
+        font-weight: 800;
+        line-height: 1.15;
+        padding: 2px 4px;
+        border-radius: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #04100A;
+    }
+    .gcal-chip.mouride { background: #FDE047; color: #04100A; }
+    .gcal-chip.islam { background: #34D399; color: #04100A; }
+    .gcal-detail-card {
+        background: rgba(10,30,22,0.9);
+        border: 1px solid rgba(212,175,55,0.34);
         border-radius: 18px;
-        padding: 12px;
-        margin-bottom: 10px;
-    }
-    .cal-event-card.is-pinned {
-        border-color: rgba(253,224,71,0.55);
-        box-shadow: 0 8px 24px rgba(212,175,55,0.14);
-    }
-    .cal-ev-img {
-        width: 52px;
-        height: 52px;
-        border-radius: 13px;
-        object-fit: cover;
-        border: 1.5px solid rgba(212,175,55,0.45);
-        flex-shrink: 0;
-        background: #061811;
+        padding: 13px;
+        margin-bottom: 12px;
     }
     .cal-btn {
         padding: 6px 10px;
@@ -92,45 +194,64 @@
         align-items: center;
         gap: 5px;
     }
-    .cal-btn.on {
-        background: rgba(16,185,129,0.22);
-        border-color: rgba(16,185,129,0.55);
-        color: #6EE7B7;
-    }
-    .cal-btn.pin-on {
-        background: rgba(253,224,71,0.2);
-        border-color: rgba(253,224,71,0.6);
-        color: #FDE047;
-    }
+    .cal-btn.on { background: rgba(16,185,129,0.22); border-color: rgba(16,185,129,0.55); color: #6EE7B7; }
+    .cal-btn.pin-on { background: rgba(253,224,71,0.2); border-color: rgba(253,224,71,0.6); color: #FDE047; }
 </style>
 
-<div class="max-w-2xl mx-auto px-3 pt-2 pb-20">
-    <!-- En-tête date hégirienne -->
-    <div class="cal-hero">
-        <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[10px] font-black uppercase tracking-widest text-gold-400">
-                <i class="fa-solid fa-calendar-days"></i> Calendrier Islamique & Mouride
-            </span>
-            <span id="cal-hijri-today" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+<div class="gcal-shell">
+    <!-- En-tête Agenda Hégirien -->
+    <div class="gcal-topbar">
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gold-400 block">
+                    <i class="fa-solid fa-calendar-days"></i> Calendrier Musulman & Mouride
+                </span>
+                <h1 id="gcal-month-title" class="text-lg font-black text-white leading-tight mt-0.5">--</h1>
+                <p id="gcal-month-sub" class="text-[11px] text-white/65">--</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-view-month" class="gcal-nav-btn active" onclick="setGcalView('month')">Mois</button>
+                <button type="button" id="btn-view-agenda" class="gcal-nav-btn" onclick="setGcalView('agenda')">Agenda</button>
+            </div>
+        </div>
+
+        <div class="gcal-nav-row">
+            <div class="flex items-center gap-1.5">
+                <button type="button" class="gcal-nav-btn" onclick="shiftHijriMonth(-1)"><i class="fa-solid fa-chevron-left"></i> Préc.</button>
+                <button type="button" class="gcal-nav-btn gold" onclick="goTodayHijri()">Aujourd'hui</button>
+                <button type="button" class="gcal-nav-btn" onclick="shiftHijriMonth(1)">Suiv. <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <span id="cal-hijri-today" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
                 --
             </span>
         </div>
-        <h1 class="text-lg font-black text-white leading-tight">Programmes Mourides & Jours Saints</h1>
-        <p id="cal-greg-today" class="text-xs text-white/65 mt-0.5">--</p>
     </div>
+
+    <!-- Barre des 12 Mois Musulmans -->
+    <div class="gcal-months-strip" id="gcal-months-strip"></div>
 
     <!-- Programme Épinglé -->
     <div id="cal-pinned-box"></div>
 
-    <!-- Onglets -->
-    <div class="cal-tabs">
-        <button type="button" class="cal-tab active" onclick="setCalFilter('all', this)">Tous ({{ events|length }})</button>
-        <button type="button" class="cal-tab" onclick="setCalFilter('mouride', this)">🕌 Programmes Mourides</button>
-        <button type="button" class="cal-tab" onclick="setCalFilter('islam', this)">🌙 Jours Islamiques</button>
+    <!-- Grille Calendrier style Google Calendar -->
+    <div class="gcal-grid-wrap" id="gcal-month-view">
+        <div class="gcal-weekdays">
+            <div class="gcal-wd">Lun</div>
+            <div class="gcal-wd">Mar</div>
+            <div class="gcal-wd">Mer</div>
+            <div class="gcal-wd">Jeu</div>
+            <div class="gcal-wd" style="color:#6EE7B7;">Ven</div>
+            <div class="gcal-wd">Sam</div>
+            <div class="gcal-wd">Dim</div>
+        </div>
+        <div class="gcal-days" id="gcal-days-grid"></div>
     </div>
 
-    <!-- Liste des programmes -->
-    <div id="cal-events-list"></div>
+    <!-- Détail du jour sélectionné -->
+    <div id="gcal-day-detail"></div>
+
+    <!-- Liste Agenda -->
+    <div id="cal-events-list" style="display:none;"></div>
 </div>
 
 <script id="sdm-cal-events-json" type="application/json">{{ events_json|safe }}</script>
@@ -138,38 +259,88 @@
 (function() {
     const PIN_LS_KEY = 'sdm_pinned_program_v1';
     const REM_LS_KEY = 'sdm_program_reminders_v1';
-    let currentFilter = 'all';
+    const HIJRI_MONTHS = [
+        { num: 1, fr: 'Muharram', ar: 'مُحَرَّم' },
+        { num: 2, fr: 'Safar', ar: 'صَفَر' },
+        { num: 3, fr: "Rabi' al-Awwal", ar: 'رَبِيع الأَوَّل' },
+        { num: 4, fr: "Rabi' ath-Thânî", ar: 'رَبِيع الثَّانِي' },
+        { num: 5, fr: 'Joumâdâ al-Oûlâ', ar: 'جُمَادَى الأُولَى' },
+        { num: 6, fr: 'Joumâdâ ath-Thâniya', ar: 'جُمَادَى الثَّانِيَة' },
+        { num: 7, fr: 'Rajab', ar: 'رَجَب' },
+        { num: 8, fr: "Cha'bân", ar: 'شَعْبَان' },
+        { num: 9, fr: 'Ramadan', ar: 'رَمَضَان' },
+        { num: 10, fr: 'Chawwâl', ar: 'شَوَّال' },
+        { num: 11, fr: "Dhoul Qi'da", ar: 'ذُو القَعْدَة' },
+        { num: 12, fr: 'Dhoul Hijja', ar: 'ذُو الحِجَّة' }
+    ];
+
     let rawEvents = [];
     try {
         rawEvents = JSON.parse(document.getElementById('sdm-cal-events-json')?.textContent || '[]');
     } catch (e) { rawEvents = []; }
 
-    // Date du jour en calendrier hégirien + grégorien
+    // Conversion arithmétique Hégirien <-> Grégorien (alignée avec le backend Python)
+    function hijriToGregorian(hy, hm, hd) {
+        const jd = Math.floor((11 * hy + 3) / 30) + 354 * hy + 30 * hm - Math.floor((hm - 1) / 2) + hd + 1948440 - 385;
+        let l = jd + 68569;
+        const n = Math.floor((4 * l) / 146097);
+        l = l - Math.floor((146097 * n + 3) / 4);
+        const i = Math.floor((4000 * (l + 1)) / 1461001);
+        l = l - Math.floor((1461 * i) / 4) + 31;
+        const j = Math.floor((80 * l) / 2447);
+        const day = l - Math.floor((2447 * j) / 80);
+        l = Math.floor(j / 11);
+        const month = j + 2 - 12 * l;
+        const year = 100 * (n - 49) + i + l;
+        return new Date(year, month - 1, day);
+    }
+
+    function gregorianToHijri(date) {
+        const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+        const jd = Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4)
+            + Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12)
+            - Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4)
+            + d - 32075;
+        let l = jd - 1948440 + 10632;
+        const n = Math.floor((l - 1) / 10631);
+        l = l - 10631 * n + 354;
+        const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719))
+            + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+        l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50))
+            - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        const hm = Math.floor((24 * l) / 709);
+        const hd = l - Math.floor((709 * hm) / 24);
+        const hy = 30 * n + j - 30;
+        return { hy, hm, hd };
+    }
+
+    function hijriMonthDays(hy, hm) {
+        const start = hijriToGregorian(hy, hm, 1);
+        const nextM = hm === 12 ? 1 : hm + 1;
+        const nextY = hm === 12 ? hy + 1 : hy;
+        const end = hijriToGregorian(nextY, nextM, 1);
+        return Math.round((end - start) / 86400000);
+    }
+
+    const todayDate = new Date();
+    const todayH = gregorianToHijri(todayDate);
+    let viewHy = todayH.hy;
+    let viewHm = todayH.hm;
+    let selectedHd = todayH.hd;
+    let viewMode = 'month';
+
     try {
-        const now = new Date();
-        const hijriFmt = new Intl.DateTimeFormat('fr-FR-u-ca-islamic-umalqura', {
-            day: 'numeric', month: 'long', year: 'numeric'
-        });
-        const gregFmt = new Intl.DateTimeFormat('fr-FR', {
-            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-        });
+        const hijriFmt = new Intl.DateTimeFormat('fr-FR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
         const hEl = document.getElementById('cal-hijri-today');
-        const gEl = document.getElementById('cal-greg-today');
-        if (hEl) hEl.textContent = hijriFmt.format(now);
-        if (gEl) gEl.textContent = gregFmt.format(now);
+        if (hEl) hEl.textContent = "Aujourd'hui : " + hijriFmt.format(todayDate);
     } catch (e) {}
 
     function getPinnedId() {
-        try {
-            return localStorage.getItem(PIN_LS_KEY) || (rawEvents[0] ? rawEvents[0].slug : '');
-        } catch (e) {
-            return rawEvents[0] ? rawEvents[0].slug : '';
-        }
+        try { return localStorage.getItem(PIN_LS_KEY) || (rawEvents[0] ? rawEvents[0].slug : ''); }
+        catch (e) { return rawEvents[0] ? rawEvents[0].slug : ''; }
     }
     function getRemindersMap() {
-        try {
-            return JSON.parse(localStorage.getItem(REM_LS_KEY) || '{}') || {};
-        } catch (e) { return {}; }
+        try { return JSON.parse(localStorage.getItem(REM_LS_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
     function saveRemindersMap(map) {
         try { localStorage.setItem(REM_LS_KEY, JSON.stringify(map)); } catch (e) {}
@@ -177,68 +348,150 @@
 
     window.pinCalProgram = function(slug) {
         try { localStorage.setItem(PIN_LS_KEY, slug); } catch (e) {}
-        renderCalendarUI();
+        renderCalendarAll();
     };
-
     window.toggleProgramReminder = function(slug) {
         const map = getRemindersMap();
         map[slug] = !map[slug];
         saveRemindersMap(map);
-        renderCalendarUI();
+        renderCalendarAll();
+    };
+    window.selectHijriMonth = function(hm) {
+        viewHm = hm;
+        selectedHd = 1;
+        renderCalendarAll();
+    };
+    window.shiftHijriMonth = function(delta) {
+        viewHm += delta;
+        if (viewHm < 1) { viewHm = 12; viewHy--; }
+        if (viewHm > 12) { viewHm = 1; viewHy++; }
+        selectedHd = 1;
+        renderCalendarAll();
+    };
+    window.goTodayHijri = function() {
+        viewHy = todayH.hy;
+        viewHm = todayH.hm;
+        selectedHd = todayH.hd;
+        renderCalendarAll();
+    };
+    window.selectHijriDay = function(hd) {
+        selectedHd = hd;
+        renderMonthGrid();
+        renderDayDetail();
+    };
+    window.setGcalView = function(mode) {
+        viewMode = mode;
+        document.getElementById('btn-view-month')?.classList.toggle('active', mode === 'month');
+        document.getElementById('btn-view-agenda')?.classList.toggle('active', mode === 'agenda');
+        document.getElementById('gcal-month-view').style.display = mode === 'month' ? 'block' : 'none';
+        document.getElementById('gcal-day-detail').style.display = mode === 'month' ? 'block' : 'none';
+        document.getElementById('cal-events-list').style.display = mode === 'agenda' ? 'block' : 'none';
     };
 
-    window.setCalFilter = function(cat, btn) {
-        currentFilter = cat;
-        document.querySelectorAll('.cal-tab').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-        renderCalendarUI();
-    };
+    function renderMonthsStrip() {
+        const strip = document.getElementById('gcal-months-strip');
+        if (!strip) return;
+        strip.innerHTML = HIJRI_MONTHS.map(m => {
+            const cnt = rawEvents.filter(e => e.h_month === m.num).length;
+            return `<button type="button" class="gcal-month-pill ${m.num === viewHm ? 'active' : ''}" onclick="selectHijriMonth(${m.num})">
+                <span>${m.num}. ${m.fr}</span>
+                ${cnt ? `<span style="padding:1px 6px;border-radius:99px;background:rgba(16,185,129,0.22);color:${m.num === viewHm ? '#040B08' : '#6EE7B7'};font-size:9px;">${cnt}</span>` : ''}
+            </button>`;
+        }).join('');
+    }
 
-    function renderCalendarUI() {
+    function renderPinnedBanner() {
         const pinSlug = getPinnedId();
         const remMap = getRemindersMap();
         const pinnedBox = document.getElementById('cal-pinned-box');
-        const listEl = document.getElementById('cal-events-list');
-
         const pinnedEv = rawEvents.find(e => e.slug === pinSlug) || rawEvents[0];
-        if (pinnedBox && pinnedEv) {
-            const remOn = Boolean(remMap[pinnedEv.slug]);
-            pinnedBox.innerHTML = `
-                <div class="cal-pin-card">
-                    <img src="${pinnedEv.image}" alt="${pinnedEv.titre}" class="cal-pin-avatar" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
-                    <div style="flex:1; min-width:0;">
-                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
-                            <span style="font-size:9.5px; font-weight:900; text-transform:uppercase; color:#FDE047; letter-spacing:0.08em;">📌 Programme Épinglé</span>
-                            <span style="padding:1px 7px; border-radius:99px; background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:9.5px; font-weight:800;">${pinnedEv.countdown_label}</span>
-                        </div>
-                        <div style="font-size:14px; font-weight:900; color:#fff; line-height:1.2;">${pinnedEv.titre}</div>
-                        <div style="font-size:11px; color:rgba(255,255,255,0.72); margin-top:2px;">${pinnedEv.date_hijri} · ${pinnedEv.date_greg}</div>
-                        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" onclick="toggleProgramReminder('${pinnedEv.slug}')" class="cal-btn ${remOn ? 'on' : ''}">
-                                <i class="fa-solid ${remOn ? 'fa-bell' : 'fa-bell-slash'}"></i> ${remOn ? 'Rappel chaque jour actif ✓' : 'Activer rappel chaque jour'}
-                            </button>
-                        </div>
+        if (!pinnedBox || !pinnedEv) return;
+        const remOn = Boolean(remMap[pinnedEv.slug]);
+        pinnedBox.innerHTML = `
+            <div class="gcal-pin-card">
+                <img src="${pinnedEv.image}" alt="${pinnedEv.titre}" class="gcal-pin-avatar" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
+                <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:9.5px; font-weight:900; text-transform:uppercase; color:#FDE047;">📌 Programme Épinglé</span>
+                        <span style="padding:1px 7px; border-radius:99px; background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:9.5px; font-weight:800;">${pinnedEv.countdown_label}</span>
+                    </div>
+                    <div style="font-size:13.5px; font-weight:900; color:#fff; margin-top:1px;">${pinnedEv.titre}</div>
+                    <div style="font-size:10.5px; color:rgba(255,255,255,0.7);">${pinnedEv.date_hijri} · ${pinnedEv.date_greg}</div>
+                    <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" onclick="toggleProgramReminder('${pinnedEv.slug}')" class="cal-btn ${remOn ? 'on' : ''}">
+                            <i class="fa-solid ${remOn ? 'fa-bell' : 'fa-bell-slash'}"></i> ${remOn ? 'Rappel chaque jour actif ✓' : 'Rappel chaque jour'}
+                        </button>
                     </div>
                 </div>
-            `;
-        }
+            </div>
+        `;
+    }
 
-        const filtered = rawEvents.filter(e => currentFilter === 'all' || e.categorie === currentFilter);
-        if (listEl) {
-            listEl.innerHTML = filtered.map(ev => {
+    function renderMonthGrid() {
+        const grid = document.getElementById('gcal-days-grid');
+        const titleEl = document.getElementById('gcal-month-title');
+        const subEl = document.getElementById('gcal-month-sub');
+        const mInfo = HIJRI_MONTHS[viewHm - 1];
+        const totalDays = hijriMonthDays(viewHy, viewHm);
+        const firstG = hijriToGregorian(viewHy, viewHm, 1);
+        const lastG = hijriToGregorian(viewHy, viewHm, totalDays);
+        const gFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' });
+        if (titleEl) titleEl.textContent = `${mInfo.fr} ${viewHy} H · ${mInfo.ar}`;
+        if (subEl) subEl.textContent = `Correspondance : ${gFmt.format(firstG)} – ${gFmt.format(lastG)}`;
+
+        // Lundi = 0 .. Dimanche = 6
+        const leadEmpty = (firstG.getDay() + 6) % 7;
+        const cells = [];
+        for (let i = 0; i < leadEmpty; i++) {
+            cells.push('<div class="gcal-cell is-empty"></div>');
+        }
+        const gregShort = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+        for (let hd = 1; hd <= totalDays; hd++) {
+            const gDate = hijriToGregorian(viewHy, viewHm, hd);
+            const isToday = (viewHy === todayH.hy && viewHm === todayH.hm && hd === todayH.hd);
+            const isSel = (hd === selectedHd);
+            const isFri = gDate.getDay() === 5;
+            const dayEvents = rawEvents.filter(e => e.h_month === viewHm && e.h_day === hd);
+            const chipsHtml = dayEvents.map(ev => `<div class="gcal-chip ${ev.categorie}">${ev.titre}</div>`).join('');
+            const friChip = (isFri && !dayEvents.length) ? `<div style="font-size:8px;color:#6EE7B7;font-weight:700;">Al-Kahf</div>` : '';
+            cells.push(`
+                <button type="button" onclick="selectHijriDay(${hd})" class="gcal-cell ${isToday ? 'is-today' : ''} ${isSel ? 'is-selected' : ''} ${isFri ? 'is-friday' : ''}">
+                    <div class="gcal-cell-top">
+                        <span class="gcal-hnum">${hd}</span>
+                        <span class="gcal-gnum">${gregShort.format(gDate)}</span>
+                    </div>
+                    ${chipsHtml}
+                    ${friChip}
+                </button>
+            `);
+        }
+        if (grid) grid.innerHTML = cells.join('');
+    }
+
+    function renderDayDetail() {
+        const box = document.getElementById('gcal-day-detail');
+        if (!box) return;
+        const mInfo = HIJRI_MONTHS[viewHm - 1];
+        const gDate = hijriToGregorian(viewHy, viewHm, selectedHd);
+        const gFull = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(gDate);
+        const dayEvents = rawEvents.filter(e => e.h_month === viewHm && e.h_day === selectedHd);
+        const pinSlug = getPinnedId();
+        const remMap = getRemindersMap();
+        const isFri = gDate.getDay() === 5;
+        const isThu = gDate.getDay() === 4;
+
+        let bodyHtml = '';
+        if (dayEvents.length) {
+            bodyHtml = dayEvents.map(ev => {
                 const isPinned = ev.slug === pinSlug;
                 const remOn = Boolean(remMap[ev.slug]);
                 return `
-                    <div class="cal-event-card ${isPinned ? 'is-pinned' : ''}">
-                        <img src="${ev.image}" alt="${ev.titre}" class="cal-ev-img" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
+                    <div style="display:flex; gap:12px; align-items:flex-start; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
+                        <img src="${ev.image}" alt="${ev.titre}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1.5px solid #FDE047;flex-shrink:0;" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
                         <div style="flex:1; min-width:0;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                                <span style="font-size:9.5px; font-weight:800; text-transform:uppercase; color:#FDE047;">${ev.badge}</span>
-                                <span style="font-size:10px; font-weight:800; color:#6EE7B7;">${ev.countdown_label}</span>
-                            </div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; margin-top:1px;">${ev.titre}</div>
-                            <div style="font-size:11px; color:rgba(255,255,255,0.68); margin-top:2px;">${ev.date_hijri} · ${ev.date_greg}</div>
-                            <div style="font-size:10.5px; color:rgba(255,255,255,0.52); margin-top:2px;">${ev.description}</div>
+                            <div style="font-size:10px; font-weight:800; color:#FDE047; text-transform:uppercase;">${ev.badge}</div>
+                            <div style="font-size:14px; font-weight:900; color:#fff;">${ev.titre}</div>
+                            <div style="font-size:11px; color:rgba(255,255,255,0.68); margin-top:2px;">${ev.description}</div>
                             <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
                                 <button type="button" onclick="pinCalProgram('${ev.slug}')" class="cal-btn ${isPinned ? 'pin-on' : ''}">
                                     <i class="fa-solid fa-thumbtack"></i> ${isPinned ? 'Épinglé' : 'Épingler'}
@@ -251,10 +504,64 @@
                     </div>
                 `;
             }).join('');
+        } else {
+            const sunnahNote = isFri
+                ? 'Vendredi béni (Jumu’a) : récitation de Sourate Al-Kahf & Salatou ala Nabi.'
+                : (isThu ? 'Jeudi soir : rappel Salatou ala Nabi après la prière de Gué (Isha).' : 'Aucun événement particulier enregistré pour ce jour.');
+            bodyHtml = `<div style="font-size:11.5px; color:rgba(255,255,255,0.68); margin-top:6px;">${sunnahNote}</div>`;
         }
+
+        box.innerHTML = `
+            <div class="gcal-detail-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div>
+                        <div style="font-size:13.5px; font-weight:900; color:#FDE047;">${selectedHd} ${mInfo.fr} ${viewHy} H</div>
+                        <div style="font-size:11px; color:rgba(255,255,255,0.68); text-transform:capitalize;">${gFull}</div>
+                    </div>
+                    ${isFri ? `<a href="{% url 'coran_interactif' %}?surah=18" class="cal-btn on" style="text-decoration:none;"><i class="fa-solid fa-book-quran"></i> Al-Kahf</a>` : ''}
+                </div>
+                ${bodyHtml}
+            </div>
+        `;
     }
 
-    renderCalendarUI();
+    function renderAgendaList() {
+        const listEl = document.getElementById('cal-events-list');
+        if (!listEl) return;
+        const pinSlug = getPinnedId();
+        const remMap = getRemindersMap();
+        listEl.innerHTML = rawEvents.map(ev => {
+            const isPinned = ev.slug === pinSlug;
+            const remOn = Boolean(remMap[ev.slug]);
+            return `
+                <div class="gcal-detail-card" style="display:flex; gap:12px; align-items:center;">
+                    <img src="${ev.image}" alt="${ev.titre}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1.5px solid #FDE047;flex-shrink:0;" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
+                    <div style="flex:1; min-width:0;">
+                        <div style="display:flex; justify-content:space-between; gap:6px;">
+                            <span style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#FDE047;">${ev.badge}</span>
+                            <span style="font-size:10px;font-weight:800;color:#6EE7B7;">${ev.countdown_label}</span>
+                        </div>
+                        <div style="font-size:13.5px;font-weight:900;color:#fff;">${ev.titre}</div>
+                        <div style="font-size:11px;color:rgba(255,255,255,0.68);">${ev.date_hijri} · ${ev.date_greg}</div>
+                        <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;">
+                            <button type="button" onclick="pinCalProgram('${ev.slug}')" class="cal-btn ${isPinned ? 'pin-on' : ''}"><i class="fa-solid fa-thumbtack"></i> ${isPinned ? 'Épinglé' : 'Épingler'}</button>
+                            <button type="button" onclick="toggleProgramReminder('${ev.slug}')" class="cal-btn ${remOn ? 'on' : ''}"><i class="fa-solid fa-bell"></i> ${remOn ? 'Rappel actif ✓' : 'Rappel chaque jour'}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderCalendarAll() {
+        renderMonthsStrip();
+        renderPinnedBanner();
+        renderMonthGrid();
+        renderDayDetail();
+        renderAgendaList();
+    }
+
+    renderCalendarAll();
 })();
 </script>
 {% endblock %}

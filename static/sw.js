@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v50';
+const CACHE_NAME = 'sdm-premium-v51';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v2';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
@@ -31,6 +31,10 @@ const SHELL_ASSETS = [
   '/static/images/mosque_touba.png',
   '/static/images/khassida.png',
   '/static/images/serigne_touba_splash.jpg',
+  '/static/images/serignes/serigne_fallou.jpg',
+  '/static/images/serignes/serigne_abdou_ahad.jpg',
+  '/static/images/serignes/serigne_mountakha.jpg',
+  '/static/images/serignes/serigne_saliou.jpg',
   '/static/images/serigne_alioune_badara_ndiaye.jpg',
   '/static/images/sdm_rappels/thumbs/sdm_touba_emerald.jpg',
   '/static/images/sdm_rappels/thumbs/sdm_parchemin_royal.jpg',
