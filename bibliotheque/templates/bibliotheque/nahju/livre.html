@@ -1,0 +1,427 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Livre Complet · Nahju Qadâ'il Hâj (Arabe / Français · {{ total_versets }} Versets){% endblock %}
+{% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
+
+{% block content %}
+<style>
+    .njl-card {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.10), transparent 52%),
+                    linear-gradient(165deg, rgba(8, 32, 24, 0.96), rgba(4, 13, 10, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.24);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .njl-card:hover { border-color: rgba(250, 204, 21, 0.42); }
+    .njl-parchment {
+        background: linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
+        border-color: #C79A2C !important;
+        color: #1D150A !important;
+    }
+    .njl-parchment .njl-ar-box {
+        background: rgba(168, 124, 28, 0.065) !important;
+        border-color: rgba(168, 124, 28, 0.28) !important;
+    }
+    .njl-parchment .njl-ar { color: #161006 !important; }
+    .njl-parchment .njl-fr { color: #241A0C !important; }
+    .njl-parchment .njl-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
+    .njl-parchment .njl-tool {
+        background: rgba(120, 82, 16, 0.12) !important;
+        border-color: rgba(120, 82, 16, 0.22) !important;
+        color: #3B2809 !important;
+    }
+    .njl-ar-box {
+        background: rgba(3, 14, 10, 0.58);
+        border: 1px solid rgba(250, 204, 21, 0.2);
+    }
+    .njl-ar {
+        font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+        direction: rtl;
+        font-weight: 500;
+        line-height: 2.2;
+        letter-spacing: 0;
+        word-spacing: 0.04em;
+        text-rendering: optimizeLegibility;
+    }
+    .njl-ar.font-amiri {
+        font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+        font-weight: 400;
+        line-height: 2.3;
+    }
+    .njl-bayt {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        direction: rtl;
+        width: 100%;
+    }
+    .njl-bayt .njl-h1 { text-align: right; padding-inline-end: 0.25rem; }
+    .njl-bayt .njl-h2 { text-align: left; padding-inline-start: 0.25rem; }
+    .njl-bayt-sep {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        user-select: none;
+    }
+    .njl-bayt-sep-line { height: 1px; flex: 1; max-width: 72px; background: rgba(250, 204, 21, 0.25); }
+    @media (min-width: 640px) {
+        .njl-bayt.two-col {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .njl-bayt.two-col .njl-h1,
+        .njl-bayt.two-col .njl-h2 {
+            text-align: center;
+            padding-inline: 0.25rem;
+            text-wrap: balance;
+        }
+        .njl-bayt.two-col .njl-bayt-sep-line { display: none; }
+    }
+    .njl-lang.active,
+    .njl-font.active {
+        background: rgba(16, 185, 129, 0.22);
+        border-color: rgba(52, 211, 153, 0.55);
+        color: #A7F3D0;
+    }
+    .njl-fade { animation: njlFadeIn 0.24s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes njlFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="space-y-4 pb-16" id="nj-livre-root">
+
+    <!-- EN-TÊTE -->
+    <div class="njl-card rounded-[26px] p-5 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'nahju_home' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 border border-white/12 text-white/85 text-xs font-bold" style="text-decoration:none;">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i> Parcours
+            </a>
+            <span class="px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
+                {{ total_versets }} Versets · AR = FR
+            </span>
+        </div>
+
+        <div class="text-center space-y-1">
+            <p class="njl-ar text-2xl sm:text-3xl text-gold-300" dir="rtl">{{ edition_meta.titre_ar }}</p>
+            <h1 class="text-lg sm:text-xl font-black text-white">Nahju Qadâ'il Hâj — Texte Intégral</h1>
+            <p class="text-[11.5px] text-white/80">
+                Œuvre de <strong class="text-gold-200">{{ edition_meta.auteur }}</strong> · <span class="text-white/55">{{ edition_meta.edition }}</span>
+            </p>
+        </div>
+
+        <!-- RECHERCHE & FILTRES -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <div class="sm:col-span-6 relative">
+                <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="njl-search" value="{{ initial_query }}" oninput="njlApplyFilters(true)"
+                       placeholder="Rechercher (mot français, عربي ou n° 1–244)…"
+                       class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="sm:col-span-4">
+                <select id="njl-chapter" onchange="njlApplyFilters(true)"
+                        class="w-full py-2.5 px-3 rounded-xl bg-black/45 border border-white/12 text-white text-xs focus:outline-none focus:border-gold-400">
+                    <option value="">Tous les chapitres (1–12)</option>
+                    {% for c in chapitres_nav %}
+                    <option value="{{ c.num }}">Ch.{{ c.num }} · {{ c.titre|truncatechars:32 }} ({{ c.versets }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="sm:col-span-2 flex gap-1">
+                <input type="number" id="njl-jump" min="1" max="244" value="{{ initial_verse }}" placeholder="v. N°"
+                       onkeydown="if(event.key==='Enter'){njlJumpTo();}"
+                       class="w-full px-2.5 py-2.5 rounded-xl bg-black/45 border border-white/12 text-gold-200 placeholder-white/35 text-xs text-center focus:outline-none focus:border-gold-400" />
+                <button type="button" onclick="njlJumpTo()" class="px-2.5 rounded-xl bg-gold-400 text-black font-black text-xs flex-shrink-0" title="Aller au verset">→</button>
+            </div>
+        </div>
+
+        <!-- OUTILS AFFICHAGE -->
+        <div class="flex items-center justify-between gap-2 flex-wrap text-[10.5px] font-bold pt-1">
+            <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-l="both" onclick="njlSetLang('both')" class="njl-lang active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
+                <button type="button" data-l="ar" onclick="njlSetLang('ar')" class="njl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
+                <button type="button" data-l="fr" onclick="njlSetLang('fr')" class="njl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                <span class="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" data-f="naskh" onclick="njlSetFont('naskh')" class="njl-font active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Naskh</button>
+                <button type="button" data-f="amiri" onclick="njlSetFont('amiri')" class="njl-font px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Amiri</button>
+                <button type="button" id="njl-bm-btn" onclick="njlToggleBmFilter()" class="px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75 flex items-center gap-1">
+                    <i class="fa-regular fa-bookmark"></i> À revoir
+                </button>
+            </div>
+            <div class="flex items-center gap-1">
+                <span id="njl-count-lbl" class="text-[10px] text-white/55 mr-1 tabular-nums">Chargement…</span>
+                <button type="button" onclick="njlToggleParchment()" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 flex items-center justify-center" title="Mode papier / nuit"><i class="fa-solid fa-sun text-[10px]"></i></button>
+                <button type="button" onclick="njlStepFont(-1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white">A-</button>
+                <button type="button" onclick="njlStepFont(1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white">A+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LISTE DES VERSETS BILINGUES -->
+    <div id="njl-list" class="space-y-3">
+        <div class="njl-card rounded-2xl p-8 text-center text-xs text-white/65">
+            <i class="fa-solid fa-spinner fa-spin text-gold-300 text-lg mb-2 block"></i>
+            Chargement des {{ total_versets }} versets Arabe / Français…
+        </div>
+    </div>
+
+    <!-- BOUTON CHARGER PLUS -->
+    <div id="njl-more-wrap" class="hidden text-center pt-2">
+        <button type="button" onclick="njlLoadMore()" class="px-6 py-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/28 border border-gold-400/45 text-gold-200 text-xs font-extrabold tap-card">
+            <span id="njl-more-lbl">Afficher plus de versets</span>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function initNahjuLivre() {
+    if (!document.getElementById('nj-livre-root')) return;
+
+    const API_URL = '{% url "api_nahju_versets" %}';
+    const PREF_KEY = 'sdm_nj_reader_prefs_v1';
+    const BM_KEY = 'sdm_nj_bookmarks_v1';
+    const PAGE_SIZE = 40;
+
+    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
+    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+
+    let bookmarks = {};
+    try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
+
+    let allVerses = [];
+    let filtered = [];
+    let shownCount = 0;
+    let bmOnly = new URLSearchParams(window.location.search).get('bm') === '1';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function norm(s) {
+        return String(s || '')
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[إأآٱ]/g, 'ا')
+            .replace(/ى/g, 'ي')
+            .normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function syncControls() {
+        document.querySelectorAll('.njl-lang').forEach(b => b.classList.toggle('active', b.getAttribute('data-l') === prefs.lang));
+        document.querySelectorAll('.njl-font').forEach(b => b.classList.toggle('active', b.getAttribute('data-f') === prefs.arFont));
+        const bmBtn = document.getElementById('njl-bm-btn');
+        if (bmBtn) {
+            bmBtn.className = bmOnly
+                ? 'px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 flex items-center gap-1'
+                : 'px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75 flex items-center gap-1';
+            bmBtn.innerHTML = `<i class="fa-${bmOnly ? 'solid' : 'regular'} fa-bookmark"></i> À revoir`;
+        }
+    }
+
+    function dynamicPx(v) {
+        const maxLen = Math.max((v.h1 || '').length, (v.h2 || '').length);
+        if (maxLen >= 44) return Math.max(17, prefs.arPx - 2.5);
+        if (maxLen >= 39) return Math.max(18, prefs.arPx - 1.5);
+        return prefs.arPx;
+    }
+
+    function renderVerseHtml(v) {
+        const showAr = prefs.lang !== 'fr';
+        const showFr = prefs.lang !== 'ar';
+        const on = Boolean(bookmarks[String(v.n)]);
+        const parch = prefs.parchment ? 'njl-parchment' : '';
+        const fCls = prefs.arFont === 'amiri' ? 'font-amiri' : '';
+        const px = dynamicPx(v);
+
+        const heading = (v.tar || v.tfr) ? `
+            <div class="pt-4 pb-1 text-center space-y-0.5">
+                ${v.tar ? `<p class="njl-ar ${fCls} text-gold-300 text-xl leading-normal">۞ ${esc(v.tar)} ۞</p>` : ''}
+                ${v.tfr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300">${esc(v.tfr)}</p>` : ''}
+            </div>
+        ` : '';
+
+        const basmala = (v.n === 1 && showAr)
+            ? `<p class="njl-ar ${fCls} text-gold-300 text-center text-2xl pb-1">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+        const khatima = (v.n === 244 && showAr)
+            ? `<p class="njl-ar ${fCls} text-gold-300 text-center text-lg pt-2 border-t border-gold-400/25">سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ وَسَلَامٌ عَلَى الْمُرْسَلِينَ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</p>` : '';
+
+        const bayt = (v.h1 && v.h2)
+            ? `<div class="njl-bayt two-col njl-ar ${fCls} text-[#FEF9E7]" style="font-size:${px}px;">
+                   <span class="njl-h1">${esc(v.h1)}</span>
+                   <span class="njl-bayt-sep" aria-hidden="true"><span class="njl-bayt-sep-line"></span><span class="text-gold-400/80 text-sm">۞</span><span class="njl-bayt-sep-line"></span></span>
+                   <span class="njl-h2">${esc(v.h2)}</span>
+               </div>`
+            : `<p class="njl-ar ${fCls} text-[#FEF9E7] text-center" style="font-size:${px}px;">${esc(v.h1 || v.h2 || '')}</p>`;
+
+        return heading + `
+            <article id="njl-v-${v.n}" class="njl-card ${parch} rounded-2xl p-4 sm:p-5 space-y-3 njl-fade">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10.5px] font-black tabular-nums">v.${v.n}</span>
+                        ${v.slug ? `<a href="/nahju/chapitre/${esc(v.slug)}/?v=${v.n}" class="text-[10px] font-bold text-white/55 hover:text-gold-300 truncate" style="text-decoration:none;">Ch.${v.ch} →</a>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="njlCopy(${v.n}, this)" class="njl-tool w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/65 text-[10px] flex items-center justify-center" title="Copier AR + FR"><i class="fa-regular fa-copy"></i></button>
+                        <button type="button" onclick="njlToggleBm(${v.n}, this)" class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[10px] font-extrabold' : 'njl-tool px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1">
+                            <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
+                        </button>
+                    </div>
+                </div>
+                ${basmala}
+                ${showAr ? `<div class="njl-ar-box rounded-xl px-4 sm:px-5 py-3.5">${bayt}</div>` : ''}
+                ${showFr ? `<p class="njl-fr text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr)}</p>` : ''}
+                ${khatima}
+            </article>
+        `;
+    }
+
+    function paintChunk(reset) {
+        const listEl = document.getElementById('njl-list');
+        const moreWrap = document.getElementById('njl-more-wrap');
+        const moreLbl = document.getElementById('njl-more-lbl');
+        const cntLbl = document.getElementById('njl-count-lbl');
+
+        if (cntLbl) cntLbl.textContent = `${filtered.length} verset${filtered.length > 1 ? 's' : ''}`;
+        if (!filtered.length) {
+            listEl.innerHTML = `<div class="njl-card rounded-2xl p-8 text-center text-xs text-white/60">${bmOnly ? 'Aucun verset marqué « À revoir ».' : 'Aucun verset trouvé.'}</div>`;
+            moreWrap.classList.add('hidden');
+            return;
+        }
+        if (reset) {
+            shownCount = 0;
+            listEl.innerHTML = '';
+        }
+        const nextSlice = filtered.slice(shownCount, shownCount + PAGE_SIZE);
+        listEl.insertAdjacentHTML('beforeend', nextSlice.map(renderVerseHtml).join(''));
+        shownCount += nextSlice.length;
+
+        if (shownCount < filtered.length) {
+            moreWrap.classList.remove('hidden');
+            moreLbl.textContent = `Afficher les versets suivants (${shownCount}/${filtered.length})`;
+        } else {
+            moreWrap.classList.add('hidden');
+        }
+    }
+
+    window.njlApplyFilters = function(reset) {
+        const q = norm(document.getElementById('njl-search')?.value || '');
+        const ch = Number(document.getElementById('njl-chapter')?.value || 0);
+        filtered = allVerses.filter(v => {
+            if (bmOnly && !bookmarks[String(v.n)]) return false;
+            if (ch && Number(v.ch) !== ch) return false;
+            if (!q) return true;
+            if (String(v.n) === q || `v.${v.n}` === q) return true;
+            return v._hay.includes(q);
+        });
+        paintChunk(Boolean(reset));
+    };
+
+    window.njlLoadMore = function() { paintChunk(false); };
+
+    window.njlJumpTo = function() {
+        const n = Number(document.getElementById('njl-jump')?.value || 0);
+        if (!n || n < 1 || n > 244) return;
+        document.getElementById('njl-search').value = '';
+        document.getElementById('njl-chapter').value = '';
+        bmOnly = false;
+        syncControls();
+        const startIdx = Math.max(0, allVerses.findIndex(v => v.n >= n));
+        filtered = allVerses.slice(startIdx);
+        paintChunk(true);
+        const target = document.getElementById('njl-v-' + n);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.njlSetLang = function(l) {
+        prefs.lang = l; savePrefs(); syncControls();
+        const keep = Math.max(PAGE_SIZE, shownCount);
+        document.getElementById('njl-list').innerHTML = filtered.slice(0, keep).map(renderVerseHtml).join('');
+    };
+
+    window.njlSetFont = function(f) {
+        prefs.arFont = f; savePrefs(); syncControls();
+        const keep = Math.max(PAGE_SIZE, shownCount);
+        document.getElementById('njl-list').innerHTML = filtered.slice(0, keep).map(renderVerseHtml).join('');
+    };
+
+    window.njlToggleParchment = function() {
+        prefs.parchment = !prefs.parchment; savePrefs();
+        document.getElementById('njl-list').innerHTML = filtered.slice(0, Math.max(PAGE_SIZE, shownCount)).map(renderVerseHtml).join('');
+    };
+
+    window.njlStepFont = function(d) {
+        prefs.arPx = Math.max(16, Math.min(32, Number(prefs.arPx || 21) + d * 1.5));
+        prefs.frPx = Math.max(12, Math.min(20, Number(prefs.frPx || 14.5) + d * 0.8));
+        savePrefs();
+        document.getElementById('njl-list').innerHTML = filtered.slice(0, Math.max(PAGE_SIZE, shownCount)).map(renderVerseHtml).join('');
+    };
+
+    window.njlToggleBmFilter = function() {
+        bmOnly = !bmOnly;
+        syncControls();
+        window.njlApplyFilters(true);
+    };
+
+    window.njlToggleBm = function(n, btn) {
+        const k = String(n);
+        if (bookmarks[k]) {
+            delete bookmarks[k];
+        } else {
+            const v = allVerses.find(x => x.n === n);
+            if (v) bookmarks[k] = { num: v.n, slug: v.slug, ch: v.ch, h1: v.h1, h2: v.h2, fr: v.fr, saved_at: new Date().toISOString().slice(0, 10) };
+        }
+        try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {}
+        const on = Boolean(bookmarks[k]);
+        if (btn) {
+            btn.className = on
+                ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[10px] font-extrabold flex items-center gap-1'
+                : 'njl-tool px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold flex items-center gap-1';
+            btn.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+        }
+        if (bmOnly) window.njlApplyFilters(true);
+    };
+
+    window.njlCopy = function(n, btn) {
+        const v = allVerses.find(x => x.n === n);
+        if (!v) return;
+        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || '');
+        try {
+            navigator.clipboard.writeText(`۞ Nahju Qadâ'il Hâj · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (KLM)`);
+            const o = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
+            setTimeout(() => { btn.innerHTML = o; }, 1000);
+        } catch (e) {}
+    };
+
+    syncControls();
+    fetch(API_URL)
+        .then(r => r.json())
+        .then(data => {
+            allVerses = (data.versets || []).map(v => Object.assign(v, {
+                _hay: norm(`${v.fr || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''}`)
+            }));
+            const initV = Number(document.getElementById('njl-jump')?.value || 0);
+            if (initV >= 1 && initV <= 244) window.njlJumpTo();
+            else window.njlApplyFilters(true);
+        })
+        .catch(() => {
+            document.getElementById('njl-list').innerHTML = `<div class="njl-card rounded-2xl p-6 text-center text-xs text-rose-300">Impossible de charger les versets. Vérifie ta connexion et réessaie.</div>`;
+        });
+})();
+</script>
+{% endblock %}

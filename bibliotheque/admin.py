@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.contrib import admin, messages
 from .models import (
     Khassida, Coran, Zikr, Wird, ContenuDuJour, ParametresPriere,
-    HistoriqueZikr, Son, Profile, MasaalikAchat, TazawwudAchat, AbonnementAchat
+    HistoriqueZikr, Son, Profile, MasaalikAchat, NahjuAchat, TazawwudAchat, AbonnementAchat
 )
 from .fedapay_service import valider_achat_et_notifier
 
@@ -120,6 +120,14 @@ class MasaalikAchatAdmin(BaseWaveAchatAdmin):
 
     def _unlock_target_info(self, achat):
         return ("Grand Examen Final · Masaalikul Jinaan", "/masaalik/examen/examen-final/")
+
+
+@admin.register(NahjuAchat)
+class NahjuAchatAdmin(BaseWaveAchatAdmin):
+    list_display = ('user', 'target_slug', 'montant', 'statut', 'numero_wave', 'info_transfert', 'date_creation')
+
+    def _unlock_target_info(self, achat):
+        return ("Grand Examen Final · Nahju Qadâ'il Hâj", "/nahju/examen/examen-final/")
 
 
 @admin.register(TazawwudAchat)

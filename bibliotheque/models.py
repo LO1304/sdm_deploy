@@ -852,26 +852,11 @@ class WebPushSubscription(models.Model):
         return f"PushSub({who}, active={self.is_active})"
 
 
-class MasaalikAchat(models.Model):
-    """Gestion des paiements Wave / DexPay pour le Grand Examen Final (250 Q) de Masaalikul Jinaan (2 500 FCFA)."""
+class _FinalExamAccessMixin:
+    """Logique partagée d'accès : parcours & 4 Portes gratuits, Grand Examen Final payant."""
 
-    FINAL_EXAM_PRICE = 2500
-    UNIT_PRICE = 2500
-    FULL_RAW_PRICE = 2500
-    FULL_PROMO_PRICE = 2500
+    MAX_VERSE = 0
     ORDERED_TARGETS = ['examen-final']
-    DOOR_MAX_VERSE = {1: 601, 2: 872, 3: 1087, 4: 1562}
-
-    TARGET_LABELS = {
-        'examen-final': 'Grand Examen Final · 250 Questions · Masaalikul Jinaan (2 500 FCFA)',
-        'COMPLET': 'Grand Examen Final · 250 Questions · Masaalikul Jinaan (2 500 FCFA)',
-    }
-
-    TYPE_ACHAT_CHOICES = [
-        ('PORTE', 'Test Final de Grande Porte'),
-        ('FINAL', 'Grand Examen Final 250 Q (2 500 FCFA)'),
-        ('COMPLET', 'Accès Complet Masaalikul Jinaan (2 500 FCFA)'),
-    ]
     STATUT_CHOICES = [
         ('PENDING', 'En attente'),
         ('APPROVED', 'Payé / Validé'),
@@ -879,26 +864,12 @@ class MasaalikAchat(models.Model):
         ('CANCELED', 'Annulé'),
     ]
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="masaalik_achats")
-    type_achat = models.CharField(max_length=20, choices=TYPE_ACHAT_CHOICES)
-    target_slug = models.CharField(max_length=40, db_index=True, default='examen-final')
-    montant = models.IntegerField(help_text="Montant en FCFA (2 500 FCFA pour le Grand Examen Final)")
-    reference = models.CharField(max_length=100, unique=True)
-    fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
-    statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='PENDING')
-    date_creation = models.DateTimeField(auto_now_add=True)
-    date_confirmation = models.DateTimeField(null=True, blank=True)
-    metadata_json = models.JSONField(default=dict, blank=True)
-
-    class Meta:
-        ordering = ['-date_creation']
-
     def __str__(self):
         return f"{self.user.username} - {self.target_slug} - {self.statut} ({self.montant} FCFA)"
 
     @classmethod
     def get_access_summary(cls, user, include_staff=False):
-        """Tout le parcours et les 4 Portes sont gratuits ; seul le Grand Examen Final coûte 2 500 FCFA."""
+        """Tout le parcours et les 4 Portes sont gratuits ; seul le Grand Examen Final est payant."""
         all_doors = {1, 2, 3, 4}
         free_exams = {'porte-1', 'porte-2', 'porte-3', 'porte-4'}
 
@@ -927,20 +898,92 @@ class MasaalikAchat(models.Model):
             'raw_total': 0 if final_unlocked else cls.FINAL_EXAM_PRICE,
             'pack_price': 0 if final_unlocked else cls.FINAL_EXAM_PRICE,
             'discount_fcfa': 0,
-            'max_verse': 1562,
+            'max_verse': cls.MAX_VERSE,
         }
 
     @classmethod
     def get_required_unlock_target_for_door(cls, summary, door_num):
-        """Toutes les Grandes Portes et chapitres sont désormais gratuits."""
+        """Toutes les Grandes Portes et chapitres sont gratuits."""
         return None
 
     @classmethod
     def get_required_unlock_target_for_exam(cls, summary, exam_slug):
-        """Seul le Grand Examen Final (examen-final) requiert le paiement de 2 500 FCFA."""
+        """Seul le Grand Examen Final (examen-final) requiert le paiement."""
         if exam_slug == 'examen-final' and not summary.get('final_exam_unlocked'):
             return 'examen-final'
         return None
+
+
+class MasaalikAchat(_FinalExamAccessMixin, models.Model):
+    """Gestion des paiements Wave / DexPay pour le Grand Examen Final (250 Q) de Masaalikul Jinaan (2 500 FCFA)."""
+
+    FINAL_EXAM_PRICE = 2500
+    UNIT_PRICE = 2500
+    FULL_RAW_PRICE = 2500
+    FULL_PROMO_PRICE = 2500
+    MAX_VERSE = 1562
+    DOOR_MAX_VERSE = {1: 601, 2: 872, 3: 1087, 4: 1562}
+
+    TARGET_LABELS = {
+        'examen-final': 'Grand Examen Final · 250 Questions · Masaalikul Jinaan (2 500 FCFA)',
+        'COMPLET': 'Grand Examen Final · 250 Questions · Masaalikul Jinaan (2 500 FCFA)',
+    }
+
+    TYPE_ACHAT_CHOICES = [
+        ('PORTE', 'Test Final de Grande Porte'),
+        ('FINAL', 'Grand Examen Final 250 Q (2 500 FCFA)'),
+        ('COMPLET', 'Accès Complet Masaalikul Jinaan (2 500 FCFA)'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="masaalik_achats")
+    type_achat = models.CharField(max_length=20, choices=TYPE_ACHAT_CHOICES)
+    target_slug = models.CharField(max_length=40, db_index=True, default='examen-final')
+    montant = models.IntegerField(help_text="Montant en FCFA (2 500 FCFA pour le Grand Examen Final)")
+    reference = models.CharField(max_length=100, unique=True)
+    fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    statut = models.CharField(max_length=20, choices=_FinalExamAccessMixin.STATUT_CHOICES, default='PENDING')
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_confirmation = models.DateTimeField(null=True, blank=True)
+    metadata_json = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ['-date_creation']
+
+
+class NahjuAchat(_FinalExamAccessMixin, models.Model):
+    """Gestion des paiements Wave / DexPay pour le Grand Examen Final (100 Q) de Nahju Qadâ'il Hâj (500 FCFA)."""
+
+    FINAL_EXAM_PRICE = 500
+    UNIT_PRICE = 500
+    FULL_RAW_PRICE = 500
+    FULL_PROMO_PRICE = 500
+    MAX_VERSE = 244
+    DOOR_MAX_VERSE = {1: 45, 2: 158, 3: 188, 4: 244}
+
+    TARGET_LABELS = {
+        'examen-final': "Grand Examen Final · 100 Questions · Nahju Qadâ'il Hâj (500 FCFA)",
+        'COMPLET': "Grand Examen Final · 100 Questions · Nahju Qadâ'il Hâj (500 FCFA)",
+    }
+
+    TYPE_ACHAT_CHOICES = [
+        ('PORTE', 'Test Final de Grande Porte'),
+        ('FINAL', 'Grand Examen Final 100 Q (500 FCFA)'),
+        ('COMPLET', "Accès Complet Nahju Qadâ'il Hâj (500 FCFA)"),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="nahju_achats")
+    type_achat = models.CharField(max_length=20, choices=TYPE_ACHAT_CHOICES)
+    target_slug = models.CharField(max_length=40, db_index=True, default='examen-final')
+    montant = models.IntegerField(help_text="Montant en FCFA (500 FCFA pour le Grand Examen Final)")
+    reference = models.CharField(max_length=100, unique=True)
+    fedapay_transaction_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    statut = models.CharField(max_length=20, choices=_FinalExamAccessMixin.STATUT_CHOICES, default='PENDING')
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_confirmation = models.DateTimeField(null=True, blank=True)
+    metadata_json = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ['-date_creation']
 
 
 class DolliRecueil(models.Model):

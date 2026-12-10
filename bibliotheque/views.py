@@ -2733,6 +2733,18 @@ def recherche_globale(request):
                 })
         except Exception:
             pass
+        try:
+            from .nahju_data import get_all_chapitres as get_nahju_chapitres
+            for ch in get_nahju_chapitres():
+                xam_items.append({
+                    'id': ch['num'],
+                    'titre': f"Nahju Qadâ'il Hâj · Ch.{ch['num']} : {ch['titre']}",
+                    'auteur': ch.get('porte_titre') or "Nahju Qadâ'il Hâj",
+                    'url': f"/nahju/chapitre/{ch['slug']}/",
+                    'extra': f"{ch.get('resume', '')} {ch.get('versets', '')}",
+                })
+        except Exception:
+            pass
         xam_matches = _sdm_search_rank_items(query, xam_items, lambda x: (x['titre'], f"{x['auteur']} {x['extra']}"))[:40]
 
         resultats = {
@@ -4429,6 +4441,8 @@ def sitemap_xml(request):
         ("/apprentissage/", "0.9", "daily"),
         ("/masaalik/", "0.9", "weekly"),
         ("/tazawwud/", "0.9", "weekly"),
+        ("/nahju/", "0.9", "weekly"),
+        ("/nahju/livre/", "0.8", "weekly"),
         ("/collection/khassida/", "0.9", "daily"),
         ("/collection/son/", "0.9", "daily"),
         ("/coran/", "0.9", "weekly"),

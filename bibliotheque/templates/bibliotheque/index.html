@@ -316,7 +316,7 @@
                 </span>
                 <div class="min-w-0">
                     <h2 class="text-[12.5px] font-black text-white leading-tight truncate">Xam Xam · Cheikh Ahmadou Bamba (KLM)</h2>
-                    <p class="text-[9.5px] font-bold text-gold-300/90 truncate">Masaalikul Jinaan (1 562 v.) · Tazawwudu-ç-Çighâr (308 v.)</p>
+                    <p class="text-[9.5px] font-bold text-gold-300/90 truncate">Masaalik (1 562 v.) · Tazawwud (308 v.) · Nahju (244 v.)</p>
                 </div>
             </div>
             <a href="{% url 'apprentissage_home' %}" class="px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-[10px] font-black text-gold-300 flex-shrink-0 tap-card" style="text-decoration:none;">
@@ -324,7 +324,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <a href="{% url 'masaalik_home' %}" class="rounded-2xl p-3 bg-gradient-to-br from-emerald-900/80 to-teal-950/90 border border-emerald-400/45 flex flex-col justify-between gap-1.5 tap-card" style="text-decoration:none;">
                 <div class="flex items-center justify-between gap-1">
                     <span class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-[8.5px] font-black uppercase text-emerald-200">1 562 v. AR/FR</span>
@@ -346,11 +346,22 @@
                     <p class="text-[10px] text-amber-100/80 mt-0.5 leading-snug">25 leçons bilingues AR=FR, révision &amp; quiz</p>
                 </div>
             </a>
+
+            <a href="{% url 'nahju_home' %}" class="col-span-2 sm:col-span-1 rounded-2xl p-3 bg-gradient-to-br from-teal-900/80 to-cyan-950/90 border border-teal-400/45 flex flex-col justify-between gap-1.5 tap-card" style="text-decoration:none;">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="px-1.5 py-0.5 rounded-md bg-teal-400/20 text-[8.5px] font-black uppercase text-teal-200">244 v. AR/FR</span>
+                    <i class="fa-solid fa-hands-holding-circle text-teal-300 text-xs"></i>
+                </div>
+                <div>
+                    <h3 class="text-[13px] font-black text-white leading-tight">Nahju Qadâ'il Hâj</h3>
+                    <p class="text-[10px] text-teal-100/80 mt-0.5 leading-snug">12 chapitres bilingues AR=FR, Al-Adab &amp; quiz</p>
+                </div>
+            </a>
         </div>
 
         <a href="{% url 'apprentissage_home' %}" class="mt-2 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-between gap-2 tap-card" style="text-decoration:none;">
             <span class="text-[10px] font-bold text-white/75 truncate">
-                <i class="fa-solid fa-sparkles text-gold-400 mr-1"></i> Bientôt : Tazawwudu-sh-Shubbân · Nahju Qadâ'il Hâj · Jawharu-n-Nafîs…
+                <i class="fa-solid fa-sparkles text-gold-400 mr-1"></i> Bientôt : Tazawwudu-sh-Shubbân · Jawharu-n-Nafîs · Munawwiru-ç-Çudûr…
             </span>
             <i class="fa-solid fa-chevron-right text-[9px] text-gold-300 flex-shrink-0"></i>
         </a>

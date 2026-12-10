@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v43';
+const CACHE_NAME = 'sdm-premium-v44';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
@@ -9,18 +9,20 @@ const SHELL_ASSETS = [
   '/dolli/',
   '/masaalik/',
   '/masaalik/livre/',
+  '/nahju/',
+  '/nahju/livre/',
   '/tazawwud/',
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=43',
-  '/static/js/sdm_main.js?v=43',
-  '/static/js/sdm_instant_nav.js?v=43',
-  '/static/js/sdm_notifications.js?v=43',
-  '/static/js/sdm_offline_vault.js?v=43',
-  '/static/js/sdm_audio_engine.js?v=43',
-  '/static/js/sdm_search.js?v=43',
-  '/static/js/sdm_dolli_stream.js?v=43',
+  '/static/css/sdm_theme.css?v=44',
+  '/static/js/sdm_main.js?v=44',
+  '/static/js/sdm_instant_nav.js?v=44',
+  '/static/js/sdm_notifications.js?v=44',
+  '/static/js/sdm_offline_vault.js?v=44',
+  '/static/js/sdm_audio_engine.js?v=44',
+  '/static/js/sdm_search.js?v=44',
+  '/static/js/sdm_dolli_stream.js?v=44',
   '/static/manifest.json',
   '/static/images/icons/icon-192x192.png',
   '/static/images/mosque_touba.png',
@@ -44,6 +46,8 @@ const INSTANT_SHELL_PATHS = new Set([
   '/dolli/',
   '/masaalik/',
   '/masaalik/livre/',
+  '/nahju/',
+  '/nahju/livre/',
   '/tazawwud/',
   '/tazawwud/livre/',
   '/collection/son/',
@@ -172,6 +176,8 @@ self.addEventListener('fetch', (event) => {
     url.includes('/paiement') ||
     url.includes('/masaalik/debloquer') ||
     url.includes('/masaalik/examen') ||
+    url.includes('/nahju/debloquer') ||
+    url.includes('/nahju/examen') ||
     url.includes('/tazawwud/revision') ||
     url.includes('/tazawwud/dashboard')
   ) {

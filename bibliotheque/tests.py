@@ -713,3 +713,272 @@ class SdmFeatureRegressionTests(TestCase):
             abo_a.refresh_from_db()
             self.assertEqual(abo_a.statut, 'APPROVED')
             self.assertTrue(Profile.objects.get(user=self.user).est_premium)
+
+    def test_nahju_bilingual_module_api_and_progress(self):
+        from .nahju_data import (
+            get_all_chapitres,
+            get_chapitre_verbatim_versets,
+            get_nahju_exam,
+            get_nahju_stats,
+        )
+
+        # 1) Invariants données & corpus bilingue (244 versets AR+FR, 12 chapitres, Examen Final 100 Q)
+        stats = get_nahju_stats()
+        self.assertEqual(stats['total_versets'], 244)
+        self.assertEqual(stats['arabic_count'], 244)
+        self.assertEqual(stats['french_count'], 244)
+        self.assertEqual(stats['bilingual_count'], 244)
+
+        chapitres = get_all_chapitres()
+        self.assertEqual(len(chapitres), 12)
+        covered_nums = [v['num'] for ch in chapitres for v in get_chapitre_verbatim_versets(ch)]
+        self.assertEqual(covered_nums, list(range(1, 245)))
+
+        final_exam = get_nahju_exam('examen-final')
+        self.assertIsNotNone(final_exam)
+        self.assertEqual(len(final_exam['questions']), 100)
+        self.assertEqual(
+            {q.get('type') for q in final_exam['questions']},
+            {'qcm', 'quiz', 'completer', 'associer', 'vrai_faux'},
+        )
+
+        # 2) Pages HTML, PJAX containers, API JSON, recherche & sitemap (cours & portes 100 % gratuits)
+        page_checks = [
+            ('/apprentissage/', ['href="/nahju/"', 'id="hub-nj-count"']),
+            ('/nahju/', ['id="nj-home-root"', '/nahju/livre/', 'preambule-louanges', '500 FCFA', '/nahju/debloquer/']),
+            ('/nahju/livre/', ['id="nj-livre-root"', 'id="njl-list"', '/api/nahju/versets/']),
+            ('/nahju/chapitre/preambule-louanges/', ['id="nj-chapter-root"', 'id="sdm-nj-deck"', 'id="sdm-nj-versets"']),
+            ('/nahju/chapitre/frere-sincere-epilogue/', ['id="nj-chapter-root"', 'id="sdm-nj-deck"']),
+            ('/nahju/examen/porte-1/', ['id="nj-exam-root"', 'id="sdm-nj-exam-qs"']),
+            ('/nahju/examen/mes-erreurs/', ['id="nj-exam-root"']),
+            ('/recherche/?q=pudeur', ['/nahju/chapitre/pudeur-salutation-fraternite/']),
+            ('/sitemap.xml', ['/nahju/', '/nahju/livre/']),
+        ]
+        for url, markers in page_checks:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f"GET {url} failed with {resp.status_code}")
+            body = resp.content.decode('utf-8')
+            for marker in markers:
+                self.assertIn(marker, body, f"Missing marker {marker!r} on {url}")
+
+        # Invité redirigé vers /login/ uniquement pour l'Examen Final payant (500 FCFA)
+        r_guest_final = self.client.get('/nahju/examen/examen-final/')
+        self.assertEqual(r_guest_final.status_code, 302)
+        self.assertIn('/login/', r_guest_final['Location'])
+
+        r_all = self.client.get('/api/nahju/versets/')
+        self.assertEqual(r_all.status_code, 200)
+        d_all = r_all.json()
+        self.assertTrue(d_all['ok'])
+        self.assertEqual(d_all['total'], 244)
+        self.assertEqual(len(d_all['versets']), 244)
+
+        r_ch = self.client.get('/api/nahju/versets/?slug=valeur-science-methodes')
+        self.assertEqual(r_ch.status_code, 200)
+        d_ch = r_ch.json()
+        self.assertTrue(d_ch['ok'])
+        self.assertEqual(d_ch['total'], 15)
+        self.assertEqual(len(d_ch['versets']), 15)
+
+        # 3) Progression session, file d'erreurs & validation "mes-erreurs"
+        missed_item = {
+            'key': 'nj_c1_comp_test',
+            'type': 'completer',
+            'chapitre': 'Préambule : Louanges & Objectif',
+            'slug': 'preambule-louanges',
+            'question': 'Complète : Toute gloire appartient à Allah qui a facilité ___ des cœurs.',
+            'accepts': ['la noblesse'],
+            'correct_display': 'la noblesse',
+            'explication': 'Le Préambule loue Allah pour la noblesse de caractère.',
+        }
+        r_save = self.client.post(
+            '/api/nahju/save-progress/',
+            json.dumps({
+                'slug': 'preambule-louanges',
+                'correct': 5,
+                'total': 6,
+                'wrong_items': [missed_item],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(r_save.status_code, 200)
+        d_save = r_save.json()
+        self.assertTrue(d_save['ok'])
+        self.assertEqual(d_save['wrong_count'], 1)
+        self.assertIn('nahju_progress', self.client.session)
+        self.assertIn('nj_c1_comp_test', self.client.session['nahju_progress']['wrong_questions'])
+
+        r_err = self.client.get('/nahju/examen/mes-erreurs/')
+        self.assertEqual(r_err.status_code, 200)
+        self.assertIn('nj_c1_comp_test', r_err.content.decode('utf-8'))
+
+        r_fix = self.client.post(
+            '/api/nahju/save-progress/',
+            json.dumps({
+                'slug': 'exam_mes-erreurs',
+                'correct': 1,
+                'total': 1,
+                'is_review_only': True,
+                'fixed_keys': ['nj_c1_comp_test'],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(r_fix.status_code, 200)
+        d_fix = r_fix.json()
+        self.assertTrue(d_fix['ok'])
+        self.assertEqual(d_fix['wrong_count'], 0)
+        self.assertEqual(self.client.session['nahju_progress']['wrong_questions'], {})
+
+    def test_nahju_final_exam_500_fcfa_paywall_and_payments(self):
+        import hashlib
+        import hmac as _hmac
+        import re as _re
+        from django.contrib.auth import get_user_model
+        from django.core.cache import cache
+        from .models import NahjuAchat
+
+        self.assertEqual(NahjuAchat.FINAL_EXAM_PRICE, 500)
+        self.client.force_login(self.user)
+
+        # 1) Non-payant & non-staff : paywall 500 FCFA affiché proprement (et ?apercu=1 ignoré)
+        for url in ('/nahju/debloquer/', '/nahju/examen/examen-final/', '/nahju/examen/examen-final/?apercu=1'):
+            r_gate = self.client.get(url)
+            self.assertEqual(r_gate.status_code, 200)
+            html = r_gate.content.decode('utf-8')
+            self.assertIn('500 FCFA', html)
+            self.assertIn('100 questions', html)
+            self.assertNotIn('DexPay', html)
+            self.assertNotIn('FedaPay', html)
+            self.assertNotIn('?apercu=1', html)
+            self.assertNotIn('sdm-nj-exam-qs', html)
+
+        # 2) Staff voit aussi l'écran 500 FCFA par défaut, puis accède aux 100 Q avec ?apercu=1
+        self.user.is_staff = True
+        self.user.save(update_fields=['is_staff'])
+        staff_gate = self.client.get('/nahju/examen/examen-final/').content.decode('utf-8')
+        self.assertIn('500 FCFA', staff_gate)
+        self.assertIn('?apercu=1', staff_gate)
+
+        staff_prev = self.client.get('/nahju/examen/examen-final/?apercu=1')
+        self.assertEqual(staff_prev.status_code, 200)
+        prev_body = staff_prev.content.decode('utf-8')
+        self.assertIn('id="nj-exam-root"', prev_body)
+        m_qs = _re.search(r'<script id="sdm-nj-exam-qs" type="application/json">(.*?)</script>', prev_body, _re.S)
+        self.assertIsNotNone(m_qs)
+        self.assertEqual(len(json.loads(m_qs.group(1))), 100)
+
+        self.user.is_staff = False
+        self.user.save(update_fields=['is_staff'])
+
+        # 3) Fallback Wave direct propre (amount=500) + déclaration transfert reste PENDING
+        cache.delete('sdm_dexpay_inactive_v1')
+        with self.settings(WAVE_API_KEY='', NABOOPAY_API_KEY=''):
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+                mock_post.return_value.status_code = 403
+                mock_post.return_value.content = b'{"statusCode":403,"message":"Organization is not active"}'
+                mock_post.return_value.text = '{"statusCode":403,"message":"Organization is not active"}'
+                mock_post.return_value.json.return_value = {'statusCode': 403, 'message': 'Organization is not active'}
+                r_init = self.client.post('/nahju/paiement/initier/', {'telephone': '771234567'})
+                self.assertEqual(r_init.status_code, 200)
+                init_html = r_init.content.decode('utf-8')
+                self.assertIn('pay.wave.com/m/M_sn_oKJOjytvdNuN/c/sn/?amount=500', init_html)
+                self.assertNotIn('NHJ-', init_html)
+                self.assertNotIn('DexPay', init_html)
+
+        achat_w = NahjuAchat.objects.filter(user=self.user).order_by('-date_creation').first()
+        self.assertIsNotNone(achat_w)
+        self.assertEqual(achat_w.montant, 500)
+        r_decl = self.client.post(f'/nahju/paiement/wave/{achat_w.id}/', {'telephone': '77 123 45 67'})
+        self.assertEqual(r_decl.status_code, 200)
+        self.assertIn('Validation en cours', r_decl.content.decode('utf-8'))
+        achat_w.refresh_from_db()
+        self.assertEqual(achat_w.statut, 'PENDING')
+        self.assertFalse(NahjuAchat.get_access_summary(self.user).get('final_exam_unlocked'))
+
+        # 4) Anti-spoofing webhook (403) & protection IDOR (404)
+        User = get_user_model()
+        attacker = User.objects.create_user(username='nhj_attacker', password='Password123!')
+        with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+            mock_get.return_value.status_code = 404
+            mock_get.return_value.content = b'{}'
+            mock_get.return_value.json.return_value = {}
+            r_spoof = self.client.post(
+                '/nahju/paiement/webhook/',
+                json.dumps({'reference': achat_w.reference, 'status': 'paid'}),
+                content_type='application/json',
+            )
+            self.assertEqual(r_spoof.status_code, 403)
+
+        self.client.force_login(attacker)
+        self.assertEqual(self.client.get(f'/nahju/paiement/statut/{achat_w.id}/').status_code, 404)
+        self.assertEqual(self.client.post(f'/nahju/paiement/wave/{achat_w.id}/', {'telephone': '771112233'}).status_code, 404)
+
+        # 5) NabooPay v2 checkout (500 F), sous-paiement -> DECLINED, puis webhook HMAC 500 F -> déblocage !
+        self.client.force_login(self.user)
+        order_nhj = '44444444-4444-4444-8444-444444444444'
+        with self.settings(
+            WAVE_API_KEY='',
+            NABOOPAY_API_KEY='pk_live_naboo_test_key',
+            NABOOPAY_WEBHOOK_SECRET='whsec_naboo_test',
+        ):
+            with patch('bibliotheque.fedapay_service.requests.post') as mock_post:
+                def _naboo_nhj(url, json=None, headers=None, timeout=None):
+                    self.assertEqual(int(json['products'][0]['price']), 500)
+                    m = type('Resp', (), {})()
+                    m.status_code = 200
+                    body = {
+                        'order_id': order_nhj,
+                        'amount': 500,
+                        'checkout_url': f'https://checkout.naboopay.com/checkout/{order_nhj}',
+                        'transaction_status': 'pending',
+                    }
+                    m.content = str(body).encode('utf-8')
+                    m.text = str(body)
+                    m.json = lambda b=body: b
+                    return m
+
+                mock_post.side_effect = _naboo_nhj
+                r_chk = self.client.post('/nahju/paiement/initier/', {'telephone': '771234567'})
+                self.assertEqual(r_chk.status_code, 302)
+                self.assertEqual(r_chk['Location'], f'https://checkout.naboopay.com/checkout/{order_nhj}')
+
+            achat_n = NahjuAchat.objects.get(fedapay_transaction_id=order_nhj)
+            self.assertEqual(achat_n.montant, 500)
+
+            # Sous-paiement détecté (amount=100 < 500) -> DECLINED !
+            with patch('bibliotheque.fedapay_service.requests.get') as mock_get:
+                mock_get.return_value.status_code = 200
+                mock_get.return_value.content = b'{"transaction_status":"paid","amount":100}'
+                mock_get.return_value.json.return_value = {'order_id': order_nhj, 'transaction_status': 'paid', 'amount': 100}
+                self.client.get(f'/nahju/paiement/callback/?reference={achat_n.reference}&status=success')
+                achat_n.refresh_from_db()
+                self.assertEqual(achat_n.statut, 'DECLINED')
+                self.assertFalse(NahjuAchat.get_access_summary(self.user).get('final_exam_unlocked'))
+
+            # Paiement valide via webhook signé HMAC (amount=500) -> APPROVED + déblocage complet
+            achat_n.statut = 'PENDING'
+            achat_n.save(update_fields=['statut'])
+            wh_bytes = json.dumps({
+                'order_id': order_nhj,
+                'transaction_status': 'paid',
+                'amount': 500,
+            }).encode('utf-8')
+            sig = _hmac.new(b'whsec_naboo_test', wh_bytes, hashlib.sha256).hexdigest()
+            r_wh = self.client.post(
+                '/nahju/paiement/webhook/',
+                wh_bytes,
+                content_type='application/json',
+                HTTP_X_NABOOPAY_SIGNATURE=sig,
+            )
+            self.assertEqual(r_wh.status_code, 200)
+            achat_n.refresh_from_db()
+            self.assertEqual(achat_n.statut, 'APPROVED')
+            self.assertTrue(NahjuAchat.get_access_summary(self.user).get('final_exam_unlocked'))
+
+        r_unlocked = self.client.get('/nahju/examen/examen-final/')
+        self.assertEqual(r_unlocked.status_code, 200)
+        unlocked_body = r_unlocked.content.decode('utf-8')
+        self.assertIn('id="nj-exam-root"', unlocked_body)
+        self.assertIn('id="sdm-nj-exam-qs"', unlocked_body)
+
+

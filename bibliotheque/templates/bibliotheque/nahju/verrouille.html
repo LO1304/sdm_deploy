@@ -1,0 +1,9 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Grand Examen Final · {{ final_price }} FCFA · {{ exam_cfg.short_name }}{% endblock %}
+{% block wrapper_classes %}max-w-[680px] mx-auto pt-3 px-3.5{% endblock %}
+
+{% block content %}
+{% include 'bibliotheque/partials/exam_verrouille_body.html' %}
+{% endblock %}

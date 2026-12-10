@@ -1,0 +1,9 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Statut du Paiement · {{ exam_cfg.short_name }}{% endblock %}
+{% block wrapper_classes %}max-w-[620px] mx-auto pt-6 px-3.5{% endblock %}
+
+{% block content %}
+{% include 'bibliotheque/partials/exam_paiement_status_body.html' %}
+{% endblock %}

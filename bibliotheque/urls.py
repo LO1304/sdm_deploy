@@ -3,7 +3,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
-from bibliotheque import views, firebase_auth_view, tazawwud_views, masaalik_views, dolli_views
+from bibliotheque import views, firebase_auth_view, tazawwud_views, masaalik_views, nahju_views, dolli_views
 
 urlpatterns = [
     # Accueil et Authentification
@@ -129,6 +129,22 @@ urlpatterns = [
     path('masaalik/paiement/wave/<int:achat_id>/', masaalik_views.masaalik_declarer_wave, name='masaalik_declarer_wave'),
     path('masaalik/paiement/webhook/', masaalik_views.masaalik_paiement_webhook, name='masaalik_paiement_webhook'),
     path('masaalik/paiement/simulation/<str:reference>/', masaalik_views.masaalik_paiement_simulation, name='masaalik_paiement_simulation'),
+
+    # ── NAHJU QADÂ'IL HÂJ (4 PORTES · 12 CHAPITRES · 244 VERSETS AR/FR · EXAMEN FINAL 500 FCFA) ──
+    path('nahju/', nahju_views.nahju_home, name='nahju_home'),
+    path('nahju/livre/', nahju_views.nahju_livre, name='nahju_livre'),
+    path('nahju/chapitre/<slug:slug>/', nahju_views.nahju_chapitre, name='nahju_chapitre'),
+    path('nahju/examen/<slug:exam_slug>/', nahju_views.nahju_examen, name='nahju_examen'),
+    path('api/nahju/versets/', nahju_views.api_nahju_versets, name='api_nahju_versets'),
+    path('api/nahju/save-progress/', nahju_views.nahju_save_progress, name='nahju_save_progress'),
+    path('nahju/debloquer/', nahju_views.nahju_debloquer, name='nahju_debloquer'),
+    path('nahju/paiement/initier/', nahju_views.nahju_initier_paiement, name='nahju_initier_paiement'),
+    path('nahju/paiement/callback/', nahju_views.nahju_paiement_callback, name='nahju_paiement_callback'),
+    path('nahju/paiement/verifier/<str:reference>/', nahju_views.nahju_verifier_paiement, name='nahju_verifier_paiement'),
+    path('nahju/paiement/statut/<int:achat_id>/', nahju_views.nahju_verifier_paiement_id, name='nahju_verifier_paiement_id'),
+    path('nahju/paiement/wave/<int:achat_id>/', nahju_views.nahju_declarer_wave, name='nahju_declarer_wave'),
+    path('nahju/paiement/webhook/', nahju_views.nahju_paiement_webhook, name='nahju_paiement_webhook'),
+    path('nahju/paiement/simulation/<str:reference>/', nahju_views.nahju_paiement_simulation, name='nahju_paiement_simulation'),
 
     # ── TAZAWWUDU-Ç-ÇIGHÂR ──
     path('tazawwud/', tazawwud_views.tazawwud_home, name='tazawwud_home'),

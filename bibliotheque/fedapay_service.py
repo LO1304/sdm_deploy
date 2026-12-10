@@ -418,21 +418,30 @@ def creer_transaction_fedapay(achat, customer_data, callback_url, webhook_url=No
     )
 
 
-def creer_transaction_masaalik(achat, item_name, customer_data, callback_url, webhook_url=None):
-    """
-    Crée une session de paiement Wave / Mobile Money via DexPay pour Masaalikul Jinaan.
-    """
+def creer_transaction_parcours(module_key, achat, item_name, customer_data, callback_url, webhook_url=None):
+    """Crée une session de paiement Wave / Mobile Money / NabooPay / DexPay pour un parcours Xam Xam."""
+    prefix = f"/{module_key}"
     return creer_session_dexpay(
         achat=achat,
         item_name=item_name,
         customer_data=customer_data,
         callback_url=callback_url,
         webhook_url=webhook_url,
-        simulation_url=f"/masaalik/paiement/simulation/{achat.reference}/",
-        default_callback_path='/masaalik/paiement/callback/',
-        default_webhook_path='/masaalik/paiement/webhook/',
-        metadata_extra={'preferred_method': 'wave', 'module': 'masaalik'},
+        simulation_url=f"{prefix}/paiement/simulation/{achat.reference}/",
+        default_callback_path=f"{prefix}/paiement/callback/",
+        default_webhook_path=f"{prefix}/paiement/webhook/",
+        metadata_extra={'preferred_method': 'wave', 'module': module_key},
     )
+
+
+def creer_transaction_masaalik(achat, item_name, customer_data, callback_url, webhook_url=None):
+    """Crée une session de paiement Wave / Mobile Money pour Masaalikul Jinaan."""
+    return creer_transaction_parcours('masaalik', achat, item_name, customer_data, callback_url, webhook_url=webhook_url)
+
+
+def creer_transaction_nahju(achat, item_name, customer_data, callback_url, webhook_url=None):
+    """Crée une session de paiement Wave / Mobile Money pour Nahju Qadâ'il Hâj."""
+    return creer_transaction_parcours('nahju', achat, item_name, customer_data, callback_url, webhook_url=webhook_url)
 
 
 def verifier_transaction_fedapay(transaction_id_or_ref):
@@ -502,7 +511,7 @@ def verifier_transaction_fedapay(transaction_id_or_ref):
     base_url = get_dexpay_base_url()
     candidate_urls = (
         [f"{base_url}/checkout-sessions/reference/{ref_str}", f"{base_url}/checkout-sessions/{ref_str}"]
-        if ref_str.startswith(('MSJ-', 'TZW-'))
+        if ref_str.startswith(('MSJ-', 'TZW-', 'NHJ-'))
         else [f"{base_url}/checkout-sessions/{ref_str}", f"{base_url}/checkout-sessions/reference/{ref_str}"]
     )
     try:

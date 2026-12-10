@@ -1,0 +1,1189 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Ch.{{ chapitre.num }} · {{ chapitre.titre }} · Nahju Qadâ'il Hâj{% endblock %}
+{% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
+{% block bottom_nav %}{% endblock %}
+
+{% block content %}
+<style>
+    .nj-stage-wrap { display: flex; flex-direction: column; gap: 0.75rem; }
+    .nj-card-stage {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.12), transparent 52%),
+                    radial-gradient(circle at 12% 95%, rgba(16, 185, 129, 0.10), transparent 55%),
+                    linear-gradient(168deg, rgba(8, 33, 24, 0.97), rgba(4, 13, 10, 0.99));
+        border: 1px solid rgba(250, 204, 21, 0.30);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .nj-card-stage::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 16%; right: 16%; height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.65), rgba(52, 211, 153, 0.55), transparent);
+        pointer-events: none;
+    }
+    .nj-parchment {
+        background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.14), transparent 50%),
+                    linear-gradient(165deg, #FDF8EC, #F3E6C9) !important;
+        border-color: #C79A2C !important;
+        color: #1D150A !important;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.30) !important;
+    }
+    .nj-parchment .nj-ar-box {
+        background: rgba(168, 124, 28, 0.065) !important;
+        border-color: rgba(168, 124, 28, 0.28) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    }
+    .nj-parchment .nj-ar-text { color: #161006 !important; }
+    .nj-parchment .nj-fr-text { color: #241A0C !important; }
+    .nj-parchment .nj-muted { color: #6B5120 !important; }
+    .nj-parchment .nj-heading-ar { color: #8A5A0A !important; }
+    .nj-parchment .nj-tool-btn {
+        background: rgba(120, 82, 16, 0.12) !important;
+        border-color: rgba(120, 82, 16, 0.24) !important;
+        color: #3B2809 !important;
+    }
+    .nj-parchment .nj-divider { border-color: rgba(168, 124, 28, 0.25) !important; }
+    .nj-parchment .nj-bayt-sep-line { background: rgba(168, 124, 28, 0.35) !important; }
+    .nj-parchment .nj-bayt-orn { color: #9A6B12 !important; }
+    .nj-ar-box {
+        background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.06), transparent 65%),
+                    rgba(3, 14, 10, 0.62);
+        border: 1px solid rgba(250, 204, 21, 0.22);
+        box-shadow: inset 0 1px 16px rgba(0, 0, 0, 0.35);
+    }
+    .nj-ar-text {
+        font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
+        direction: rtl;
+        font-weight: 500;
+        line-height: 2.2;
+        letter-spacing: 0;
+        word-spacing: 0.04em;
+        font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+        text-rendering: optimizeLegibility;
+    }
+    .nj-ar-text.font-amiri {
+        font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+        font-weight: 400;
+        line-height: 2.3;
+    }
+    .nj-bayt-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        direction: rtl;
+        width: 100%;
+    }
+    .nj-bayt-grid .nj-h1 { text-align: right; padding-inline-end: 0.25rem; }
+    .nj-bayt-grid .nj-h2 { text-align: left; padding-inline-start: 0.25rem; }
+    .nj-bayt-sep {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        user-select: none;
+    }
+    .nj-bayt-sep-line { height: 1px; flex: 1; max-width: 72px; background: rgba(250, 204, 21, 0.25); }
+    @media (min-width: 640px) {
+        .nj-bayt-grid.two-col {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .nj-bayt-grid.two-col .nj-h1,
+        .nj-bayt-grid.two-col .nj-h2 {
+            text-align: center;
+            padding-inline: 0.25rem;
+            text-wrap: balance;
+        }
+        .nj-bayt-grid.two-col .nj-bayt-sep-line { display: none; }
+    }
+    .nj-anim-next { animation: njSlideNext 0.30s cubic-bezier(.22, 1, .36, 1) both; }
+    .nj-anim-prev { animation: njSlidePrev 0.30s cubic-bezier(.22, 1, .36, 1) both; }
+    .nj-anim-fade { animation: njFadeUp 0.28s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes njSlideNext {
+        from { opacity: 0; transform: translateX(18px) scale(0.99); }
+        to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes njSlidePrev {
+        from { opacity: 0; transform: translateX(-18px) scale(0.99); }
+        to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes njFadeUp {
+        from { opacity: 0; transform: translateY(10px) scale(0.99); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes njCorrectPop {
+        0%   { transform: scale(1); }
+        45%  { transform: scale(1.018); }
+        100% { transform: scale(1); }
+    }
+    @keyframes njWrongShake {
+        0%, 100% { transform: translateX(0); }
+        22% { transform: translateX(-5px); }
+        55% { transform: translateX(5px); }
+        80% { transform: translateX(-3px); }
+    }
+    @keyframes njShimmer {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 200% 50%; }
+    }
+    .nj-bar-shimmer {
+        background: linear-gradient(90deg, #34D399, #FACC15, #F59E0B, #34D399);
+        background-size: 200% 100%;
+        animation: njShimmer 3.2s linear infinite;
+    }
+    .nj-opt-btn {
+        transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        border-bottom-width: 3px;
+    }
+    .nj-opt-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: rgba(250, 204, 21, 0.08);
+        border-color: rgba(250, 204, 21, 0.48);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .nj-opt-btn:active:not(:disabled) { transform: translateY(1px); }
+    .nj-opt-btn.correct {
+        background: rgba(16, 185, 129, 0.22) !important;
+        border-color: #34D399 !important;
+        color: #D1FAE5 !important;
+        animation: njCorrectPop 0.32s ease-out;
+    }
+    .nj-opt-btn.wrong {
+        background: rgba(244, 63, 94, 0.22) !important;
+        border-color: #FB7185 !important;
+        color: #FFE4E6 !important;
+        animation: njWrongShake 0.34s ease-in-out;
+    }
+    .nj-tab-btn.active {
+        background: rgba(250, 204, 21, 0.2);
+        border-color: rgba(250, 204, 21, 0.55);
+        color: #FEF08A;
+        box-shadow: 0 4px 14px rgba(250, 204, 21, 0.12);
+    }
+    .nj-lang-btn.active,
+    .nj-font-btn.active {
+        background: rgba(16, 185, 129, 0.22);
+        border-color: rgba(52, 211, 153, 0.55);
+        color: #A7F3D0;
+    }
+</style>
+
+<div class="pb-8 nj-stage-wrap" id="nj-chapter-root">
+
+    <!-- ══ BARRE SUPÉRIEURE ══ -->
+    <div class="space-y-2.5">
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'nahju_home' %}"
+               class="w-9 h-9 rounded-xl bg-white/8 border border-white/12 text-white/80 hover:text-white flex items-center justify-center flex-shrink-0 tap-card"
+               style="text-decoration:none;" title="Retour au parcours">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </a>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between text-[11px] font-bold text-white/75 mb-1 gap-2">
+                    <span class="truncate">Ch.{{ chapitre.num }} · {{ chapitre.titre }}</span>
+                    <span class="text-gold-300 tabular-nums flex-shrink-0" id="nj-top-meta">
+                        <span id="nj-step-counter">1/{{ total_steps }}</span> · ⚡<span id="nj-live-score">0</span>/{{ total_questions }}
+                    </span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                    <div id="nj-step-bar" class="h-full rounded-full nj-bar-shimmer transition-all duration-300" style="width:4%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sélecteur de mode : 1 v. AR=FR | Intégral | Quiz -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <button type="button" id="nj-mode-guided" onclick="njSetMode('guided')"
+                    class="nj-tab-btn active py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-layer-group text-[10px]"></i>
+                <span class="truncate">1 v. AR = FR</span>
+            </button>
+            <button type="button" id="nj-mode-reader" onclick="njSetMode('reader')"
+                    class="nj-tab-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-book-open text-[10px]"></i>
+                <span class="truncate">Intégral ({{ verbatim_count }})</span>
+            </button>
+            <button type="button" id="nj-mode-quiz" onclick="njSetMode('quiz')"
+                    class="nj-tab-btn py-2 px-2 rounded-xl bg-white/5 border border-white/10 text-white/75 flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-bolt text-[10px]"></i>
+                <span class="truncate">Quiz ({{ total_questions }})</span>
+            </button>
+        </div>
+
+        <!-- Barre d'outils lecture compacte -->
+        <div id="nj-reader-toolbar" class="flex items-center justify-between gap-1.5 flex-wrap text-[10px] font-bold">
+            <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-lang="both" onclick="njSetLang('both')" class="nj-lang-btn active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
+                <button type="button" data-lang="ar" onclick="njSetLang('ar')" class="nj-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
+                <button type="button" data-lang="fr" onclick="njSetLang('fr')" class="nj-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                <span class="w-px h-4 bg-white/15 mx-0.5"></span>
+                <button type="button" data-font="naskh" onclick="njSetArFont('naskh')" class="nj-font-btn active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Police Naskh claire">Naskh</button>
+                <button type="button" data-font="amiri" onclick="njSetArFont('amiri')" class="nj-font-btn px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Calligraphie Amiri">Amiri</button>
+            </div>
+            <div class="flex items-center gap-1">
+                {% if verbatim_versets %}
+                <select id="nj-jump-verse" onchange="njJumpToVerse(this.value)"
+                        class="h-7 px-2 rounded-lg bg-black/45 border border-white/15 text-gold-200 text-[10px] font-bold focus:outline-none focus:border-gold-400"
+                        title="Aller directement à un verset">
+                    <option value="">Aller au v…</option>
+                    {% for v in verbatim_versets %}
+                    <option value="{{ v.num }}">v.{{ v.num }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <button type="button" onclick="njToggleParchment()" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-gold-300 flex items-center justify-center" title="Mode papier / nuit">
+                    <i class="fa-solid fa-sun text-[10px]"></i>
+                </button>
+                <button type="button" onclick="njStepFont(-1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white font-bold" title="Réduire">A-</button>
+                <button type="button" onclick="njStepFont(1)" class="w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white font-bold" title="Agrandir">A+</button>
+            </div>
+        </div>
+
+        <!-- Bandeau mode révision d'erreurs -->
+        <div id="nj-replay-banner" class="hidden rounded-xl px-3 py-1.5 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center justify-between">
+            <span><i class="fa-solid fa-bullseye mr-1.5"></i><span id="nj-replay-lbl">Révision ciblée</span></span>
+            <button type="button" onclick="njSetMode('guided')" class="text-[10px] underline text-amber-300">Quitter</button>
+        </div>
+    </div>
+
+    <!-- ══ VUE 1 : PARCOURS GUIDÉ ══ -->
+    <div id="nj-player-box">
+        <div id="nj-card-surface" class="nj-card-stage rounded-[26px] p-5 sm:p-7 space-y-4">
+            <div id="nj-card-content" class="nj-anim-fade"></div>
+            <div id="nj-options-wrap" class="space-y-2.5 hidden"></div>
+            <div id="nj-feedback-box" class="rounded-2xl p-3.5 text-xs leading-relaxed hidden nj-anim-fade"></div>
+        </div>
+    </div>
+
+    <!-- ══ VUE 2 : LECTURE INTÉGRALE DU CHAPITRE ══ -->
+    <div id="nj-reader-box" class="hidden space-y-3">
+        <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="nj-reader-search" oninput="njFilterReader()"
+                       placeholder="Chercher un mot (français, عربي) ou n° verset…"
+                       class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
+            </div>
+            <button type="button" id="nj-reader-bm-only" onclick="njToggleReaderBmOnly()"
+                    class="px-3 py-2.5 rounded-xl bg-white/8 border border-white/12 text-white/75 text-[11px] font-bold flex items-center gap-1 flex-shrink-0"
+                    title="Filtrer mes versets à revoir">
+                <i class="fa-regular fa-bookmark"></i>
+                <span class="hidden sm:inline">À revoir</span>
+            </button>
+        </div>
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3.5 py-2 text-[11px] text-white/75 flex items-center justify-between gap-2 flex-wrap">
+            <span><strong class="text-gold-300">۞ Nahju Qadâ'il Hâj</strong> · Cheikh Ahmadou Bamba (KLM)</span>
+            <span class="text-white/50 text-[10px]">{{ edition_meta.edition }}</span>
+        </div>
+        <div id="nj-reader-list" class="space-y-3"></div>
+        <div class="pt-2 flex flex-col sm:flex-row gap-2">
+            <button type="button" onclick="njSetMode('quiz')"
+                    class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card">
+                <i class="fa-solid fa-bolt"></i> Lancer le quiz du chapitre ({{ total_questions }} Q)
+            </button>
+            {% if next_ch %}
+            <a href="{% url 'nahju_chapitre' next_ch.slug %}?mode=reader"
+               class="py-3.5 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
+               style="text-decoration:none;">
+                Ch.{{ next_ch.num }} <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ══ VUE 3 : ÉCRAN FINAL ══ -->
+    <div id="nj-finish-box" class="hidden nj-anim-fade">
+        <div class="nj-card-stage rounded-[26px] p-5 sm:p-7 text-center space-y-4">
+            <div class="text-3xl tracking-widest" id="nj-finish-stars">⭐⭐⭐</div>
+            <div>
+                <span id="nj-finish-badge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-black uppercase tracking-widest">
+                    Chapitre {{ chapitre.num }} terminé
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">
+                    Note : <span id="nj-final-note" class="text-gold-300 tabular-nums">20/20</span>
+                </h2>
+                <p class="text-xs font-bold text-emerald-300 mt-1" id="nj-final-xp">+0 XP · 🔥 Flamme mise à jour</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div class="p-2.5 rounded-2xl bg-black/35 border border-emerald-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-emerald-300 block">Réussite</span>
+                    <span id="nj-final-ratio" class="text-base font-black text-white tabular-nums">0/0</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-black/35 border border-gold-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-gold-300 block">Précision</span>
+                    <span id="nj-final-acc" class="text-base font-black text-white tabular-nums">100%</span>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-black/35 border border-orange-400/25">
+                    <span class="text-[9.5px] font-bold uppercase text-orange-300 block">Flamme</span>
+                    <span id="nj-final-streak" class="text-base font-black text-white tabular-nums">🔥 1j</span>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-black/40 border border-gold-400/30 p-3.5 text-left">
+                <span class="text-[10px] font-black uppercase tracking-wider text-gold-300 block mb-1">
+                    ۞ Enseignement de Cheikh Ahmadou Bamba (KLM)
+                </span>
+                <p id="nj-final-merci" class="text-xs text-white/90 leading-relaxed"></p>
+            </div>
+
+            <div id="nj-review-wrap" class="hidden text-left space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Choses à revoir (<span id="nj-review-count">0</span>)</span>
+                    </h3>
+                    <span class="text-[10px] text-white/45">Enregistré dans À revoir</span>
+                </div>
+                <div id="nj-review-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div id="nj-perfect-box" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/35 p-3.5 text-xs text-emerald-100">
+                <strong class="text-emerald-300 block mb-0.5">۞ Maîtrise parfaite · 0 erreur !</strong>
+                Alhamdoulillah ! Tous les enseignements de ce chapitre sont validés.
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <button type="button" id="nj-btn-replay-wrong" onclick="njReplayWrong()"
+                        class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span id="nj-btn-replay-wrong-lbl">Rejouer mes erreurs</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="njSetMode('quiz')"
+                            class="py-3 rounded-2xl bg-gold-500/18 hover:bg-gold-500/26 border border-gold-400/45 text-gold-200 text-xs font-extrabold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-shuffle"></i> Rejouer le quiz
+                    </button>
+                    <button type="button" onclick="njSetMode('reader')"
+                            class="py-3 rounded-2xl bg-white/8 hover:bg-white/14 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-solid fa-book-open"></i> Relire AR/FR
+                    </button>
+                </div>
+
+                {% if next_ch %}
+                <a href="{% url 'nahju_chapitre' next_ch.slug %}"
+                   class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
+                   style="text-decoration:none;">
+                    Suivant : Ch.{{ next_ch.num }} · {{ next_ch.titre|truncatechars:26 }} <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                {% endif %}
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="shareNahjuGrade()"
+                            class="py-2.5 rounded-2xl bg-[#25D366]/18 border border-[#25D366]/40 text-[#4ADE80] text-[11px] font-extrabold flex items-center justify-center gap-1.5 tap-card">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Partager
+                    </button>
+                    <a href="{% url 'nahju_home' %}"
+                       class="py-2.5 rounded-2xl bg-white/8 border border-white/12 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 tap-card"
+                       style="text-decoration:none;">
+                        <i class="fa-solid fa-route"></i> Parcours
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ BARRE NAVIGATION BAS ══ -->
+    <div id="nj-nav-bar" class="pt-1 flex items-center gap-2">
+        <button type="button" id="nj-prev-btn" onclick="prevNahjuStep()"
+                class="hidden w-12 h-[50px] rounded-2xl bg-white/8 hover:bg-white/14 border border-white/15 text-white flex items-center justify-center flex-shrink-0 tap-card"
+                title="Précédent (←)">
+            <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <button type="button" id="nj-continue-btn" onclick="nextNahjuStep()"
+                class="flex-1 h-[50px] rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-black text-xs font-black uppercase tracking-wider shadow-lg tap-card">
+            Continuer <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+    </div>
+
+</div>
+
+<script id="sdm-nj-deck" type="application/json">{{ deck_json|safe }}</script>
+<script id="sdm-nj-versets" type="application/json">{{ verbatim_versets_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function initNahjuPlayer() {
+    const root = document.getElementById('nj-chapter-root');
+    if (!root) return;
+
+    const FULL_DECK = (() => {
+        try { return JSON.parse(document.getElementById('sdm-nj-deck')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
+    const ALL_VERSETS = (() => {
+        try { return JSON.parse(document.getElementById('sdm-nj-versets')?.textContent || '[]'); }
+        catch (e) { return []; }
+    })();
+
+    const SLUG = '{{ chapitre.slug|escapejs }}';
+    const CH_NUM = {{ chapitre.num }};
+    const CH_TITRE = '{{ chapitre.titre|escapejs }}';
+    const START_MODE = '{{ start_mode|default:"guided"|escapejs }}';
+    const START_VERSE = Number('{{ start_verse|default:"" }}') || 0;
+
+    const STORAGE_KEY = 'sdm_nahju_progress_v1';
+    const PREF_KEY = 'sdm_nj_reader_prefs_v1';
+    const BM_KEY = 'sdm_nj_bookmarks_v1';
+    const RESUME_KEY = 'sdm_nj_resume_v1';
+
+    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
+    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+
+    let bookmarks = {};
+    try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
+
+    let mode = START_MODE;
+    let activeDeck = [];
+    let stepIdx = 0;
+    let navDir = 'fade';
+    let correctCount = 0;
+    let totalQuestionsInRound = 0;
+    let answeredCurrent = false;
+    let answeredMap = {};
+    let missedItems = [];
+    let fixedKeys = [];
+    let lastNote20 = 0;
+    let readerBmOnly = false;
+
+    function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function stripArabicDiacritics(s) {
+        return String(s || '')
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[إأآٱ]/g, 'ا')
+            .replace(/ى/g, 'ي')
+            .toLowerCase();
+    }
+
+    function normalizeSearch(s) {
+        return stripArabicDiacritics(
+            String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+        ).trim();
+    }
+
+    function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+    function saveBookmarks() { try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) {} }
+
+    function saveResumeVerse(vnum) {
+        if (!vnum) return;
+        try {
+            const r = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {};
+            r[SLUG] = vnum;
+            localStorage.setItem(RESUME_KEY, JSON.stringify(r));
+        } catch (e) {}
+    }
+
+    function getResumeVerse() {
+        try {
+            const r = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {};
+            return Number(r[SLUG] || 0);
+        } catch (e) { return 0; }
+    }
+
+    function shuffleQuestion(q) {
+        const opts = (q.options || []).map((txt, idx) => ({ txt, ok: idx === q.answer }));
+        for (let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+        return Object.assign({}, q, {
+            origOptions: (q.options || []).slice(),
+            origAnswer: q.answer,
+            options: opts.map(o => o.txt),
+            answer: opts.findIndex(o => o.ok),
+        });
+    }
+
+    function shuffleArray(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+    }
+
+    function arFontClass() { return prefs.arFont === 'amiri' ? 'font-amiri' : ''; }
+
+    function computeDynamicArPx(v, basePx) {
+        const maxLen = Math.max((v.h1 || '').length, (v.h2 || '').length);
+        if (maxLen >= 44) return Math.max(17, basePx - 2.5);
+        if (maxLen >= 39) return Math.max(18, basePx - 1.5);
+        return basePx;
+    }
+
+    function renderArabicBaytHtml(v, baseSizePx) {
+        const h1 = (v.h1 || '').trim();
+        const h2 = (v.h2 || '').trim();
+        const ar = (v.ar || '').trim();
+        const fCls = arFontClass();
+        const px = computeDynamicArPx(v, baseSizePx);
+
+        if (h1 && h2) {
+            return `
+                <div class="nj-bayt-grid two-col nj-ar-text ${fCls} text-[#FEF9E7]" style="font-size:${px}px;">
+                    <span class="nj-h1">${esc(h1)}</span>
+                    <span class="nj-bayt-sep" aria-hidden="true">
+                        <span class="nj-bayt-sep-line"></span>
+                        <span class="nj-bayt-orn text-gold-400/80 text-sm">۞</span>
+                        <span class="nj-bayt-sep-line"></span>
+                    </span>
+                    <span class="nj-h2">${esc(h2)}</span>
+                </div>
+            `;
+        }
+        const single = h1 || h2 || ar;
+        if (!single) return '';
+        return `<p class="nj-ar-text ${fCls} text-[#FEF9E7] text-center" style="font-size:${px}px;">${esc(single)}</p>`;
+    }
+
+    function syncToolbarUI() {
+        document.querySelectorAll('.nj-lang-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang') === prefs.lang));
+        document.querySelectorAll('.nj-font-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-font') === prefs.arFont));
+        const surf = document.getElementById('nj-card-surface');
+        if (surf) {
+            const isReadingCard = activeDeck[stepIdx] && (activeDeck[stepIdx].type === 'verse' || activeDeck[stepIdx].type === 'passage');
+            surf.classList.toggle('nj-parchment', Boolean(prefs.parchment && isReadingCard && mode === 'guided'));
+        }
+    }
+
+    function triggerCardAnim(el) {
+        if (!el) return;
+        el.classList.remove('nj-anim-next', 'nj-anim-prev', 'nj-anim-fade');
+        void el.offsetWidth;
+        const cls = navDir === 'next' ? 'nj-anim-next' : (navDir === 'prev' ? 'nj-anim-prev' : 'nj-anim-fade');
+        el.classList.add(cls);
+        navDir = 'fade';
+    }
+
+    window.njSetLang = function(lang) { prefs.lang = lang; savePrefs(); syncToolbarUI(); if (mode === 'reader') renderReaderList(); else if (mode === 'guided') renderStep(); };
+    window.njSetArFont = function(fontName) { prefs.arFont = fontName; savePrefs(); syncToolbarUI(); if (mode === 'reader') renderReaderList(); else if (mode === 'guided') renderStep(); };
+    window.njToggleParchment = function() { prefs.parchment = !prefs.parchment; savePrefs(); syncToolbarUI(); if (mode === 'reader') renderReaderList(); };
+    window.njStepFont = function(delta) {
+        prefs.arPx = Math.max(16, Math.min(32, Number(prefs.arPx || 21) + delta * 1.5));
+        prefs.frPx = Math.max(12, Math.min(20, Number(prefs.frPx || 14.5) + delta * 0.8));
+        savePrefs();
+        if (mode === 'reader') renderReaderList(); else renderStep();
+    };
+
+    window.njToggleBookmarkVerse = function(vnum, btnEl) {
+        const key = String(vnum);
+        if (bookmarks[key]) {
+            delete bookmarks[key];
+        } else {
+            const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
+            if (v) {
+                bookmarks[key] = {
+                    num: v.num, slug: SLUG, ch: CH_NUM, ch_titre: CH_TITRE,
+                    h1: v.h1 || '', h2: v.h2 || '', fr: v.fr || v.texte || '',
+                    saved_at: new Date().toISOString().slice(0, 10),
+                };
+            }
+        }
+        saveBookmarks();
+        const on = Boolean(bookmarks[key]);
+        if (btnEl) {
+            btnEl.className = on
+                ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold flex items-center gap-1'
+                : 'nj-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold flex items-center gap-1';
+            btnEl.innerHTML = `<i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>`;
+        }
+        if (mode === 'reader' && readerBmOnly) renderReaderList();
+    };
+
+    window.njCopyVerse = function(vnum, btnEl) {
+        const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
+        if (!v) return;
+        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || v.ar || '');
+        const txt = `۞ Nahju Qadâ'il Hâj · v.${v.num}\n${arLine}\n${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (KLM)`;
+        try {
+            navigator.clipboard.writeText(txt);
+            if (btnEl) {
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1100);
+            }
+        } catch (e) {}
+    };
+
+    window.njJumpToVerse = function(val) {
+        const vnum = Number(val);
+        if (!vnum) return;
+        if (mode === 'reader') {
+            const el = document.getElementById('nj-rv-' + vnum);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        if (mode !== 'guided') njSetMode('guided');
+        const idx = activeDeck.findIndex(c => c.type === 'verse' && c.verset && Number(c.verset.num) === vnum);
+        if (idx >= 0) {
+            navDir = idx >= stepIdx ? 'next' : 'prev';
+            stepIdx = idx;
+            renderStep();
+        }
+    };
+
+    window.njSetMode = function(targetMode, customWrongList) {
+        mode = targetMode;
+        navDir = 'fade';
+        ['guided', 'reader', 'quiz'].forEach(m => {
+            const b = document.getElementById('nj-mode-' + m);
+            if (b) b.classList.toggle('active', m === (targetMode === 'replay_wrong' ? 'quiz' : targetMode));
+        });
+
+        const playerBox = document.getElementById('nj-player-box');
+        const readerBox = document.getElementById('nj-reader-box');
+        const finishBox = document.getElementById('nj-finish-box');
+        const navBar = document.getElementById('nj-nav-bar');
+        const toolbar = document.getElementById('nj-reader-toolbar');
+        const replayBanner = document.getElementById('nj-replay-banner');
+
+        finishBox.classList.add('hidden');
+
+        if (targetMode === 'reader') {
+            playerBox.classList.add('hidden');
+            navBar.classList.add('hidden');
+            replayBanner.classList.add('hidden');
+            toolbar.classList.remove('hidden');
+            readerBox.classList.remove('hidden');
+            document.getElementById('nj-step-bar').style.width = '100%';
+            syncToolbarUI();
+            renderReaderList();
+            return;
+        }
+
+        readerBox.classList.add('hidden');
+        playerBox.classList.remove('hidden');
+        navBar.classList.remove('hidden');
+
+        stepIdx = 0;
+        correctCount = 0;
+        answeredMap = {};
+        missedItems = [];
+        fixedKeys = [];
+
+        if (targetMode === 'quiz') {
+            const qs = FULL_DECK.filter(c => c.type === 'question').map(shuffleQuestion);
+            activeDeck = shuffleArray(qs).map((q, i) => Object.assign({}, q, { q_num: i + 1, q_total: qs.length }));
+            totalQuestionsInRound = activeDeck.length;
+            toolbar.classList.add('hidden');
+            replayBanner.classList.add('hidden');
+        } else if (targetMode === 'replay_wrong') {
+            const qs = (customWrongList || []).map(shuffleQuestion);
+            activeDeck = shuffleArray(qs).map((q, i) => Object.assign({}, q, { q_num: i + 1, q_total: qs.length }));
+            totalQuestionsInRound = activeDeck.length;
+            toolbar.classList.add('hidden');
+            replayBanner.classList.remove('hidden');
+            document.getElementById('nj-replay-lbl').textContent = `Révision ciblée · ${activeDeck.length} erreur(s) à maîtriser`;
+        } else {
+            activeDeck = FULL_DECK.map(c => c.type === 'question' ? shuffleQuestion(c) : c);
+            totalQuestionsInRound = activeDeck.filter(c => c.type === 'question').length;
+            toolbar.classList.remove('hidden');
+            replayBanner.classList.add('hidden');
+        }
+
+        renderStep();
+    };
+
+    window.njReplayWrong = function() {
+        if (!missedItems.length) { njSetMode('quiz'); return; }
+        const list = missedItems.map(m => ({
+            type: 'question', key: m.key, slug: m.slug, chapitre: m.chapitre,
+            question: m.question, options: m.origOptions, answer: m.origAnswer, explication: m.explication,
+        }));
+        njSetMode('replay_wrong', list);
+    };
+
+    window.njToggleReaderBmOnly = function() {
+        readerBmOnly = !readerBmOnly;
+        const btn = document.getElementById('nj-reader-bm-only');
+        if (btn) {
+            btn.className = readerBmOnly
+                ? 'px-3 py-2.5 rounded-xl bg-amber-400/25 border border-amber-400/55 text-amber-200 text-[11px] font-extrabold flex items-center gap-1 flex-shrink-0'
+                : 'px-3 py-2.5 rounded-xl bg-white/8 border border-white/12 text-white/75 text-[11px] font-bold flex items-center gap-1 flex-shrink-0';
+            btn.innerHTML = `<i class="fa-${readerBmOnly ? 'solid' : 'regular'} fa-bookmark"></i><span class="hidden sm:inline">À revoir</span>`;
+        }
+        renderReaderList();
+    };
+
+    window.njFilterReader = function() { renderReaderList(); };
+
+    function renderReaderList() {
+        const listEl = document.getElementById('nj-reader-list');
+        if (!listEl) return;
+        const qRaw = (document.getElementById('nj-reader-search')?.value || '').trim();
+        const qNorm = normalizeSearch(qRaw);
+        const filtered = ALL_VERSETS.filter(v => {
+            if (readerBmOnly && !bookmarks[String(v.num)]) return false;
+            if (!qNorm) return true;
+            if (String(v.num) === qNorm || `v.${v.num}` === qNorm) return true;
+            return normalizeSearch(v.fr || v.texte).includes(qNorm)
+                || normalizeSearch((v.h1 || '') + ' ' + (v.h2 || '') + ' ' + (v.ar || '')).includes(qNorm);
+        });
+
+        if (!filtered.length) {
+            listEl.innerHTML = `<div class="rounded-2xl bg-black/35 border border-white/10 p-6 text-center text-xs text-white/60">${readerBmOnly ? 'Aucun verset marqué « À revoir » dans ce chapitre.' : 'Aucun verset ne correspond à cette recherche.'}</div>`;
+            return;
+        }
+
+        const parch = prefs.parchment ? 'nj-parchment' : '';
+        const fCls = arFontClass();
+        listEl.innerHTML = filtered.map(v => {
+            const on = Boolean(bookmarks[String(v.num)]);
+            const showAr = prefs.lang !== 'fr';
+            const showFr = prefs.lang !== 'ar';
+            const headingHtml = (v.titre_ar || v.titre_fr) ? `
+                <div class="pt-2 pb-1 text-center space-y-0.5">
+                    ${v.titre_ar ? `<p class="nj-ar-text ${fCls} text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
+                    ${v.titre_fr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300/90">${esc(v.titre_fr)}</p>` : ''}
+                </div>
+            ` : '';
+            const basmala = Number(v.num) === 1 && showAr
+                ? `<p class="nj-ar-text ${fCls} text-gold-300 text-center text-xl mb-2">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+            const khatima = Number(v.num) === 244 && showAr
+                ? `<p class="nj-ar-text ${fCls} text-gold-300 text-center text-base mt-2 pt-2 border-t border-gold-400/20">سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ وَسَلَامٌ عَلَى الْمُرْسَلِينَ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</p>` : '';
+
+            return headingHtml + `
+                <article id="nj-rv-${v.num}" class="nj-card-stage ${parch} rounded-2xl p-4 sm:p-5 space-y-3 nj-anim-fade">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10.5px] font-black tabular-nums">Verset ${v.num}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="njCopyVerse(${v.num}, this)" class="nj-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/65 text-[10px] flex items-center justify-center" title="Copier AR + FR">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button type="button" onclick="njToggleBookmarkVerse(${v.num}, this)"
+                                    class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold' : 'nj-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1">
+                                <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
+                            </button>
+                        </div>
+                    </div>
+                    ${basmala}
+                    ${showAr ? `<div class="nj-ar-box rounded-xl px-4 py-3.5">${renderArabicBaytHtml(v, prefs.arPx)}</div>` : ''}
+                    ${showFr ? `<p class="nj-fr-text text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr || v.texte || '')}</p>` : ''}
+                    ${khatima}
+                </article>
+            `;
+        }).join('');
+    }
+
+    function renderStep() {
+        if (!activeDeck.length || stepIdx >= activeDeck.length) {
+            finishChapter();
+            return;
+        }
+        const card = activeDeck[stepIdx];
+        const prevAns = answeredMap[stepIdx] || null;
+        answeredCurrent = (card.type !== 'question') || Boolean(prevAns);
+
+        document.getElementById('nj-top-meta').innerHTML =
+            `<span id="nj-step-counter">${stepIdx + 1}/${activeDeck.length}</span> · ⚡<span id="nj-live-score">${correctCount}</span>/${Math.max(0, totalQuestionsInRound)}`;
+        document.getElementById('nj-step-bar').style.width = `${Math.max(4, Math.round(((stepIdx + 1) / activeDeck.length) * 100))}%`;
+
+        const prevBtn = document.getElementById('nj-prev-btn');
+        if (prevBtn) prevBtn.classList.toggle('hidden', stepIdx === 0);
+
+        const contentEl = document.getElementById('nj-card-content');
+        const optsWrap = document.getElementById('nj-options-wrap');
+        const fbBox = document.getElementById('nj-feedback-box');
+        const nextBtn = document.getElementById('nj-continue-btn');
+        const jumpSel = document.getElementById('nj-jump-verse');
+
+        optsWrap.innerHTML = '';
+        optsWrap.classList.add('hidden');
+        fbBox.classList.add('hidden');
+        syncToolbarUI();
+        triggerCardAnim(contentEl);
+
+        if (card.type === 'intro') {
+            const resumeV = getResumeVerse();
+            const resumeHtml = (resumeV && ALL_VERSETS.some(x => x.num === resumeV))
+                ? `<button type="button" onclick="njJumpToVerse(${resumeV})" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/18 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-center gap-2 tap-card"><i class="fa-solid fa-play"></i> Reprendre au verset ${resumeV}</button>`
+                : '';
+            const planHtml = (card.etapes_titres || []).length
+                ? `<ul class="space-y-1.5 pt-1">` + card.etapes_titres.map((et, i) =>
+                    `<li class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-[11.5px] text-white/85 font-semibold flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-gold-500/22 text-gold-300 text-[10px] font-black flex items-center justify-center flex-shrink-0">${i + 1}</span><span>${esc(et)}</span></li>`
+                  ).join('') + `</ul>` : '';
+
+            contentEl.innerHTML = `
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider">📖 ${esc(card.tag)}</span>
+                        <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Cheikh Ahmadou Bamba (KLM)</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-black text-white leading-snug">${esc(card.titre)}</h2>
+                    <p class="text-[13px] text-white/85 leading-relaxed">${esc(card.texte)}</p>
+                    ${planHtml}
+                    <p class="text-[11px] font-bold text-emerald-300/95">✨ ${esc(card.meta)}</p>
+                    <p class="text-[10.5px] text-white/50">Nahju Qadâ'il Hâj · Œuvre de Cheikh Ahmadou Bamba (KLM)</p>
+                    ${resumeHtml}
+                </div>
+            `;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '1';
+            nextBtn.innerHTML = 'Commencer la lecture AR/FR <i class="fa-solid fa-play ml-1.5"></i>';
+        } else if (card.type === 'verse' && card.verset) {
+            const v = card.verset;
+            saveResumeVerse(v.num);
+            if (jumpSel) jumpSel.value = String(v.num);
+            const on = Boolean(bookmarks[String(v.num)]);
+            const showAr = prefs.lang !== 'fr';
+            const showFr = prefs.lang !== 'ar';
+            const fCls = arFontClass();
+
+            const headingHtml = (v.titre_ar || v.titre_fr) ? `
+                <div class="rounded-xl bg-gold-500/10 border border-gold-400/25 px-3 py-2 text-center space-y-0.5">
+                    ${v.titre_ar ? `<p class="nj-ar-text ${fCls} nj-heading-ar text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
+                    ${v.titre_fr ? `<p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300 nj-muted">${esc(v.titre_fr)}</p>` : ''}
+                </div>
+            ` : '';
+            const basmala = Number(v.num) === 1 && showAr
+                ? `<p class="nj-ar-text ${fCls} nj-heading-ar text-gold-300 text-center text-xl">بِسْمِ اللهِ الرَّحْمَٰنِ الرَّحِيمِ</p>` : '';
+            const khatima = Number(v.num) === 244 && showAr
+                ? `<p class="nj-ar-text ${fCls} nj-heading-ar text-gold-300 text-center text-base pt-2 border-t nj-divider border-gold-400/20">سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ وَسَلَامٌ عَلَى الْمُرْسَلِينَ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</p>` : '';
+
+            contentEl.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-black uppercase tracking-wider tabular-nums flex-shrink-0">
+                                ۞ v.${v.num}
+                            </span>
+                            <span class="text-[11px] font-bold text-white/65 nj-muted truncate">${esc(card.titre)} · ${card.v_index}/${card.v_total}</span>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <button type="button" onclick="njCopyVerse(${v.num}, this)"
+                                    class="nj-tool-btn w-7 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] flex items-center justify-center" title="Copier ce verset AR + FR">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button type="button" onclick="njToggleBookmarkVerse(${v.num}, this)"
+                                    class="${on ? 'px-2.5 h-7 rounded-lg bg-amber-400/25 border border-amber-400/60 text-amber-200 text-[10px] font-extrabold' : 'nj-tool-btn px-2.5 h-7 rounded-lg bg-white/8 border border-white/12 text-white/70 text-[10px] font-bold'} flex items-center gap-1"
+                                    title="Marquer ce verset à revoir">
+                                <i class="fa-${on ? 'solid' : 'regular'} fa-bookmark"></i><span>${on ? 'À revoir' : 'Marquer'}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${headingHtml}
+                    ${basmala}
+
+                    ${showAr ? `<div class="nj-ar-box rounded-2xl px-4 sm:px-6 py-5 sm:py-6">${renderArabicBaytHtml(v, prefs.arPx + 1)}</div>` : ''}
+
+                    ${showFr ? `
+                    <div class="space-y-1.5 px-0.5">
+                        <span class="text-[9.5px] font-extrabold uppercase tracking-widest text-emerald-300/85 nj-muted block">Traduction française · Verset ${v.num}</span>
+                        <p class="nj-fr-text text-white/95 leading-[1.75] font-medium" style="font-size:${prefs.frPx + 0.5}px;">${esc(v.fr || v.texte || '')}</p>
+                    </div>
+                    ` : ''}
+
+                    ${khatima}
+
+                    <div class="pt-3 border-t nj-divider border-white/10 flex items-center justify-between text-[10.5px] text-white/55 nj-muted gap-2">
+                        <span class="font-semibold">۞ Nahju Qadâ'il Hâj · Cheikh Ahmadou Bamba (KLM)</span>
+                        <span class="opacity-75">v.${v.num}</span>
+                    </div>
+                </div>
+            `;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '1';
+            const nextCard = activeDeck[stepIdx + 1];
+            nextBtn.innerHTML = (nextCard && nextCard.type === 'question')
+                ? 'Verset lu · Question éclair <i class="fa-solid fa-bolt ml-1"></i>'
+                : 'Verset suivant <i class="fa-solid fa-arrow-right ml-1"></i>';
+        } else if (card.type === 'resume') {
+            const ptsHtml = (card.points || []).length
+                ? `<ul class="space-y-1.5 pt-1">` + card.points.map(pt =>
+                    `<li class="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11.5px] text-emerald-100 font-semibold flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5 text-[10px]"></i><span>${esc(pt)}</span></li>`
+                  ).join('') + `</ul>` : '';
+            contentEl.innerHTML = `
+                <div class="space-y-3.5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">📝 ${esc(card.tag)}</span>
+                    <h2 class="text-lg font-black text-white leading-snug">${esc(card.titre)}</h2>
+                    <p class="text-[13.5px] text-white/90 leading-relaxed">${esc(card.texte)}</p>
+                    ${ptsHtml}
+                </div>
+            `;
+            nextBtn.disabled = false;
+            nextBtn.style.opacity = '1';
+            nextBtn.innerHTML = 'Passer aux questions <i class="fa-solid fa-arrow-right ml-1"></i>';
+        } else if (card.type === 'question') {
+            contentEl.innerHTML = `
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/45 text-gold-300 text-[10px] font-black uppercase tracking-wider">
+                            <i class="fa-solid fa-bolt"></i> Question ${card.q_num}/${card.q_total}
+                        </span>
+                        <span class="text-[10px] text-white/55 font-semibold">Cheikh Ahmadou Bamba (KLM) · Nahju</span>
+                    </div>
+                    <h2 class="text-[16px] sm:text-[17.5px] font-extrabold text-white leading-relaxed">${esc(card.question)}</h2>
+                </div>
+            `;
+            optsWrap.classList.remove('hidden');
+
+            card.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nj-opt-btn w-full text-left px-3.5 py-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-white text-[13px] font-semibold flex items-center gap-3';
+                const letter = ['A', 'B', 'C', 'D'][idx] || String(idx + 1);
+                btn.innerHTML = `<span class="w-7 h-7 rounded-xl bg-white/10 text-gold-300 text-xs font-black flex items-center justify-center flex-shrink-0">${letter}</span><span class="flex-1 leading-snug">${esc(optText)}</span>`;
+                if (prevAns) {
+                    btn.disabled = true;
+                    if (idx === card.answer) btn.classList.add('correct');
+                    else if (idx === prevAns.chosenIdx && !prevAns.isCorrect) btn.classList.add('wrong');
+                } else {
+                    btn.addEventListener('click', () => handleAnswer(idx, card));
+                }
+                optsWrap.appendChild(btn);
+            });
+
+            if (prevAns) {
+                renderQuestionFeedback(prevAns.isCorrect, card, true);
+                nextBtn.disabled = false;
+                nextBtn.style.opacity = '1';
+                nextBtn.innerHTML = (stepIdx + 1 >= activeDeck.length)
+                    ? 'Voir mon bilan /20 <i class="fa-solid fa-trophy ml-1"></i>'
+                    : 'Continuer <i class="fa-solid fa-arrow-right ml-1"></i>';
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.style.opacity = '0.42';
+                nextBtn.innerHTML = 'Choisis une réponse…';
+            }
+        }
+    }
+
+    function renderQuestionFeedback(isCorrect, card, revisit) {
+        const fbBox = document.getElementById('nj-feedback-box');
+        fbBox.classList.remove('hidden');
+        if (isCorrect) {
+            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-emerald-950/85 border border-emerald-400/50 text-emerald-100 nj-anim-fade';
+            fbBox.innerHTML = `<strong class="text-emerald-300 block mb-0.5">${revisit ? '✅ Déjà validée' : (mode === 'replay_wrong' ? '✅ Erreur maîtrisée !' : '✅ Exact ! +10 XP')}</strong>${esc(card.explication)}`;
+        } else {
+            const rightTxt = card.options[card.answer] || '';
+            fbBox.className = 'rounded-2xl p-3.5 text-xs leading-relaxed bg-rose-950/85 border border-rose-400/50 text-rose-100 nj-anim-fade';
+            fbBox.innerHTML = `<strong class="text-rose-300 block mb-0.5">💡 À revoir · Bonne réponse : ${esc(rightTxt)}</strong>${esc(card.explication)}`;
+        }
+    }
+
+    function handleAnswer(chosenIdx, card) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+        const isCorrect = (chosenIdx === card.answer);
+        answeredMap[stepIdx] = { chosenIdx, isCorrect };
+
+        if (isCorrect) {
+            correctCount += 1;
+            if (card.key) fixedKeys.push(card.key);
+        } else {
+            missedItems.push({
+                key: card.key || `${SLUG}:${card.question.slice(0, 40)}`,
+                slug: SLUG,
+                chapitre: card.chapitre || `Ch.${CH_NUM} · ${CH_TITRE}`,
+                question: card.question,
+                chosenText: card.options[chosenIdx] || '',
+                correctText: card.options[card.answer] || '',
+                origOptions: card.origOptions || card.options,
+                origAnswer: typeof card.origAnswer === 'number' ? card.origAnswer : card.answer,
+                explication: card.explication || '',
+            });
+        }
+
+        const scEl = document.getElementById('nj-live-score');
+        if (scEl) scEl.textContent = String(correctCount);
+
+        document.querySelectorAll('#nj-options-wrap .nj-opt-btn').forEach((b, i) => {
+            b.disabled = true;
+            if (i === card.answer) b.classList.add('correct');
+            else if (i === chosenIdx && !isCorrect) b.classList.add('wrong');
+        });
+
+        renderQuestionFeedback(isCorrect, card, false);
+
+        const nextBtn = document.getElementById('nj-continue-btn');
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = '1';
+        nextBtn.innerHTML = (stepIdx + 1 >= activeDeck.length)
+            ? 'Voir mon bilan /20 <i class="fa-solid fa-trophy ml-1"></i>'
+            : 'Continuer <i class="fa-solid fa-arrow-right ml-1"></i>';
+        try { if (navigator.vibrate) navigator.vibrate(isCorrect ? 10 : [20, 35, 20]); } catch (e) {}
+    }
+
+    window.prevNahjuStep = function() {
+        if (stepIdx > 0) {
+            navDir = 'prev';
+            stepIdx -= 1;
+            renderStep();
+        }
+    };
+
+    window.nextNahjuStep = function() {
+        if (!answeredCurrent) return;
+        navDir = 'next';
+        stepIdx += 1;
+        renderStep();
+    };
+
+    async function finishChapter() {
+        document.getElementById('nj-player-box').classList.add('hidden');
+        document.getElementById('nj-nav-bar').classList.add('hidden');
+        document.getElementById('nj-replay-banner').classList.add('hidden');
+        document.getElementById('nj-finish-box').classList.remove('hidden');
+
+        const isReviewOnly = (mode === 'replay_wrong');
+        const denom = Math.max(1, totalQuestionsInRound);
+        const noteRaw = (correctCount / denom) * 20;
+        const note20 = Number.isInteger(noteRaw) ? noteRaw : Number(noteRaw.toFixed(1));
+        const acc = Math.round((correctCount / denom) * 100);
+        lastNote20 = note20;
+        const stars = note20 >= 16 ? 3 : (note20 >= 12 ? 2 : (note20 >= 8 ? 1 : 0));
+        const xpEarned = (isReviewOnly ? 15 : 25) + correctCount * 10 + (note20 === 20 && !isReviewOnly ? 20 : 0);
+
+        const now = new Date();
+        const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        let prog = { chapters: {}, active_days: [], xp: 0, streak: 1, wrong_questions: {} };
+        try { prog = Object.assign(prog, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch (e) {}
+        prog.chapters = prog.chapters || {};
+        prog.active_days = prog.active_days || [];
+        prog.wrong_questions = prog.wrong_questions || {};
+
+        if (!isReviewOnly) {
+            const prev = prog.chapters[SLUG] || {};
+            prog.chapters[SLUG] = {
+                note_20: Math.max(Number(prev.note_20 || 0), note20),
+                last_note_20: note20,
+                stars: Math.max(Number(prev.stars || 0), stars),
+                attempts: Number(prev.attempts || 0) + 1,
+                completed: true,
+                updated_at: todayIso,
+            };
+        }
+
+        fixedKeys.forEach(k => { delete prog.wrong_questions[k]; });
+        const wrongPayload = missedItems.map(m => ({
+            key: m.key, slug: m.slug, chapitre: m.chapitre,
+            question: m.question, options: m.origOptions, answer: m.origAnswer, explication: m.explication,
+        }));
+        wrongPayload.forEach(w => { prog.wrong_questions[w.key] = w; });
+
+        if (!prog.active_days.includes(todayIso)) prog.active_days.push(todayIso);
+        prog.xp = Number(prog.xp || 0) + xpEarned;
+
+        const dSet = new Set(prog.active_days);
+        let st = 0;
+        const d = new Date(todayIso + 'T12:00:00');
+        while (dSet.has(d.toISOString().slice(0, 10))) { st += 1; d.setDate(d.getDate() - 1); }
+        prog.streak = st;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch (e) {}
+
+        document.getElementById('nj-finish-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
+        document.getElementById('nj-finish-badge').textContent = isReviewOnly
+            ? (missedItems.length === 0 ? 'Erreurs maîtrisées ✅' : 'Révision ciblée terminée')
+            : `Chapitre ${CH_NUM} terminé`;
+        document.getElementById('nj-final-note').textContent = `${note20}/20`;
+        document.getElementById('nj-final-xp').textContent = `+${xpEarned} XP · 🔥 Flamme : ${st} jour(s)`;
+        document.getElementById('nj-final-ratio').textContent = `${correctCount}/${totalQuestionsInRound}`;
+        document.getElementById('nj-final-acc').textContent = `${acc}%`;
+        document.getElementById('nj-final-streak').textContent = `🔥 ${st}j`;
+
+        const merciMsg = note20 >= 18
+            ? "Mâshâ'Allah ! Cheikh Ahmadou Bamba a prié pour que Nahju Qadâ'il Hâj réforme les états de quiconque l'étudie (v.38)."
+            : (note20 >= 14
+                ? "Alhamdoulillah ! Belle maîtrise. Revois les rares points ci-dessous ou rejoue le quiz pour atteindre 20/20."
+                : (note20 >= 10
+                    ? "Bravo pour ton effort ! Rejoue tes erreurs ci-dessous pour ancrer solidement chaque règle d'al-adab."
+                    : "L'apprentissage est un chemin lumineux : relis les versets AR/FR puis rejoue le quiz tranquillement."));
+        document.getElementById('nj-final-merci').textContent = merciMsg;
+
+        const rWrap = document.getElementById('nj-review-wrap');
+        const rList = document.getElementById('nj-review-list');
+        const pBox = document.getElementById('nj-perfect-box');
+        const btnWrong = document.getElementById('nj-btn-replay-wrong');
+
+        if (missedItems.length > 0) {
+            rWrap.classList.remove('hidden');
+            pBox.classList.add('hidden');
+            btnWrong.classList.remove('hidden');
+            document.getElementById('nj-review-count').textContent = String(missedItems.length);
+            document.getElementById('nj-btn-replay-wrong-lbl').textContent = `Rejouer mes erreurs (${missedItems.length})`;
+            rList.innerHTML = missedItems.map((m, i) => `
+                <div class="rounded-2xl bg-black/45 border border-rose-400/25 p-3.5 space-y-1 text-[11.5px]">
+                    <p class="font-bold text-white leading-snug">${i + 1}. ${esc(m.question)}</p>
+                    <p class="text-rose-300/90"><span class="opacity-70">Ta réponse :</span> ${esc(m.chosenText)}</p>
+                    <p class="text-emerald-300 font-bold"><span class="opacity-80 font-semibold">Bonne réponse :</span> ${esc(m.correctText)}</p>
+                    ${m.explication ? `<p class="text-white/65 italic leading-snug pt-0.5 border-t border-white/8">💡 ${esc(m.explication)}</p>` : ''}
+                </div>
+            `).join('');
+        } else {
+            rWrap.classList.add('hidden');
+            pBox.classList.remove('hidden');
+            btnWrong.classList.add('hidden');
+        }
+
+        if (navigator.onLine) {
+            try {
+                const res = await fetch('/api/nahju/save-progress/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        slug: SLUG, correct: correctCount, total: denom,
+                        is_review_only: isReviewOnly, wrong_items: wrongPayload, fixed_keys: fixedKeys,
+                    }),
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.merci_msg) document.getElementById('nj-final-merci').textContent = data.merci_msg;
+                }
+            } catch (e) {}
+        }
+    }
+
+    window.shareNahjuGrade = function() {
+        const msg = `۞ Nahju Qadâ'il Hâj · Cheikh Ahmadou Bamba (KLM)\nJ'ai terminé le Chapitre ${CH_NUM} (« ${CH_TITRE} ») avec la note de ${lastNote20}/20 !\nÉtudie l'ouvrage en Arabe & Français sur SDM Mouride : ${window.location.origin}/nahju/`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    };
+
+    if (window.__sdmNjKeyHandler) {
+        document.removeEventListener('keydown', window.__sdmNjKeyHandler);
+    }
+    window.__sdmNjKeyHandler = function(e) {
+        if (!document.getElementById('nj-chapter-root')) {
+            document.removeEventListener('keydown', window.__sdmNjKeyHandler);
+            return;
+        }
+        if (mode === 'reader') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement?.tagName || '').toUpperCase())) return;
+        const finishVisible = !document.getElementById('nj-finish-box').classList.contains('hidden');
+        if (finishVisible) return;
+
+        const card = activeDeck[stepIdx];
+        if (!card) return;
+        if (card.type === 'question' && !answeredCurrent) {
+            const k = e.key.toUpperCase();
+            const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+            if (k in map && map[k] < (card.options || []).length) {
+                handleAnswer(map[k], card);
+            }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+            if (answeredCurrent) { e.preventDefault(); window.nextNahjuStep(); }
+        } else if (e.key === 'ArrowLeft' && stepIdx > 0) {
+            e.preventDefault();
+            window.prevNahjuStep();
+        }
+    };
+    document.addEventListener('keydown', window.__sdmNjKeyHandler);
+
+    njSetMode(START_MODE);
+    if (START_VERSE > 0) {
+        setTimeout(() => window.njJumpToVerse(START_VERSE), 60);
+    }
+})();
+</script>
+{% endblock %}
