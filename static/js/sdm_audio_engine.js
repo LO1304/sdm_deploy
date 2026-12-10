@@ -552,12 +552,18 @@
         });
     }
 
-    // Gestion unique et propre de pagehide :
-    // - Si navigation interne SDM vers une page hors-PJAX (Coran, Khassida PDF, Zikr) : sauvegarder pour reprise fluide
-    // - Si fermeture / balayage de l'application depuis les apps récentes : couper proprement le son et MediaSession
+    window.addEventListener('online', () => {
+        if (!userPausedIntent && aud && aud.paused && !aud.ended && currentTrack && (aud.currentSrc || aud.src)) {
+            aud.play().catch(() => {});
+        }
+    });
+
+    // Gestion propre de pagehide :
+    // - Le son ne s'arrête JAMAIS tout seul (navigation interne, changement d'app ou bfcache evt.persisted)
+    // - On ne coupe que si l'onglet est réellement détruit ET que l'utilisateur n'était pas en lecture active
     window.addEventListener('pagehide', (evt) => {
         const isInternalNav = (Date.now() - (window.__sdmInternalNavTs || 0)) < 2500;
-        if (isInternalNav && aud && currentTrack) {
+        if ((isInternalNav || (evt && evt.persisted)) && aud && currentTrack) {
             const wasPlaying = !aud.paused;
             try {
                 if (wasPlaying) sessionStorage.setItem(TAB_PLAYING_KEY, '1');
@@ -566,7 +572,12 @@
             saveState({ currentTime: aud.currentTime, isPlaying: wasPlaying }, true);
             return;
         }
-        // Fermeture réelle de l'app / onglet (ou mise en cache non-interne) : arrêt propre sans laisser le son tourner
+        // Si l'utilisateur n'a PAS mis en pause, sauvegarder la progression pour reprise sans couper prématurément si bfcache
+        if (aud && currentTrack && !aud.paused && !userPausedIntent) {
+            try { sessionStorage.setItem(TAB_PLAYING_KEY, '1'); } catch (e) {}
+            saveState({ currentTime: aud.currentTime, isPlaying: true }, true);
+            return;
+        }
         if (aud) {
             try { sessionStorage.removeItem(TAB_PLAYING_KEY); } catch (e) {}
             saveState({ isPlaying: false }, true);

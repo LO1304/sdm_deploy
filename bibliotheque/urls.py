@@ -188,6 +188,7 @@ urlpatterns = [
     path('api/dolli/recueils/<int:recueil_id>/progress/', dolli_views.api_dolli_save_progress, name='api_dolli_save_progress'),
     path('api/dolli/recueil/<int:recueil_id>/pdf/', dolli_views.api_dolli_recueil_pdf, name='api_dolli_recueil_pdf'),
     path('api/dolli/merge-pdf/', dolli_views.api_dolli_merge_pdf, name='api_dolli_merge_pdf'),
+    path('calendrier/', views.calendrier_mouride, name='calendrier_mouride'),
 ]
 
 

@@ -81,15 +81,15 @@
     <!-- FOND ÉTOILÉ (Global) -->
     <canvas id="sdm-cosmos"></canvas>
 
-    <!-- FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & KHASSIDAS FAVORIS FLOTTANTS -->
+    <!-- FOND ANIMÉ GRANDE MOSQUÉE DE TOUBA & PORTRAITS DES SERIGNES FLOTTANTS ALÉATOIREMENT -->
     <div id="sdm-ambient-stage" aria-hidden="true">
         <div class="sdm-bg-touba" style="background-image: url('{% static 'images/mosque_touba.png' %}');"></div>
         <div class="sdm-bg-touba-veil"></div>
-        <div class="sdm-bg-khassida sdm-k-1" data-kh-slot="0"><img src="{% static 'images/khassida.png' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Masaalikul Jinaan</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-2" data-kh-slot="1"><img src="{% static 'images/audio_thumbs/khassida.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Mawâhibu Nâfi</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-3" data-kh-slot="2"><img src="{% static 'images/sdm_rappels/sdm_parchemin_royal.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Mafâtîhul Bichr</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-4" data-kh-slot="3"><img src="{% static 'images/audio_thumbs/parchemin.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Jazbul Qulûb</span></div></div>
-        <div class="sdm-bg-khassida sdm-k-5" data-kh-slot="4"><img src="{% static 'images/mouride.jpg' %}" alt="" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Tazawwudu-ç-Çighâr</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-1" data-kh-slot="0"><img src="{% static 'images/serigne_touba_splash.jpg' %}" alt="Cheikh Ahmadou Bamba" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Touba</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-2" data-kh-slot="1"><img src="{% static 'images/serignes/serigne_fallou.svg' %}" alt="Serigne Fallou Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Fallou Mbacké</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-3" data-kh-slot="2"><img src="{% static 'images/serignes/serigne_saliou.jpg' %}" alt="Serigne Saliou Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Saliou Mbacké</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-4" data-kh-slot="3"><img src="{% static 'images/serignes/serigne_mountakha.svg' %}" alt="Serigne Mountakha Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Mountakha</span></div></div>
+        <div class="sdm-bg-khassida sdm-k-5" data-kh-slot="4"><img src="{% static 'images/serignes/serigne_mourtada.svg' %}" alt="Serigne Mourtada Mbacké" loading="lazy"><div class="sdm-bg-khassida-cap"><span class="sdm-bg-khassida-title">Serigne Mourtada Mbacké</span></div></div>
     </div>
 
     <!-- BARRE D'APPLICATION NATIVE MOBILE (iOS / ANDROID) -->
@@ -264,30 +264,58 @@
             try { localStorage.setItem(SDM_AMB_SEL_KEY, JSON.stringify((ids || []).slice(0, 5))); } catch (e) {}
         }
 
-        function applyAmbientCards(items) {
+        const SDM_SERIGNES_AMBIENT = [
+            { nom: 'Serigne Touba', img: '/static/images/serigne_touba_splash.jpg' },
+            { nom: 'Cheikh Ahmadou Bamba (1918)', img: '/static/images/serignes/serigne_touba_1918.jpg' },
+            { nom: 'Serigne Fallou Mbacké', img: '/static/images/serignes/serigne_fallou.svg' },
+            { nom: 'Serigne Saliou Mbacké', img: '/static/images/serignes/serigne_saliou.jpg' },
+            { nom: 'Serigne Mountakha Mbacké', img: '/static/images/serignes/serigne_mountakha.svg' },
+            { nom: 'Serigne Mourtada Mbacké', img: '/static/images/serignes/serigne_mourtada.svg' },
+            { nom: 'Serigne Bassirou Mbacké', img: '/static/images/serignes/serigne_bassirou.svg' },
+            { nom: 'Serigne Modou Moustapha', img: '/static/images/serignes/serigne_modou_moustapha.svg' },
+            { nom: 'Serigne Abdou Lahad', img: '/static/images/serignes/serigne_abdou_lahad.svg' },
+            { nom: 'Khadimou Rassoul', img: '/static/images/audio_thumbs/serigne_touba.jpg' }
+        ];
+
+        function shuffleSerignes(list) {
+            const arr = list.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function applyAmbientSerignes() {
             const slots = document.querySelectorAll('#sdm-ambient-stage .sdm-bg-khassida[data-kh-slot]');
-            if (!slots.length || !items || !items.length) return;
-            const chosenIds = getSavedAmbIds();
-            let chosen = [];
-            if (chosenIds.length) {
-                chosen = chosenIds.map(id => items.find(x => Number(x.id) === Number(id))).filter(Boolean);
-            }
-            if (!chosen.length) {
-                const favs = items.filter(x => x.is_fav);
-                chosen = favs.length ? favs.slice(0, 5) : items.slice(0, 5);
-            }
-            if (!chosen.length) return;
+            if (!slots.length) return;
+            const pool = shuffleSerignes(SDM_SERIGNES_AMBIENT);
             slots.forEach((slotEl, idx) => {
-                const item = chosen[idx % chosen.length];
+                const s = pool[idx % pool.length];
                 const img = slotEl.querySelector('img');
                 const ttl = slotEl.querySelector('.sdm-bg-khassida-title');
-                if (img && item.cover_url) {
-                    img.onerror = function() { this.onerror = null; this.src = '/static/images/khassida.png'; };
-                    img.src = item.cover_url;
-                    img.alt = item.titre || '';
+                if (img) {
+                    img.onerror = function() { this.onerror = null; this.src = '/static/images/serigne_touba_splash.jpg'; };
+                    img.src = s.img;
+                    img.alt = s.nom;
                 }
-                if (ttl) ttl.textContent = item.titre || 'Khassida';
+                if (ttl) ttl.textContent = s.nom;
+                // Légère variation aléatoire de timing & décalage à chaque cycle
+                const dur = 16 + Math.floor(Math.random() * 12);
+                const delay = -Math.floor(Math.random() * 14);
+                slotEl.style.animationDuration = dur + 's';
+                slotEl.style.animationDelay = delay + 's';
             });
+        }
+
+        function applyAmbientCards(items) {
+            // Les cartes flottantes affichent toujours aléatoirement les portraits des Serignes (sans titres PDF/sons)
+            applyAmbientSerignes();
+        }
+        if (document.readyState !== 'loading') applyAmbientSerignes();
+        else document.addEventListener('DOMContentLoaded', applyAmbientSerignes);
+        if (!window.__sdmSerigneAmbientTimer) {
+            window.__sdmSerigneAmbientTimer = setInterval(applyAmbientSerignes, 14000);
         }
 
         async function loadAmbientCatalog(force) {
@@ -714,7 +742,7 @@
     <script src="{% static 'js/sdm_instant_nav.js' %}?v=47" defer></script>
     <script src="{% static 'js/sdm_notifications.js' %}?v=44" defer></script>
     <script src="{% static 'js/sdm_offline_vault.js' %}?v=49"></script>
-    <script src="{% static 'js/sdm_audio_engine.js' %}?v=49"></script>
+    <script src="{% static 'js/sdm_audio_engine.js' %}?v=50"></script>
     <script src="{% static 'js/sdm_trilingual.js' %}?v=48"></script>
     <script src="{% static 'js/sdm_main.js' %}?v=47" defer></script>
     

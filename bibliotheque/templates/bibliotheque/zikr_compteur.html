@@ -593,6 +593,76 @@
             </div>
         </section>
 
+        <!-- 5B. RAPPELS SPIRITUELS : SALATOU ALA NABI, JEUDI SOIR APRÈS GUÉ & VENDREDI AL-KAHF -->
+        <section class="zikr-selector-card" id="zikrRemindersCard" style="border-color:rgba(16,185,129,0.4);">
+            <div class="card-header-row">
+                <span class="card-label" style="color:#6EE7B7;"><i class="fa-solid fa-bell"></i> Rappels Spirituels & Sunnah</span>
+                <span style="font-size:10px; font-weight:800; color:#FDE047;">Configurable</span>
+            </div>
+
+            <!-- Salatou ala Nabi / Sallallahu ala Muhammad (100 / 313 / 1000 / Personnalisé) -->
+            <div style="background:rgba(0,0,0,0.32); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:11px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                    <div>
+                        <div style="font-size:12.5px; font-weight:800; color:#fff;">Salatou ala Nabi (ﷺ)</div>
+                        <div style="font-size:10.5px; color:var(--dim);">Sallallahu ala Muhammad · Objectif quotidien</div>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#6EE7B7; cursor:pointer;">
+                        <input type="checkbox" id="remSalatDailyChk" onchange="saveZikrReminders()" style="accent-color:#10B981; width:16px; height:16px;"> Actif
+                    </label>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <button type="button" onclick="setSalatPresetTarget(100)" class="stab" style="min-width:auto; padding:6px 11px; font-size:11px; font-weight:800;">100×</button>
+                    <button type="button" onclick="setSalatPresetTarget(313)" class="stab" style="min-width:auto; padding:6px 11px; font-size:11px; font-weight:800;">313×</button>
+                    <button type="button" onclick="setSalatPresetTarget(1000)" class="stab" style="min-width:auto; padding:6px 11px; font-size:11px; font-weight:800;">1000×</button>
+                    <input type="number" id="remSalatTargetInput" min="1" max="100000" value="1000" onchange="saveZikrReminders()"
+                           style="width:86px; padding:6px 9px; border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(212,175,55,0.4); color:#FDE047; font-size:12px; font-weight:800;">
+                </div>
+            </div>
+
+            <!-- Rappel Jeudi après la prière de Gué (Isha) -->
+            <div style="background:rgba(0,0,0,0.32); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:11px; margin-bottom:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div>
+                        <div style="font-size:12.5px; font-weight:800; color:#fff;">🌙 Rappel du Jeudi soir (après Gué / Isha)</div>
+                        <div style="font-size:10.5px; color:var(--dim);">Rappel Salatou ala Nabi à l'entrée de la nuit du vendredi</div>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#6EE7B7; cursor:pointer;">
+                        <input type="checkbox" id="remJeudiGueChk" onchange="saveZikrReminders()" style="accent-color:#10B981; width:16px; height:16px;"> Actif
+                    </label>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+                    <span style="font-size:11px; color:var(--dim);">Heure après Gué :</span>
+                    <input type="time" id="remJeudiTime" value="21:15" onchange="saveZikrReminders()"
+                           style="padding:5px 9px; border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:12px; font-weight:800;">
+                </div>
+            </div>
+
+            <!-- Rappel Vendredi Sourate Al-Kahf (2x ou 3x dans la journée) -->
+            <div style="background:rgba(0,0,0,0.32); border:1px solid rgba(212,175,55,0.28); border-radius:14px; padding:11px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                    <div>
+                        <div style="font-size:12.5px; font-weight:800; color:#FDE047;">🕌 Vendredi · Sourate Al-Kahf (18)</div>
+                        <div style="font-size:10.5px; color:var(--dim);">Rappel 2× ou 3× dans la journée du vendredi</div>
+                    </div>
+                    <label style="display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:#6EE7B7; cursor:pointer;">
+                        <input type="checkbox" id="remVendrediKahfChk" onchange="saveZikrReminders()" style="accent-color:#10B981; width:16px; height:16px;"> Actif
+                    </label>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <select id="remVendrediFreq" onchange="saveZikrReminders()"
+                            style="padding:6px 10px; border-radius:10px; background:#0A2218; border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:11.5px; font-weight:800;">
+                        <option value="2">2× / jour (09h30 & 16h00)</option>
+                        <option value="3" selected>3× / jour (09h00, 13h30 & 16h30)</option>
+                    </select>
+                    <a href="{% url 'coran_interactif' %}?surah=18"
+                       style="padding:7px 12px; border-radius:10px; background:linear-gradient(135deg,#FDE047,#D4AF37); color:#040B08; font-size:11px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                        <i class="fa-solid fa-book-quran"></i> Lire Al-Kahf
+                    </a>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- MODAL 1 : CRÉER UN ZIKR ET SON OBJECTIF EN MÊME TEMPS -->
@@ -1287,9 +1357,50 @@
             window._zikrToastTimer = setTimeout(() => t.classList.remove('show'), 3200);
         }
 
+        // Rappels Spirituels (Salatou ala Nabi + Jeudi après Gué + Vendredi Al-Kahf)
+        const ZIKR_REM_KEY = 'sdm_zikr_reminders_v1';
+        function loadZikrReminders() {
+            let prefs = { salatDaily: true, salatTarget: 1000, jeudiGue: true, jeudiTime: '21:15', vendrediKahf: true, vendrediFreq: '3' };
+            try {
+                const raw = localStorage.getItem(ZIKR_REM_KEY);
+                if (raw) prefs = Object.assign(prefs, JSON.parse(raw));
+            } catch (e) {}
+            const sChk = document.getElementById('remSalatDailyChk');
+            const sInp = document.getElementById('remSalatTargetInput');
+            const jChk = document.getElementById('remJeudiGueChk');
+            const jTim = document.getElementById('remJeudiTime');
+            const vChk = document.getElementById('remVendrediKahfChk');
+            const vFrq = document.getElementById('remVendrediFreq');
+            if (sChk) sChk.checked = Boolean(prefs.salatDaily);
+            if (sInp) sInp.value = prefs.salatTarget || 1000;
+            if (jChk) jChk.checked = Boolean(prefs.jeudiGue);
+            if (jTim) jTim.value = prefs.jeudiTime || '21:15';
+            if (vChk) vChk.checked = Boolean(prefs.vendrediKahf);
+            if (vFrq) vFrq.value = String(prefs.vendrediFreq || '3');
+        }
+        window.saveZikrReminders = function() {
+            const prefs = {
+                salatDaily: Boolean(document.getElementById('remSalatDailyChk')?.checked),
+                salatTarget: Math.max(1, parseInt(document.getElementById('remSalatTargetInput')?.value || '1000', 10) || 1000),
+                jeudiGue: Boolean(document.getElementById('remJeudiGueChk')?.checked),
+                jeudiTime: document.getElementById('remJeudiTime')?.value || '21:15',
+                vendrediKahf: Boolean(document.getElementById('remVendrediKahfChk')?.checked),
+                vendrediFreq: document.getElementById('remVendrediFreq')?.value || '3',
+                updatedAt: Date.now()
+            };
+            try { localStorage.setItem(ZIKR_REM_KEY, JSON.stringify(prefs)); } catch (e) {}
+            showZikrToast('Rappels spirituels enregistrés ✓');
+        };
+        window.setSalatPresetTarget = function(val) {
+            const inp = document.getElementById('remSalatTargetInput');
+            if (inp) inp.value = String(val);
+            saveZikrReminders();
+        };
+
         // Initialisation
         createBeads();
         switchSalat(activeIdx);
+        loadZikrReminders();
     </script>
     <script src="{% static 'js/sdm_offline_vault.js' %}"></script>
     <script src="{% static 'js/sdm_audio_engine.js' %}"></script>

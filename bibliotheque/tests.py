@@ -1365,3 +1365,45 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertNotIn('contain:content', dl_html)
         self.assertNotIn('window.location.href = fallbackUrl', dl_html)
 
+    def test_serignes_ambient_calendar_zikr_reminders_and_quran_word_animation(self):
+        """Vérifie les portraits des Serignes flottants, le calendrier mouride, les rappels Zikr/Al-Kahf et l'animation mot-à-mot du Coran."""
+        import os
+        from django.conf import settings
+
+        base = settings.BASE_DIR
+        with open(os.path.join(base, 'static', 'js', 'sdm_audio_engine.js'), 'r', encoding='utf-8') as f:
+            audio_js = f.read()
+        self.assertIn("window.addEventListener('online'", audio_js)
+        self.assertIn('evt.persisted', audio_js)
+
+        self.client.force_login(self.user)
+        r_home = self.client.get('/')
+        self.assertEqual(r_home.status_code, 200)
+        home_html = r_home.content.decode('utf-8')
+        self.assertIn('SDM_SERIGNES_AMBIENT', home_html)
+        self.assertIn('applyAmbientSerignes', home_html)
+        self.assertIn('home-pinned-program', home_html)
+
+        r_cal = self.client.get('/calendrier/')
+        self.assertEqual(r_cal.status_code, 200)
+        cal_html = r_cal.content.decode('utf-8')
+        self.assertIn('Grand Magal de Touba', cal_html)
+        self.assertIn('Serigne Fallou Mbacké', cal_html)
+        self.assertIn('pinCalProgram', cal_html)
+
+        r_zikr = self.client.get('/zikr-compteur/')
+        self.assertEqual(r_zikr.status_code, 200)
+        zikr_html = r_zikr.content.decode('utf-8')
+        self.assertIn('Salatou ala Nabi', zikr_html)
+        self.assertIn('remJeudiGueChk', zikr_html)
+        self.assertIn('remVendrediKahfChk', zikr_html)
+        self.assertIn('surah=18', zikr_html)
+
+        r_coran = self.client.get('/coran/')
+        self.assertEqual(r_coran.status_code, 200)
+        coran_html = r_coran.content.decode('utf-8')
+        self.assertIn('quran-word', coran_html)
+        self.assertIn('syncQuranWordHighlight', coran_html)
+        self.assertIn('quranWordSweep', coran_html)
+
+

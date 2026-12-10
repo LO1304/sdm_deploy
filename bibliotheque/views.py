@@ -4559,6 +4559,118 @@ def assetlinks_json(request):
     return JsonResponse(payload, safe=False)
 
 
+def _hijri_to_gregorian(h_year, h_month, h_day):
+    """Conversion arithmétique standard Hégirien (tabular) -> Grégorien."""
+    import datetime
+    jd = int((11 * h_year + 3) / 30) + 354 * h_year + 30 * h_month - int((h_month - 1) / 2) + h_day + 1948440 - 385
+    l = jd + 68569
+    n = int((4 * l) / 146097)
+    l = l - int((146097 * n + 3) / 4)
+    i = int((4000 * (l + 1)) / 1461001)
+    l = l - int((1461 * i) / 4) + 31
+    j = int((80 * l) / 2447)
+    day = l - int((2447 * j) / 80)
+    l = int(j / 11)
+    month = j + 2 - 12 * l
+    year = 100 * (n - 49) + i + l
+    return datetime.date(year, month, day)
+
+
+def _approx_hijri_year(today):
+    return int((today.year - 622) * 33 / 32) + 1
+
+
+def _next_hijri_occurrence(h_month, h_day):
+    import datetime
+    today = datetime.date.today()
+    hy = _approx_hijri_year(today)
+    candidates = []
+    for y in (hy - 1, hy, hy + 1, hy + 2):
+        try:
+            d = _hijri_to_gregorian(y, h_month, h_day)
+            if d >= today:
+                candidates.append((d, y))
+        except Exception:
+            pass
+    if candidates:
+        return min(candidates, key=lambda x: x[0])
+    return _hijri_to_gregorian(hy, h_month, h_day), hy
+
+
+def calendrier_mouride(request):
+    """Calendrier Musulman & Programmes Mourides avec épingle et rappels quotidiens."""
+    import datetime
+    import json
+    today = datetime.date.today()
+    months_fr = ('', 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre')
+
+    specs = [
+        ('magal-touba', 'mouride', 'Grand Magal de Touba', 2, 18, '18 Safar',
+         'Commémoration du départ en exil de Cheikh Ahmadou Bamba (Serigne Touba).',
+         '/static/images/serigne_touba_splash.jpg', 'Programme Mouride'),
+        ('gamou-serigne-fallou', 'mouride', 'Gamou · Mawlid (Serigne Fallou Mbacké)', 3, 12, '12 Rabi’ al-Awwal',
+         'Célébration de la naissance du Prophète Muhammad ﷺ & zikr à Touba.',
+         '/static/images/serignes/serigne_fallou.svg', 'Programme Mouride'),
+        ('kazou-rajab', 'mouride', 'Kazou Rajab (Serigne Fallou Mbacké)', 7, 27, '27 Rajab',
+         'Nuit du Mi’raj et célébration spirituelle dédiée à Serigne Fallou Mbacké.',
+         '/static/images/serignes/serigne_fallou.svg', 'Programme Mouride'),
+        ('magal-porokhane', 'mouride', 'Magal de Porokhane (Mame Diarra Bousso)', 8, 15, 'Sha’ban',
+         'Hommage annuel à Sokhna Mame Diarra Bousso à Porokhane.',
+         '/static/images/mosque_touba.png', 'Programme Mouride'),
+        ('magal-darou-khoudoss', 'mouride', 'Magal de Darou Khoudoss', 4, 24, 'Rabi’ ath-Thâni',
+         'Commémoration à Darou Khoudoss (Serigne Modou Moustapha Mbacké).',
+         '/static/images/serignes/serigne_modou_moustapha.svg', 'Programme Mouride'),
+        ('magal-serigne-saliou', 'mouride', 'Ziarra & Magal Serigne Saliou Mbacké', 12, 28, 'Dhul Hijjah',
+         'Recueillement et lecture du Coran en hommage à Serigne Saliou Mbacké.',
+         '/static/images/serignes/serigne_saliou.jpg', 'Programme Mouride'),
+        ('tamkharit-achoura', 'islam', 'Tamkharit (Achoura)', 1, 10, '10 Muharram',
+         'Jour béni de Achoura : jeûne recommandé, prières et partage.',
+         '/static/images/sdm_rappels/sdm_kaaba_or.jpg', 'Jour Islamique'),
+        ('debut-ramadan', 'islam', 'Début du Ramadan', 9, 1, '1 Ramadan',
+         'Entrée dans le mois sacré du jeûne et de la révélation du Coran.',
+         '/static/images/sdm_rappels/sdm_nuit_medine.jpg', 'Jour Islamique'),
+        ('laylatul-qadr', 'islam', 'Laylatul Qadr (Nuit du Destin)', 9, 27, '27 Ramadan',
+         'Nuit meilleure que mille mois — veillée de Coran, Khassidas et invocations.',
+         '/static/images/sdm_rappels/sdm_touba_emerald.jpg', 'Jour Islamique'),
+        ('korite-aid-fitr', 'islam', 'Korité (Aïd al-Fitr)', 10, 1, '1 Chawwal',
+         'Fête de la rupture du jeûne du Ramadan.',
+         '/static/images/sdm_rappels/sdm_firdaws_jade.jpg', 'Jour Islamique'),
+        ('tabaski-aid-adha', 'islam', 'Tabaski (Aïd al-Adha)', 12, 10, '10 Dhul Hijjah',
+         'Grande fête du sacrifice et prière de l’Aïd.',
+         '/static/images/sdm_rappels/sdm_kaaba_or.jpg', 'Jour Islamique'),
+    ]
+
+    events = []
+    for slug, cat, titre, hm, hd, hijri_lbl, desc, img, badge in specs:
+        gdate, hy = _next_hijri_occurrence(hm, hd)
+        days_left = (gdate - today).days
+        if days_left == 0:
+            cd_lbl = "Aujourd'hui !"
+        elif days_left == 1:
+            cd_lbl = "Demain (J-1)"
+        else:
+            cd_lbl = f"Dans {days_left} jours (J-{days_left})"
+        events.append({
+            'slug': slug,
+            'categorie': cat,
+            'titre': titre,
+            'date_hijri': f"{hijri_lbl} {hy} H",
+            'date_greg': f"~{gdate.day} {months_fr[gdate.month]} {gdate.year}",
+            'days_left': days_left,
+            'countdown_label': cd_lbl,
+            'description': desc,
+            'image': img,
+            'badge': badge,
+        })
+
+    events.sort(key=lambda e: e['days_left'])
+    return render(request, 'bibliotheque/calendrier.html', {
+        'events': events,
+        'events_json': json.dumps(events, ensure_ascii=False),
+    })
+
+
 # ── TAZAWWUDU-Ç-ÇIGHÂR VIEWS (importé de tazawwud_views) ──
 from .tazawwud_views import (
     tazawwud_home, tazawwud_dashboard, tazawwud_module, tazawwud_lecon,

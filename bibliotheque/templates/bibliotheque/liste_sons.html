@@ -573,15 +573,20 @@
     </div>
 
     <!-- FILTRES RAPIDES AUDIO (TOUT / FAVORIS / HORS-LIGNE) -->
-    <div style="display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:2px; scrollbar-width:none;">
-        <button type="button" class="cat-pill active" data-son-status="all" onclick="window.setSonStatusFilter('all', this)" style="padding:5px 11px; font-size:10.5px;">
-            <i class="fa-solid fa-layer-group"></i> <span>Tout</span>
-        </button>
-        <button type="button" class="cat-pill" data-son-status="fav" onclick="window.setSonStatusFilter('fav', this)" style="padding:5px 11px; font-size:10.5px;">
-            <i class="fa-solid fa-heart"></i> <span>Favoris</span>
-        </button>
-        <button type="button" class="cat-pill" data-son-status="offline" onclick="window.setSonStatusFilter('offline', this)" style="padding:5px 11px; font-size:10.5px;">
-            <i class="fa-solid fa-cloud-arrow-down"></i> <span>Hors-Ligne</span>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+        <div style="display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none;">
+            <button type="button" class="cat-pill active" data-son-status="all" onclick="window.setSonStatusFilter('all', this)" style="padding:5px 12px; font-size:10.5px;">
+                <i class="fa-solid fa-layer-group"></i> <span>Tout</span>
+            </button>
+            <button type="button" class="cat-pill" data-son-status="fav" onclick="window.setSonStatusFilter('fav', this)" style="padding:5px 12px; font-size:10.5px;">
+                <i class="fa-solid fa-heart" style="color:#F87171;"></i> <span>Favoris</span>
+            </button>
+            <button type="button" class="cat-pill" data-son-status="offline" onclick="window.setSonStatusFilter('offline', this)" style="padding:5px 12px; font-size:10.5px;">
+                <i class="fa-solid fa-cloud-arrow-down" style="color:#6EE7B7;"></i> <span>Hors-Ligne</span>
+            </button>
+        </div>
+        <button type="button" onclick="playFirstVisible()" title="Tout lire" style="flex-shrink:0; padding:5px 11px; border-radius:999px; background:linear-gradient(135deg,#FDE047,#D4AF37); color:#040B08; border:none; font-size:10.5px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+            <i class="fa-solid fa-play"></i> Lire
         </button>
     </div>
 
@@ -1084,14 +1089,16 @@ function createTrackNode(t, pos) {
 
     const liked = FAV_SET.has(t.id);
     const saved = OFFLINE_SAVED_SET.has('son_' + t.id);
+    const catIcon = getCatIconClass(t.cat);
+    const cleanAuthor = (t.auteur && t.auteur !== 'Kourel Mouride') ? t.auteur : (t.cat || 'Audio SDM');
 
     div.innerHTML =
         `<div class="track-num">${pos + 1}</div>` +
         `<div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>` +
-        `<div class="track-art"><i class="fa-solid fa-music"></i></div>` +
+        `<div class="track-art"><i class="${catIcon}"></i></div>` +
         `<div class="track-info">` +
             `<div class="track-title">${escapeHtml(t.titre)}</div>` +
-            `<div class="track-author">${escapeHtml(t.auteur)}</div>` +
+            `<div class="track-author">${escapeHtml(cleanAuthor)}</div>` +
         `</div>` +
         `<div class="track-actions">` +
             `<button class="track-btn ${liked ? 'liked' : ''}" data-action="fav" data-liked="${liked ? 'true' : 'false'}" title="Favori">` +
@@ -1685,9 +1692,13 @@ function applySonFilters() {
     filteredTracks = scored.map(x => x.t);
 
     const forceList = Boolean(rawQ) || currentSonStatusFilter !== 'all';
+    const titlesView = document.getElementById('titleFoldersGrid');
     if (forceList && list) {
         list.style.display = 'flex';
-        if (currentSonStatusFilter !== 'all' && foldersView) foldersView.style.display = 'none';
+        if (currentSonStatusFilter !== 'all') {
+            if (foldersView) foldersView.style.display = 'none';
+            if (titlesView) titlesView.classList.remove('show');
+        }
     } else if (!forceList && foldersView && list && document.getElementById('btnSegFolders')?.classList.contains('active')) {
         foldersView.style.display = 'flex';
         list.style.display = 'none';

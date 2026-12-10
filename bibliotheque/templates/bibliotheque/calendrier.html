@@ -1,0 +1,260 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Calendrier Musulman & Programmes Mourides — SDM Mouride{% endblock %}
+
+{% block content %}
+<style>
+    .cal-hero {
+        background: linear-gradient(145deg, rgba(10,36,25,0.92), rgba(4,12,9,0.96));
+        border: 1px solid rgba(212,175,55,0.38);
+        border-radius: 22px;
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+    .cal-pin-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(16,185,129,0.10));
+        border: 1px solid rgba(253,224,71,0.48);
+        border-radius: 18px;
+        padding: 12px;
+        margin-bottom: 14px;
+    }
+    .cal-pin-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        object-fit: cover;
+        border: 2px solid #FDE047;
+        flex-shrink: 0;
+        background: #061811;
+    }
+    .cal-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        scrollbar-width: none;
+    }
+    .cal-tabs::-webkit-scrollbar { display: none; }
+    .cal-tab {
+        flex-shrink: 0;
+        padding: 7px 13px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: rgba(255,255,255,0.72);
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .cal-tab.active {
+        background: linear-gradient(135deg, #FDE047, #D4AF37);
+        color: #040B08;
+        border-color: #FDE047;
+    }
+    .cal-event-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(10,30,22,0.82);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 18px;
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+    .cal-event-card.is-pinned {
+        border-color: rgba(253,224,71,0.55);
+        box-shadow: 0 8px 24px rgba(212,175,55,0.14);
+    }
+    .cal-ev-img {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        object-fit: cover;
+        border: 1.5px solid rgba(212,175,55,0.45);
+        flex-shrink: 0;
+        background: #061811;
+    }
+    .cal-btn {
+        padding: 6px 10px;
+        border-radius: 10px;
+        font-size: 10.5px;
+        font-weight: 800;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.08);
+        color: #F8FAFC;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .cal-btn.on {
+        background: rgba(16,185,129,0.22);
+        border-color: rgba(16,185,129,0.55);
+        color: #6EE7B7;
+    }
+    .cal-btn.pin-on {
+        background: rgba(253,224,71,0.2);
+        border-color: rgba(253,224,71,0.6);
+        color: #FDE047;
+    }
+</style>
+
+<div class="max-w-2xl mx-auto px-3 pt-2 pb-20">
+    <!-- En-tête date hégirienne -->
+    <div class="cal-hero">
+        <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-black uppercase tracking-widest text-gold-400">
+                <i class="fa-solid fa-calendar-days"></i> Calendrier Islamique & Mouride
+            </span>
+            <span id="cal-hijri-today" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                --
+            </span>
+        </div>
+        <h1 class="text-lg font-black text-white leading-tight">Programmes Mourides & Jours Saints</h1>
+        <p id="cal-greg-today" class="text-xs text-white/65 mt-0.5">--</p>
+    </div>
+
+    <!-- Programme Épinglé -->
+    <div id="cal-pinned-box"></div>
+
+    <!-- Onglets -->
+    <div class="cal-tabs">
+        <button type="button" class="cal-tab active" onclick="setCalFilter('all', this)">Tous ({{ events|length }})</button>
+        <button type="button" class="cal-tab" onclick="setCalFilter('mouride', this)">🕌 Programmes Mourides</button>
+        <button type="button" class="cal-tab" onclick="setCalFilter('islam', this)">🌙 Jours Islamiques</button>
+    </div>
+
+    <!-- Liste des programmes -->
+    <div id="cal-events-list"></div>
+</div>
+
+<script id="sdm-cal-events-json" type="application/json">{{ events_json|safe }}</script>
+<script>
+(function() {
+    const PIN_LS_KEY = 'sdm_pinned_program_v1';
+    const REM_LS_KEY = 'sdm_program_reminders_v1';
+    let currentFilter = 'all';
+    let rawEvents = [];
+    try {
+        rawEvents = JSON.parse(document.getElementById('sdm-cal-events-json')?.textContent || '[]');
+    } catch (e) { rawEvents = []; }
+
+    // Date du jour en calendrier hégirien + grégorien
+    try {
+        const now = new Date();
+        const hijriFmt = new Intl.DateTimeFormat('fr-FR-u-ca-islamic-umalqura', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const gregFmt = new Intl.DateTimeFormat('fr-FR', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const hEl = document.getElementById('cal-hijri-today');
+        const gEl = document.getElementById('cal-greg-today');
+        if (hEl) hEl.textContent = hijriFmt.format(now);
+        if (gEl) gEl.textContent = gregFmt.format(now);
+    } catch (e) {}
+
+    function getPinnedId() {
+        try {
+            return localStorage.getItem(PIN_LS_KEY) || (rawEvents[0] ? rawEvents[0].slug : '');
+        } catch (e) {
+            return rawEvents[0] ? rawEvents[0].slug : '';
+        }
+    }
+    function getRemindersMap() {
+        try {
+            return JSON.parse(localStorage.getItem(REM_LS_KEY) || '{}') || {};
+        } catch (e) { return {}; }
+    }
+    function saveRemindersMap(map) {
+        try { localStorage.setItem(REM_LS_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+
+    window.pinCalProgram = function(slug) {
+        try { localStorage.setItem(PIN_LS_KEY, slug); } catch (e) {}
+        renderCalendarUI();
+    };
+
+    window.toggleProgramReminder = function(slug) {
+        const map = getRemindersMap();
+        map[slug] = !map[slug];
+        saveRemindersMap(map);
+        renderCalendarUI();
+    };
+
+    window.setCalFilter = function(cat, btn) {
+        currentFilter = cat;
+        document.querySelectorAll('.cal-tab').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderCalendarUI();
+    };
+
+    function renderCalendarUI() {
+        const pinSlug = getPinnedId();
+        const remMap = getRemindersMap();
+        const pinnedBox = document.getElementById('cal-pinned-box');
+        const listEl = document.getElementById('cal-events-list');
+
+        const pinnedEv = rawEvents.find(e => e.slug === pinSlug) || rawEvents[0];
+        if (pinnedBox && pinnedEv) {
+            const remOn = Boolean(remMap[pinnedEv.slug]);
+            pinnedBox.innerHTML = `
+                <div class="cal-pin-card">
+                    <img src="${pinnedEv.image}" alt="${pinnedEv.titre}" class="cal-pin-avatar" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
+                    <div style="flex:1; min-width:0;">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+                            <span style="font-size:9.5px; font-weight:900; text-transform:uppercase; color:#FDE047; letter-spacing:0.08em;">📌 Programme Épinglé</span>
+                            <span style="padding:1px 7px; border-radius:99px; background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:9.5px; font-weight:800;">${pinnedEv.countdown_label}</span>
+                        </div>
+                        <div style="font-size:14px; font-weight:900; color:#fff; line-height:1.2;">${pinnedEv.titre}</div>
+                        <div style="font-size:11px; color:rgba(255,255,255,0.72); margin-top:2px;">${pinnedEv.date_hijri} · ${pinnedEv.date_greg}</div>
+                        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" onclick="toggleProgramReminder('${pinnedEv.slug}')" class="cal-btn ${remOn ? 'on' : ''}">
+                                <i class="fa-solid ${remOn ? 'fa-bell' : 'fa-bell-slash'}"></i> ${remOn ? 'Rappel chaque jour actif ✓' : 'Activer rappel chaque jour'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const filtered = rawEvents.filter(e => currentFilter === 'all' || e.categorie === currentFilter);
+        if (listEl) {
+            listEl.innerHTML = filtered.map(ev => {
+                const isPinned = ev.slug === pinSlug;
+                const remOn = Boolean(remMap[ev.slug]);
+                return `
+                    <div class="cal-event-card ${isPinned ? 'is-pinned' : ''}">
+                        <img src="${ev.image}" alt="${ev.titre}" class="cal-ev-img" onerror="this.src='/static/images/serigne_touba_splash.jpg'">
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                                <span style="font-size:9.5px; font-weight:800; text-transform:uppercase; color:#FDE047;">${ev.badge}</span>
+                                <span style="font-size:10px; font-weight:800; color:#6EE7B7;">${ev.countdown_label}</span>
+                            </div>
+                            <div style="font-size:13.5px; font-weight:900; color:#fff; margin-top:1px;">${ev.titre}</div>
+                            <div style="font-size:11px; color:rgba(255,255,255,0.68); margin-top:2px;">${ev.date_hijri} · ${ev.date_greg}</div>
+                            <div style="font-size:10.5px; color:rgba(255,255,255,0.52); margin-top:2px;">${ev.description}</div>
+                            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                                <button type="button" onclick="pinCalProgram('${ev.slug}')" class="cal-btn ${isPinned ? 'pin-on' : ''}">
+                                    <i class="fa-solid fa-thumbtack"></i> ${isPinned ? 'Épinglé' : 'Épingler'}
+                                </button>
+                                <button type="button" onclick="toggleProgramReminder('${ev.slug}')" class="cal-btn ${remOn ? 'on' : ''}">
+                                    <i class="fa-solid fa-bell"></i> ${remOn ? 'Rappel quotidien ✓' : 'Rappel chaque jour'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    renderCalendarUI();
+})();
+</script>
+{% endblock %}
