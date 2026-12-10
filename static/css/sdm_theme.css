@@ -1118,6 +1118,19 @@ input, select, textarea {
 [class*="-parchment"] .sdm-wo-text {
     color: #2D1E07 !important;
 }
+[class*="-parchment"] .sdm-intro-card {
+    background: #FFF9EB !important;
+    border-color: rgba(180, 120, 20, 0.35) !important;
+    color: #1F180D !important;
+}
+[class*="-parchment"] .sdm-intro-card .sdm-intro-ar {
+    color: #0B3B2A !important;
+}
+[class*="-parchment"] .sdm-intro-card .sdm-intro-fr {
+    background: rgba(16, 185, 129, 0.06) !important;
+    border-color: rgba(16, 185, 129, 0.25) !important;
+    color: #292116 !important;
+}
 
 /* Optimisation fluide 60 FPS mobile (supprime les flous multi-passes GPU et animations de fond continues) */
 @media (max-width: 768px), (hover: none) {

@@ -17,6 +17,15 @@ NAHJU_EDITION_META = {
     "source_url": "https://cheikhibrafall.com/khassaide/nahdiou-ar-fr/index.html",
     "total_versets": 244,
 }
+try:
+    _nj_json = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nahju_versets_bilingue.json")
+    with open(_nj_json, "r", encoding="utf-8") as _f:
+        _nj_meta = json.load(_f).get("meta") or {}
+    for _k in ("basmala_ar", "intro_ar", "intro_fr", "intro_wo"):
+        if _nj_meta.get(_k):
+            NAHJU_EDITION_META[_k] = _nj_meta[_k]
+except Exception:
+    pass
 
 NAHJU_PORTES = [
     {
@@ -411,6 +420,10 @@ def load_nahju_versets_bilingue():
         try:
             with open(_BILINGUE_JSON_PATH, "r", encoding="utf-8") as f:
                 raw = json.load(f)
+            meta_raw = raw.get("meta") or {}
+            for k in ("basmala_ar", "intro_ar", "intro_fr", "intro_wo"):
+                if meta_raw.get(k):
+                    NAHJU_EDITION_META[k] = meta_raw[k]
             titres_raw = raw.get("titres") or {}
             for k, tinfo in titres_raw.items():
                 if isinstance(tinfo, dict):

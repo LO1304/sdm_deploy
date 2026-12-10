@@ -484,6 +484,7 @@ def masaalik_audio_partie(request, step_num):
     return render(request, "bibliotheque/masaalik/audio_partie.html", {
         "lesson": lesson,
         "stats": stats,
+        "edition_meta": MASAALIK_EDITION_META,
         "portes_plan": MASAALIK_PORTES if lesson.get("is_intro") else [],
         "versets_json": json.dumps(lesson.get("versets", []), ensure_ascii=False),
     })

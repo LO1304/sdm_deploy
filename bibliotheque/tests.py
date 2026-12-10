@@ -1294,6 +1294,43 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertIn('vaultPump', dl_html)
         self.assertIn('display:block;', dl_html)
 
+    def test_books_basmala_khutbah_introductions(self):
+        """Vérifie la présence des introductions authentiques (Basmala / Khutbah AR·FR·WO) sur les 3 ouvrages."""
+        from .masaalik_data import MASAALIK_EDITION_META
+        from .nahju_data import NAHJU_EDITION_META
+        from .tazawwud_data import TAZAWWUD_EDITION_META
+        from .models import TazawwudModule, TazawwudLecon
+
+        for meta, snippet_ar in (
+            (MASAALIK_EDITION_META, "فَمَنْ كَانَ يَرْجُو لِقَاءَ رَبِّهِ"),
+            (TAZAWWUD_EDITION_META, "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"),
+            (NAHJU_EDITION_META, "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ"),
+        ):
+            self.assertIn("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", meta.get("intro_ar", ""))
+            self.assertIn(snippet_ar, meta.get("intro_ar", ""))
+            self.assertTrue(len(meta.get("intro_fr", "")) > 120)
+            self.assertTrue(len(meta.get("intro_wo", "")) > 120)
+
+        self.client.force_login(self.user)
+        m1 = TazawwudModule.objects.create(numero=1, titre='Bâb Intro', description='D1')
+        l1 = TazawwudLecon.objects.create(module=m1, numero=1, titre='Dars Intro', texte_source='1. A', explication='E1')
+
+        for url, snippet_ar in (
+            ('/masaalik/livre/', "فَمَنْ كَانَ يَرْجُو لِقَاءَ رَبِّهِ"),
+            ('/masaalik/chapitre/introduction-egalite/', "فَمَنْ كَانَ يَرْجُو لِقَاءَ رَبِّهِ"),
+            ('/masaalik/audio/partie/2/', "فَمَنْ كَانَ يَرْجُو لِقَاءَ رَبِّهِ"),
+            ('/tazawwud/livre/', "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"),
+            (f'/tazawwud/lecon/{l1.id}/', "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"),
+            ('/nahju/livre/', "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ"),
+            ('/nahju/chapitre/preambule-louanges/', "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ"),
+        ):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            html = r.content.decode('utf-8')
+            self.assertIn('sdm-intro-card', html, url)
+            self.assertIn(snippet_ar, html, url)
+
+
 
 
 

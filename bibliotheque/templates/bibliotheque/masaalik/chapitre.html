@@ -277,7 +277,10 @@
     </div>
 
     <!-- ══ VUE 1 : PARCOURS GUIDÉ (1 VERSET AR=FR PAR ÉCRAN + QUIZ) ══ -->
-    <div id="mj-player-box">
+    <div id="mj-player-box" class="space-y-3">
+        {% if chapitre.num == 1 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
         <div id="mj-card-surface" class="mj-card-stage rounded-[26px] p-5 sm:p-7 space-y-4">
             <div id="mj-card-content" class="mj-anim-fade"></div>
 
@@ -309,6 +312,9 @@
             <span><strong class="text-gold-300">۞ Masālik al-Jinān</strong> · Cheikh Ahmadou Bamba (KLM)</span>
             <span class="text-white/50 text-[10px]">Trad. fr. {{ edition_meta.traducteur_fr }}</span>
         </div>
+        {% if chapitre.num == 1 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
         <div id="mj-reader-list" class="space-y-3"></div>
         <div class="pt-2 flex flex-col sm:flex-row gap-2">
             <button type="button" onclick="mjSetMode('quiz')"

@@ -1,0 +1,32 @@
+{% if edition_meta.intro_ar %}
+<details class="sdm-intro-card rounded-[22px] p-4 border border-gold-400/40 bg-gradient-to-br from-emerald-950/75 via-teal-950/60 to-amber-950/40 shadow-lg space-y-2.5" open>
+    <summary class="cursor-pointer select-none flex items-center justify-between gap-2 list-none">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/45 text-[9.5px] font-black uppercase tracking-widest text-gold-300 flex-shrink-0">
+                ۞ Introduction · Khutbah
+            </span>
+            <span class="text-[11.5px] font-bold text-white/80 truncate">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ · Ouverture de l'ouvrage</span>
+        </div>
+        <i class="fa-solid fa-chevron-down text-[10px] text-gold-300/80 flex-shrink-0"></i>
+    </summary>
+
+    <div class="pt-2.5 border-t border-white/10 space-y-2.5">
+        <p class="sdm-intro-ar text-right leading-[2.1] text-gold-100 font-medium" dir="rtl"
+           style="font-family:'Amiri','Noto Naskh Arabic',serif; font-size:19.5px;">
+            {{ edition_meta.intro_ar }}
+        </p>
+        {% if edition_meta.intro_fr %}
+        <p class="sdm-intro-fr text-[13px] leading-[1.7] text-white/90 bg-white/[0.04] rounded-xl px-3.5 py-2.5 border border-white/10">
+            <span class="text-[9.5px] font-black uppercase tracking-widest text-emerald-300 block mb-0.5">Traduction Française</span>
+            {{ edition_meta.intro_fr }}
+        </p>
+        {% endif %}
+        {% if edition_meta.intro_wo %}
+        <div class="sdm-intro-wo sdm-wo-box rounded-xl px-3.5 py-2.5 border border-amber-400/25 bg-amber-500/[0.07]">
+            <span class="sdm-wo-lbl text-[9.5px] font-black uppercase tracking-widest text-amber-300 block mb-0.5">۞ Tekki ci Wolof</span>
+            <p class="sdm-wo-text text-amber-50/95 text-[13px] leading-[1.72] font-medium">{{ edition_meta.intro_wo }}</p>
+        </div>
+        {% endif %}
+    </div>
+</details>
+{% endif %}

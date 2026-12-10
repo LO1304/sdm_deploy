@@ -250,7 +250,10 @@
     </div>
 
     <!-- ══ VUE 1 : PARCOURS GUIDÉ ══ -->
-    <div id="nj-player-box">
+    <div id="nj-player-box" class="space-y-3">
+        {% if chapitre.num == 1 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
         <div id="nj-card-surface" class="nj-card-stage rounded-[26px] p-5 sm:p-7 space-y-4">
             <div id="nj-card-content" class="nj-anim-fade"></div>
             <div id="nj-options-wrap" class="space-y-2.5 hidden"></div>
@@ -278,6 +281,9 @@
             <span><strong class="text-gold-300">۞ Nahju Qadâ'il Hâj</strong> · Cheikh Ahmadou Bamba (KLM)</span>
             <span class="text-white/50 text-[10px]">{{ edition_meta.edition }}</span>
         </div>
+        {% if chapitre.num == 1 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
         <div id="nj-reader-list" class="space-y-3"></div>
         <div class="pt-2 flex flex-col sm:flex-row gap-2">
             <button type="button" onclick="njSetMode('quiz')"

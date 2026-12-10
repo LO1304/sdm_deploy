@@ -221,7 +221,10 @@
     </div>
 
     <!-- ══ VUE 1 : PARCOURS GUIDÉ (1 VERSET AR=FR PAR ÉCRAN + QUIZ) ══ -->
-    <div id="tz-player-box">
+    <div id="tz-player-box" class="space-y-3">
+        {% if lecon.numero == 1 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
         <div id="tz-card-surface" class="tz-card-stage rounded-[26px] p-5 sm:p-7 space-y-4">
             <div id="tz-card-content" class="tz-anim-fade"></div>
 
@@ -253,6 +256,9 @@
             <span><strong class="text-gold-300">۞ Tazawwudu-ç-Çighâr</strong> · Cheikh Ahmadou Bamba (KLM)</span>
             <a href="{% url 'tazawwud_livre' %}" class="text-emerald-300 text-[10.5px] font-extrabold hover:underline" style="text-decoration:none;">Livre entier (308 v.) →</a>
         </div>
+        {% if lecon.numero == 1 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
         <div id="tz-reader-list" class="space-y-3"></div>
         {% if a_retenir_list or clean_explication %}
         <div class="rounded-2xl bg-black/40 border border-gold-400/25 p-4 space-y-2">

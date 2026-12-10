@@ -134,6 +134,10 @@
             </div>
         </div>
 
+        {% if lesson.step == 2 %}
+        {% include 'bibliotheque/apprentissage/_book_intro_card.html' %}
+        {% endif %}
+
         <div id="mja-verses-list" class="space-y-3"></div>
     </section>
     {% endif %}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v47';
+const CACHE_NAME = 'sdm-premium-v48';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
@@ -16,10 +16,10 @@ const SHELL_ASSETS = [
   '/tazawwud/livre/',
   '/zikr-compteur/',
   '/telechargements/',
-  '/static/css/sdm_theme.css?v=47',
+  '/static/css/sdm_theme.css?v=48',
   '/static/js/sdm_main.js?v=47',
   '/static/js/sdm_instant_nav.js?v=47',
-  '/static/js/sdm_trilingual.js?v=46',
+  '/static/js/sdm_trilingual.js?v=48',
   '/static/js/sdm_notifications.js?v=44',
   '/static/js/sdm_offline_vault.js?v=44',
   '/static/js/sdm_audio_engine.js?v=44',

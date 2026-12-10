@@ -96,11 +96,40 @@
         return parts.join('\n');
     }
 
+    function syncIntroBlocks(lang) {
+        const f = langFlags(lang);
+        document.querySelectorAll('.sdm-intro-card').forEach(function (card) {
+            card.querySelectorAll('.sdm-intro-ar').forEach(function (el) { el.classList.toggle('hidden', !f.showAr); });
+            card.querySelectorAll('.sdm-intro-fr').forEach(function (el) { el.classList.toggle('hidden', !f.showFr); });
+            card.querySelectorAll('.sdm-intro-wo').forEach(function (el) { el.classList.toggle('hidden', !f.showWo); });
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-lang]') : null;
+        if (!btn) return;
+        const lang = btn.getAttribute('data-lang');
+        if (lang) {
+            requestAnimationFrame(function () { syncIntroBlocks(lang); });
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+            const active = document.querySelector('[data-lang].active');
+            if (active) syncIntroBlocks(active.getAttribute('data-lang'));
+        });
+    } else {
+        const active = document.querySelector('[data-lang].active');
+        if (active) syncIntroBlocks(active.getAttribute('data-lang'));
+    }
+
     global.SDMTrilingual = {
         langFlags: langFlags,
         loadPrefs: loadPrefs,
         renderLangButtons: renderLangButtons,
         renderWolofBlock: renderWolofBlock,
         formatCopyText: formatCopyText,
+        syncIntroBlocks: syncIntroBlocks,
     };
 })(window);

@@ -820,6 +820,22 @@ _MASAALIK_BILINGUE_CACHE = None
 _MASAALIK_TITRES_CACHE = None
 
 
+def _hydrate_masaalik_intro_meta():
+    bilingue_path = os.path.join(os.path.dirname(__file__), "masaalik_versets_bilingue.json")
+    try:
+        with open(bilingue_path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        meta = raw.get("meta") if isinstance(raw, dict) else {}
+        for k in ("basmala_ar", "intro_ar", "intro_fr", "intro_wo"):
+            if meta.get(k):
+                MASAALIK_EDITION_META[k] = meta[k]
+    except Exception:
+        pass
+
+
+_hydrate_masaalik_intro_meta()
+
+
 def reload_masaalik_cache():
     """Réinitialise le cache mémoire des versets (utile après mise à jour JSON)."""
     global _MASAALIK_VERSETS_CACHE, _MASAALIK_BILINGUE_CACHE, _MASAALIK_TITRES_CACHE

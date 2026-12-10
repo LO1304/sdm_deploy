@@ -15,6 +15,15 @@ TAZAWWUD_EDITION_META = {
     "source_url": "https://cheikhibrafall.com/khassaide/tassawoudi-zikhar-ar-fr/index.html",
     "total_versets": 308,
 }
+try:
+    _tz_json = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tazawwud_versets_bilingue.json")
+    with open(_tz_json, "r", encoding="utf-8") as _f:
+        _tz_ed = json.load(_f).get("edition") or {}
+    for _k in ("basmala_ar", "intro_ar", "intro_fr", "intro_wo"):
+        if _tz_ed.get(_k):
+            TAZAWWUD_EDITION_META[_k] = _tz_ed[_k]
+except Exception:
+    pass
 
 # Correspondance exacte des 25 leçons régulières (5 Modules) avec les versets 1 à 308
 TAZAWWUD_LECON_BOUNDARIES = [
