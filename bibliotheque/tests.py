@@ -1330,8 +1330,38 @@ class SdmFeatureRegressionTests(TestCase):
             self.assertIn('sdm-intro-card', html, url)
             self.assertIn(snippet_ar, html, url)
 
+    def test_offline_reader_stability_and_audio_stream_config(self):
+        """Vérifie le lecteur hors-ligne anti-crash/retour et la stabilité du streaming audio."""
+        import os
+        from django.conf import settings
 
+        base = settings.BASE_DIR
+        with open(os.path.join(base, 'Procfile'), 'r', encoding='utf-8') as f:
+            procfile = f.read()
+        self.assertIn('--worker-class gthread', procfile)
+        self.assertIn('--timeout 120', procfile)
 
+        with open(os.path.join(base, 'static', 'sw.js'), 'r', encoding='utf-8') as f:
+            sw_js = f.read()
+        self.assertIn("OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v2'", sw_js)
 
+        with open(os.path.join(base, 'static', 'js', 'sdm_offline_vault.js'), 'r', encoding='utf-8') as f:
+            vault_js = f.read()
+        self.assertIn("CACHE_NAME = 'sdm-offline-pages-v2'", vault_js)
 
+        with open(os.path.join(base, 'static', 'js', 'sdm_audio_engine.js'), 'r', encoding='utf-8') as f:
+            audio_js = f.read()
+        self.assertIn('audioProxyFallbackId', audio_js)
+        self.assertNotIn("if (proxyUrl && !curSrc.includes('/proxy-audio/')", audio_js)
+
+        self.client.force_login(self.user)
+        r_dl = self.client.get('/telechargements/')
+        self.assertEqual(r_dl.status_code, 200)
+        dl_html = r_dl.content.decode('utf-8')
+        self.assertIn('renderVaultSinglePage', dl_html)
+        self.assertIn('toggleVaultReadMode', dl_html)
+        self.assertIn('showVaultModalError', dl_html)
+        self.assertIn('popstate', dl_html)
+        self.assertNotIn('contain:content', dl_html)
+        self.assertNotIn('window.location.href = fallbackUrl', dl_html)
 

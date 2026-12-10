@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="{% static 'js/sdm_instant_nav.js' %}?v=47" defer></script>
-    <script src="{% static 'js/sdm_offline_vault.js' %}?v=44"></script>
+    <script src="{% static 'js/sdm_offline_vault.js' %}?v=49"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         if (window.pdfjsLib) {
@@ -479,6 +479,7 @@
                 <div id="vpm-meta" style="font-size:10.5px; color:rgba(255,255,255,0.7);">Chargement depuis le coffre...</div>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" id="vpm-mode-btn" onclick="toggleVaultReadMode()" style="padding:6px 10px; border-radius:10px; background:rgba(212,175,55,0.16); border:1px solid rgba(212,175,55,0.4); color:#FDE047; font-size:11px; font-weight:800; cursor:pointer;">Continu</button>
                 <button type="button" onclick="zoomVaultPdf(-0.15)" style="padding:6px 10px; border-radius:10px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:11px; font-weight:800; cursor:pointer;">A-</button>
                 <button type="button" onclick="zoomVaultPdf(0.15)" style="padding:6px 10px; border-radius:10px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:11px; font-weight:800; cursor:pointer;">A+</button>
                 <button type="button" onclick="closeVaultPdfModal()" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.14); border:none; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;">
@@ -486,11 +487,16 @@
                 </button>
             </div>
         </div>
-        <div id="vpm-pages" style="flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:auto; padding:12px; display:block; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; contain:content;"></div>
+        <div id="vpm-pages" style="flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:auto; padding:12px; display:block; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;"></div>
+        <div id="vpm-pager" style="display:none; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px max(10px, env(safe-area-inset-bottom, 10px)); background:#081A12; border-top:1px solid rgba(212,175,55,0.28); flex-shrink:0;">
+            <button type="button" id="vpm-prev-btn" onclick="stepVaultPage(-1)" style="padding:8px 14px; border-radius:10px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#fff; font-size:12px; font-weight:800; cursor:pointer;"><i class="fa-solid fa-chevron-left"></i> Préc.</button>
+            <div id="vpm-page-indicator" style="font-size:12px; font-weight:800; color:#FDE047; font-variant-numeric:tabular-nums;">Page 1 / 1</div>
+            <button type="button" id="vpm-next-btn" onclick="stepVaultPage(1)" style="padding:8px 14px; border-radius:10px; background:rgba(16,185,129,0.22); border:1px solid rgba(16,185,129,0.45); color:#6EE7B7; font-size:12px; font-weight:800; cursor:pointer;">Suiv. <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
     </div>
 
     <audio id="sdm-global-audio" preload="auto" playsinline webkit-playsinline></audio>
-    <script src="{% static 'js/sdm_audio_engine.js' %}?v=36"></script>
+    <script src="{% static 'js/sdm_audio_engine.js' %}?v=49"></script>
 
     <script>
         let allVaultItems = [];
@@ -718,14 +724,17 @@
             return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
         }
 
-        // Lecteur PDF hors-ligne : slots à hauteur fixe (aspect-ratio, jamais compressés),
-        // rendu séquentiel 1 page à la fois, et recyclage des canvas éloignés pour éviter les crashs mémoire.
+        // Lecteur PDF hors-ligne : mode Page (1 seul canvas en RAM, 0 chevauchement, 0 crash)
+        // ou mode Continu (slots à hauteur fixe + recyclage mémoire).
         let vaultPdfDoc = null, vaultPdfObs = null, vaultPdfZoom = 1.0, vaultRendered = new Set();
         let vaultQueue = [], vaultBusy = false, vaultVisible = new Set(), vaultToken = 0, vaultRatio = 1.414;
-        const VAULT_KEEP_RADIUS = 3;
+        let vaultReadMode = 'page', vaultCurrentPage = 1, vaultTotalPages = 1;
+        let vaultModalPushedHistory = false, vaultLastOpenArgs = null;
+        const VAULT_KEEP_RADIUS = 2;
 
         function vaultSlotWidth(pagesEl) {
-            return Math.max(260, Math.min(780, (pagesEl.clientWidth || window.innerWidth) - 24)) * vaultPdfZoom;
+            const avail = (pagesEl && pagesEl.clientWidth > 40) ? pagesEl.clientWidth : window.innerWidth;
+            return Math.max(260, Math.min(780, avail - 24)) * vaultPdfZoom;
         }
         function vaultSizeSlots(pagesEl) {
             const w = vaultSlotWidth(pagesEl);
@@ -744,35 +753,39 @@
                 }
             });
         }
+        async function vaultRenderCanvasForPage(pagesEl, p, token) {
+            const page = await vaultPdfDoc.getPage(p);
+            if (token !== vaultToken) return null;
+            const w = vaultSlotWidth(pagesEl);
+            const uVp = page.getViewport({ scale: 1 });
+            const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+            let scale = (w / uVp.width) * dpr;
+            const maxPx = 2000000;
+            if (uVp.width * uVp.height * scale * scale > maxPx) scale = Math.sqrt(maxPx / (uVp.width * uVp.height));
+            const vp = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(vp.width);
+            canvas.height = Math.floor(vp.height);
+            canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;background:#FFFDF7;';
+            await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp }).promise;
+            try { page.cleanup(); } catch (e) {}
+            if (token !== vaultToken) { canvas.width = 0; canvas.height = 0; return null; }
+            return { canvas, ratio: (uVp.height / uVp.width) || 1.414, cssW: Math.round(w) };
+        }
         async function vaultPump(pagesEl, token) {
             if (vaultBusy) return;
             vaultBusy = true;
             try {
-                while (vaultQueue.length && token === vaultToken && vaultPdfDoc) {
+                while (vaultQueue.length && token === vaultToken && vaultPdfDoc && vaultReadMode === 'scroll') {
                     const p = vaultQueue.shift();
                     if (vaultRendered.has(p) || !vaultVisible.has(p)) continue;
                     const slot = pagesEl.querySelector(`.vpm-slot[data-p="${p}"]`);
                     if (!slot) continue;
                     try {
-                        const page = await vaultPdfDoc.getPage(p);
-                        if (token !== vaultToken) break;
-                        const w = vaultSlotWidth(pagesEl);
-                        const uVp = page.getViewport({ scale: 1 });
-                        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-                        let scale = (w / uVp.width) * dpr;
-                        // Plafond ~2.2 Mpx par page pour les téléphones modestes
-                        const maxPx = 2200000;
-                        if (uVp.width * uVp.height * scale * scale > maxPx) scale = Math.sqrt(maxPx / (uVp.width * uVp.height));
-                        const vp = page.getViewport({ scale });
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.floor(vp.width);
-                        canvas.height = Math.floor(vp.height);
-                        canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;background:#FFFDF7;';
-                        await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp }).promise;
-                        try { page.cleanup(); } catch (e) {}
-                        if (token !== vaultToken) { canvas.width = 0; canvas.height = 0; break; }
+                        const res = await vaultRenderCanvasForPage(pagesEl, p, token);
+                        if (!res) break;
                         slot.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; c.remove(); });
-                        slot.prepend(canvas);
+                        slot.prepend(res.canvas);
                         vaultRendered.add(p);
                     } catch (e) {}
                 }
@@ -780,20 +793,143 @@
                 vaultBusy = false;
             }
         }
+        function updateVaultPagerUI() {
+            const pager = document.getElementById('vpm-pager');
+            const modeBtn = document.getElementById('vpm-mode-btn');
+            const ind = document.getElementById('vpm-page-indicator');
+            const prevBtn = document.getElementById('vpm-prev-btn');
+            const nextBtn = document.getElementById('vpm-next-btn');
+            const metaEl = document.getElementById('vpm-meta');
+            if (modeBtn) modeBtn.textContent = vaultReadMode === 'page' ? 'Continu' : 'Page';
+            if (pager) pager.style.display = (vaultPdfDoc && vaultReadMode === 'page') ? 'flex' : 'none';
+            if (ind) ind.textContent = `Page ${vaultCurrentPage} / ${vaultTotalPages}`;
+            if (prevBtn) prevBtn.disabled = vaultCurrentPage <= 1;
+            if (nextBtn) nextBtn.disabled = vaultCurrentPage >= vaultTotalPages;
+            if (metaEl && vaultPdfDoc) {
+                metaEl.textContent = `Mode Hors-Ligne (${vaultReadMode === 'page' ? 'Page' : 'Continu'}) · Page ${vaultCurrentPage} / ${vaultTotalPages}`;
+            }
+        }
+        async function renderVaultSinglePage(p) {
+            const pagesEl = document.getElementById('vpm-pages');
+            if (!pagesEl || !vaultPdfDoc) return;
+            vaultCurrentPage = Math.max(1, Math.min(vaultTotalPages, p));
+            vaultToken++;
+            const myToken = vaultToken;
+            updateVaultPagerUI();
+            pagesEl.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; });
+            const w = Math.round(vaultSlotWidth(pagesEl));
+            const h = Math.round(w * vaultRatio);
+            pagesEl.innerHTML = `<div class="vpm-slot" data-p="${vaultCurrentPage}" style="position:relative;display:block;flex:none;margin:0 auto;width:${w}px;height:${h}px;background:#0C2219;border:1px solid rgba(212,175,55,0.28);border-radius:10px;overflow:hidden;"><span style="position:absolute;top:6px;right:8px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,0.65);color:#FDE047;font-size:10px;font-weight:800;z-index:2;">${vaultCurrentPage}/${vaultTotalPages}</span></div>`;
+            pagesEl.scrollTop = 0;
+            try {
+                const res = await vaultRenderCanvasForPage(pagesEl, vaultCurrentPage, myToken);
+                if (!res || myToken !== vaultToken) return;
+                const slot = pagesEl.querySelector('.vpm-slot');
+                if (slot) {
+                    slot.style.width = `${res.cssW}px`;
+                    slot.style.height = `${Math.round(res.cssW * res.ratio)}px`;
+                    slot.prepend(res.canvas);
+                }
+            } catch (e) {}
+        }
+        function renderVaultContinuousMode() {
+            const pagesEl = document.getElementById('vpm-pages');
+            const metaEl = document.getElementById('vpm-meta');
+            if (!pagesEl || !vaultPdfDoc) return;
+            if (vaultPdfObs) { try { vaultPdfObs.disconnect(); } catch (e) {} vaultPdfObs = null; }
+            vaultToken++;
+            const myToken = vaultToken;
+            vaultRendered.clear(); vaultVisible.clear(); vaultQueue = [];
+            pagesEl.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; });
+            pagesEl.innerHTML = '';
+
+            const frag = document.createDocumentFragment();
+            for (let p = 1; p <= vaultTotalPages; p++) {
+                const slot = document.createElement('div');
+                slot.className = 'vpm-slot';
+                slot.dataset.p = String(p);
+                slot.style.cssText = 'position:relative; display:block; flex:none; margin:0 auto 12px auto; background:#0C2219; border:1px solid rgba(212,175,55,0.28); border-radius:10px; overflow:hidden;';
+                slot.innerHTML = `<span style="position:absolute;top:6px;right:8px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,0.65);color:#FDE047;font-size:10px;font-weight:800;z-index:2;">${p}/${vaultTotalPages}</span>`;
+                frag.appendChild(slot);
+            }
+            pagesEl.appendChild(frag);
+            vaultSizeSlots(pagesEl);
+            updateVaultPagerUI();
+
+            const enqueue = (p) => {
+                if (!vaultRendered.has(p) && !vaultQueue.includes(p)) vaultQueue.push(p);
+                vaultPump(pagesEl, myToken);
+            };
+            if ('IntersectionObserver' in window) {
+                vaultPdfObs = new IntersectionObserver((entries) => {
+                    entries.forEach(en => {
+                        const p = parseInt(en.target.dataset.p, 10);
+                        if (en.isIntersecting) { vaultVisible.add(p); enqueue(p); }
+                        else { vaultVisible.delete(p); }
+                    });
+                    const vis = Array.from(vaultVisible).sort((a, b) => a - b);
+                    if (vis.length) {
+                        const center = vis[Math.floor(vis.length / 2)];
+                        vaultCurrentPage = center;
+                        if (metaEl) metaEl.textContent = `Mode Hors-Ligne (Continu) · Page ${center} / ${vaultTotalPages}`;
+                        vaultQueue.sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
+                        vaultRecycle(pagesEl, center);
+                    }
+                }, { root: pagesEl, rootMargin: '250px 0px', threshold: 0 });
+                pagesEl.querySelectorAll('.vpm-slot').forEach(s => vaultPdfObs.observe(s));
+            } else {
+                vaultVisible.add(1); enqueue(1);
+            }
+        }
+        function stepVaultPage(delta) {
+            if (!vaultPdfDoc || vaultReadMode !== 'page') return;
+            const target = vaultCurrentPage + delta;
+            if (target < 1 || target > vaultTotalPages) return;
+            renderVaultSinglePage(target);
+        }
+        function toggleVaultReadMode() {
+            if (!vaultPdfDoc) return;
+            vaultReadMode = (vaultReadMode === 'page') ? 'scroll' : 'page';
+            if (vaultPdfObs) { try { vaultPdfObs.disconnect(); } catch (e) {} vaultPdfObs = null; }
+            if (vaultReadMode === 'page') {
+                renderVaultSinglePage(vaultCurrentPage);
+            } else {
+                renderVaultContinuousMode();
+            }
+        }
+        function showVaultModalError(pagesEl, metaEl, msg, fallbackUrl) {
+            if (metaEl) metaEl.textContent = 'Lecture hors-ligne interrompue';
+            if (!pagesEl) return;
+            const retryBtn = vaultLastOpenArgs
+                ? `<button type="button" onclick="openOfflinePdf(...vaultLastOpenArgs)" style="padding:10px 16px;border-radius:10px;background:#10B981;border:none;color:#04120B;font-weight:800;font-size:12px;cursor:pointer;">Réessayer</button>`
+                : '';
+            const onlineBtn = (fallbackUrl && navigator.onLine)
+                ? `<a href="${escAttr(fallbackUrl)}" style="padding:10px 16px;border-radius:10px;background:rgba(212,175,55,0.2);border:1px solid rgba(212,175,55,0.45);color:#FDE047;font-weight:800;font-size:12px;text-decoration:none;">Ouvrir en ligne</a>`
+                : '';
+            pagesEl.innerHTML = `<div style="max-width:420px;margin:40px auto;padding:22px;border-radius:16px;background:rgba(12,34,25,0.92);border:1px solid rgba(212,175,55,0.3);text-align:center;color:#F8FAFC;"><div style="font-size:26px;margin-bottom:10px;">📖</div><div style="font-size:14px;font-weight:800;margin-bottom:6px;">Impossible d'afficher le PDF</div><div style="font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:16px;">${msg}</div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">${retryBtn}${onlineBtn}</div></div>`;
+        }
+
+        window.addEventListener('popstate', () => {
+            const modal = document.getElementById('vault-pdf-modal');
+            if (modal && modal.style.display === 'flex') {
+                closeVaultPdfModal(true);
+            }
+        });
 
         async function openOfflinePdf(cat, id, titre, fallbackUrl) {
+            vaultLastOpenArgs = [cat, id, titre, fallbackUrl];
             const modal = document.getElementById('vault-pdf-modal');
             const pagesEl = document.getElementById('vpm-pages');
             const titleEl = document.getElementById('vpm-title');
             const metaEl = document.getElementById('vpm-meta');
 
-            if (!window.pdfjsLib || !window.SDMOfflineVault) {
-                if (fallbackUrl) window.location.href = fallbackUrl;
+            if (!window.SDMOfflineVault) return;
+            if (!window.pdfjsLib) {
+                window.SDMOfflineVault.showToast('Moteur PDF en cours de chargement, réessayez.', false);
                 return;
             }
             const buf = await window.SDMOfflineVault.getOfflineArrayBuffer(cat, id);
             if (!buf || buf.byteLength < 200) {
-                if (navigator.onLine && fallbackUrl) { window.location.href = fallbackUrl; return; }
                 window.SDMOfflineVault.showToast('Document introuvable dans la mémoire hors-ligne.', false);
                 return;
             }
@@ -803,68 +939,37 @@
             if (vaultPdfObs) { try { vaultPdfObs.disconnect(); } catch (e) {} vaultPdfObs = null; }
             if (vaultPdfDoc) { try { vaultPdfDoc.destroy(); } catch (e) {} vaultPdfDoc = null; }
             vaultToken++;
-            const myToken = vaultToken;
             vaultRendered.clear(); vaultVisible.clear(); vaultQueue = [];
             vaultPdfZoom = 1.0;
+            vaultReadMode = 'page';
+            vaultCurrentPage = 1;
+            vaultTotalPages = 1;
             modal.style.display = 'flex';
             document.body.style.overflow = 'hidden';
+            if (!vaultModalPushedHistory) {
+                vaultModalPushedHistory = true;
+                try { history.pushState({ sdmVaultPdfModal: true }, '', window.location.pathname + window.location.search); } catch (e) {}
+            }
+            await new Promise(r => requestAnimationFrame(() => r()));
 
             try {
-                vaultPdfDoc = await pdfjsLib.getDocument({
-                    data: buf,
-                    cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-                    cMapPacked: true,
+                const docOpts = {
+                    data: new Uint8Array(buf.slice(0)),
                     isEvalSupported: false,
-                }).promise;
-                const total = vaultPdfDoc.numPages;
-                if (metaEl) metaEl.textContent = `Mode Hors-Ligne · ${total} pages`;
+                };
+                if (navigator.onLine) {
+                    docOpts.cMapUrl = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/';
+                    docOpts.cMapPacked = true;
+                }
+                vaultPdfDoc = await pdfjsLib.getDocument(docOpts).promise;
+                vaultTotalPages = vaultPdfDoc.numPages || 1;
                 const p1 = await vaultPdfDoc.getPage(1);
                 const vp1 = p1.getViewport({ scale: 1 });
                 vaultRatio = (vp1.height / vp1.width) || 1.414;
-
-                const frag = document.createDocumentFragment();
-                for (let p = 1; p <= total; p++) {
-                    const slot = document.createElement('div');
-                    slot.className = 'vpm-slot';
-                    slot.dataset.p = String(p);
-                    slot.style.cssText = 'position:relative; display:block; flex:none; margin:0 auto 12px auto; background:#0C2219; border:1px solid rgba(212,175,55,0.28); border-radius:10px; overflow:hidden;';
-                    slot.innerHTML = `<span style="position:absolute;top:6px;right:8px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,0.65);color:#FDE047;font-size:10px;font-weight:800;z-index:2;">${p}/${total}</span>`;
-                    frag.appendChild(slot);
-                }
-                pagesEl.appendChild(frag);
-                vaultSizeSlots(pagesEl);
-
-                const enqueue = (p) => {
-                    if (!vaultRendered.has(p) && !vaultQueue.includes(p)) vaultQueue.push(p);
-                    vaultPump(pagesEl, myToken);
-                };
-
-                if ('IntersectionObserver' in window) {
-                    vaultPdfObs = new IntersectionObserver((entries) => {
-                        entries.forEach(en => {
-                            const p = parseInt(en.target.dataset.p, 10);
-                            if (en.isIntersecting) { vaultVisible.add(p); enqueue(p); }
-                            else { vaultVisible.delete(p); }
-                        });
-                        const vis = Array.from(vaultVisible).sort((a, b) => a - b);
-                        if (vis.length) {
-                            const center = vis[Math.floor(vis.length / 2)];
-                            if (metaEl) metaEl.textContent = `Mode Hors-Ligne · Page ${center} / ${total}`;
-                            vaultQueue.sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
-                            vaultRecycle(pagesEl, center);
-                        }
-                    }, { root: pagesEl, rootMargin: '400px 0px', threshold: 0 });
-                    pagesEl.querySelectorAll('.vpm-slot').forEach(s => vaultPdfObs.observe(s));
-                } else {
-                    vaultVisible.add(1); enqueue(1);
-                }
+                try { p1.cleanup(); } catch (e) {}
+                await renderVaultSinglePage(1);
             } catch (err) {
-                if (fallbackUrl && navigator.onLine) {
-                    closeVaultPdfModal();
-                    window.location.href = fallbackUrl;
-                } else if (metaEl) {
-                    metaEl.textContent = 'Erreur de lecture du PDF.';
-                }
+                showVaultModalError(pagesEl, metaEl, 'Le fichier hors-ligne n\'a pas pu être décodé.', fallbackUrl);
             }
         }
         function zoomVaultPdf(delta) {
@@ -872,6 +977,10 @@
             vaultPdfZoom = Math.max(0.75, Math.min(2.0, vaultPdfZoom + delta));
             const pagesEl = document.getElementById('vpm-pages');
             if (!pagesEl) return;
+            if (vaultReadMode === 'page') {
+                renderVaultSinglePage(vaultCurrentPage);
+                return;
+            }
             const scrollRatio = pagesEl.scrollHeight ? pagesEl.scrollTop / pagesEl.scrollHeight : 0;
             vaultToken++;
             vaultRendered.clear(); vaultQueue = []; vaultVisible.clear();
@@ -882,9 +991,10 @@
                 pagesEl.querySelectorAll('.vpm-slot').forEach(s => { vaultPdfObs.unobserve(s); vaultPdfObs.observe(s); });
             }
         }
-        function closeVaultPdfModal() {
+        function closeVaultPdfModal(fromPopstate = false) {
             const modal = document.getElementById('vault-pdf-modal');
             const pagesEl = document.getElementById('vpm-pages');
+            const pager = document.getElementById('vpm-pager');
             if (vaultPdfObs) { try { vaultPdfObs.disconnect(); } catch (e) {} vaultPdfObs = null; }
             vaultToken++;
             if (vaultPdfDoc) { try { vaultPdfDoc.destroy(); } catch (e) {} }
@@ -894,8 +1004,15 @@
                 pagesEl.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; });
                 pagesEl.innerHTML = '';
             }
+            if (pager) pager.style.display = 'none';
             if (modal) modal.style.display = 'none';
             document.body.style.overflow = '';
+            if (fromPopstate) {
+                vaultModalPushedHistory = false;
+            } else if (vaultModalPushedHistory) {
+                vaultModalPushedHistory = false;
+                try { history.back(); } catch (e) {}
+            }
         }
 
         // Lecture Audio 100% Hors-Ligne depuis IndexedDB (connecté au moteur global & au micro-widget à côté du nom)

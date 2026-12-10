@@ -1,5 +1,5 @@
-const CACHE_NAME = 'sdm-premium-v48';
-const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
+const CACHE_NAME = 'sdm-premium-v49';
+const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v2';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [
   '/',
@@ -21,8 +21,8 @@ const SHELL_ASSETS = [
   '/static/js/sdm_instant_nav.js?v=47',
   '/static/js/sdm_trilingual.js?v=48',
   '/static/js/sdm_notifications.js?v=44',
-  '/static/js/sdm_offline_vault.js?v=44',
-  '/static/js/sdm_audio_engine.js?v=44',
+  '/static/js/sdm_offline_vault.js?v=49',
+  '/static/js/sdm_audio_engine.js?v=49',
   '/static/js/sdm_search.js?v=44',
   '/static/js/sdm_dolli_stream.js?v=47',
   '/static/manifest.json',

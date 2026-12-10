@@ -182,6 +182,7 @@
     let stallRecoveryTimer = null;
     let userPausedIntent = false;
     let activeBlobUrl = null;
+    let audioProxyFallbackId = null;
 
     function loadSavedState() {
         try {
@@ -406,6 +407,8 @@
                 renderMiniWidgets(true);
             } else if (msg.type === 'REMOTE_PAUSED') {
                 anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
                 if (msg.track) currentTrack = msg.track;
                 renderMiniWidgets(false);
             } else if (msg.type === 'WHO_IS_PLAYING') {
@@ -451,25 +454,16 @@
     function scheduleStallRecovery() {
         if (userPausedIntent || !aud || aud.paused || !currentTrack || !navigator.onLine) return;
         clearStallWatchdog();
+        // Laisser le buffer mobile se remplir naturellement sans couper ni réinitialiser aud.src.
+        // On ne relance doucement play() que si le flux réseau s'est mis en veille après 8s.
         stallRecoveryTimer = setTimeout(() => {
-            if (!aud || userPausedIntent || aud.paused || aud.ended || !currentTrack) return;
-            if (aud.readyState < 3) {
-                const pos = Number(aud.currentTime || 0);
-                const curSrc = aud.currentSrc || aud.src || '';
-                const proxyUrl = currentTrack.id ? `/proxy-audio/${currentTrack.id}/` : curSrc;
+            if (!aud || userPausedIntent || aud.paused || aud.ended || !currentTrack || !navigator.onLine) return;
+            if (aud.readyState < 3 && aud.networkState !== 2) {
                 try {
-                    if (proxyUrl && !curSrc.includes('/proxy-audio/') && !curSrc.startsWith('blob:')) {
-                        aud.src = proxyUrl;
-                        if (pos > 1) {
-                            aud.addEventListener('loadedmetadata', () => {
-                                try { aud.currentTime = pos; } catch (e) {}
-                            }, { once: true });
-                        }
-                    }
                     aud.play().catch(() => {});
                 } catch (e) {}
             }
-        }, 4200);
+        }, 8000);
     }
 
     function bindAudioEvents() {
@@ -479,6 +473,8 @@
         aud.addEventListener('play', () => {
             userPausedIntent = false;
             anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
             clearStallWatchdog();
             try { sessionStorage.setItem(TAB_PLAYING_KEY, '1'); } catch (e) {}
             saveState({ isPlaying: true }, true);
@@ -499,6 +495,30 @@
 
         aud.addEventListener('stalled', () => {
             scheduleStallRecovery();
+        });
+
+        aud.addEventListener('error', () => {
+            clearStallWatchdog();
+            if (!aud || !currentTrack || userPausedIntent) return;
+            const curSrc = aud.currentSrc || aud.src || '';
+            const tid = String(currentTrack.id || '');
+            if (
+                tid &&
+                audioProxyFallbackId !== tid &&
+                curSrc &&
+                !curSrc.includes('/proxy-audio/') &&
+                !curSrc.startsWith('blob:')
+            ) {
+                audioProxyFallbackId = tid;
+                const pos = Number(aud.currentTime || 0);
+                aud.src = `/proxy-audio/${tid}/`;
+                if (pos > 1) {
+                    aud.addEventListener('loadedmetadata', () => {
+                        try { aud.currentTime = pos; } catch (e) {}
+                    }, { once: true });
+                }
+                aud.play().catch(() => {});
+            }
         });
 
         aud.addEventListener('pause', () => {
@@ -622,6 +642,8 @@
             if (!aud) aud = getOrCreateGlobalAudio();
             bindAudioEvents();
             anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
 
             currentTrack = {
                 id: String(trackObj.id || ''),
@@ -647,6 +669,8 @@
             if (!aud) aud = getOrCreateGlobalAudio();
             userPausedIntent = false;
             anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
             if (!aud.src && currentTrack && currentTrack.url) {
                 return this.loadAndPlay(currentTrack);
             }
@@ -659,6 +683,8 @@
             if (anotherTabIsPlaying && bus) {
                 bus.postMessage({ type: 'CMD_PAUSE', tabId: TAB_ID });
                 anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
                 renderMiniWidgets(false);
                 return;
             }
@@ -710,6 +736,8 @@
 
         syncFromPageTrack(trackObj, isPlaying = true) {
             anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
             saveState({
                 id: String(trackObj.id || ''),
                 titre: trackObj.titre || 'Audio SDM',
@@ -724,6 +752,8 @@
 
         clear() {
             anotherTabIsPlaying = false;
+            audioProxyFallbackId = null;
+            clearStallWatchdog();
             try { sessionStorage.removeItem(TAB_PLAYING_KEY); } catch (e) {}
             if (aud) {
                 try { aud.pause(); } catch (e) {}

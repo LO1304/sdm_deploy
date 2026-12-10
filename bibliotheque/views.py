@@ -1753,14 +1753,27 @@ def proxy_audio(request, son_id):
         upstream = requests.get(
             url,
             stream=True,
-            timeout=30,
+            timeout=(10, 60),
             headers=req_headers,
         )
         if upstream.status_code not in (200, 206):
+            upstream.close()
             upstream.raise_for_status()
         content_type = upstream.headers.get('Content-Type') or 'audio/mpeg'
+
+        def _stream_upstream():
+            try:
+                for chunk in upstream.iter_content(chunk_size=65536):
+                    if chunk:
+                        yield chunk
+            finally:
+                try:
+                    upstream.close()
+                except Exception:
+                    pass
+
         resp = StreamingHttpResponse(
-            upstream.iter_content(chunk_size=65536),
+            _stream_upstream(),
             status=upstream.status_code,
             content_type=content_type,
         )

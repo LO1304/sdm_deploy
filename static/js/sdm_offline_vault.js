@@ -8,7 +8,7 @@
     const DB_NAME = 'sdm_offline_vault_db';
     const DB_VERSION = 1;
     const STORE_NAME = 'offline_items';
-    const CACHE_NAME = 'sdm-offline-pages-v1';
+    const CACHE_NAME = 'sdm-offline-pages-v2';
     const FOLDERS_LS_KEY = 'sdm_offline_custom_folders_v1';
 
     const CATEGORY_LABELS = {
