@@ -425,12 +425,14 @@ def load_nahju_versets_bilingue():
                 h2 = str(v.get("h2") or "").strip()
                 ar = str(v.get("ar") or (f"{h1}  ۞  {h2}" if (h1 and h2) else (h1 or h2))).strip()
                 fr = str(v.get("fr") or "").strip()
+                wo = str(v.get("wo") or "").strip()
                 merged[n] = {
                     "num": n,
                     "h1": h1,
                     "h2": h2,
                     "ar": ar,
                     "fr": fr,
+                    "wo": wo,
                     "texte": fr,
                 }
         except Exception:
@@ -442,18 +444,21 @@ def load_nahju_versets_bilingue():
                 merged[n]["titre_ar"] = tinfo["ar"]
             if tinfo.get("fr"):
                 merged[n]["titre_fr"] = tinfo["fr"]
+            if tinfo.get("wo"):
+                merged[n]["titre_wo"] = tinfo["wo"]
 
     _NAHJU_BILINGUE_CACHE = merged
     return _NAHJU_BILINGUE_CACHE
 
 
 def get_nahju_stats():
-    """Retourne les statistiques réelles de couverture AR/FR de Nahju Qadâ'il Hâj."""
+    """Retourne les statistiques réelles de couverture AR/FR/WO de Nahju Qadâ'il Hâj."""
     bi = load_nahju_versets_bilingue()
     return {
         "total_versets": len(bi),
         "arabic_count": sum(1 for v in bi.values() if v.get("ar")),
         "french_count": sum(1 for v in bi.values() if v.get("fr")),
+        "wolof_count": sum(1 for v in bi.values() if v.get("wo")),
         "bilingual_count": sum(1 for v in bi.values() if v.get("ar") and v.get("fr")),
     }
 
@@ -513,6 +518,7 @@ def get_all_nahju_bilingue_list():
             "h1": v["h1"],
             "h2": v["h2"],
             "fr": v["fr"],
+            "wo": v.get("wo", ""),
             "ch": ch_num,
             "slug": ch_slug,
         }
@@ -520,6 +526,8 @@ def get_all_nahju_bilingue_list():
             entry["tar"] = v["titre_ar"]
         if v.get("titre_fr"):
             entry["tfr"] = v["titre_fr"]
+        if v.get("titre_wo"):
+            entry["two"] = v["titre_wo"]
         out.append(entry)
     return out
 

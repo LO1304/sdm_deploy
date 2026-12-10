@@ -95,8 +95,10 @@ def get_all_tazawwud_versets():
         if not ar and (h1 or h2):
             ar = f"{h1}  ۞  {h2}".strip(" ۞") if (h1 and h2) else (h1 or h2)
         fr = (item.get("fr") or item.get("texte") or "").strip()
+        wo = (item.get("wo") or "").strip()
         sec_ar = (item.get("section_ar") or item.get("titre_ar") or "").strip()
         sec_fr = (item.get("section_fr") or item.get("titre_fr") or "").strip()
+        sec_wo = (item.get("section_wo") or item.get("titre_wo") or "").strip()
         lmeta = _locate_lesson_meta(num)
         out.append({
             "n": num,
@@ -105,11 +107,14 @@ def get_all_tazawwud_versets():
             "h2": h2,
             "ar": ar,
             "fr": fr,
+            "wo": wo,
             "texte": fr,
             "section_ar": sec_ar,
             "section_fr": sec_fr,
+            "section_wo": sec_wo,
             "titre_ar": sec_ar,
             "titre_fr": sec_fr,
+            "titre_wo": sec_wo,
             "module_num": lmeta["module_num"],
             "lecon_num": lmeta["lecon_num"],
             "lecon_titre": lmeta["lecon_titre"],
@@ -159,8 +164,10 @@ def get_all_tazawwud_bilingue_api_list():
             "h1": v["h1"],
             "h2": v["h2"],
             "fr": v["fr"],
+            "wo": v.get("wo", ""),
             "tar": v["section_ar"],
             "tfr": v["section_fr"],
+            "two": v.get("section_wo", ""),
             "mod": v["module_num"],
             "lec": v["lecon_num"],
             "lt": v["lecon_titre"],
@@ -175,4 +182,5 @@ def get_tazawwud_stats():
         "total_versets": len(versets) or 308,
         "arabic_count": sum(1 for v in versets if v.get("h1") or v.get("ar")),
         "french_count": sum(1 for v in versets if v.get("fr")),
+        "wolof_count": sum(1 for v in versets if v.get("wo")),
     }

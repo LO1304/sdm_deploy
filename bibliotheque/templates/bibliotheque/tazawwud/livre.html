@@ -1,7 +1,7 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Livre Complet · Tazawwudu-ç-Çighâr (Arabe / Français · {{ total_versets }} Vers){% endblock %}
+{% block title %}Livre Complet · Tazawwudu-ç-Çighâr (Arabe / Français / Wolof · {{ total_versets }} Vers){% endblock %}
 {% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
 
 {% block content %}
@@ -108,7 +108,7 @@
                 <i class="fa-solid fa-arrow-left text-[10px]"></i> Parcours
             </a>
             <span class="px-3 py-1 rounded-full bg-gold-500/18 border border-gold-400/40 text-gold-300 text-[9.5px] font-black uppercase tracking-widest">
-                {{ total_versets }} Vers · AR = FR
+                {{ total_versets }} Vers · AR · FR · WO
             </span>
         </div>
 
@@ -116,7 +116,7 @@
             <p class="tzl-ar text-2xl sm:text-3xl text-gold-300" dir="rtl">{{ edition_meta.titre_ar }}</p>
             <h1 class="text-lg sm:text-xl font-black text-white">Tazawwudu-ç-Çighâr — Texte Intégral</h1>
             <p class="text-[11.5px] text-white/80">
-                Œuvre de <strong class="text-gold-200">{{ edition_meta.auteur }}</strong> · <span class="text-emerald-300 font-semibold">Arabe vocalisé &amp; Français</span>
+                Œuvre de <strong class="text-gold-200">{{ edition_meta.auteur }}</strong> · <span class="text-emerald-300 font-semibold">Arabe vocalisé · Français · Wolof</span>
             </p>
         </div>
 
@@ -125,7 +125,7 @@
             <div class="sm:col-span-6 relative">
                 <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="tzl-search" value="{{ initial_query }}" oninput="tzlApplyFilters(true)"
-                       placeholder="Rechercher (mot français, عربي ou n° 1–308)…"
+                       placeholder="Rechercher (français, wolof, عربي ou n° 1–308)…"
                        class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
             </div>
             <div class="sm:col-span-4">
@@ -148,9 +148,7 @@
         <!-- OUTILS AFFICHAGE -->
         <div class="flex items-center justify-between gap-2 flex-wrap text-[10.5px] font-bold pt-1">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" data-l="both" onclick="tzlSetLang('both')" class="tzl-lang active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
-                <button type="button" data-l="ar" onclick="tzlSetLang('ar')" class="tzl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
-                <button type="button" data-l="fr" onclick="tzlSetLang('fr')" class="tzl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                {% include 'bibliotheque/apprentissage/_lang_pills.html' with lang_fn='tzlSetLang' btn_cls='tzl-lang' %}
                 <span class="w-px h-4 bg-white/15 mx-0.5"></span>
                 <button type="button" data-f="naskh" onclick="tzlSetFont('naskh')" class="tzl-font active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Naskh</button>
                 <button type="button" data-f="amiri" onclick="tzlSetFont('amiri')" class="tzl-font px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Amiri</button>
@@ -171,7 +169,7 @@
     <div id="tzl-list" class="space-y-3">
         <div class="tzl-card rounded-2xl p-8 text-center text-xs text-white/65">
             <i class="fa-solid fa-spinner fa-spin text-gold-300 text-lg mb-2 block"></i>
-            Chargement des {{ total_versets }} vers Arabe / Français…
+            Chargement des {{ total_versets }} vers Arabe / Français / Wolof…
         </div>
     </div>
 
@@ -190,13 +188,12 @@
     if (!document.getElementById('tz-livre-root')) return;
 
     const API_URL = '{% url "api_tazawwud_versets" %}';
-    const PREF_KEY = 'sdm_tz_reader_prefs_v2';
+    const PREF_KEY = 'sdm_tz_reader_prefs_v3';
     const BM_KEY = 'sdm_tz_bookmarks_v1';
     const LECON_ID_MAP = {{ lecon_id_map_json|safe }};
     const PAGE_SIZE = 45;
 
-    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
-    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+    let prefs = SDMTrilingual.loadPrefs(PREF_KEY, 'sdm_tz_reader_prefs_v2');
 
     let bookmarks = {};
     try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
@@ -249,18 +246,21 @@
     }
 
     function renderVerseHtml(v) {
-        const showAr = prefs.lang !== 'fr';
-        const showFr = prefs.lang !== 'ar';
+        const lf = SDMTrilingual.langFlags(prefs.lang);
+        const showAr = lf.showAr;
+        const showFr = lf.showFr;
+        const showWo = lf.showWo;
         const on = isBookmarked(v.n);
         const parch = prefs.parchment ? 'tzl-parchment' : '';
         const fCls = prefs.arFont === 'amiri' ? 'font-amiri' : '';
         const px = dynamicPx(v);
         const leconId = LECON_ID_MAP[`${v.mod}:${v.lec}`] || '';
 
-        const heading = (v.tar || v.tfr) ? `
+        const heading = (v.tar || v.tfr || v.two) ? `
             <div class="pt-4 pb-1 text-center space-y-0.5">
                 ${v.tar ? `<p class="tzl-ar ${fCls} text-gold-300 text-xl leading-normal" dir="rtl">۞ ${esc(v.tar)} ۞</p>` : ''}
                 ${v.tfr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300 whitespace-pre-line">${esc(v.tfr)}</p>` : ''}
+                ${v.two && showWo ? `<p class="text-[10.5px] font-bold text-amber-300 whitespace-pre-line">${esc(v.two)}</p>` : ''}
             </div>
         ` : '';
 
@@ -294,6 +294,7 @@
                 ${basmala}
                 ${showAr ? `<div class="tzl-ar-box rounded-xl px-4 sm:px-5 py-3.5">${bayt}</div>` : ''}
                 ${showFr ? `<p class="tzl-fr text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr)}</p>` : ''}
+                ${showWo ? SDMTrilingual.renderWolofBlock(v, prefs.frPx, true) : ''}
                 ${khatima}
             </article>
         `;
@@ -418,9 +419,8 @@
     window.tzlCopy = function(n, btn) {
         const v = allVerses.find(x => x.n === n);
         if (!v) return;
-        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || '');
         try {
-            navigator.clipboard.writeText(`۞ Tazawwudu-ç-Çighâr · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (KLM)`);
+            navigator.clipboard.writeText(SDMTrilingual.formatCopyText('Tazawwudu-ç-Çighâr', v, prefs.lang));
             const o = btn.innerHTML;
             btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
             setTimeout(() => { btn.innerHTML = o; }, 1000);
@@ -432,7 +432,7 @@
         .then(r => r.json())
         .then(data => {
             allVerses = (data.versets || []).map(v => Object.assign(v, {
-                _hay: norm(`${v.fr || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''} ${v.lt || ''}`)
+                _hay: norm(`${v.fr || ''} ${v.wo || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''} ${v.two || ''} ${v.lt || ''}`)
             }));
             const initV = Number(document.getElementById('tzl-jump')?.value || 0);
             if (initV >= 1 && initV <= 308) window.tzlJumpTo();

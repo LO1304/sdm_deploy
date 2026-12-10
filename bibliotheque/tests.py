@@ -1154,5 +1154,84 @@ class SdmFeatureRegressionTests(TestCase):
         self.assertIn('id="sdm-tz-quiz-data"', self.client.get(f'/tazawwud/revision/{rev1.id}/').content.decode('utf-8'))
         self.assertIn('id="sdm-tazawwud-deck"', self.client.get(f'/tazawwud/lecon/{l3.id}/').content.decode('utf-8'))
 
+    def test_trilingual_wolof_support_across_all_three_books(self):
+        """Vérifie la couverture Wolof 100 % (Masaalik 1562, Nahju 244, Tazawwud 308), APIs et lecteurs."""
+        from .masaalik_data import get_masaalik_stats, get_all_masaalik_bilingue_list, MASAALIK_PORTES
+        from .nahju_data import get_nahju_stats, get_all_nahju_bilingue_list, NAHJU_PORTES
+        from .tazawwud_data import get_tazawwud_stats, get_all_tazawwud_bilingue_api_list
+        from .models import TazawwudModule, TazawwudLecon
+
+        # 1. Couverture complète dans les données et statistiques
+        ms_stats = get_masaalik_stats()
+        nj_stats = get_nahju_stats()
+        tz_stats = get_tazawwud_stats()
+        self.assertEqual(ms_stats['total_versets'], 1562)
+        self.assertEqual(ms_stats['wolof_count'], 1562)
+        self.assertEqual(nj_stats['total_versets'], 244)
+        self.assertEqual(nj_stats['wolof_count'], 244)
+        self.assertEqual(tz_stats['total_versets'], 308)
+        self.assertEqual(tz_stats['wolof_count'], 308)
+
+        ms_all = get_all_masaalik_bilingue_list()
+        nj_all = get_all_nahju_bilingue_list()
+        tz_all = get_all_tazawwud_bilingue_api_list()
+        self.assertEqual(len(ms_all), 1562)
+        self.assertEqual(len(nj_all), 244)
+        self.assertEqual(len(tz_all), 308)
+        self.assertTrue(all(str(v.get('wo', '')).strip() for v in ms_all))
+        self.assertTrue(all(str(v.get('wo', '')).strip() for v in nj_all))
+        self.assertTrue(all(str(v.get('wo', '')).strip() for v in tz_all))
+        self.assertTrue(any(str(v.get('two', '')).strip() for v in ms_all))
+        self.assertTrue(any(str(v.get('two', '')).strip() for v in nj_all))
+
+        # 2. APIs JSON trilingues
+        self.client.force_login(self.user)
+        for url, expected_len, require_two in (
+            ('/api/masaalik/versets/', 1562, True),
+            ('/api/nahju/versets/', 244, True),
+            ('/api/tazawwud/versets/', 308, False),
+        ):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            payload = r.json()
+            items = payload.get('versets', [])
+            self.assertEqual(len(items), expected_len)
+            self.assertTrue(all(str(v.get('wo', '')).strip() for v in items), url)
+            if require_two:
+                self.assertTrue(any(str(v.get('two', '')).strip() for v in items), url)
+
+        # 3. Hubs, lecteurs intégraux & chapitres/leçons interactifs
+        for hub_url in ('/apprentissage/', '/masaalik/', '/nahju/', '/tazawwud/'):
+            rh = self.client.get(hub_url)
+            self.assertEqual(rh.status_code, 200)
+            body_h = rh.content.decode('utf-8')
+            self.assertIn('Wolof', body_h, hub_url)
+
+        for livre_url in ('/masaalik/livre/', '/nahju/livre/', '/tazawwud/livre/'):
+            rl = self.client.get(livre_url)
+            self.assertEqual(rl.status_code, 200)
+            body_l = rl.content.decode('utf-8')
+            self.assertIn('sdm_trilingual.js', body_l, livre_url)
+            self.assertIn('AR·FR·WO', body_l, livre_url)
+            self.assertIn('SDMTrilingual', body_l, livre_url)
+
+        m1 = TazawwudModule.objects.create(numero=1, titre='Bâb 1 Wolof', description='D1')
+        l1 = TazawwudLecon.objects.create(module=m1, numero=1, titre='Dars 1 Wolof', texte_source='1. A', explication='E1')
+        ms_ch0 = MASAALIK_PORTES[0]['chapitres'][0]['slug']
+        nj_ch0 = NAHJU_PORTES[0]['chapitres'][0]['slug']
+        for chap_url in (
+            f'/masaalik/chapitre/{ms_ch0}/',
+            f'/nahju/chapitre/{nj_ch0}/',
+            f'/tazawwud/lecon/{l1.id}/',
+        ):
+            rc = self.client.get(chap_url)
+            self.assertEqual(rc.status_code, 200)
+            body_c = rc.content.decode('utf-8')
+            self.assertIn('AR·FR·WO', body_c, chap_url)
+            self.assertIn('SDMTrilingual', body_c, chap_url)
+            self.assertIn('renderWolofBlock', body_c, chap_url)
+            self.assertIn('"wo":', body_c, chap_url)
+
+
 
 

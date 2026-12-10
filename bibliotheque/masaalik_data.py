@@ -900,6 +900,8 @@ def load_masaalik_versets_bilingue():
                 merged[n]["titre_ar"] = tinfo["ar"]
             if tinfo.get("fr"):
                 merged[n]["titre_fr"] = tinfo["fr"]
+            if tinfo.get("wo"):
+                merged[n]["titre_wo"] = tinfo["wo"]
 
     _MASAALIK_BILINGUE_CACHE = merged
     _MASAALIK_TITRES_CACHE = titres
@@ -916,12 +918,13 @@ def load_masaalik_versets():
 
 
 def get_masaalik_stats():
-    """Retourne les compteurs réels de couverture AR/FR."""
+    """Retourne les compteurs réels de couverture AR/FR/WO."""
     bi = load_masaalik_versets_bilingue()
     return {
         "total_versets": len(bi),
         "arabic_count": sum(1 for v in bi.values() if v.get("ar")),
         "french_count": sum(1 for v in bi.values() if v.get("fr")),
+        "wolof_count": sum(1 for v in bi.values() if v.get("wo")),
         "bilingual_count": sum(1 for v in bi.values() if v.get("ar") and v.get("fr")),
     }
 
@@ -955,6 +958,8 @@ def get_all_masaalik_bilingue_list():
             entry["tar"] = v["titre_ar"]
         if v.get("titre_fr"):
             entry["tfr"] = v["titre_fr"]
+        if v.get("titre_wo"):
+            entry["two"] = v["titre_wo"]
         if v.get("wo"):
             entry["wo"] = v["wo"]
         if v.get("audio_wo"):

@@ -218,9 +218,7 @@
         <!-- Barre d'outils lecture compacte -->
         <div id="nj-reader-toolbar" class="flex items-center justify-between gap-1.5 flex-wrap text-[10px] font-bold">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" data-lang="both" onclick="njSetLang('both')" class="nj-lang-btn active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
-                <button type="button" data-lang="ar" onclick="njSetLang('ar')" class="nj-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
-                <button type="button" data-lang="fr" onclick="njSetLang('fr')" class="nj-lang-btn px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                {% include 'bibliotheque/apprentissage/_lang_pills.html' with lang_fn='njSetLang' btn_cls='nj-lang-btn' %}
                 <span class="w-px h-4 bg-white/15 mx-0.5"></span>
                 <button type="button" data-font="naskh" onclick="njSetArFont('naskh')" class="nj-font-btn active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Police Naskh claire">Naskh</button>
                 <button type="button" data-font="amiri" onclick="njSetArFont('amiri')" class="nj-font-btn px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75" title="Calligraphie Amiri">Amiri</button>
@@ -266,7 +264,7 @@
             <div class="relative flex-1">
                 <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="nj-reader-search" oninput="njFilterReader()"
-                       placeholder="Chercher un mot (français, عربي) ou n° verset…"
+                       placeholder="Chercher un mot (français, wolof, عربي) ou n° verset…"
                        class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
             </div>
             <button type="button" id="nj-reader-bm-only" onclick="njToggleReaderBmOnly()"
@@ -444,12 +442,11 @@
     const START_VERSE = Number('{{ start_verse|default:"" }}') || 0;
 
     const STORAGE_KEY = 'sdm_nahju_progress_v1';
-    const PREF_KEY = 'sdm_nj_reader_prefs_v1';
+    const PREF_KEY = 'sdm_nj_reader_prefs_v3';
     const BM_KEY = 'sdm_nj_bookmarks_v1';
     const RESUME_KEY = 'sdm_nj_resume_v1';
 
-    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
-    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+    let prefs = SDMTrilingual.loadPrefs(PREF_KEY, 'sdm_nj_reader_prefs_v1');
 
     let bookmarks = {};
     try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
@@ -618,8 +615,7 @@
     window.njCopyVerse = function(vnum, btnEl) {
         const v = ALL_VERSETS.find(x => Number(x.num) === Number(vnum));
         if (!v) return;
-        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || v.ar || '');
-        const txt = `۞ Nahju Qadâ'il Hâj · v.${v.num}\n${arLine}\n${v.fr || v.texte || ''}\n— Cheikh Ahmadou Bamba (KLM)`;
+        const txt = SDMTrilingual.formatCopyText("Nahju Qadâ'il Hâj", v, prefs.lang);
         try {
             navigator.clipboard.writeText(txt);
             if (btnEl) {
@@ -742,6 +738,7 @@
             if (!qNorm) return true;
             if (String(v.num) === qNorm || `v.${v.num}` === qNorm) return true;
             return normalizeSearch(v.fr || v.texte).includes(qNorm)
+                || normalizeSearch(v.wo || '').includes(qNorm)
                 || normalizeSearch((v.h1 || '') + ' ' + (v.h2 || '') + ' ' + (v.ar || '')).includes(qNorm);
         });
 
@@ -754,12 +751,15 @@
         const fCls = arFontClass();
         listEl.innerHTML = filtered.map(v => {
             const on = Boolean(bookmarks[String(v.num)]);
-            const showAr = prefs.lang !== 'fr';
-            const showFr = prefs.lang !== 'ar';
-            const headingHtml = (v.titre_ar || v.titre_fr) ? `
+            const lf = SDMTrilingual.langFlags(prefs.lang);
+            const showAr = lf.showAr;
+            const showFr = lf.showFr;
+            const showWo = lf.showWo;
+            const headingHtml = (v.titre_ar || v.titre_fr || v.titre_wo) ? `
                 <div class="pt-2 pb-1 text-center space-y-0.5">
                     ${v.titre_ar ? `<p class="nj-ar-text ${fCls} text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
                     ${v.titre_fr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300/90">${esc(v.titre_fr)}</p>` : ''}
+                    ${v.titre_wo && showWo ? `<p class="text-[10.5px] font-bold text-amber-300/95">${esc(v.titre_wo)}</p>` : ''}
                 </div>
             ` : '';
             const basmala = Number(v.num) === 1 && showAr
@@ -784,6 +784,7 @@
                     ${basmala}
                     ${showAr ? `<div class="nj-ar-box rounded-xl px-4 py-3.5">${renderArabicBaytHtml(v, prefs.arPx)}</div>` : ''}
                     ${showFr ? `<p class="nj-fr-text text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr || v.texte || '')}</p>` : ''}
+                    ${showWo ? SDMTrilingual.renderWolofBlock(v, prefs.frPx, true) : ''}
                     ${khatima}
                 </article>
             `;
@@ -844,20 +845,23 @@
             `;
             nextBtn.disabled = false;
             nextBtn.style.opacity = '1';
-            nextBtn.innerHTML = 'Commencer la lecture AR/FR <i class="fa-solid fa-play ml-1.5"></i>';
+            nextBtn.innerHTML = 'Commencer la lecture AR · FR · WO <i class="fa-solid fa-play ml-1.5"></i>';
         } else if (card.type === 'verse' && card.verset) {
             const v = card.verset;
             saveResumeVerse(v.num);
             if (jumpSel) jumpSel.value = String(v.num);
             const on = Boolean(bookmarks[String(v.num)]);
-            const showAr = prefs.lang !== 'fr';
-            const showFr = prefs.lang !== 'ar';
+            const lf = SDMTrilingual.langFlags(prefs.lang);
+            const showAr = lf.showAr;
+            const showFr = lf.showFr;
+            const showWo = lf.showWo;
             const fCls = arFontClass();
 
-            const headingHtml = (v.titre_ar || v.titre_fr) ? `
+            const headingHtml = (v.titre_ar || v.titre_fr || v.titre_wo) ? `
                 <div class="rounded-xl bg-gold-500/10 border border-gold-400/25 px-3 py-2 text-center space-y-0.5">
                     ${v.titre_ar ? `<p class="nj-ar-text ${fCls} nj-heading-ar text-gold-300 text-lg leading-normal">۞ ${esc(v.titre_ar)} ۞</p>` : ''}
                     ${v.titre_fr ? `<p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-300 nj-muted">${esc(v.titre_fr)}</p>` : ''}
+                    ${v.titre_wo && showWo ? `<p class="text-[10px] font-bold text-amber-300 nj-muted">${esc(v.titre_wo)}</p>` : ''}
                 </div>
             ` : '';
             const basmala = Number(v.num) === 1 && showAr
@@ -898,6 +902,8 @@
                         <p class="nj-fr-text text-white/95 leading-[1.75] font-medium" style="font-size:${prefs.frPx + 0.5}px;">${esc(v.fr || v.texte || '')}</p>
                     </div>
                     ` : ''}
+
+                    ${showWo ? SDMTrilingual.renderWolofBlock(v, prefs.frPx + 0.5, true) : ''}
 
                     ${khatima}
 

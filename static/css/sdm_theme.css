@@ -1106,3 +1106,16 @@ input, select, textarea {
     #sdm-pjax-root.sdm-enter-active > * { animation: none !important; }
     .sdm-back-to-top, .mag-btn, .tap-card, .app-launcher-tile { transition: none !important; }
 }
+
+/* Blocs de traduction Wolof (mode nuit + mode parchemin) */
+[class*="-parchment"] .sdm-wo-box {
+    background: rgba(180, 120, 20, 0.09) !important;
+    border-color: rgba(180, 120, 20, 0.30) !important;
+}
+[class*="-parchment"] .sdm-wo-lbl {
+    color: #8A5A0A !important;
+}
+[class*="-parchment"] .sdm-wo-text {
+    color: #2D1E07 !important;
+}
+

@@ -12,51 +12,63 @@
   "titres": {
     "1": {
       "ar": "مُقَدِّمَةُ الْكِتَابِ",
-      "fr": "Préambule · Louanges, Salât & Éloge des Compagnons"
+      "fr": "Préambule · Louanges, Salât & Éloge des Compagnons",
+      "wo": "Ubbiteg téere bi · Cant ci Yàlla, Julli ci Yonent bi (PSL) ak Taggu Sahaaba yi"
     },
     "19": {
       "ar": "سَبَبُ التَّأْلِيفِ وَالْأَدْعِيَةُ",
-      "fr": "Origine du poème, titre et prières de l'auteur"
+      "fr": "Origine du poème, titre et prières de l'auteur",
+      "wo": "Li waral taalif bi, turam ak ñaanug taalifkat bi"
     },
     "46": {
       "ar": "الْبَابُ الْأَوَّلُ · فِي آدَابٍ عَامَّةٍ",
-      "fr": "Chapitre I · Règles générales de bonne conduite (Droits d'Allah)"
+      "fr": "Chapitre I · Règles générales de bonne conduite (Droits d'Allah)",
+      "wo": "Bunt bu njëkk bi · Àttey tëggin ju rafet ci lu daj (Àqqi Yàlla yi)"
     },
     "58": {
       "ar": "فَصْلٌ فِي التَّوْقِيرِ وَالْمَجْلِسِ وَالْبَصَرِ",
-      "fr": "Bienséance en assemblée, maîtrise du regard et du rire"
+      "fr": "Bienséance en assemblée, maîtrise du regard et du rire",
+      "wo": "Pàcc : Worma ak tëggin ju rafet ci biir mbooloo, sàmm sa xool ak sa ree"
     },
     "85": {
       "ar": "فَصْلٌ فِي الْأَكْلِ وَاللِّسَانِ",
-      "fr": "Sobriété, maîtrise des gestes, service et courtoisie"
+      "fr": "Sobriété, maîtrise des gestes, service et courtoisie",
+      "wo": "Pàcc : Mandu ci lekk, sàmm làmmiñ ak yëngu-yëngu yi, liggéeyal ak rafetal jëflante"
     },
     "101": {
       "ar": "فَصْلٌ فِي الْمَشْيِ وَالْحَيَاءِ وَالسَّلَامِ وَالصُّحْبَةِ",
-      "fr": "Démarche, pudeur, salutation, visites et choix des amis"
+      "fr": "Démarche, pudeur, salutation, visites et choix des amis",
+      "wo": "Pàcc : Doxin, kersa, nuyoo, nemmeeku ak tànn xarit yi"
     },
     "132": {
       "ar": "فَصْلٌ فِي التَّوَدُّدِ وَالْخِدْمَةِ وَالْكَرَمِ",
-      "fr": "Affabilité, service des savants, voyage, générosité et hospitalité"
+      "fr": "Affabilité, service des savants, voyage, générosité et hospitalité",
+      "wo": "Pàcc : Neex deret, liggéeyal boroom xam-xam yi, tukki, tabe ak teranga"
     },
     "159": {
       "ar": "الْبَابُ الثَّانِي · فِي طَلَبِ الْعِلْمِ وَآدَابِهِ",
-      "fr": "Chapitre II · Quête du savoir et mérite de l'instruction"
+      "fr": "Chapitre II · Quête du savoir et mérite de l'instruction",
+      "wo": "Ñaareelu bunt bi · Sàkku xam-xam, tëgginam ju rafet ak ngëneelul jàng"
     },
     "174": {
       "ar": "فَصْلٌ فِي مُجَاهَدَةِ التَّعَلُّمِ وَالتَّوَاضُعِ",
-      "fr": "Effort d'étude, humilité, concentration et urgence d'apprendre"
+      "fr": "Effort d'étude, humilité, concentration et urgence d'apprendre",
+      "wo": "Pàcc : Góor-góorlu ci jàng, suufeel bopp, tey xel ak gaawantu ci jàng"
     },
     "189": {
       "ar": "الْبَابُ الثَّالِثُ · فِي آدَابِ الشَّيْخِ وَالْمُعَلِّمِ",
-      "fr": "Chapitre III · Conduite envers le Maître Spirituel et l'Enseignant"
+      "fr": "Chapitre III · Conduite envers le Maître Spirituel et l'Enseignant",
+      "wo": "Ñetteelu bunt bi · Tëggin ju rafet ci kanamu Sëriñ bi ak jàngalekat bi"
     },
     "203": {
       "ar": "فَصْلٌ فِي نَظْرَةِ الشَّيْخِ وَحَقِّ الْمُعَلِّمِ",
-      "fr": "Regard spirituel du Cheikh et respect de l'enseignant"
+      "fr": "Regard spirituel du Cheikh et respect de l'enseignant",
+      "wo": "Pàcc : Xoolug ruu gu Sëriñ bi ak worma ak àqqu jàngalekat bi"
     },
     "214": {
       "ar": "فَصْلٌ فِي الْأَخِ الصَّادِقِ وَالْخَاتِمَةِ",
-      "fr": "Le vrai frère, règles finales et prières de clôture"
+      "fr": "Le vrai frère, règles finales et prières de clôture",
+      "wo": "Pàcc : Mbokk mu dëggu mi, àttey mujj yi ak ñaanug tëje gi"
     }
   },
   "versets": [
@@ -65,1708 +77,1952 @@
       "h1": "قَالَ ابْنُ شَيْخِهِ الَّذِي لَا يَحْمَدُ",
       "h2": "فِي نَفْسِهِ سِوَى اسْمِهِ مُحَمَّدُ",
       "ar": "قَالَ ابْنُ شَيْخِهِ الَّذِي لَا يَحْمَدُ  ۞  فِي نَفْسِهِ سِوَى اسْمِهِ مُحَمَّدُ",
-      "fr": "Le fils de son maître spirituel, qui ne loue en lui-même que son propre prénom Muhammad, déclare :"
+      "fr": "Le fils de son maître spirituel, qui ne loue en lui-même que son propre prénom Muhammad, déclare :",
+      "wo": "Doomu sëriñam bi, ki dul tagg ci boppam dara lu dul turam wi di Muhammad, wax na né :"
     },
     {
       "n": 2,
       "h1": "أَلْحَمْدُ لِلَّهِ الَّذِي قَدْ سَتَرَا",
       "h2": "مَعَائِبِي وَكَانَ لِي وَنَصَرَا",
       "ar": "أَلْحَمْدُ لِلَّهِ الَّذِي قَدْ سَتَرَا  ۞  مَعَائِبِي وَكَانَ لِي وَنَصَرَا",
-      "fr": "Louange à Allah Qui a voilé mes imperfections, m'a comblé de Sa sollicitude et m'a accordé Son secours."
+      "fr": "Louange à Allah Qui a voilé mes imperfections, m'a comblé de Sa sollicitude et m'a accordé Son secours.",
+      "wo": "Cant ñeel na Yàlla, Ki suturaal samay sikk, toppatoo ma te dimbali ma."
     },
     {
       "n": 3,
       "h1": "سُبْحَانَهُ رَبًّا كَرِيمًا جَادَا",
       "h2": "لِي بِمَا لِشُكْرِهِ قَدْ قَادَا",
       "ar": "سُبْحَانَهُ رَبًّا كَرِيمًا جَادَا  ۞  لِي بِمَا لِشُكْرِهِ قَدْ قَادَا",
-      "fr": "Gloire à Lui, Seigneur très Généreux, Qui m'a gratifié de bienfaits m'incitant à Lui exprimer ma gratitude."
+      "fr": "Gloire à Lui, Seigneur très Généreux, Qui m'a gratifié de bienfaits m'incitant à Lui exprimer ma gratitude.",
+      "wo": "Sell na, Boroom bu tabe lool bi, Ki ma may ay xéewal yu may xiir ci sant ko."
     },
     {
       "n": 4,
       "h1": "وَهُوَ الَّذِي جَعَلَ حُسْنَ الْأَدَبِ",
       "h2": "يُخْفِي جَهَالَةً وَقُبْحَ نَسَبِ",
       "ar": "وَهُوَ الَّذِي جَعَلَ حُسْنَ الْأَدَبِ  ۞  يُخْفِي جَهَالَةً وَقُبْحَ نَسَبِ",
-      "fr": "C'est Lui Qui a fait de la belle bienséance (al-adab) un voile couvrant l'ignorance et une modeste ascendance."
+      "fr": "C'est Lui Qui a fait de la belle bienséance (al-adab) un voile couvrant l'ignorance et une modeste ascendance.",
+      "wo": "Moom mooy Ki def tëggin ju rafet (al-adab) muy sutura juy làq ñàkk xam-xam ak askan wu suufe."
     },
     {
       "n": 5,
       "h1": "وَخَصَّ أَهْلَ الْعِلْمِ وَالْآدَابِ",
       "h2": "بِالْفَوْزِ بِالصَّوَابِ وَالثَّوَابِ",
       "ar": "وَخَصَّ أَهْلَ الْعِلْمِ وَالْآدَابِ  ۞  بِالْفَوْزِ بِالصَّوَابِ وَالثَّوَابِ",
-      "fr": "Et Il a privilégié les gens de savoir et de noble conduite en leur accordant la réussite, la rectitude et la récompense."
+      "fr": "Et Il a privilégié les gens de savoir et de noble conduite en leur accordant la réussite, la rectitude et la récompense.",
+      "wo": "Te jagleel na boroom xam-xam yi ak boroom tëggin ju rafet yi ndam li, njub gi ak yool bi."
     },
     {
       "n": 6,
       "h1": "ثُمَّ الصَّلَاةُ بِسَلَامٍ رَاقِي",
       "h2": "عَلَى الَّذِي ارْتَقَى عَلَى الْبُرَاقِ",
       "ar": "ثُمَّ الصَّلَاةُ بِسَلَامٍ رَاقِي  ۞  عَلَى الَّذِي ارْتَقَى عَلَى الْبُرَاقِ",
-      "fr": "Puis, que la bénédiction et un salut élevé descendent sur celui qui s'est élevé sur Al-Burâq."
+      "fr": "Puis, que la bénédiction et un salut élevé descendent sur celui qui s'est élevé sur Al-Burâq.",
+      "wo": "Gannaaw loolu, na jullig Yàlla ak nuyu gu kawe wàcc ci ki yéegoon ci kaw Al-Buraax,"
     },
     {
       "n": 7,
       "h1": "سَيِّدِنَا الدَّاعِي إِلَى الْخَلَّاقِ",
       "h2": "بِأَحْسَنِ الْآدَابِ فِي الْأَخْلَاقِ",
       "ar": "سَيِّدِنَا الدَّاعِي إِلَى الْخَلَّاقِ  ۞  بِأَحْسَنِ الْآدَابِ فِي الْأَخْلَاقِ",
-      "fr": "Notre maître, qui appelle vers le Créateur par la plus belle des éducations et les plus nobles vertus."
+      "fr": "Notre maître, qui appelle vers le Créateur par la plus belle des éducations et les plus nobles vertus.",
+      "wo": "Sunu sang bi, kiy woote jëme ci Aji-Sàkk ji, jaarale ko ci yar wi gëna rafet ak jikko yi gëna màgg,"
     },
     {
       "n": 8,
       "h1": "مُحَمَّدٍ وَآلِهِ السُّبَّاقِ",
       "h2": "وَصَحْبِهِ الْحَاوِينَ فَضْلَ الْبَاقِي",
       "ar": "مُحَمَّدٍ وَآلِهِ السُّبَّاقِ  ۞  وَصَحْبِهِ الْحَاوِينَ فَضْلَ الْبَاقِي",
-      "fr": "Muhammad, ainsi que sa famille devancière dans le bien et ses compagnons détenteurs de la grâce de l'Éternel."
+      "fr": "Muhammad, ainsi que sa famille devancière dans le bien et ses compagnons détenteurs de la grâce de l'Éternel.",
+      "wo": "Muhammad (PSL), ak njabootam gi jiitu ci yiw, ak Sahaabaam yi dajale ngëneelul Ki sax ba fàww."
     },
     {
       "n": 9,
       "h1": "فَأَثْبَتُوا النُّصْحَ بِلَا شِقَاقِ",
       "h2": "إِذْ مَلَكُوا النُّفُوسَ بِاسْتِرْقَاقِ",
       "ar": "فَأَثْبَتُوا النُّصْحَ بِلَا شِقَاقِ  ۞  إِذْ مَلَكُوا النُّفُوسَ بِاسْتِرْقَاقِ",
-      "fr": "Ils ont affermi le conseil sincère sans division, car ils avaient pleinement maîtrisé et dompté leurs âmes charnelles."
+      "fr": "Ils ont affermi le conseil sincère sans division, car ils avaient pleinement maîtrisé et dompté leurs âmes charnelles.",
+      "wo": "Dëgëral nañu laabiire gu sell gi te àndul ak benn xaajoo, ndaxte moomoon nañu te noot seen bakkan (nafs) yi."
     },
     {
       "n": 10,
       "h1": "فَأَتْلَفُوا الْأَمْوَالَ بِالْإِنْفَاقِ",
       "h2": "بِلَا رِئَاءِ النَّاسِ وَالنِّفَاقِ",
       "ar": "فَأَتْلَفُوا الْأَمْوَالَ بِالْإِنْفَاقِ  ۞  بِلَا رِئَاءِ النَّاسِ وَالنِّفَاقِ",
-      "fr": "Ils ont dépensé leurs biens sans compter dans la voie d'Allah, exempts de toute ostentation et d'hypocrisie."
+      "fr": "Ils ont dépensé leurs biens sans compter dans la voie d'Allah, exempts de toute ostentation et d'hypocrisie.",
+      "wo": "Joxe nañu seen alal ci yoonu Yàlla ci lu dul lim, te set ci bépp wonewu (riyâ') ak naaféq."
     },
     {
       "n": 11,
       "h1": "وَوَثِقُوا بِالنَّافِعِ الرَّزَّاقِ",
       "h2": "تَوَكُّلًا عَلَيْهِ فِي الْأَرْزَاقِ",
       "ar": "وَوَثِقُوا بِالنَّافِعِ الرَّزَّاقِ  ۞  تَوَكُّلًا عَلَيْهِ فِي الْأَرْزَاقِ",
-      "fr": "Ils ont placé leur confiance en Celui Qui procure l'utile et accorde la subsistance, s'en remettant à Lui pour leur pitance."
+      "fr": "Ils ont placé leur confiance en Celui Qui procure l'utile et accorde la subsistance, s'en remettant à Lui pour leur pitance.",
+      "wo": "Wóolu nañu Ki joxe njariñ te maye wërsëg, di wéeru ci Moom ci seen dund."
     },
     {
       "n": 12,
       "h1": "كَانُوا إِلَى الْأُخْرَى ذَوِي انْطِلَاقِ",
       "h2": "إِذْ وَاجَهُوا الضَّرَّةَ بِالطَّلَاقِ",
       "ar": "كَانُوا إِلَى الْأُخْرَى ذَوِي انْطِلَاقِ  ۞  إِذْ وَاجَهُوا الضَّرَّةَ بِالطَّلَاقِ",
-      "fr": "Ils s'élançaient avec ardeur vers la Demeure future, ayant définitivement rompu avec ce bas monde trompeur."
+      "fr": "Ils s'élançaient avec ardeur vers la Demeure future, ayant définitivement rompu avec ce bas monde trompeur.",
+      "wo": "Daan nañu jëm ak sawar ci këru Àllaaxira, gannaaw bi ñu fàse àddina su naxekaay si ba fàww."
     },
     {
       "n": 13,
       "h1": "لَمْ يَتْرُكُوا لِذُعْرٍ أَوْ إِمْلَاقِ",
       "h2": "أَمْرًا مِنَ الْمُدَبِّرِ الْخَلَّاقِ",
       "ar": "لَمْ يَتْرُكُوا لِذُعْرٍ أَوْ إِمْلَاقِ  ۞  أَمْرًا مِنَ الْمُدَبِّرِ الْخَلَّاقِ",
-      "fr": "Jamais ils n'abandonnèrent, ni par crainte ni par pauvreté, un seul commandement du Maître qui régit toute création."
+      "fr": "Jamais ils n'abandonnèrent, ni par crainte ni par pauvreté, un seul commandement du Maître qui régit toute création.",
+      "wo": "Mësuñoo bàyyi, ngir tiitaange walla ngir ñàkk, benn ndigalu Boroom biy doxal lépp te di Aji-Sàkk ji."
     },
     {
       "n": 14,
       "h1": "بَلْ ثَبَتُوا فِي الْأَمْرِ بِالْأَشْوَاقِ",
       "h2": "لَمْ يُلْهِهِمْ عَنْهُ غِنَى الْأَسْوَاقِ",
       "ar": "بَلْ ثَبَتُوا فِي الْأَمْرِ بِالْأَشْوَاقِ  ۞  لَمْ يُلْهِهِمْ عَنْهُ غِنَى الْأَسْوَاقِ",
-      "fr": "Au contraire, ils demeurèrent fermes dans l'obéissance avec passion spirituelle, sans que les richesses commerciales ne les distraient."
+      "fr": "Au contraire, ils demeurèrent fermes dans l'obéissance avec passion spirituelle, sans que les richesses commerciales ne les distraient.",
+      "wo": "Waaye kay, sax nañu ci topp ndigal li ak namm gu sell, te koomu njaay ak njënd fàtteelul leen ko."
     },
     {
       "n": 15,
       "h1": "وَكَشَفُوا دُجْنَةَ الْآفَاقِ",
       "h2": "بِالْعِلْمِ وَالْعَمَلِ وَالْوِفَاقِ",
       "ar": "وَكَشَفُوا دُجْنَةَ الْآفَاقِ  ۞  بِالْعِلْمِ وَالْعَمَلِ وَالْوِفَاقِ",
-      "fr": "Ils ont dissipé les ténèbres de tous les horizons grâce à la science, à la mise en pratique et à l'entente fraternelle."
+      "fr": "Ils ont dissipé les ténèbres de tous les horizons grâce à la science, à la mise en pratique et à l'entente fraternelle.",
+      "wo": "Dindi nañu lëndëmu wet yépp jaarale ko ci xam-xam, jëf ak dëggoo ci mbokkte."
     },
     {
       "n": 16,
       "h1": "أَكْرِمْ بِهِمْ مِنْ سَادَةٍ حُذَّاقِ",
       "h2": "حَازُوا الْحَلَاوَةَ مِنَ الْمَذَاقِ",
       "ar": "أَكْرِمْ بِهِمْ مِنْ سَادَةٍ حُذَّاقِ  ۞  حَازُوا الْحَلَاوَةَ مِنَ الْمَذَاقِ",
-      "fr": "Qu'ils sont honorables, ces maîtres clairvoyants qui ont goûté et acquis la douceur des réalités spirituelles !"
+      "fr": "Qu'ils sont honorables, ces maîtres clairvoyants qui ont goûté et acquis la douceur des réalités spirituelles !",
+      "wo": "Ñoo tedd, sang yu xarañ te leer xel yooyu, ñoom ñi mos te jot ci neexaayu dëgg-dëggi ruu yi !"
     },
     {
       "n": 17,
       "h1": "عَلَيْهِمُ رِضًى بِهِ أُلَاقِي",
       "h2": "مَنِ احْتَوَى سِيَادَةَ الْإِطْلَاقِ",
       "ar": "عَلَيْهِمُ رِضًى بِهِ أُلَاقِي  ۞  مَنِ احْتَوَى سِيَادَةَ الْإِطْلَاقِ",
-      "fr": "Que l'agrément divin soit sur eux, afin que par leur intercession je rencontre celui qui détient la primauté absolue,"
+      "fr": "Que l'agrément divin soit sur eux, afin que par leur intercession je rencontre celui qui détient la primauté absolue,",
+      "wo": "Na ngërëmul Yàlla nekk ci ñoom, ngir ci seen barke ma daje ak ki moom sangteef gu mat sëkk gi te amul dig,"
     },
     {
       "n": 18,
       "h1": "مُحَمَّدًا صَلَّى عَلَيْهِ الْبَاقِي",
       "h2": "وَآلِهِ وَصَحْبِهِ الْأَطْبَاقِ",
       "ar": "مُحَمَّدًا صَلَّى عَلَيْهِ الْبَاقِي  ۞  وَآلِهِ وَصَحْبِهِ الْأَطْبَاقِ",
-      "fr": "Muhammad — sur qui le Subsistant répande Sa prière — ainsi que sur sa famille et ses compagnons aux rangs élevés."
+      "fr": "Muhammad — sur qui le Subsistant répande Sa prière — ainsi que sur sa famille et ses compagnons aux rangs élevés.",
+      "wo": "Muhammad — na Ki sax ba fàww julli ci moom — ak ci njabootam ak Sahaabaam yu kawe daraja yi."
     },
     {
       "n": 19,
       "h1": "هَٰذَا وَإِنِّي الْيَوْمَ ذُو إِجَابَهْ",
       "h2": "بَعْضَ الْمُرِيدِينَ ذَوِي الْإِنَابَهْ",
       "ar": "هَٰذَا وَإِنِّي الْيَوْمَ ذُو إِجَابَهْ  ۞  بَعْضَ الْمُرِيدِينَ ذَوِي الْإِنَابَهْ",
-      "fr": "Cela dit, je réponds aujourd'hui favorablement à la demande de certains aspirants sincères revenus vers Allah."
+      "fr": "Cela dit, je réponds aujourd'hui favorablement à la demande de certains aspirants sincères revenus vers Allah.",
+      "wo": "Gannaaw loolu, maa ngi nangu te wuyu tey laaju ñenn ci taalibe yu dëggu yi dellu ci Yàlla."
     },
     {
       "n": 20,
       "h1": "قَدْ طَلَبُوا نَظْمًا حَوَى تَأَدُّبَا",
       "h2": "لِيَتَأَدَّبُوا وَذَاكَ وَجَبَا",
       "ar": "قَدْ طَلَبُوا نَظْمًا حَوَى تَأَدُّبَا  ۞  لِيَتَأَدَّبُوا وَذَاكَ وَجَبَا",
-      "fr": "Ils ont sollicité un poème rassemblant les règles de bienséance pour s'en éduquer, ce qui constitue un devoir."
+      "fr": "Ils ont sollicité un poème rassemblant les règles de bienséance pour s'en éduquer, ce qui constitue un devoir.",
+      "wo": "Sàkku nañu ab taalifub woy bu dajale àttey tëggin ju rafet ngir ñu yaru ci, te loolu lu war la."
     },
     {
       "n": 21,
       "h1": "إِذْ كُلُّ مَنْ بِغَيْرِهِ رَامَ اتِّبَاعْ",
       "h2": "فَإِنَّهُ يُحْرَمُ فَوْزًا وَانْتِفَاعْ",
       "ar": "إِذْ كُلُّ مَنْ بِغَيْرِهِ رَامَ اتِّبَاعْ  ۞  فَإِنَّهُ يُحْرَمُ فَوْزًا وَانْتِفَاعْ",
-      "fr": "Car quiconque aspire à suivre la voie sans la bienséance (al-adab) se voit privé de succès et de réel profit."
+      "fr": "Car quiconque aspire à suivre la voie sans la bienséance (al-adab) se voit privé de succès et de réel profit.",
+      "wo": "Ndaxte képp ku bëgg a topp yoon wi te àndul ak tëggin ju rafet (al-adab), dees na ko xañ ndam ak njariñ lu wér."
     },
     {
       "n": 22,
       "h1": "وَهُوَ فِي الدَّارَيْنِ خَيْرُ كَنْزِ",
       "h2": "وَخَيْرُ مَا اعْتَزَّ بِهِ ذُو عِزِّ",
       "ar": "وَهُوَ فِي الدَّارَيْنِ خَيْرُ كَنْزِ  ۞  وَخَيْرُ مَا اعْتَزَّ بِهِ ذُو عِزِّ",
-      "fr": "Elle représente, dans les deux mondes, le meilleur trésor et la plus noble parure dont un être digne puisse s'honorer."
+      "fr": "Elle représente, dans les deux mondes, le meilleur trésor et la plus noble parure dont un être digne puisse s'honorer.",
+      "wo": "Mooy, ci ñaari kër yi, koom mi gëna baax, te mooy takkaay bi gëna tedd bi boroom daraja di teddoo."
     },
     {
       "n": 23,
       "h1": "لِأَنَّهُ الْمُنَوِّرُ الْجَنَانِ",
       "h2": "كَمَا يُقَرِّبُ إِلَى الْجِنَانِ",
       "ar": "لِأَنَّهُ الْمُنَوِّرُ الْجَنَانِ  ۞  كَمَا يُقَرِّبُ إِلَى الْجِنَانِ",
-      "fr": "Parce qu'elle illumine le cœur intérieur tout comme elle rapproche des jardins du Paradis."
+      "fr": "Parce qu'elle illumine le cœur intérieur tout comme elle rapproche des jardins du Paradis.",
+      "wo": "Ndaxte day leerale xol bi ci biir, ni muy jegeele ci tóokëri Àjjana yi."
     },
     {
       "n": 24,
       "h1": "وَيُوجِبُ الْمَدْحَ لَدَى الْجِيرَانِ",
       "h2": "كَمَا يُبَعِّدُ عَنِ النِّيرَانِ",
       "ar": "وَيُوجِبُ الْمَدْحَ لَدَى الْجِيرَانِ  ۞  كَمَا يُبَعِّدُ عَنِ النِّيرَانِ",
-      "fr": "Elle attire l'éloge auprès des proches et des voisins, tout en éloignant des feux de l'Enfer."
+      "fr": "Elle attire l'éloge auprès des proches et des voisins, tout en éloignant des feux de l'Enfer.",
+      "wo": "Day waral tagg ci biir mbokk yi ak dëkkandoo yi, te di soriil nit ci taalub Safara."
     },
     {
       "n": 25,
       "h1": "فَقُمْتُ مُسْرِعًا إِلَى الْجَوَابِ",
       "h2": "وَأَرْتَجِي الرِّضَى مَعَ الثَّوَابِ",
       "ar": "فَقُمْتُ مُسْرِعًا إِلَى الْجَوَابِ  ۞  وَأَرْتَجِي الرِّضَى مَعَ الثَّوَابِ",
-      "fr": "Je me suis donc empressé de répondre à leur appel, en espérant l'agrément divin et la récompense."
+      "fr": "Je me suis donc empressé de répondre à leur appel, en espérant l'agrément divin et la récompense.",
+      "wo": "Kon nag, gaawantu naa jóg ngir wuyu seen woote, di yaakaar ngërëmul Yàlla ànd ak yool bi."
     },
     {
       "n": 26,
       "h1": "مُضْمُونُهُ نَثْرُ الْوَلِيِّ الْحَاجِي",
       "h2": "وَأَرْتَجِي بِهِ قَضَاءَ الْحَاجِ",
       "ar": "مُضْمُونُهُ نَثْرُ الْوَلِيِّ الْحَاجِي  ۞  وَأَرْتَجِي بِهِ قَضَاءَ الْحَاجِ",
-      "fr": "Son contenu reprend l'œuvre en prose du saint homme al-Hâjî, et j'espère par lui l'exaucement des besoins."
+      "fr": "Son contenu reprend l'œuvre en prose du saint homme al-Hâjî, et j'espère par lui l'exaucement des besoins.",
+      "wo": "Li ci biiram dafa jël mbind mu woyul mu wàlliyu bi di Al-Haaji, te maa ngi yaakaar ci moom faju soxla yi."
     },
     {
       "n": 27,
       "h1": "لِجَمْعِهِ مَعَ اخْتِصَارٍ جُلَّ مَا",
       "h2": "فَرَّقَهُ الْمُصَنِّفُونَ الْقُدَمَا",
       "ar": "لِجَمْعِهِ مَعَ اخْتِصَارٍ جُلَّ مَا  ۞  فَرَّقَهُ الْمُصَنِّفُونَ الْقُدَمَا",
-      "fr": "Car cet écrit condense avec clarté l'essentiel de ce que les anciens auteurs avaient dispersé."
+      "fr": "Car cet écrit condense avec clarté l'essentiel de ce que les anciens auteurs avaient dispersé.",
+      "wo": "Ndaxte mbind mii dafa dajale ci anam gu gàtt te leer li gëna am solo ci li taalifkat yu njëkk ya tasaare woon."
     },
     {
       "n": 28,
       "h1": "وَكُلُّ مَا قَلَّ بِالْإِكْتِفَاءِ",
       "h2": "خَيْرٌ مِنَ الْكَثِيرِ ذِي الْعَنَاءِ",
       "ar": "وَكُلُّ مَا قَلَّ بِالْإِكْتِفَاءِ  ۞  خَيْرٌ مِنَ الْكَثِيرِ ذِي الْعَنَاءِ",
-      "fr": "Et tout discours concis qui suffit au but est préférable aux longs développements pénibles à retenir."
+      "fr": "Et tout discours concis qui suffit au but est préférable aux longs développements pénibles à retenir.",
+      "wo": "Te bépp wax ju gàtt te doy ci mébét mi moo gën wax ju gudd ju sonnale ci mokkal."
     },
     {
       "n": 29,
       "h1": "نَظَمْتُهُ نَظْمًا حَوَى الْمَنَافِعَا",
       "h2": "بِفَضْلِ مَنْ وَعَدَ أَنْ يُدَافِعَا",
       "ar": "نَظَمْتُهُ نَظْمًا حَوَى الْمَنَافِعَا  ۞  بِفَضْلِ مَنْ وَعَدَ أَنْ يُدَافِعَا",
-      "fr": "Je l'ai donc mis en vers riches d'enseignements utiles, par la grâce de Celui Qui a promis de défendre les croyants."
+      "fr": "Je l'ai donc mis en vers riches d'enseignements utiles, par la grâce de Celui Qui a promis de défendre les croyants.",
+      "wo": "Kon nag, tëgg naa ko ci woy wu fees ak njàngale yu am njariñ, ci ngëneelul Ki dige né dina aar ñi gëm."
     },
     {
       "n": 30,
       "h1": "لَعَلَّنِي أَحْوِي بِهِ الرِّضْوَانَا",
       "h2": "وَالْأَمْنَ يَوْمَ الْخَوْفِ وَالْغُفْرَانَا",
       "ar": "لَعَلَّنِي أَحْوِي بِهِ الرِّضْوَانَا  ۞  وَالْأَمْنَ يَوْمَ الْخَوْفِ وَالْغُفْرَانَا",
-      "fr": "Afin que j'obtienne par son moyen la satisfaction d'Allah, la sécurité au Jour de la frayeur et le pardon."
+      "fr": "Afin que j'obtienne par son moyen la satisfaction d'Allah, la sécurité au Jour de la frayeur et le pardon.",
+      "wo": "Ngir ma jot ci sababam ngërëmul Yàlla, kaaraange ca Bésub tiitaange ba ak njéggal gi."
     },
     {
       "n": 31,
       "h1": "عَلَيْكُمُ يَا مَعْشَرَ الطُّلَّابِ",
       "h2": "ثُمَّ عَلَيْكُمُ بِذَا الْجَوَابِ",
       "ar": "عَلَيْكُمُ يَا مَعْشَرَ الطُّلَّابِ  ۞  ثُمَّ عَلَيْكُمُ بِذَا الْجَوَابِ",
-      "fr": "Attachez-vous donc fermement, ô assemblée des étudiants, à cette réponse versifiée qui vous est offerte."
+      "fr": "Attachez-vous donc fermement, ô assemblée des étudiants, à cette réponse versifiée qui vous est offerte.",
+      "wo": "Jàpp leen bu dëgër, yéen mbooloom taalibe yi, ci tontu bii ñu woy te jagleel leen ko."
     },
     {
       "n": 32,
       "h1": "فِيهِ مِنَ الْأَخْلَاقِ وَالْآدَابِ",
       "h2": "مَا سَيَقُودُكُمْ إِلَى الصَّوَابِ",
       "ar": "فِيهِ مِنَ الْأَخْلَاقِ وَالْآدَابِ  ۞  مَا سَيَقُودُكُمْ إِلَى الصَّوَابِ",
-      "fr": "Elle renferme des traits de caractère et des règles de conduite qui vous guideront assurément vers la justesse."
+      "fr": "Elle renferme des traits de caractère et des règles de conduite qui vous guideront assurément vers la justesse.",
+      "wo": "Dafa ëmb ay jikko yu baax ak àttey tëggin ju rafet yoo xam né dinañu leen wommat ci lu wér jëme leen ci njub."
     },
     {
       "n": 33,
       "h1": "فِيهِ مِنَ الْإِرْشَادِ وَالْإِفَادَهْ",
       "h2": "مَا لَا يَمَلُّ مِنْهُ ذُو إِرَادَهْ",
       "ar": "فِيهِ مِنَ الْإِرْشَادِ وَالْإِفَادَهْ  ۞  مَا لَا يَمَلُّ مِنْهُ ذُو إِرَادَهْ",
-      "fr": "On y trouve une guidance et un profit spirituel dont jamais un chercheur déterminé ne se lasse."
+      "fr": "On y trouve une guidance et un profit spirituel dont jamais un chercheur déterminé ne se lasse.",
+      "wo": "Am na ci tektal ak njariñ ci wàllu ruu loo xam ne ku am pas-pas ak yéene ju dëggu du ci tàyyi mukk."
     },
     {
       "n": 34,
       "h1": "وَيَسْتَوِي مُبْتَدِىءٌ وَمُنْتَهِ",
       "h2": "فِي نَفْعِهِ وَخَيْرُهُ لَا يَنْتَهِي",
       "ar": "وَيَسْتَوِي مُبْتَدِىءٌ وَمُنْتَهِ  ۞  فِي نَفْعِهِ وَخَيْرُهُ لَا يَنْتَهِي",
-      "fr": "Le débutant comme le savant accompli y trouvent un bénéfice égal, car son bienfait est inépuisable."
+      "fr": "Le débutant comme le savant accompli y trouvent un bénéfice égal, car son bienfait est inépuisable.",
+      "wo": "Ku door a tàmbali ak boroom xam-xam bu mat ñépp a yem ci njariñ li ñu ciy am, ndax aw yiwam du jeex mukk."
     },
     {
       "n": 35,
       "h1": "إِذْ قَدْ حَوَى كَيْفِيَّةَ الْوُصُولِ",
       "h2": "لِأَحْسَنِ الْأَخْلَاقِ وَالْمَأْمُولِ",
       "ar": "إِذْ قَدْ حَوَى كَيْفِيَّةَ الْوُصُولِ  ۞  لِأَحْسَنِ الْأَخْلَاقِ وَالْمَأْمُولِ",
-      "fr": "Puisqu'elle expose la méthode concrète pour atteindre les plus belles mœurs et le but espéré."
+      "fr": "Puisqu'elle expose la méthode concrète pour atteindre les plus belles mœurs et le but espéré.",
+      "wo": "Ndaxte dafa fésal anam wi ñuy àggee ci jikko yi gën a rafet ak ci mébét mi ñuy séentu."
     },
     {
       "n": 36,
       "h1": "سَمَّيْتُهُ نَهْجَ قَضَاءِ الْحَاجِ",
       "h2": "فِي حَصْدِ زَرْعِ شَيْخِنَا الدَّلْحَاجِي",
       "ar": "سَمَّيْتُهُ نَهْجَ قَضَاءِ الْحَاجِ  ۞  فِي حَصْدِ زَرْعِ شَيْخِنَا الدَّلْحَاجِي",
-      "fr": "Je l'ai intitulé « Nahju Qadâ'il Hâj fî Hasdi Zar'i Shaykhinâ ad-Dalhâjî » (La Voie de la Satisfaction des Besoins dans la moisson de notre maître Dal-Hâj)."
+      "fr": "Je l'ai intitulé « Nahju Qadâ'il Hâj fî Hasdi Zar'i Shaykhinâ ad-Dalhâjî » (La Voie de la Satisfaction des Besoins dans la moisson de notre maître Dal-Hâj).",
+      "wo": "Tudde naa ko « Nahju Qadâ'il Hâj fî Hasdi Zar'i Shaykhinâ ad-Dalhâjî » (Yoonu Faju Aajo yi ci Góob Mbeyum Sunu Sëriñ Dal-Hâj)."
     },
     {
       "n": 37,
       "h1": "وَاللَّهَ رَبِّي أَسْأَلُ التَّقَبُّلَا",
       "h2": "بِفَضْلِهِ وَأَنْ يُتِمَّ الْعَمَلَا",
       "ar": "وَاللَّهَ رَبِّي أَسْأَلُ التَّقَبُّلَا  ۞  بِفَضْلِهِ وَأَنْ يُتِمَّ الْعَمَلَا",
-      "fr": "Je demande à Allah, mon Seigneur, d'agréer cette œuvre par Sa grâce et de mener ce travail à son achèvement."
+      "fr": "Je demande à Allah, mon Seigneur, d'agréer cette œuvre par Sa grâce et de mener ce travail à son achèvement.",
+      "wo": "Maa ngi ñaan Yàlla, sama Boroom, mu nangu liggéey bii ci ngëneelam, te mu àggale ko ba mu mat."
     },
     {
       "n": 38,
       "h1": "وَأَنْ يَكُونَ كَاسْمِهِ فَيُصْلِحُ",
       "h2": "أَحْوَالَ مَنْ يَقْرَأُهُ فَيُفْلِحُ",
       "ar": "وَأَنْ يَكُونَ كَاسْمِهِ فَيُصْلِحُ  ۞  أَحْوَالَ مَنْ يَقْرَأُهُ فَيُفْلِحُ",
-      "fr": "Et qu'il soit fidèle à son titre en réformant l'état spirituel de quiconque le lit afin qu'il réussisse pleinement."
+      "fr": "Et qu'il soit fidèle à son titre en réformant l'état spirituel de quiconque le lit afin qu'il réussisse pleinement.",
+      "wo": "Te mu méngoo ak turam, ba jubbanti nekkinu ku ko jàng ci wàllu ruu ba mu texe ci lu mat."
     },
     {
       "n": 39,
       "h1": "وَأَنْ يُعِيذَنِي مِنَ الرِّيَاءِ",
       "h2": "وَالْعُجْبِ بِالْمُخْتَارِ ذِي اللِّوَاءِ",
       "ar": "وَأَنْ يُعِيذَنِي مِنَ الرِّيَاءِ  ۞  وَالْعُجْبِ بِالْمُخْتَارِ ذِي اللِّوَاءِ",
-      "fr": "Qu'Il me préserve de l'ostentation et de la vanité, par le rang de l'Élu détenteur de l'étendard de louange."
+      "fr": "Qu'Il me préserve de l'ostentation et de la vanité, par le rang de l'Élu détenteur de l'étendard de louange.",
+      "wo": "Te mu musal ma ci wonewu ak rëy-bopp, ci darajay Ki ñu Tànn bi, boroom raayab cant gi."
     },
     {
       "n": 40,
       "h1": "وَمِنْ سِوَاهُمَا مِنَ الرَّذَائِلِ",
       "h2": "وَأَنْ يَجُودَ لِي بِالْفَضَائِلِ",
       "ar": "وَمِنْ سِوَاهُمَا مِنَ الرَّذَائِلِ  ۞  وَأَنْ يَجُودَ لِي بِالْفَضَائِلِ",
-      "fr": "Ainsi que de tous les autres défauts intérieurs, et qu'Il me comble généreusement de nobles vertus."
+      "fr": "Ainsi que de tous les autres défauts intérieurs, et qu'Il me comble généreusement de nobles vertus.",
+      "wo": "Ak ci lépp lu ci dul loolu ci jikko yu ñaaw yu biir xol, te mu may ma ci mbaaxam jikko yu rafet te tedd."
     },
     {
       "n": 41,
       "h1": "وَأَنْ يُعِيذَنِي تَعَالَى أَبَدَا",
       "h2": "مِنْ شَرِّ إِبْلِيسَ الَّذِي تَمَرَّدَا",
       "ar": "وَأَنْ يُعِيذَنِي تَعَالَى أَبَدَا  ۞  مِنْ شَرِّ إِبْلِيسَ الَّذِي تَمَرَّدَا",
-      "fr": "Qu'Il me protège à jamais, Lui le Très-Haut, contre la malice d'Iblîs qui s'est rebellé,"
+      "fr": "Qu'Il me protège à jamais, Lui le Très-Haut, contre la malice d'Iblîs qui s'est rebellé,",
+      "wo": "Te mu musal ma ba fàww, Moom Mi Kawe, ci loru Ibliis mi fippu,"
     },
     {
       "n": 42,
       "h1": "وَشَرِّ مَا خَلَقَ فِي الْأَرْضِ وَمَا",
       "h2": "خَلَقَ فِي السَّمَا وَمَا بَيْنَهُمَا",
       "ar": "وَشَرِّ مَا خَلَقَ فِي الْأَرْضِ وَمَا  ۞  خَلَقَ فِي السَّمَا وَمَا بَيْنَهُمَا",
-      "fr": "Et contre le mal de toute créature sur terre, dans les cieux et dans tout ce qui se trouve entre les deux."
+      "fr": "Et contre le mal de toute créature sur terre, dans les cieux et dans tout ce qui se trouve entre les deux.",
+      "wo": "Ak ci loru mbooleem mbindéef mi Mu sàkk ci suuf, ci asamaan yi ak ci lépp li nekk ci seen diggante."
     },
     {
       "n": 43,
       "h1": "وَأَنْ يَجُودَ لِي بِاتِّبَاعِ",
       "h2": "خَيْرِ الْوَرَى الْمُشَفَّعِ الْمُطَاعِ",
       "ar": "وَأَنْ يَجُودَ لِي بِاتِّبَاعِ  ۞  خَيْرِ الْوَرَى الْمُشَفَّعِ الْمُطَاعِ",
-      "fr": "Et qu'Il m'accorde la grâce de suivre fidèlement le Meilleur des hommes, l'Intercesseur obéi,"
+      "fr": "Et qu'Il m'accorde la grâce de suivre fidèlement le Meilleur des hommes, l'Intercesseur obéi,",
+      "wo": "Te mu may ma ngëneelu topp ci dëgg-dëgg Ki gën ci nit ñi, Rammukat bi ñu nangul rammuwam te ñu di ko déggal,"
     },
     {
       "n": 44,
       "h1": "بَعْدَ صَلَاتِهِ عَلَيْهِ بِالسَّلَامْ",
       "h2": "وَآلِهِ وَصَحْبِهِ بِلَا انْفِصَامْ",
       "ar": "بَعْدَ صَلَاتِهِ عَلَيْهِ بِالسَّلَامْ  ۞  وَآلِهِ وَصَحْبِهِ بِلَا انْفِصَامْ",
-      "fr": "Après avoir répandu sur lui Sa prière et Son salut, ainsi que sur sa famille et ses compagnons sans interruption."
+      "fr": "Après avoir répandu sur lui Sa prière et Son salut, ainsi que sur sa famille et ses compagnons sans interruption.",
+      "wo": "Gannaaw bu Mu jullee ci moom ànd ak jàmm, ak ci njabootam ak sahabaam yi ci lu dul dog."
     },
     {
       "n": 45,
       "h1": "هُنَا انْتَهَتْ تَرْجَمَةُ الْكِتَابِ",
       "h2": "فَالْآنَ أَنْصَرِفُ لِلْآدَابِ",
       "ar": "هُنَا انْتَهَتْ تَرْجَمَةُ الْكِتَابِ  ۞  فَالْآنَ أَنْصَرِفُ لِلْآدَابِ",
-      "fr": "Ici s'achève la présentation préliminaire du livre ; je me tourne désormais vers l'exposé des règles de bienséance."
+      "fr": "Ici s'achève la présentation préliminaire du livre ; je me tourne désormais vers l'exposé des règles de bienséance.",
+      "wo": "Fii la leeralug njëlbéenug téere bi jeexe ; léegi maa ngi jublu ci fésal sàrti tëggin ju rafet."
     },
     {
       "n": 46,
       "h1": "أَقُولُ كَيْ أَنْظِمَ مَا قَدْ نَثَرَا",
       "h2": "الشَّيْخُ أَحْمَدُ الَّذِي تَبَحَّرَا",
       "ar": "أَقُولُ كَيْ أَنْظِمَ مَا قَدْ نَثَرَا  ۞  الشَّيْخُ أَحْمَدُ الَّذِي تَبَحَّرَا",
-      "fr": "Je prends la parole pour mettre en vers l'enseignement en prose du Cheikh Ahmad (Dal-Hâj), océan d'érudition."
+      "fr": "Je prends la parole pour mettre en vers l'enseignement en prose du Cheikh Ahmad (Dal-Hâj), océan d'érudition.",
+      "wo": "Maa ngi tàmbalee wax ngir def ci ay bayit njàngale mi Seex Ahmad (Dal-Hâj), géejug xam-xam gi, bindoon ci lu dul woy."
     },
     {
       "n": 47,
       "h1": "يَا مَعْشَرَ الطُّلَّابِ مِنِّي اسْمَعُوا",
       "h2": "نَصِيحَةً عَنْكُمْ شَقَاءً تَدْفَعُ",
       "ar": "يَا مَعْشَرَ الطُّلَّابِ مِنِّي اسْمَعُوا  ۞  نَصِيحَةً عَنْكُمْ شَقَاءً تَدْفَعُ",
-      "fr": "Ô assemblée des disciples, écoutez de ma part un conseil sincère qui repoussera loin de vous le malheur."
+      "fr": "Ô assemblée des disciples, écoutez de ma part un conseil sincère qui repoussera loin de vous le malheur.",
+      "wo": "Yéen mbooloom taalibe yi, dégluleen ci man nasiixa bu sell bu leen di dàqal texeedi mu sore leen."
     },
     {
       "n": 48,
       "h1": "نَصِيحَةً لَكُمْ لِوَجْهِ اللَّهِ",
       "h2": "تَنْبِيهَ كُلِّ غَافِلٍ وَسَاهِ",
       "ar": "نَصِيحَةً لَكُمْ لِوَجْهِ اللَّهِ  ۞  تَنْبِيهَ كُلِّ غَافِلٍ وَسَاهِ",
-      "fr": "Un conseil offert uniquement pour la Face d'Allah, destiné à éveiller tout esprit distrait ou insouciant."
+      "fr": "Un conseil offert uniquement pour la Face d'Allah, destiné à éveiller tout esprit distrait ou insouciant.",
+      "wo": "Nasiixa bu ma leen di jox ngir jëmmu Yàlla rekk, ngir yee bépp xel mu fàtte walla mu sàggan."
     },
     {
       "n": 49,
       "h1": "طَرِيقَةُ الْأَدَبِ رَحْمَةُ الصَّغِيرْ",
       "h2": "كَالْأَبِ وَالْأُمِّ وَتَوْقِيرُ الْكَبِيرْ",
       "ar": "طَرِيقَةُ الْأَدَبِ رَحْمَةُ الصَّغِيرْ  ۞  كَالْأَبِ وَالْأُمِّ وَتَوْقِيرُ الْكَبِيرْ",
-      "fr": "La voie de la bienséance consiste à être compatissant envers le plus jeune comme un père et une mère, à honorer son aîné,"
+      "fr": "La voie de la bienséance consiste à être compatissant envers le plus jeune comme un père et une mère, à honorer son aîné,",
+      "wo": "Yoonu tëggin ju rafet mooy yërëm ku la gën a ndaw ni baay ak yaay, ak weg ku la mag,"
     },
     {
       "n": 50,
       "h1": "وَجَعْلُ مِثْلِكَ كَنَفْسِكَ سَوَا",
       "h2": "لِوَجْهِ خَالِقٍ عَلَى الْعَرْشِ اسْتَوَى",
       "ar": "وَجَعْلُ مِثْلِكَ كَنَفْسِكَ سَوَا  ۞  لِوَجْهِ خَالِقٍ عَلَى الْعَرْشِ اسْتَوَى",
-      "fr": "Et à considérer ton égal comme toi-même, par pure dévotion pour le Créateur établi sur le Trône."
+      "fr": "Et à considérer ton égal comme toi-même, par pure dévotion pour le Créateur établi sur le Trône.",
+      "wo": "Ak jàpp sa moroom ni sa bopp ci lu yemoo, ngir jaamu gu sell ci Sàkk-kat bi Mi kawe Arsu bi."
     },
     {
       "n": 51,
       "h1": "فَارْحَمْ صَغِيرًا لَا تَكُنْ مُدَّخِرَا",
       "h2": "عَنْهُ لِيَادًا مِنْ نَصِيحَةٍ تَرَى",
       "ar": "فَارْحَمْ صَغِيرًا لَا تَكُنْ مُدَّخِرَا  ۞  عَنْهُ لِيَادًا مِنْ نَصِيحَةٍ تَرَى",
-      "fr": "Sois donc miséricordieux envers le cadet et ne retiens jamais loin de lui un bon conseil que tu juges utile"
+      "fr": "Sois donc miséricordieux envers le cadet et ne retiens jamais loin de lui un bon conseil que tu juges utile",
+      "wo": "Kon nag, yërëmal sa rakk te bul ko xañ mukk nasiixa bu baax boo gis ne dafa am njariñ"
     },
     {
       "n": 52,
       "h1": "فِيهَا لَهُ رُشْدًا وَوَقِّرِ الْكَبِيرْ",
       "h2": "وَلَوْ رَأَيْتَهُ ضَعِيفًا وَحَقِيرْ",
       "ar": "فِيهَا لَهُ رُشْدًا وَوَقِّرِ الْكَبِيرْ  ۞  وَلَوْ رَأَيْتَهُ ضَعِيفًا وَحَقِيرْ",
-      "fr": "Pour son orientation droite ; et respecte toute personne plus âgée, même si elle te paraît faible ou humble de condition."
+      "fr": "Pour son orientation droite ; et respecte toute personne plus âgée, même si elle te paraît faible ou humble de condition.",
+      "wo": "Ci jubal ko ci yoon wu jub ; te nga weg képp ku la mag, doonte yaa ngi ko gis mu néew doole walla mu suufe ci nekkin."
     },
     {
       "n": 53,
       "h1": "وَمِنْ تَأَدُّبِكَ أَنْ لَا تَنْظُرَا",
       "h2": "حَقًّا لِنَفْسِكَ عَلَى شَخْصٍ تَرَى",
       "ar": "وَمِنْ تَأَدُّبِكَ أَنْ لَا تَنْظُرَا  ۞  حَقًّا لِنَفْسِكَ عَلَى شَخْصٍ تَرَى",
-      "fr": "Il fait partie de ta bonne éducation de ne jamais revendiquer de droit personnel dû par autrui,"
+      "fr": "Il fait partie de ta bonne éducation de ne jamais revendiquer de droit personnel dû par autrui,",
+      "wo": "Bokk na ci sa tëggin ju rafet nga bañ a sàkku mukk àqu sa bopp ci keneen,"
     },
     {
       "n": 54,
       "h1": "وَأَنْ تَرَى أَنَّكَ لَسْتَ مُسْتَحِقْ",
       "h2": "شَيْئًا مِنَ التَّعْظِيمِ مِمَّنْ قَدْ يَمِقْ",
       "ar": "وَأَنْ تَرَى أَنَّكَ لَسْتَ مُسْتَحِقْ  ۞  شَيْئًا مِنَ التَّعْظِيمِ مِمَّنْ قَدْ يَمِقْ",
-      "fr": "Et d'estimer en ton cœur que tu ne mérites aucune marque de glorification, même de la part de celui qui t'affectionne."
+      "fr": "Et d'estimer en ton cœur que tu ne mérites aucune marque de glorification, même de la part de celui qui t'affectionne.",
+      "wo": "Te nga jàpp ci sa xol ne yeyoowuloo benn màggal, doonte ci ki la sopp sax."
     },
     {
       "n": 55,
       "h1": "بَلِ اعْتَبِرْ مِنْ نَفْسِكَ الْآدَابَا",
       "h2": "وَلَا تُطَالِبَنْ بِهِ الْأَصْحَابَا",
       "ar": "بَلِ اعْتَبِرْ مِنْ نَفْسِكَ الْآدَابَا  ۞  وَلَا تُطَالِبَنْ بِهِ الْأَصْحَابَا",
-      "fr": "Exige plutôt de toi-même une conduite exemplaire, sans jamais réclamer ces égards à tes compagnons."
+      "fr": "Exige plutôt de toi-même une conduite exemplaire, sans jamais réclamer ces égards à tes compagnons.",
+      "wo": "Waaye sàkku ci sa bopp tëggin ju rafet ju mat royukaay, te bul sàkku mukk loolu ci say àndandoo."
     },
     {
       "n": 56,
       "h1": "وَكُنْ مَعَ النَّاسِ جَمِيعًا دَهْرَكَا",
       "h2": "كَمَا تُحِبُّ أَنْ يَكُونُوا مَعَكَا",
       "ar": "وَكُنْ مَعَ النَّاسِ جَمِيعًا دَهْرَكَا  ۞  كَمَا تُحِبُّ أَنْ يَكُونُوا مَعَكَا",
-      "fr": "Comporte-toi avec tous les hommes, tout au long de ta vie, exactement comme tu aimerais qu'ils agissent envers toi."
+      "fr": "Comporte-toi avec tous les hommes, tout au long de ta vie, exactement comme tu aimerais qu'ils agissent envers toi.",
+      "wo": "Te nga jëflante ak nit ñépp, ci sa giiru dund gépp, ci anam wi nga bëgge ñu jëflantee ko ak yaw."
     },
     {
       "n": 57,
       "h1": "وَرَاعِ حَقَّ ذِي الْجَلَالِ الْقَادِرِ",
       "h2": "فِيهِمْ لِوَجْهِهِ كَقَوْلِ الشَّاعِرِ",
       "ar": "وَرَاعِ حَقَّ ذِي الْجَلَالِ الْقَادِرِ  ۞  فِيهِمْ لِوَجْهِهِ كَقَوْلِ الشَّاعِرِ",
-      "fr": "Et observe envers eux le droit du Tout-Puissant et Majestueux pour Sa Face, selon la célèbre sentence du poète."
+      "fr": "Et observe envers eux le droit du Tout-Puissant et Majestueux pour Sa Face, selon la célèbre sentence du poète.",
+      "wo": "Te nga sàmm ci ñoom àqu Boroom Màgg gi, Aji Man ji, ngir jëmmam, ni ko taalifkat bi waxe ci kàdduam gu siiw gi."
     },
     {
       "n": 58,
       "h1": "فَلَا تُجَالِسْ مَنْ يَكُونُ أَكْبَرَا",
       "h2": "مِنْكَ بِلَا ضَرُورَةٍ كَمَا تَرَى",
       "ar": "فَلَا تُجَالِسْ مَنْ يَكُونُ أَكْبَرَا  ۞  مِنْكَ بِلَا ضَرُورَةٍ كَمَا تَرَى",
-      "fr": "Ne t'assieds pas sans nécessité en compagnie de quelqu'un qui te dépasse en âge ou en rang, comme tu peux l'observer,"
+      "fr": "Ne t'assieds pas sans nécessité en compagnie de quelqu'un qui te dépasse en âge ou en rang, comme tu peux l'observer,",
+      "wo": "Bul toogandoo ak ku la mag ci at walla ci daraja te amul aajo ju ko waral, ni nga koy gisee,"
     },
     {
       "n": 59,
       "h1": "مِثْلَ تَعَلُّمٍ وَسُكْنَى أَوْ مَعَاشْ",
       "h2": "وَلَا تُجَالِسْ مَعَهُ فَوْقَ الْفِرَاشْ",
       "ar": "مِثْلَ تَعَلُّمٍ وَسُكْنَى أَوْ مَعَاشْ  ۞  وَلَا تُجَالِسْ مَعَهُ فَوْقَ الْفِرَاشْ",
-      "fr": "Sauf pour une raison impérative telle que l'étude, le logement ou les moyens de subsistance ; et ne partage pas sa couche ou sa natte."
+      "fr": "Sauf pour une raison impérative telle que l'étude, le logement ou les moyens de subsistance ; et ne partage pas sa couche ou sa natte.",
+      "wo": "Lu dul ngir aajo ju jamp mel ni njàng, dëkkuwaay walla wut dund ; te bul toogandoo ak moom ci kaw lalam walla basangam."
     },
     {
       "n": 60,
       "h1": "فَحَيْثُمَا جَالَسْتَهُ فَبِوَقَارْ",
       "h2": "جَالِسْهُ ذَا سَكِينَةٍ مَعَ احْتِقَارْ",
       "ar": "فَحَيْثُمَا جَالَسْتَهُ فَبِوَقَارْ  ۞  جَالِسْهُ ذَا سَكِينَةٍ مَعَ احْتِقَارْ",
-      "fr": "Si toutefois tu es amené à t'asseoir près de lui, garde la dignité, la sérénité et une modeste humilité de toi-même,"
+      "fr": "Si toutefois tu es amené à t'asseoir près de lui, garde la dignité, la sérénité et une modeste humilité de toi-même,",
+      "wo": "Waaye boo toogee ci wetam fenn, toogal ànd ak worma, dal ak suufeel sa bopp,"
     },
     {
       "n": 61,
       "h1": "وَبِرَزَانَةٍ وَلَا تَجْلِسْ مُلَا",
       "h2": "صِقًا لَهُ أَوْ عِنْدَ وَجْهِهِ وَلَا",
       "ar": "وَبِرَزَانَةٍ وَلَا تَجْلِسْ مُلَا  ۞  صِقًا لَهُ أَوْ عِنْدَ وَجْهِهِ وَلَا",
-      "fr": "Avec gravité et retenue ; évite de t'asseoir collé contre lui ou directement en face de son visage,"
+      "fr": "Avec gravité et retenue ; évite de t'asseoir collé contre lui ou directement en face de son visage,",
+      "wo": "Ànd ak téey ak mandu ; moytul toog di taq ci moom walla di jakkaarloo ak kanamam,"
     },
     {
       "n": 62,
       "h1": "تَمُدَّ نَحْوَهُ أُخَيَّ رِجْلَكَا",
       "h2": "إِنْ تَجْلِسَا وَغُضَّ عَنْهُ طَرْفَكَا",
       "ar": "تَمُدَّ نَحْوَهُ أُخَيَّ رِجْلَكَا  ۞  إِنْ تَجْلِسَا وَغُضَّ عَنْهُ طَرْفَكَا",
-      "fr": "Et n'étends jamais la jambe dans sa direction, ô mon frère, lorsque vous êtes assis ensemble, et baisse ton regard devant lui."
+      "fr": "Et n'étends jamais la jambe dans sa direction, ô mon frère, lorsque vous êtes assis ensemble, et baisse ton regard devant lui.",
+      "wo": "Te bul tàllal mukk sa tank jëme ci moom, yaw sama mbokk, bu ngeen toogandoo, te nga wàcce say bët ci kanamam."
     },
     {
       "n": 63,
       "h1": "وَلَا تَكُنْ مُكَثِّرَ الْتِفَاتِ",
       "h2": "مِنْ غَيْرِ حَاجَةٍ إِلَى الْجِهَاتِ",
       "ar": "وَلَا تَكُنْ مُكَثِّرَ الْتِفَاتِ  ۞  مِنْ غَيْرِ حَاجَةٍ إِلَى الْجِهَاتِ",
-      "fr": "Ne multiplie pas sans besoin réel les regards tournés à droite et à gauche dans toutes les directions,"
+      "fr": "Ne multiplie pas sans besoin réel les regards tournés à droite et à gauche dans toutes les directions,",
+      "wo": "Bul di bari geestu ci ndeyjoor ak càmmooñ ci wàll yépp te amul benn aajo ju dëggu,"
     },
     {
       "n": 64,
       "h1": "فَإِنَّهُ عَلَامَةُ الْجَهْلِ يَبِينْ",
       "h2": "وَفِي كِتَابِ اللَّهِ : قُلْ لِلْمُؤْمِنِينْ..",
       "ar": "فَإِنَّهُ عَلَامَةُ الْجَهْلِ يَبِينْ  ۞  وَفِي كِتَابِ اللَّهِ : قُلْ لِلْمُؤْمِنِينْ..",
-      "fr": "Car une telle attitude révèle clairement l'ignorance ; et le Livre d'Allah prescrit : « Dis aux croyants... » (de baisser les yeux)."
+      "fr": "Car une telle attitude révèle clairement l'ignorance ; et le Livre d'Allah prescrit : « Dis aux croyants... » (de baisser les yeux).",
+      "wo": "Ndaxte jëf jooju màndargam ñàkk xam-xam lay fésal bu leer ; te ci Téereb Yàlla bi, mu ngi santaane ne : « Waxal ñi gëm... » (ñu wàcce seeni bët)."
     },
     {
       "n": 65,
       "h1": "فَكُنْ لِأَمْرِ ذِي الْوَرَى مُمْتَثِلًا",
       "h2": "إِذْ جَاءَ فِي الْحَدِيثِ : إِنَّ الرَّجُلَا.",
       "ar": "فَكُنْ لِأَمْرِ ذِي الْوَرَى مُمْتَثِلًا  ۞  إِذْ جَاءَ فِي الْحَدِيثِ : إِنَّ الرَّجُلَا.",
-      "fr": "Conformes-toi donc à l'ordre du Maître de la création, car le hadith rappelle qu'un regard égaré corrompt le cœur."
+      "fr": "Conformes-toi donc à l'ordre du Maître de la création, car le hadith rappelle qu'un regard égaré corrompt le cœur.",
+      "wo": "Kon nag toppal ndigalu Boroom mbindéef yi, ndaxte xadiis bi dafa fàttali ne xool bu réer dafay yàq xol bi."
     },
     {
       "n": 66,
       "h1": "وَقَالَ قِدْمًا شَاعِرٌ : وَإِنَّكَا...",
       "h2": "فَلَا تَكُنْ دَهْرًا مُجِيلًا طَرْفَكَا",
       "ar": "وَقَالَ قِدْمًا شَاعِرٌ : وَإِنَّكَا...  ۞  فَلَا تَكُنْ دَهْرًا مُجِيلًا طَرْفَكَا",
-      "fr": "Et un poète ancien mit en garde contre le regard errant : ne laisse donc jamais tes yeux vagabonder sans retenue."
+      "fr": "Et un poète ancien mit en garde contre le regard errant : ne laisse donc jamais tes yeux vagabonder sans retenue.",
+      "wo": "Te am na taalifkat bu jëkk bu artu woon ci xool bu wër : kon nag bul bàyyi mukk say bët ñuy wëndeelu te amul mandu."
     },
     {
       "n": 67,
       "h1": "وَلَا تُكَثِّرْ حَيْثُ كُنْتَ اللَّهْوَا",
       "h2": "وَالضَّحِكَ مَعْ تَحَرُّكٍ وَاللَّغْوَا",
       "ar": "وَلَا تُكَثِّرْ حَيْثُ كُنْتَ اللَّهْوَا  ۞  وَالضَّحِكَ مَعْ تَحَرُّكٍ وَاللَّغْوَا",
-      "fr": "Où que tu te trouves, garde-toi de multiplier les distractions, les rires bruyants, l'agitation et les paroles futiles,"
+      "fr": "Où que tu te trouves, garde-toi de multiplier les distractions, les rires bruyants, l'agitation et les paroles futiles,",
+      "wo": "Foo mënti nekk, moytul di bari caaxaan, ree yu kawe, yëngu-yëngu ak wax yu amul njariñ,"
     },
     {
       "n": 68,
       "h1": "وَالْإِضْطِرَابَ وَالتَّطَوُّلَ إِلَى",
       "h2": "تَطَلُّعٍ عَلَى خَفِيٍّ مُسْجَلَا",
       "ar": "وَالْإِضْطِرَابَ وَالتَّطَوُّلَ إِلَى  ۞  تَطَلُّعٍ عَلَى خَفِيٍّ مُسْجَلَا",
-      "fr": "Ainsi que les gestes désordonnés et la curiosité indiscrète cherchant à épier ce qui est dissimulé."
+      "fr": "Ainsi que les gestes désordonnés et la curiosité indiscrète cherchant à épier ce qui est dissimulé.",
+      "wo": "Ak yëngu yu jaxasoo yu ñàkk dal, ak gëstu gu ñàkk sutura guy wut a gis li nëbbu."
     },
     {
       "n": 69,
       "h1": "فَإِنَّهُ عَلَامَةُ الطَّيْشِ بَدَا",
       "h2": "وَخِفَّةِ الْعَقْلِ لِمَنْ تَعَوَّدَا",
       "ar": "فَإِنَّهُ عَلَامَةُ الطَّيْشِ بَدَا  ۞  وَخِفَّةِ الْعَقْلِ لِمَنْ تَعَوَّدَا",
-      "fr": "Car ces excès trahissent manifestement la légèreté d'esprit et le manque de discernement chez quiconque s'y habitue."
+      "fr": "Car ces excès trahissent manifestement la légèreté d'esprit et le manque de discernement chez quiconque s'y habitue.",
+      "wo": "Ndaxte jëf yu ëpp yooyu dañuy fésal bu leer woyofug xel ak ñàkk ràññee ci képp ku ko tàmm."
     },
     {
       "n": 70,
       "h1": "وَكُنْ لَدَى الْمَجْلِسِ سَاكِنَ الْجَسَدْ",
       "h2": "وَلَازِمِ الصُّمْتَ بِإِعْرَاضٍ تُفَدْ",
       "ar": "وَكُنْ لَدَى الْمَجْلِسِ سَاكِنَ الْجَسَدْ  ۞  وَلَازِمِ الصُّمْتَ بِإِعْرَاضٍ تُفَدْ",
-      "fr": "En assemblée, tiens ton corps calme et posé, et attache-toi au silence en évitant le superflu : tu en tireras grand profit."
+      "fr": "En assemblée, tiens ton corps calme et posé, et attache-toi au silence en évitant le superflu : tu en tireras grand profit.",
+      "wo": "Ci biir mbooloo mi, dalal sa yaram ba mu teey, te nga sàmm noppi gi di moytu lu amul solo : dinga ci jële njariñ lu rëy."
     },
     {
       "n": 71,
       "h1": "وَاصْبِرْ عَلَى السَّبِّ وَلَا تُجِبْ أَحَدْ",
       "h2": "وَكُنْ كَمَا قَالَ الْأَدِيبُ وَلَقَدْ ...",
       "ar": "وَاصْبِرْ عَلَى السَّبِّ وَلَا تُجِبْ أَحَدْ  ۞  وَكُنْ كَمَا قَالَ الْأَدِيبُ وَلَقَدْ ...",
-      "fr": "Supporte patiemment les injures sans répliquer à quiconque, en imitant la noblesse du sage qui passe avec dignité devant l'offense."
+      "fr": "Supporte patiemment les injures sans répliquer à quiconque, en imitant la noblesse du sage qui passe avec dignité devant l'offense.",
+      "wo": "Muñal saaga yi te bul tontu kenn, te nga roy ci teddngay boroom xel mu rafet miy jàll ci lu am worma ci kanamu tooñ gi."
     },
     {
       "n": 72,
       "h1": "إِذِ التَّسَابُبُ مَعَ التَّكَاذُبِ",
       "h2": "مِنْ أَقْبَحِ الْخِصَالِ كَالتَّضَارُبِ",
       "ar": "إِذِ التَّسَابُبُ مَعَ التَّكَاذُبِ  ۞  مِنْ أَقْبَحِ الْخِصَالِ كَالتَّضَارُبِ",
-      "fr": "Car échanger des insultes ou des accusations de mensonge compte parmi les travers les plus laids, au même titre que les rixes."
+      "fr": "Car échanger des insultes ou des accusations de mensonge compte parmi les travers les plus laids, au même titre que les rixes.",
+      "wo": "Ndaxte saagaante walla jiiñante fen bokk na ci jikko yi gën a ñaaw, mel ni doorante."
     },
     {
       "n": 73,
       "h1": "وَكَثْرَةُ الضَّحْكِ تُمِيتُ الْقَلْبَا",
       "h2": "فَقَلِّلَنَّ الضَّحْكَ تُرْضِ الرَّبَّا",
       "ar": "وَكَثْرَةُ الضَّحْكِ تُمِيتُ الْقَلْبَا  ۞  فَقَلِّلَنَّ الضَّحْكَ تُرْضِ الرَّبَّا",
-      "fr": "L'excès de rire endurcit et tue le cœur spirituel ; modère donc ton rire et tu obtiendras l'agrément de ton Seigneur."
+      "fr": "L'excès de rire endurcit et tue le cœur spirituel ; modère donc ton rire et tu obtiendras l'agrément de ton Seigneur.",
+      "wo": "Ree bu ëpp dafay dëgëral te ray xol bi ci wàllu ruu ; kon nag wàññil sa ree te dinga am ngërëmug sa Boroom."
     },
     {
       "n": 74,
       "h1": "وَإِنْ تُجَالِسْ مَنْ يَكُونُ أَعْظَمَا",
       "h2": "مِنْكَ فَلَا تَضْحَكْ عَدَا تَبَسُّمَا",
       "ar": "وَإِنْ تُجَالِسْ مَنْ يَكُونُ أَعْظَمَا  ۞  مِنْكَ فَلَا تَضْحَكْ عَدَا تَبَسُّمَا",
-      "fr": "Lorsque tu es assis en présence de quelqu'un de plus considérable que toi, ne ris pas aux éclats et contente-toi d'un sourire."
+      "fr": "Lorsque tu es assis en présence de quelqu'un de plus considérable que toi, ne ris pas aux éclats et contente-toi d'un sourire.",
+      "wo": "Soo toogee ci kanamu ku la gën a màgg, bul xàqataay di ree, waaye yemal rekk ci muuñ."
     },
     {
       "n": 75,
       "h1": "وَفِي الْكَلَامِ مَعَهُ لَا تَكُنِ",
       "h2": "مُسْتَرْسِلًا فَإِنَّهُ لَمْ يَحْسُنِ",
       "ar": "وَفِي الْكَلَامِ مَعَهُ لَا تَكُنِ  ۞  مُسْتَرْسِلًا فَإِنَّهُ لَمْ يَحْسُنِ",
-      "fr": "En t'adressant à lui, ne te lance pas dans de longs discours sans frein, car cela manque de convenance."
+      "fr": "En t'adressant à lui, ne te lance pas dans de longs discours sans frein, car cela manque de convenance.",
+      "wo": "Boo koy waxal, bul bàyyi sa làmmiñ mu wéy di wax wax ju gudd te amul mandu, ndaxte loolu rafetul ci tëggin."
     },
     {
       "n": 76,
       "h1": "كُنْ سَاكِتًا حَتَّى يُحَاوِلَ كَلَامْ",
       "h2": "مِنْكَ فَخَاطِبْهُ إِذَا قَدْرَ الْمَرَامْ",
       "ar": "كُنْ سَاكِتًا حَتَّى يُحَاوِلَ كَلَامْ  ۞  مِنْكَ فَخَاطِبْهُ إِذَا قَدْرَ الْمَرَامْ",
-      "fr": "Demeure silencieux jusqu'à ce qu'il sollicite ta parole, puis réponds-lui exactement dans la mesure demandée."
+      "fr": "Demeure silencieux jusqu'à ce qu'il sollicite ta parole, puis réponds-lui exactement dans la mesure demandée.",
+      "wo": "Noppil ba keroog muy sàkku sa kàddu, boobaa nga tontu ko ci dayo bi mu la laaje rekk."
     },
     {
       "n": 77,
       "h1": "فَإِنَّهُ الْأَدَبُ فَاسْتَعْمِلْ بِهِ",
       "h2": "فِي حَقِّهِ حِينَئِذٍ وَانْتَبِهِ",
       "ar": "فَإِنَّهُ الْأَدَبُ فَاسْتَعْمِلْ بِهِ  ۞  فِي حَقِّهِ حِينَئِذٍ وَانْتَبِهِ",
-      "fr": "Telle est l'authentique bienséance : mets-la aussitôt en pratique à son égard et reste toujours vigilant."
+      "fr": "Telle est l'authentique bienséance : mets-la aussitôt en pratique à son égard et reste toujours vigilant.",
+      "wo": "Loolu mooy tëggin ju rafet ji ci dëgg-dëgg : jëfe ko ci saa si ci wàllam, te saa su nekk nga teewlu."
     },
     {
       "n": 78,
       "h1": "وَإِنْ جَفَاكَ فَاحْتَمِلْ جَفْوَتَهُ",
       "h2": "وَإِنْ هَفَا فَلْتَسْتُرَنْ هَفْوَتَهُ",
       "ar": "وَإِنْ جَفَاكَ فَاحْتَمِلْ جَفْوَتَهُ  ۞  وَإِنْ هَفَا فَلْتَسْتُرَنْ هَفْوَتَهُ",
-      "fr": "S'il lui arrive de se montrer rude envers toi, supporte patiemment sa dureté ; et s'il commet un faux pas, empresse-toi de le voiler."
+      "fr": "S'il lui arrive de se montrer rude envers toi, supporte patiemment sa dureté ; et s'il commet un faux pas, empresse-toi de le voiler.",
+      "wo": "Su amee mu dëgër ci yaw, muñal dëgëraayam boobu ; te su juumee it, gaawal suturaal njuumteem googu."
     },
     {
       "n": 79,
       "h1": "وَلَا تَزَلْ مُعْتَذِرًا إِلَيْهِ",
       "h2": "وَلَا تَكُنْ ذَا غَضَبٍ عَلَيْهِ",
       "ar": "وَلَا تَزَلْ مُعْتَذِرًا إِلَيْهِ  ۞  وَلَا تَكُنْ ذَا غَضَبٍ عَلَيْهِ",
-      "fr": "Ne cesse jamais de lui présenter des excuses avec bienveillance et garde-toi de nourrir la moindre colère contre lui."
+      "fr": "Ne cesse jamais de lui présenter des excuses avec bienveillance et garde-toi de nourrir la moindre colère contre lui.",
+      "wo": "Bul bàyyi mukk di ko jégëlu ci rafetal, te moytul am ci moom benn mer."
     },
     {
       "n": 80,
       "h1": "وَلَا تُوَاجِهَنَّهُ بِالنَّظَرِ",
       "h2": "فِي كُلِّ وَقْتٍ رَامِقًا بِالْبَصَرِ",
       "ar": "وَلَا تُوَاجِهَنَّهُ بِالنَّظَرِ  ۞  فِي كُلِّ وَقْتٍ رَامِقًا بِالْبَصَرِ",
-      "fr": "Évite également de le dévisager fixement face à face à tout instant, en posant sur lui un regard insistant."
+      "fr": "Évite également de le dévisager fixement face à face à tout instant, en posant sur lui un regard insistant.",
+      "wo": "Moytul itam di jàkkarloo ak moom di ko xool saa su nekk, di dëgëral sa bët ci moom."
     },
     {
       "n": 81,
       "h1": "وَإِنْ مِنَ الْمَجْلِسِ حَاوَلْتَ قِيَامْ",
       "h2": "فَقُمْ عَلَى لَبَاقَةٍ وَقْتَ الْقِيَامْ",
       "ar": "وَإِنْ مِنَ الْمَجْلِسِ حَاوَلْتَ قِيَامْ  ۞  فَقُمْ عَلَى لَبَاقَةٍ وَقْتَ الْقِيَامْ",
-      "fr": "Lorsque tu souhaites te lever pour quitter l'assemblée, fais-le avec tact, délicatesse et mesure au moment du départ."
+      "fr": "Lorsque tu souhaites te lever pour quitter l'assemblée, fais-le avec tact, délicatesse et mesure au moment du départ.",
+      "wo": "Soo bëggee jóg ngir bàyyi jataay bi, jógal ci tëggin ju rafet, ci nooyaay ak dal ci waxtu jóg gi."
     },
     {
       "n": 82,
       "h1": "وَلَا تَكُنْ مِنْ ثَمَّ ذَارِيَ التُّرَابْ",
       "h2": "عَلَى وُجُوهِهِمْ لِخُلْفِهِ الصَّوَابْ",
       "ar": "وَلَا تَكُنْ مِنْ ثَمَّ ذَارِيَ التُّرَابْ  ۞  عَلَى وُجُوهِهِمْ لِخُلْفِهِ الصَّوَابْ",
-      "fr": "Garde-toi alors de soulever la poussière au visage des personnes présentes, car cela contredit la conduite droite."
+      "fr": "Garde-toi alors de soulever la poussière au visage des personnes présentes, car cela contredit la conduite droite.",
+      "wo": "Te booba nga moytu di yékkati pënd ci kanamu ñi fa teew, ndaxte loolu dafa safaanoo ak yoon wi jub."
     },
     {
       "n": 83,
       "h1": "وَإِنْ قَدَرْتَ لَا تَكُنْ ذَا نَوْمِ",
       "h2": "بَيْنَ ذَوِي يَقَظَةٍ فِي الْقَوْمِ",
       "ar": "وَإِنْ قَدَرْتَ لَا تَكُنْ ذَا نَوْمِ  ۞  بَيْنَ ذَوِي يَقَظَةٍ فِي الْقَوْمِ",
-      "fr": "Dans la mesure de tes moyens, évite de t'endormir au milieu de personnes éveillées dans l'assemblée,"
+      "fr": "Dans la mesure de tes moyens, évite de t'endormir au milieu de personnes éveillées dans l'assemblée,",
+      "wo": "Ci kem sa kàttan, moytul di nelaw ci diggu ñi yeewu ci biir jataay bi,"
     },
     {
       "n": 84,
       "h1": "فَإِنَّهُ لَيْسَ مِنَ الْآدَابِ",
       "h2": "إِذْ فِيهِ مَا فِيهِ مِنَ الْعِتَابِ",
       "ar": "فَإِنَّهُ لَيْسَ مِنَ الْآدَابِ  ۞  إِذْ فِيهِ مَا فِيهِ مِنَ الْعِتَابِ",
-      "fr": "Car cela est contraire aux règles de bienséance et expose à des désagréments et reproches évidents."
+      "fr": "Car cela est contraire aux règles de bienséance et expose à des désagréments et reproches évidents.",
+      "wo": "Ndaxte loolu bokkul ci sàrti tëggin ju rafet ji, gannaaw dafay jur ay naqari ak ay yedd yu leer."
     },
     {
       "n": 85,
       "h1": "وَاعْلَمْ بِأَنَّ الْحِرْصَ لِلطَّعَامِ",
       "h2": "مِنْ مُوجِبَاتِ الْعَارِ وَالْمَلَامِ",
       "ar": "وَاعْلَمْ بِأَنَّ الْحِرْصَ لِلطَّعَامِ  ۞  مِنْ مُوجِبَاتِ الْعَارِ وَالْمَلَامِ",
-      "fr": "Sache aussi que l'avidité excessive pour la nourriture compte parmi les causes de honte et de blâme."
+      "fr": "Sache aussi que l'avidité excessive pour la nourriture compte parmi les causes de honte et de blâme.",
+      "wo": "Xamal itam ne bëgg-lekk gu ëpp mi ngi ci liy sabab gàcce ak ngàññ."
     },
     {
       "n": 86,
       "h1": "وَمَنْ يُعَلِّقْ بِالطَّعَامِ الْهِمَّهْ",
       "h2": "وَالْفَرْجِ فَهْوَ الْجَامِعُ الْمَذَمَّهْ",
       "ar": "وَمَنْ يُعَلِّقْ بِالطَّعَامِ الْهِمَّهْ  ۞  وَالْفَرْجِ فَهْوَ الْجَامِعُ الْمَذَمَّهْ",
-      "fr": "Celui qui attache toute son aspiration au ventre et aux plaisirs charnels réunit sur lui tout ce qui est blâmable."
+      "fr": "Celui qui attache toute son aspiration au ventre et aux plaisirs charnels réunit sur lui tout ce qui est blâmable.",
+      "wo": "Ku takk yéeneem yépp ci biir ak ci bànneexi yaram, kooka dajale na ci boppam lépp lu ñu gàññ."
     },
     {
       "n": 87,
       "h1": "حَسْبُكَ مِنْهُ مَا يُقِيمُ الصُّلْبَا",
       "h2": "تَقَوِّيًا لِكَيْ تُطِيعَ الرَّبَّا",
       "ar": "حَسْبُكَ مِنْهُ مَا يُقِيمُ الصُّلْبَا  ۞  تَقَوِّيًا لِكَيْ تُطِيعَ الرَّبَّا",
-      "fr": "Qu'il te suffise de prendre la nourriture nécessaire pour soutenir tes forces afin d'adorer ton Seigneur avec vigueur."
+      "fr": "Qu'il te suffise de prendre la nourriture nécessaire pour soutenir tes forces afin d'adorer ton Seigneur avec vigueur.",
+      "wo": "Na la doy ci ñam rekk liy taxawal sa doole, ngir nga am kàttan gi ngay jaamoo sa Boroom."
     },
     {
       "n": 88,
       "h1": "وَاحْذَرْ مِنَ الشَّرَهِ كُلَّ دَهْرِ",
       "h2": "فَإِنَّهُ مَبْدَأُ كُلِّ شَرِّ",
       "ar": "وَاحْذَرْ مِنَ الشَّرَهِ كُلَّ دَهْرِ  ۞  فَإِنَّهُ مَبْدَأُ كُلِّ شَرِّ",
-      "fr": "Méfie-toi de la gloutonnerie à toute époque, car la gourmandise effrénée est la porte d'entrée de tout mal."
+      "fr": "Méfie-toi de la gloutonnerie à toute époque, car la gourmandise effrénée est la porte d'entrée de tout mal.",
+      "wo": "Moytul xëpp ak bëgg-lekk gu tar ci jamono ju nekk, ndaxte loolu mooy buntu bépp lu bon."
     },
     {
       "n": 89,
       "h1": "وَيَدَكَ اضْبِطْ لَا تُكْثِرْ أَبَدَا",
       "h2": "لَهْوًا بِهَا فَإِنَّهُ عَيْبٌ بَدَا",
       "ar": "وَيَدَكَ اضْبِطْ لَا تُكْثِرْ أَبَدَا  ۞  لَهْوًا بِهَا فَإِنَّهُ عَيْبٌ بَدَا",
-      "fr": "Maîtrise tes mains et ne multiplie jamais les gestes frivoles ou jeux inutiles avec elles, car c'est un défaut manifeste."
+      "fr": "Maîtrise tes mains et ne multiplie jamais les gestes frivoles ou jeux inutiles avec elles, car c'est un défaut manifeste.",
+      "wo": "Téyeel say loxo te bul bari mukk di caaxaane walla di foy ak ñoom ci lu amul njariñ, ndaxte loolu sikk bu feeñ la."
     },
     {
       "n": 90,
       "h1": "وَلَا تَنَاوَلْ أَبَدًا مَا لَمْ يَحُزْ",
       "h2": "فَائِدَةً بِهَا بِتَقْرِيبٍ تَفُزْ",
       "ar": "وَلَا تَنَاوَلْ أَبَدًا مَا لَمْ يَحُزْ  ۞  فَائِدَةً بِهَا بِتَقْرِيبٍ تَفُزْ",
-      "fr": "Ne tends jamais la main vers ce qui ne renferme aucun avantage réel : en t'en rapprochant avec sagesse tu réussiras."
+      "fr": "Ne tends jamais la main vers ce qui ne renferme aucun avantage réel : en t'en rapprochant avec sagesse tu réussiras.",
+      "wo": "Bul tàllal mukk sa loxo jëme ci lu ëmbul benn njariñ bu dëggu : soo ca jegee ci xel mu rafet ak sago, dinga texe."
     },
     {
       "n": 91,
       "h1": "وَإِنْ سَمِعْتَ مَنْ يَكُونُ أَكْبَرَا",
       "h2": "مِنْكَ يُحَاوِلُ زَمَانًا وَطَرَا",
       "ar": "وَإِنْ سَمِعْتَ مَنْ يَكُونُ أَكْبَرَا  ۞  مِنْكَ يُحَاوِلُ زَمَانًا وَطَرَا",
-      "fr": "Si tu entends quelqu'un de plus âgé que toi exprimer le besoin pressant d'un service ou d'une commission,"
+      "fr": "Si tu entends quelqu'un de plus âgé que toi exprimer le besoin pressant d'un service ou d'une commission,",
+      "wo": "Soo déggee ku la mag muy wut walla muy wax ne am na soxla bu gaaw ci benn liggéey walla ab yónni,"
     },
     {
       "n": 92,
       "h1": "كَأَنْ يَرُومَ مُرْسَلًا لِحَاجَهْ",
       "h2": "فَاقْضِ لَهُ لِلَّهِ تِلْكَ الْحَاجَهْ",
       "ar": "كَأَنْ يَرُومَ مُرْسَلًا لِحَاجَهْ  ۞  فَاقْضِ لَهُ لِلَّهِ تِلْكَ الْحَاجَهْ",
-      "fr": "Comme s'il cherchait un messager pour une affaire, accomplis aussitôt ce service pour lui uniquement par amour d'Allah."
+      "fr": "Comme s'il cherchait un messager pour une affaire, accomplis aussitôt ce service pour lui uniquement par amour d'Allah.",
+      "wo": "Mel ni muy wut ndaw lu mu yónni ci benn mbir, gaawal fajal ko soxla boobu ngir mbëggeelu Yàlla rekk."
     },
     {
       "n": 93,
       "h1": "وَلَا يَرُمْ مِنْكَ لَيَادًا أَرَمُ",
       "h2": "إِلَّا فَعَلْتَهُ بِذَاكَ تُكْرَمُ",
       "ar": "وَلَا يَرُمْ مِنْكَ لَيَادًا أَرَمُ  ۞  إِلَّا فَعَلْتَهُ بِذَاكَ تُكْرَمُ",
-      "fr": "Et que personne ne sollicite de toi une aide quelconque sans que tu ne t'empresses de la rendre : tu en seras honoré."
+      "fr": "Et que personne ne sollicite de toi une aide quelconque sans que tu ne t'empresses de la rendre : tu en seras honoré.",
+      "wo": "Te bu kenn sàkku ci yaw benn ndimbal te gaawuloo ko def : ci loolu dees na la teddal."
     },
     {
       "n": 94,
       "h1": "وَلَا تَقُلْ لِأَحَدٍ : كَذَبْتَا",
       "h2": "أَوْ : قُلْتَ غَيْرَ الْحَقِّ أَوْ : أَخْطَأْتَا",
       "ar": "وَلَا تَقُلْ لِأَحَدٍ : كَذَبْتَا  ۞  أَوْ : قُلْتَ غَيْرَ الْحَقِّ أَوْ : أَخْطَأْتَا",
-      "fr": "Ne dis à personne crûment : « Tu as menti », ni « Tu as dit le faux », ni « Tu t'es trompé »,"
+      "fr": "Ne dis à personne crûment : « Tu as menti », ni « Tu as dit le faux », ni « Tu t'es trompé »,",
+      "wo": "Bul wax kenn ci anam gu dëgër : « Fen nga », walla : « Wax nga lu dul dëgg », walla : « Juum nga »,"
     },
     {
       "n": 95,
       "h1": "أَوْ غَيْرَهَا مِنْ كُلِّ شَيْءٍ يُسْخِطُ",
       "h2": "وَلَوْ صَبِيًّا كَانَ فَهْوَ غَلَطُ",
       "ar": "أَوْ غَيْرَهَا مِنْ كُلِّ شَيْءٍ يُسْخِطُ  ۞  وَلَوْ صَبِيًّا كَانَ فَهْوَ غَلَطُ",
-      "fr": "Ni aucune autre expression blessante qui irrite le cœur, fût-ce envers un enfant, car agir ainsi est une faute."
+      "fr": "Ni aucune autre expression blessante qui irrite le cœur, fût-ce envers un enfant, car agir ainsi est une faute.",
+      "wo": "Walla leneen ci bépp kàddu gu gaañ xol te di jur mer, doonte xale la sax, ndaxte def loolu njuumte la."
     },
     {
       "n": 96,
       "h1": "وَإِنْ تَكَلَّمَ بِمَا لَمْ تَعْلَمِ",
       "h2": "فَفِيهِ صَدِّقْهُ تَكُنْ ذَا كَرَمِ",
       "ar": "وَإِنْ تَكَلَّمَ بِمَا لَمْ تَعْلَمِ  ۞  فَفِيهِ صَدِّقْهُ تَكُنْ ذَا كَرَمِ",
-      "fr": "S'il évoque une chose dont tu ignores l'inexactitude, tiens ses propos pour sincères par noblesse d'âme."
+      "fr": "S'il évoque une chose dont tu ignores l'inexactitude, tiens ses propos pour sincères par noblesse d'âme.",
+      "wo": "Su waxee ci mbir moo xam ne xamuloo ndax dëggul, gëmal waxam ji ci loolu, dinga doon boroom xol bu tedd."
     },
     {
       "n": 97,
       "h1": "فَقُلْ لَهُ : «لَسْتُ كَذَا» أَوْ : «كُنْتُ",
       "h2": "مُعْتَقِدًا» أَوْ : «إِنَّنِي جَهِلْتُ»",
       "ar": "فَقُلْ لَهُ : «لَسْتُ كَذَا» أَوْ : «كُنْتُ  ۞  مُعْتَقِدًا» أَوْ : «إِنَّنِي جَهِلْتُ»",
-      "fr": "Sinon, réponds-lui avec courtoisie : « Je ne pensais pas ainsi », « Je croyais autrement » ou « J'ignorais cela »,"
+      "fr": "Sinon, réponds-lui avec courtoisie : « Je ne pensais pas ainsi », « Je croyais autrement » ou « J'ignorais cela »,",
+      "wo": "Su dul loolu, tontul ko ci rafetal : « Xalaatuma woon nii », « Dama foogoon neneen » walla « Xamuma woon loolu »,"
     },
     {
       "n": 98,
       "h1": "وَنَحْوَ هَٰذَا مِنْ عِبَارَاتٍ تَسُرْ",
       "h2": "مُسْتَحْسَنَاتٍ لَا تُسِيءُ وَلَا تَضُرْ",
       "ar": "وَنَحْوَ هَٰذَا مِنْ عِبَارَاتٍ تَسُرْ  ۞  مُسْتَحْسَنَاتٍ لَا تُسِيءُ وَلَا تَضُرْ",
-      "fr": "Ou d'autres formules douces et bienveillantes qui apaisent, agréables à entendre et exemptes de toute offense."
+      "fr": "Ou d'autres formules douces et bienveillantes qui apaisent, agréables à entendre et exemptes de toute offense.",
+      "wo": "Walla yeneen kàddu yu mel nii yu nooy te rafet, yuy dalal xol, neex ci dégg te duñu tooñ te duñu lor."
     },
     {
       "n": 99,
       "h1": "وَعَوِّدِ اللِّسَانَ قَوْلَ الْخَيْرِ",
       "h2": "تَفُزْ بِهِ وَتُكْفَ كُلَّ ضَيْرِ",
       "ar": "وَعَوِّدِ اللِّسَانَ قَوْلَ الْخَيْرِ  ۞  تَفُزْ بِهِ وَتُكْفَ كُلَّ ضَيْرِ",
-      "fr": "Habitue ta langue à ne prononcer que de bonnes paroles : tu y gagneras le succès et seras préservé de tout préjudice,"
+      "fr": "Habitue ta langue à ne prononcer que de bonnes paroles : tu y gagneras le succès et seras préservé de tout préjudice,",
+      "wo": "Tàmmal sa làmmiñ di wax lu baax rekk : dinga ci texe te dees na la musal ci bépp lor,"
     },
     {
       "n": 100,
       "h1": "لِقَوْلِ سَيِّدِ الْوَرَى : «مَنْ كَانَا»",
       "h2": "صَلَّى عَلَيْهِ رَبُّهُ إِذْ مَانَا",
       "ar": "لِقَوْلِ سَيِّدِ الْوَرَى : «مَنْ كَانَا»  ۞  صَلَّى عَلَيْهِ رَبُّهُ إِذْ مَانَا",
-      "fr": "Conformément au hadith du Maître de la création — sur qui Allah répande Sa grâce — : « Quiconque croit... »"
+      "fr": "Conformément au hadith du Maître de la création — sur qui Allah répande Sa grâce — : « Quiconque croit... »",
+      "wo": "Niki xadiisu Sangu mbindéef yi — Yàlla na ko Boroom bi dolli xéewal — bi mu waxee ne : « Ku gëm... »"
     },
     {
       "n": 101,
       "h1": "وَامْشِ لِأَجْلِ حَاجَةٍ دُونَ اخْتِيَالْ",
       "h2": "فَالْإِخْتِيَالُ جَالِبٌ إِلَى نَكَالْ",
       "ar": "وَامْشِ لِأَجْلِ حَاجَةٍ دُونَ اخْتِيَالْ  ۞  فَالْإِخْتِيَالُ جَالِبٌ إِلَى نَكَالْ",
-      "fr": "Marche pour un motif utile avec simplicité et sans arrogance, car la démarche hautaine attire le châtiment."
+      "fr": "Marche pour un motif utile avec simplicité et sans arrogance, car la démarche hautaine attire le châtiment.",
+      "wo": "Doxal ngir soxla bu am njariñ ci woyofal bopp te bañ rëy-bopp, ndaxte doxin wu yékkati bopp dafay xëcc mbugal."
     },
     {
       "n": 102,
       "h1": "لَا تَضْحَكَنَّ الدَّهْرَ مِنْ غَيْرِ عَجَبْ",
       "h2": "وَلَا تَمِلْ لِلْمَشْيِ مِنْ غَيْرِ أَرَبْ",
       "ar": "لَا تَضْحَكَنَّ الدَّهْرَ مِنْ غَيْرِ عَجَبْ  ۞  وَلَا تَمِلْ لِلْمَشْيِ مِنْ غَيْرِ أَرَبْ",
-      "fr": "Ne ris jamais sans motif valable et ne prends pas l'habitude de déambuler sans but ni nécessité."
+      "fr": "Ne ris jamais sans motif valable et ne prends pas l'habitude de déambuler sans but ni nécessité.",
+      "wo": "Bul ree mukk ci lu amul sabab bu jaadu, te bul tàmm di doxantu ci lu amul benn jubluwaay walla soxla."
     },
     {
       "n": 103,
       "h1": "وَلَا تَكُنْ مُلْتَفِتًا بِلَا طَلَبْ",
       "h2": "فَكُلُّ ذِي حَمَاقَةٍ نَافَتْ أَدَبْ",
       "ar": "وَلَا تَكُنْ مُلْتَفِتًا بِلَا طَلَبْ  ۞  فَكُلُّ ذِي حَمَاقَةٍ نَافَتْ أَدَبْ",
-      "fr": "Ne jette pas sans cesse des regards à la ronde sans besoin, car toute étourderie chasse la bonne éducation."
+      "fr": "Ne jette pas sans cesse des regards à la ronde sans besoin, car toute étourderie chasse la bonne éducation.",
+      "wo": "Bul nekk di geestu fii ak fee saa su nekk ci lu amul soxla, ndaxte bépp ñàkk-sago dafay dàq tëggin ju rafet."
     },
     {
       "n": 104,
       "h1": "وَعَنْ سَرَاوِيلِكَ لَا تَكْشِفْ أَبَدْ",
       "h2": "فَإِنَّهُ مِنْ تَرْكِ آدَابٍ يُعَدْ",
       "ar": "وَعَنْ سَرَاوِيلِكَ لَا تَكْشِفْ أَبَدْ  ۞  فَإِنَّهُ مِنْ تَرْكِ آدَابٍ يُعَدْ",
-      "fr": "Ne te découvre jamais de façon inconvenante en laissant apparaître ce que le vêtement doit couvrir : c'est un manquement grave à l'adab,"
+      "fr": "Ne te découvre jamais de façon inconvenante en laissant apparaître ce que le vêtement doit couvrir : c'est un manquement grave à l'adab,",
+      "wo": "Bul feñal mukk sa bopp ci anam gu ñàkk-sutura, di wone li sa yére walla sa tubëy waroona muur : loolu dees na ko jàpp ni bàyyi gu rëy ci tëggin ju rafet,"
     },
     {
       "n": 105,
       "h1": "وَهُوَ يُرَى مِنْ شِيَمِ الْأَشْرَارِ",
       "h2": "فُسَّاقِ حَسَّانَ ذَوِي الْإِدْبَارِ",
       "ar": "وَهُوَ يُرَى مِنْ شِيَمِ الْأَشْرَارِ  ۞  فُسَّاقِ حَسَّانَ ذَوِي الْإِدْبَارِ",
-      "fr": "Et cette impudeur est tenue pour la marque des gens corrompus et dépravés qui tournent le dos à la droiture."
+      "fr": "Et cette impudeur est tenue pour la marque des gens corrompus et dépravés qui tournent le dos à la droiture.",
+      "wo": "Te ñàkk-kersa googu dees na ko jàppe ci màndargay nit ñu bon ñi, ñi yaqu te gannaawal yoon wi jub."
     },
     {
       "n": 106,
       "h1": "وَاحْذَرْ مِنَ الْكَشْفِ عَنِ الْبَطْنِ كَذَا",
       "h2": "مَا بَيْنَ سُرَّةٍ لِرُكْبَةٍ لِذَا",
       "ar": "وَاحْذَرْ مِنَ الْكَشْفِ عَنِ الْبَطْنِ كَذَا  ۞  مَا بَيْنَ سُرَّةٍ لِرُكْبَةٍ لِذَا",
-      "fr": "Garde-toi de même de dévoiler ton ventre ou toute partie du corps comprise entre le nombril et les genoux,"
+      "fr": "Garde-toi de même de dévoiler ton ventre ou toute partie du corps comprise entre le nombril et les genoux,",
+      "wo": "Moytul itam di feñal sa biir, ak bépp cér ci yaram wi nekk ci diggante sa jumbux ak say óom,"
     },
     {
       "n": 107,
       "h1": "فَإِنَّهُ لِلْحُمْقِ وَالْجَهْلِ سِمَهْ",
       "h2": "وَقِلَّةِ الْمُرُوءَةِ الْمُعَظَّمَهْ",
       "ar": "فَإِنَّهُ لِلْحُمْقِ وَالْجَهْلِ سِمَهْ  ۞  وَقِلَّةِ الْمُرُوءَةِ الْمُعَظَّمَهْ",
-      "fr": "Car agir ainsi est un signe de sottise, d'ignorance et de perte d'honneur viril et de dignité (muru'ah),"
+      "fr": "Car agir ainsi est un signe de sottise, d'ignorance et de perte d'honneur viril et de dignité (muru'ah),",
+      "wo": "Ndaxte def loolu màndargay ñàkk-xel la, ak ñàkk-xam-xam, ak ñàkk ngor ak teddnga gu mag gi,"
     },
     {
       "n": 108,
       "h1": "إِذْ هِيَ أُخْتُ الدِّينِ حَيْثُ فُقِدَتْ",
       "h2": "لَا يُوجَدُ الدِّينُ كَمَا عَنْهُمْ ثَبَتْ",
       "ar": "إِذْ هِيَ أُخْتُ الدِّينِ حَيْثُ فُقِدَتْ  ۞  لَا يُوجَدُ الدِّينُ كَمَا عَنْهُمْ ثَبَتْ",
-      "fr": "Puisque la pudeur digne est la sœur de la religion : là où elle disparaît, la religiosité elle-même s'efface, comme l'ont enseigné les pieux anciens."
+      "fr": "Puisque la pudeur digne est la sœur de la religion : là où elle disparaît, la religiosité elle-même s'efface, comme l'ont enseigné les pieux anciens.",
+      "wo": "Gannaaw kersa ak ngor gu tedd mooy mbokku diine ji : fu mu ñàkkee, diine ji ci boppam du fa amati, ni ko mag ñu baax ñi jëkk jàngalee te dëggalee ko."
     },
     {
       "n": 109,
       "h1": "وَسَلِّمَنْ عَلَى الَّذِي قَدِمْتَا",
       "h2": "عَلَيْهِ إِنْ تَأَدُّبًا طَلَبْتَا",
       "ar": "وَسَلِّمَنْ عَلَى الَّذِي قَدِمْتَا  ۞  عَلَيْهِ إِنْ تَأَدُّبًا طَلَبْتَا",
-      "fr": "Adresse toujours le salut de paix (Salâm) à quiconque tu arrives auprès de lui, si tu recherches la vraie bienséance."
+      "fr": "Adresse toujours le salut de paix (Salâm) à quiconque tu arrives auprès de lui, si tu recherches la vraie bienséance.",
+      "wo": "Nuyul saa su nekk ci nuyoog jàmm (Salaam) képp koo agsi ci moom, soo bëggee tëggin ju rafet ji ci dëgg-dëgg."
     },
     {
       "n": 110,
       "h1": "وَإِنْ يَكُنْ مِنْهُ ابْتَدَا السَّلَامُ",
       "h2": "فَرُدَّهُ عَلَيْهِ بِالْكَلَامِ",
       "ar": "وَإِنْ يَكُنْ مِنْهُ ابْتَدَا السَّلَامُ  ۞  فَرُدَّهُ عَلَيْهِ بِالْكَلَامِ",
-      "fr": "Et si c'est lui qui commence par te saluer le premier, rends-lui son salut clairement à haute et intelligible voix."
+      "fr": "Et si c'est lui qui commence par te saluer le premier, rends-lui son salut clairement à haute et intelligible voix.",
+      "wo": "Te su fekkee ne moom moo njëkka joxe salaam bi, delloo ko nuyoo bi ci kàddu gu leer te déggu."
     },
     {
       "n": 111,
       "h1": "وَحَيْثُمَا صَافَحْتَهُ فَمَكِّنِ",
       "h2": "يُمْنَاكَ مِنْ يُمْنَاهُ بِالْمُسْتَحْسَنِ",
       "ar": "وَحَيْثُمَا صَافَحْتَهُ فَمَكِّنِ  ۞  يُمْنَاكَ مِنْ يُمْنَاهُ بِالْمُسْتَحْسَنِ",
-      "fr": "Lorsque tu lui serres la main, place franchement et chaleureusement ta main droite dans sa main droite de la plus belle manière."
+      "fr": "Lorsque tu lui serres la main, place franchement et chaleureusement ta main droite dans sa main droite de la plus belle manière.",
+      "wo": "Saa soo koy jàpp loxo, tegal bu wóor sa loxo ndeyjoor ci biir loxo ndeyjooram ci xol bu yaatu ak anam gu gëna rafet."
     },
     {
       "n": 112,
       "h1": "وَلَا تَكُنْ نَازِعَهَا حَتَّى يَكُونْ",
       "h2": "هُوَ الَّذِي بَدَا بِنَزْعٍ قَدْ يَبِينْ",
       "ar": "وَلَا تَكُنْ نَازِعَهَا حَتَّى يَكُونْ  ۞  هُوَ الَّذِي بَدَا بِنَزْعٍ قَدْ يَبِينْ",
-      "fr": "Ne sois jamais le premier à retirer ta main, mais attends patiemment qu'il manifeste lui-même l'intention de retirer la sienne,"
+      "fr": "Ne sois jamais le premier à retirer ta main, mais attends patiemment qu'il manifeste lui-même l'intention de retirer la sienne,",
+      "wo": "Bul doon mukk ki njëkka xëcc loxoom, waaye xaaral ci muñ ba moom ci boppam mu feeñal yéeney xëcc bosam,"
     },
     {
       "n": 113,
       "h1": "إِذْ كَرِهُوا اخْتِطَافَ الْأَيْدِي فِي السَّلَامْ",
       "h2": "بِسُرْعَةٍ وَمِثْلُهُ تَرْكُ الْكَلَامْ",
       "ar": "إِذْ كَرِهُوا اخْتِطَافَ الْأَيْدِي فِي السَّلَامْ  ۞  بِسُرْعَةٍ وَمِثْلُهُ تَرْكُ الْكَلَامْ",
-      "fr": "Car les sages réprouvent que l'on arrache brusquement la main lors du salut tout comme le fait de négliger de répondre oralement."
+      "fr": "Car les sages réprouvent que l'on arrache brusquement la main lors du salut tout comme le fait de négliger de répondre oralement.",
+      "wo": "Ndaxte boroom xam-xam yi bañ nañu ku xëcc loxoom ci gaawaay ci biir nuyoo bi, ni ñu bañee itam ku sàggane tontu ci wax."
     },
     {
       "n": 114,
       "h1": "ثُمَّ الْمُصَافَحَةُ بِالْيَدَيْنِ",
       "h2": "مِنْ جُمْلَةِ الْآدَابِ مِثْلَ ذَيْنِ",
       "ar": "ثُمَّ الْمُصَافَحَةُ بِالْيَدَيْنِ  ۞  مِنْ جُمْلَةِ الْآدَابِ مِثْلَ ذَيْنِ",
-      "fr": "De même, serrer la main avec les deux mains jointes fait partie des belles manières, à l'égal des deux règles précédentes ;"
+      "fr": "De même, serrer la main avec les deux mains jointes fait partie des belles manières, à l'égal des deux règles précédentes ;",
+      "wo": "Naka noonu itam, jàppante ak ñaari loxo yu booloo mi ngi ci biir tëggin yu rafet yi, ni ñaari sàrt yii jiitu ;"
     },
     {
       "n": 115,
       "h1": "وَادْعُ لَهُ عَنْكَ بِخَيْرٍ يَا لَبِيبْ",
       "h2": "فَإِنَّهُ مِمَّا يُكَفِّرُ الذُّنُوبْ",
       "ar": "وَادْعُ لَهُ عَنْكَ بِخَيْرٍ يَا لَبِيبْ  ۞  فَإِنَّهُ مِمَّا يُكَفِّرُ الذُّنُوبْ",
-      "fr": "Et invoque le bien pour lui en ton cœur, ô homme intelligent, car ce geste compte parmi les actes qui effacent les péchés."
+      "fr": "Et invoque le bien pour lui en ton cœur, ô homme intelligent, car ce geste compte parmi les actes qui effacent les péchés.",
+      "wo": "Te ñaanal ko lu baax ci sa xol, yaw boroom xel mi, ndaxte jëf jooju mi ngi ci liy far ay bàkkaar."
     },
     {
       "n": 116,
       "h1": "وَإِنْ تُرِدْ دُخُولَ بَيْتِ الْغَيْرِ",
       "h2": "فَأَهْلَهُ اسْتَأْذِنْ تَفُزْ بِخَيْرِ",
       "ar": "وَإِنْ تُرِدْ دُخُولَ بَيْتِ الْغَيْرِ  ۞  فَأَهْلَهُ اسْتَأْذِنْ تَفُزْ بِخَيْرِ",
-      "fr": "Lorsque tu désires entrer dans la demeure d'autrui, demande d'abord la permission à ses habitants : tu y gagneras grand bien."
+      "fr": "Lorsque tu désires entrer dans la demeure d'autrui, demande d'abord la permission à ses habitants : tu y gagneras grand bien.",
+      "wo": "Soo bëggee dugg ci këru keneen, ñaanal jëkk ndigal waa kër gi : dinga ci am lu baax lu rëy."
     },
     {
       "n": 117,
       "h1": "فَإِنْ هُمُ قَدْ أَذِنُوا فِي ذَاكَا",
       "h2": "فَادْخُلْ وَإِلَّا فَارْجِعَنْ هُنَاكَا",
       "ar": "فَإِنْ هُمُ قَدْ أَذِنُوا فِي ذَاكَا  ۞  فَادْخُلْ وَإِلَّا فَارْجِعَنْ هُنَاكَا",
-      "fr": "S'ils t'autorisent à entrer, pénètre avec mesure ; sinon, retourne sur tes pas sans insister ni t'offenser."
+      "fr": "S'ils t'autorisent à entrer, pénètre avec mesure ; sinon, retourne sur tes pas sans insister ni t'offenser.",
+      "wo": "Suñu la joxee ndigal ngir nga dugg, duggal ci dal ; su dul loolu, dellul ci sa gannaaw te bul wéy di laaj te bul am naqaru xol."
     },
     {
       "n": 118,
       "h1": "وَلَا تُجِلْ فِي بَيْتِ غَيْرِكَ الْبَصَرْ",
       "h2": "خَوْفَ اطِّلَاعِ عَوْرَةٍ فِيهِ سَتَرْ",
       "ar": "وَلَا تُجِلْ فِي بَيْتِ غَيْرِكَ الْبَصَرْ  ۞  خَوْفَ اطِّلَاعِ عَوْرَةٍ فِيهِ سَتَرْ",
-      "fr": "Et ne promène pas ton regard à l'intérieur de la maison d'autrui, par crainte de surprendre une intimité qui doit rester voilée."
+      "fr": "Et ne promène pas ton regard à l'intérieur de la maison d'autrui, par crainte de surprendre une intimité qui doit rester voilée.",
+      "wo": "Te bul wëndeel sa xool ci biir këru keneen, ngir ragal nga bett benn sutura bu waroona muuru."
     },
     {
       "n": 119,
       "h1": "وَلَا تُصَاحِبْ إِنْ أَرَدْتَ صُحْبَهْ",
       "h2": "ذَا سَفَهٍ أَوْ حَسَدٍ أَوْ رَغْبَهْ",
       "ar": "وَلَا تُصَاحِبْ إِنْ أَرَدْتَ صُحْبَهْ  ۞  ذَا سَفَهٍ أَوْ حَسَدٍ أَوْ رَغْبَهْ",
-      "fr": "Si tu cherches un compagnon de route, ne t'associe jamais à un être insensé, envieux ou cupide."
+      "fr": "Si tu cherches un compagnon de route, ne t'associe jamais à un être insensé, envieux ou cupide.",
+      "wo": "Soo bëggee wut àndandoo ci yoon wi, bul ànd mukk ak ku ñàkk-sago, walla ku am kiñaan, walla ku xëpp."
     },
     {
       "n": 120,
       "h1": "وَلَا تُجَالِسْ غَيْرَ مَنْ بِهِ تُزَادْ",
       "h2": "دِينًا وَعَقْلًا أَبَدًا تَنَلْ مُرَادْ",
       "ar": "وَلَا تُجَالِسْ غَيْرَ مَنْ بِهِ تُزَادْ  ۞  دِينًا وَعَقْلًا أَبَدًا تَنَلْ مُرَادْ",
-      "fr": "Ne fréquente assidûment que celui dont la compagnie accroît ta foi et ta raison : tu atteindras toujours ainsi ton noble objectif,"
+      "fr": "Ne fréquente assidûment que celui dont la compagnie accroît ta foi et ta raison : tu atteindras toujours ainsi ton noble objectif,",
+      "wo": "Bul toog saa su nekk ak ku dul koo xam ne ànd ak moom dafay yokk sa diine ak sa ngëm ak sa xel : noonu dinga jot saa su nekk ci sa mébét mu tedd mi,"
     },
     {
       "n": 121,
       "h1": "إِذْ أَخْبَرُوا بِأَنَّمَا الْمَرْءُ عَلَى",
       "h2": "دِينِ خَلِيلِهِ حَدِيثًا نُقِلَا",
       "ar": "إِذْ أَخْبَرُوا بِأَنَّمَا الْمَرْءُ عَلَى  ۞  دِينِ خَلِيلِهِ حَدِيثًا نُقِلَا",
-      "fr": "Car un hadith authentiquement transmis enseigne que l'homme suit inévitablement la religion et les mœurs de son ami intime."
+      "fr": "Car un hadith authentiquement transmis enseigne que l'homme suit inévitablement la religion et les mœurs de son ami intime.",
+      "wo": "Ndaxte ab hadiis bu ñu jottali ci anam gu wér dafay xamle ne nit ki du ñàkk muy topp diine ak jikkoy xaritam bi mu gën a jege."
     },
     {
       "n": 122,
       "h1": "وَلَا تَكُنْ مُلْتَمِسًا لِلْعَثَرَاتْ",
       "h2": "وَلَا تُبَاحِثْ أَبَدًا عَنْ عَوْرَاتْ",
       "ar": "وَلَا تَكُنْ مُلْتَمِسًا لِلْعَثَرَاتْ  ۞  وَلَا تُبَاحِثْ أَبَدًا عَنْ عَوْرَاتْ",
-      "fr": "Ne sois jamais à l'affût des faux pas d'autrui et ne cherche point à sonder ni à divulguer les défauts cachés des gens."
+      "fr": "Ne sois jamais à l'affût des faux pas d'autrui et ne cherche point à sonder ni à divulguer les défauts cachés des gens.",
+      "wo": "Bul nekk mukk kuy yër njuumtey jambur, te bul jéem a gëstu sikk yi làqu ci nit ñi, te bul leen siiwal benn yoon."
     },
     {
       "n": 123,
       "h1": "وَاعْلَمْ بِأَنَّ خُلْفَ وَعْدٍ وَكَذِبْ",
       "h2": "مِنْ آفَةِ الْحَدِيثِ عَنْهُمَا اجْتَنِبْ",
       "ar": "وَاعْلَمْ بِأَنَّ خُلْفَ وَعْدٍ وَكَذِبْ  ۞  مِنْ آفَةِ الْحَدِيثِ عَنْهُمَا اجْتَنِبْ",
-      "fr": "Sache que manquer à sa promesse et mentir sont les fléaux de la parole : tiens-toi fermement éloigné de ces deux travers."
+      "fr": "Sache que manquer à sa promesse et mentir sont les fléaux de la parole : tiens-toi fermement éloigné de ces deux travers.",
+      "wo": "Xamal ne wéddi dige ak fen, ay musibay wax lañu: sori leen bu baax te moytul ñaari sikk yooyu."
     },
     {
       "n": 124,
       "h1": "وَفِي حَدِيثِ مَنْ نُدِيمُ الصَّلَوَاتْ",
       "h2": "عَلَيْهِ بِالْآلِ وَصَحْبِهِ الثِّقَاتْ",
       "ar": "وَفِي حَدِيثِ مَنْ نُدِيمُ الصَّلَوَاتْ  ۞  عَلَيْهِ بِالْآلِ وَصَحْبِهِ الثِّقَاتْ",
-      "fr": "Dans le hadith de celui sur qui nous prions sans cesse ainsi que sur sa famille et ses compagnons dignes de confiance,"
+      "fr": "Dans le hadith de celui sur qui nous prions sans cesse ainsi que sur sa famille et ses compagnons dignes de confiance,",
+      "wo": "Ci xadiisu ki nu di saxal julli ci moom (Yonent bi PSL), moom ak ay bokkam ak ay Sahabaam yu wóor ya,"
     },
     {
       "n": 125,
       "h1": "عَلَيْكُمُ ... الْحَدِيثَ كُنْ صَدُوقَا",
       "h2": "وَالْكَذِبَ اجْتَنِبْ لِكَيْ تَفُوقَا",
       "ar": "عَلَيْكُمُ ... الْحَدِيثَ كُنْ صَدُوقَا  ۞  وَالْكَذِبَ اجْتَنِبْ لِكَيْ تَفُوقَا",
-      "fr": "Il est ordonné de s'attacher à la véracité qui mène au Paradis : sois donc véridique et fuis le mensonge afin d'exceller."
+      "fr": "Il est ordonné de s'attacher à la véracité qui mène au Paradis : sois donc véridique et fuis le mensonge afin d'exceller.",
+      "wo": "Am na ndigal ci jàpp dëgg giy jëme Àjjana: kon nag doonal boroom dëgg te daw fen ngir nga raw."
     },
     {
       "n": 126,
       "h1": "وَبِرَّ وَالِدَيْكَ وَارْفُقْ بِهِمَا",
       "h2": "وَكُنْ مُبَادِرًا إِلَى أَمْرِهِمَا",
       "ar": "وَبِرَّ وَالِدَيْكَ وَارْفُقْ بِهِمَا  ۞  وَكُنْ مُبَادِرًا إِلَى أَمْرِهِمَا",
-      "fr": "Honore avec piété filiale ton père et ta mère, traite-les avec douceur et empresse-toi d'exécuter leurs ordres,"
+      "fr": "Honore avec piété filiale ton père et ta mère, traite-les avec douceur et empresse-toi d'exécuter leurs ordres,",
+      "wo": "Teralal sa baay ak sa ndey ci njub, ànd ak ñoom ci lewetaay, te gaawantu ci jëfe seen ndigal,"
     },
     {
       "n": 127,
       "h1": "وَانْتَهِ عَنْ جُمْلَةِ مَا قَدْ نَهَيَاكْ",
       "h2": "عَنْهُ لِرَبِّكَ فَتَزْدَادُ عُلَاكْ",
       "ar": "وَانْتَهِ عَنْ جُمْلَةِ مَا قَدْ نَهَيَاكْ  ۞  عَنْهُ لِرَبِّكَ فَتَزْدَادُ عُلَاكْ",
-      "fr": "Abstiens-toi de tout ce qu'ils t'interdisent, par obéissance envers ton Seigneur : ton élévation spirituelle n'en sera que plus grande."
+      "fr": "Abstiens-toi de tout ce qu'ils t'interdisent, par obéissance envers ton Seigneur : ton élévation spirituelle n'en sera que plus grande.",
+      "wo": "Te nga bàyyi lépp lu ñu la tere ngir topp sa Boroom: loolu dina gën a yokk sa kawewaayu ruu."
     },
     {
       "n": 128,
       "h1": "وَكُلُّ مَنْ يَكُونُ مِنْكَ أَكْبَرَا",
       "h2": "مِنَ الْأَقَارِبِ فَكُنْ مُوَقِّرَا",
       "ar": "وَكُلُّ مَنْ يَكُونُ مِنْكَ أَكْبَرَا  ۞  مِنَ الْأَقَارِبِ فَكُنْ مُوَقِّرَا",
-      "fr": "Respecte profondément chacun de tes proches parents plus âgé que toi,"
+      "fr": "Respecte profondément chacun de tes proches parents plus âgé que toi,",
+      "wo": "Teralal bu baax képp ku la mag ci say mbokk,"
     },
     {
       "n": 129,
       "h1": "وَغَيْرِهِمْ وَكُنْ مَعَ النَّاسِ جَمِيعْ",
       "h2": "بِالْخُلْقِ الْحَسَنِ يُحْبِبْكَ الْبَدِيعْ",
       "ar": "وَغَيْرِهِمْ وَكُنْ مَعَ النَّاسِ جَمِيعْ  ۞  بِالْخُلْقِ الْحَسَنِ يُحْبِبْكَ الْبَدِيعْ",
-      "fr": "Ainsi que tous les aînés en général ; et comporte-toi envers tous les hommes avec un noble caractère : le Créateur t'aimera."
+      "fr": "Ainsi que tous les aînés en général ; et comporte-toi envers tous les hommes avec un noble caractère : le Créateur t'aimera.",
+      "wo": "Ak ñi la mag ñépp ci mbooloo mi; te nga ànd ak nit ñépp ci jikko yu rafet: Yàlla Sàkkat bi dina la bëgg."
     },
     {
       "n": 130,
       "h1": "وَحَسِّنِ الْخُلُقَ بِالتَّرَحُّبِ",
       "h2": "وَبِالتَّوَدُّدِ إِلَيْهِمْ تُحْبَبِ",
       "ar": "وَحَسِّنِ الْخُلُقَ بِالتَّرَحُّبِ  ۞  وَبِالتَّوَدُّدِ إِلَيْهِمْ تُحْبَبِ",
-      "fr": "Embellis ta conduite par un accueil chaleureux et une affection sincère envers eux : tu en seras aimé à ton tour."
+      "fr": "Embellis ta conduite par un accueil chaleureux et une affection sincère envers eux : tu en seras aimé à ton tour.",
+      "wo": "Rafetal say jikko ci dalal nit ñi ci mbég ak cofeel gu sell ci seen biir: dinañu la bëgg yaw itam."
     },
     {
       "n": 131,
       "h1": "وَلَيِّنِ الْقَوْلَ لِكُلِّ النَّاسِ",
       "h2": "فَإِنَّهُ مِنْ شِيَمِ الْأَكْيَاسِ",
       "ar": "وَلَيِّنِ الْقَوْلَ لِكُلِّ النَّاسِ  ۞  فَإِنَّهُ مِنْ شِيَمِ الْأَكْيَاسِ",
-      "fr": "Adoucis tes paroles envers tout le monde, car la parole affable est la marque des esprits sages et avisés."
+      "fr": "Adoucis tes paroles envers tout le monde, car la parole affable est la marque des esprits sages et avisés.",
+      "wo": "Nooyal say kàddu jëm ci nit ñépp, ndax wax ju nooy moo di màndargay boroom xel yu màgg te teey."
     },
     {
       "n": 132,
       "h1": "فَأَخْبَرُوا بِأَنَّ نِصْفَ الْعَقْلِ",
       "h2": "تَوَدُّدٌ لِلنَّاسِ عَنْ ذِي الْفَضْلِ",
       "ar": "فَأَخْبَرُوا بِأَنَّ نِصْفَ الْعَقْلِ  ۞  تَوَدُّدٌ لِلنَّاسِ عَنْ ذِي الْفَضْلِ",
-      "fr": "Les sages ont transmis cette maxime de mérite : la moitié de l'intelligence consiste à se faire aimer des gens par la bienveillance."
+      "fr": "Les sages ont transmis cette maxime de mérite : la moitié de l'intelligence consiste à se faire aimer des gens par la bienveillance.",
+      "wo": "Boroom xel yu màgg yi jottali nañu kàddu gu am ngëneel gii: genn-wàllu xel mooy jëflante ak nit ñi ci cofeel ba ñu bëgg la."
     },
     {
       "n": 133,
       "h1": "وَمِنْ سَعَادَةِ الْفَتَى حَيْثُ قَصَدْ",
       "h2": "أَنْ لَا يَرُدَّهُ فُؤَادُ ذِي الرَّشَدْ",
       "ar": "وَمِنْ سَعَادَةِ الْفَتَى حَيْثُ قَصَدْ  ۞  أَنْ لَا يَرُدَّهُ فُؤَادُ ذِي الرَّشَدْ",
-      "fr": "Et il fait partie du bonheur d'un jeune serviteur, partout où il se présente, que nul cœur droit ne le repousse."
+      "fr": "Et il fait partie du bonheur d'un jeune serviteur, partout où il se présente, que nul cœur droit ne le repousse.",
+      "wo": "Te bokk na ci mbégte ak barkeb jaamu Yàlla bu ndaw, fu mu teewe rekk, benn xol bu jub baña ko dàq."
     },
     {
       "n": 134,
       "h1": "وَزُرْ خِيَارَ الْعُلَمَا وَالصَّالِحِينْ",
       "h2": "وَاخْدِمْهُمُ لِلَّهِ جَلَّ كُلَّ حِينْ",
       "ar": "وَزُرْ خِيَارَ الْعُلَمَا وَالصَّالِحِينْ  ۞  وَاخْدِمْهُمُ لِلَّهِ جَلَّ كُلَّ حِينْ",
-      "fr": "Rends visite aux meilleurs savants et aux saints hommes pieux, et mets-toi à leur service à tout instant pour Allah le Très-Haut."
+      "fr": "Rends visite aux meilleurs savants et aux saints hommes pieux, et mets-toi à leur service à tout instant pour Allah le Très-Haut.",
+      "wo": "Siyaarel boroom xam-xam yu gën yi ak nit ñu baax ñu sell ñi, te liggéeyal leen saa su nekk ngir Yàlla Mi màgg te kawe."
     },
     {
       "n": 135,
       "h1": "وَاطْلُبْ دُعَاءَهُمْ وَمِنْهُمْ أَبَدَا",
       "h2": "كُنْ ذَا تَبَرُّكٍ فَتَزْدَادَ الْهُدَى",
       "ar": "وَاطْلُبْ دُعَاءَهُمْ وَمِنْهُمْ أَبَدَا  ۞  كُنْ ذَا تَبَرُّكٍ فَتَزْدَادَ الْهُدَى",
-      "fr": "Sollicite leurs invocations bénies et recherche sans cesse leur bénédiction (tabarruk) : ta guidance en sera accrue,"
+      "fr": "Sollicite leurs invocations bénies et recherche sans cesse leur bénédiction (tabarruk) : ta guidance en sera accrue,",
+      "wo": "Ñaan leen ñu ñaanal la te nga wut ci ñoom barke (tabarruk) saa su nekk: sa njub dina ci gën a yokku,"
     },
     {
       "n": 136,
       "h1": "فَإِنَّمَا إِجْلَالُ عَالِمٍ عَمِلْ",
       "h2": "إِجْلَالُ رَبِّ الْعَرْشِ فِيمَا قَدْ نُقِلْ",
       "ar": "فَإِنَّمَا إِجْلَالُ عَالِمٍ عَمِلْ  ۞  إِجْلَالُ رَبِّ الْعَرْشِ فِيمَا قَدْ نُقِلْ",
-      "fr": "Car honorer un savant qui agit selon sa science équivaut, d'après la tradition prophétique, à vénérer le Seigneur du Trône."
+      "fr": "Car honorer un savant qui agit selon sa science équivaut, d'après la tradition prophétique, à vénérer le Seigneur du Trône.",
+      "wo": "Ndax màggal boroom xam-xam buy jëfe xam-xamam, ci li ñu jottali ci xadiis bi, mu ngi mel ni màggal Boroom Aras bi (Yàlla)."
     },
     {
       "n": 137,
       "h1": "وَحَيْثُمَا صَاحَبْتَ شَخْصًا أَكْبَرَا",
       "h2": "مِنْكَ فَلَا تَزَلْ لَهُ مُوَقِّرَا",
       "ar": "وَحَيْثُمَا صَاحَبْتَ شَخْصًا أَكْبَرَا  ۞  مِنْكَ فَلَا تَزَلْ لَهُ مُوَقِّرَا",
-      "fr": "Partout où tu fais route avec quelqu'un de plus âgé ou supérieur à toi, continue sans relâche de lui témoigner ton respect."
+      "fr": "Partout où tu fais route avec quelqu'un de plus âgé ou supérieur à toi, continue sans relâche de lui témoigner ton respect.",
+      "wo": "Fépp foo àndee ak ku la mag walla ku la raw, wéyal di ko teral te di ko jox cër saa su nekk."
     },
     {
       "n": 138,
       "h1": "فِي سَفَرٍ أَوْ غَيْرِهِ فَآثِرَا",
       "h2": "بِمَجْلِسٍ وَبِفِرَاشٍ صَابِرَا",
       "ar": "فِي سَفَرٍ أَوْ غَيْرِهِ فَآثِرَا  ۞  بِمَجْلِسٍ وَبِفِرَاشٍ صَابِرَا",
-      "fr": "En voyage comme en résidence, cède-lui avec patience et générosité la meilleure place d'assise et la meilleure couche,"
+      "fr": "En voyage comme en résidence, cède-lui avec patience et générosité la meilleure place d'assise et la meilleure couche,",
+      "wo": "Ci tukki walla ci dëkkuwaay, àndal ak muñ te may ko toogaay bu gën bi ak lal bu gën bi,"
     },
     {
       "n": 139,
       "h1": "وَاجْلِسْ عَلَى الْأَرْضِ وَلَا تَكُنْ مَعَهْ",
       "h2": "عَلَى الْفِرَاشِ إِنْ دَعَا لِتَوْسِعَهْ",
       "ar": "وَاجْلِسْ عَلَى الْأَرْضِ وَلَا تَكُنْ مَعَهْ  ۞  عَلَى الْفِرَاشِ إِنْ دَعَا لِتَوْسِعَهْ",
-      "fr": "Assieds-toi modestement à même le sol et ne partage pas sa couche, même s'il t'y invite pour te faire place,"
+      "fr": "Assieds-toi modestement à même le sol et ne partage pas sa couche, même s'il t'y invite pour te faire place,",
+      "wo": "Toogal ci suuf ci woyof-bopp te bul bokk ak moom lal bi, doonte dafa la ci woo ngir yaatal la,"
     },
     {
       "n": 140,
       "h1": "إِلَّا لِضُرٍّ وَمَتَى جَاءَ الطَّعَامْ",
       "h2": "إِلَيْكُمَا أَوِ الشَّرَابُ يَا غُلَامْ",
       "ar": "إِلَّا لِضُرٍّ وَمَتَى جَاءَ الطَّعَامْ  ۞  إِلَيْكُمَا أَوِ الشَّرَابُ يَا غُلَامْ",
-      "fr": "Sauf en cas de nécessité avérée ; et dès que l'on vous apporte de la nourriture ou une boisson, ô disciple,"
+      "fr": "Sauf en cas de nécessité avérée ; et dès que l'on vous apporte de la nourriture ou une boisson, ô disciple,",
+      "wo": "Ba mu des lu mënta ñàkk; te saa su ñu leen indilee ñam walla naan, yaw taalibe bi,"
     },
     {
       "n": 141,
       "h1": "فَلَا تَكُنْ سَابِقَهُ لَهُ أَبَدْ",
       "h2": "بَلْ أَمْرَهُ فِيهِ انْتَظِرْ ذَاكَ الرَّشَدْ",
       "ar": "فَلَا تَكُنْ سَابِقَهُ لَهُ أَبَدْ  ۞  بَلْ أَمْرَهُ فِيهِ انْتَظِرْ ذَاكَ الرَّشَدْ",
-      "fr": "Ne commence jamais à manger ou boire avant lui, mais attends son geste ou son autorisation : c'est là la vraie rectitude."
+      "fr": "Ne commence jamais à manger ou boire avant lui, mais attends son geste ou son autorisation : c'est là la vraie rectitude.",
+      "wo": "Bul ko mas a jiitu mukk ci lekk walla naan, waaye xaaral ndigalam walla bu mu la ci joxe àq: loolu moo di njub gu dëggu."
     },
     {
       "n": 142,
       "h1": "وَكُنْ بِجَيِّدٍ مِنَ الطَّعَامِ",
       "h2": "مُؤْثِرَهُ دَأْبًا لِلِاحْتِرَامِ",
       "ar": "وَكُنْ بِجَيِّدٍ مِنَ الطَّعَامِ  ۞  مُؤْثِرَهُ دَأْبًا لِلِاحْتِرَامِ",
-      "fr": "Offre-lui toujours par préférence les meilleurs morceaux du repas par déférence et par estime."
+      "fr": "Offre-lui toujours par préférence les meilleurs morceaux du repas par déférence et par estime.",
+      "wo": "Saa su nekk, jiital ko li gën ci ñam wi ngir worma ak teranga."
     },
     {
       "n": 143,
       "h1": "وَاخْدِمْهُ فِي جَمِيعِ مَا يَحْتَاجُ",
       "h2": "إِلَيْهِ تُقْضَ لَكَ بَعْدُ الْحَاجُ",
       "ar": "وَاخْدِمْهُ فِي جَمِيعِ مَا يَحْتَاجُ  ۞  إِلَيْهِ تُقْضَ لَكَ بَعْدُ الْحَاجُ",
-      "fr": "Sers-le avec dévouement dans tout ce dont il a besoin : tes propres besoins seront alors exaucés par Allah."
+      "fr": "Sers-le avec dévouement dans tout ce dont il a besoin : tes propres besoins seront alors exaucés par Allah.",
+      "wo": "Liggéeyal ko ci pasteef gu rafet ci lépp lu mu soxla: Yàlla dina faj say soxla yépp ci gannaaw gi."
     },
     {
       "n": 144,
       "h1": "وَحَيْثُمَا صَاحَبْتَ قَوْمًا فِي سَفَرْ",
       "h2": "فَكُنْ مُعِينَهُمْ عَلَى كُلِّ وَطَرْ",
       "ar": "وَحَيْثُمَا صَاحَبْتَ قَوْمًا فِي سَفَرْ  ۞  فَكُنْ مُعِينَهُمْ عَلَى كُلِّ وَطَرْ",
-      "fr": "Lorsque tu accompagnes un groupe en voyage, sois leur soutien actif dans toutes leurs tâches et besoins,"
+      "fr": "Lorsque tu accompagnes un groupe en voyage, sois leur soutien actif dans toutes leurs tâches et besoins,",
+      "wo": "Soo àndee ak mbooloo ci tukki, doonal seen ndimbal lu sawar ci seen bépp liggéey ak seen bépp soxla,"
     },
     {
       "n": 145,
       "h1": "وَاخْدِمْهُمُ وَارْعَ رَوَاحِلَهُمُ",
       "h2": "وَحَاضِنَ امْتِعَتَهُمْ بَعْدَهُمُ",
       "ar": "وَاخْدِمْهُمُ وَارْعَ رَوَاحِلَهُمُ  ۞  وَحَاضِنَ امْتِعَتَهُمْ بَعْدَهُمُ",
-      "fr": "Sers-les volontiers, veille sur leurs montures et garde attentivement leurs bagages lorsqu'ils s'absentent ;"
+      "fr": "Sers-les volontiers, veille sur leurs montures et garde attentivement leurs bagages lorsqu'ils s'absentent ;",
+      "wo": "Liggéeyal leen ci sa coobare, sàmm seen waruwaay yi te wattu bu baax seen yëf yi bu ñu fa nekkut;"
     },
     {
       "n": 146,
       "h1": "وَانْصُرْ جَمِيعَهُمْ بِمَا اسْتَطَعْتَا",
       "h2": "وَلَهُمُ اعْتَذِرْ إِذَا غَفَلْتَا",
       "ar": "وَانْصُرْ جَمِيعَهُمْ بِمَا اسْتَطَعْتَا  ۞  وَلَهُمُ اعْتَذِرْ إِذَا غَفَلْتَا",
-      "fr": "Aide-les tous dans la mesure de tes capacités et excuse-toi humblement auprès d'eux s'il t'arrive de faillir par mégarde."
+      "fr": "Aide-les tous dans la mesure de tes capacités et excuse-toi humblement auprès d'eux s'il t'arrive de faillir par mégarde.",
+      "wo": "Dimbali leen ñépp ci kem sa kàttan, te sàkkul ci ñoom njéggal ci woyof-bopp soo masaa sàggan ci mbir."
     },
     {
       "n": 147,
       "h1": "فَدَعَةٌ وَرَاحَةٌ لَنْ يُؤْثِرَا",
       "h2": "شَخْصًا أَرَادَ أَنْ يَكُونَ مُوسِرَا",
       "ar": "فَدَعَةٌ وَرَاحَةٌ لَنْ يُؤْثِرَا  ۞  شَخْصًا أَرَادَ أَنْ يَكُونَ مُوسِرَا",
-      "fr": "Car la mollesse et la recherche du confort oisif ne profitent guère à qui aspire à s'enrichir intérieurement,"
+      "fr": "Car la mollesse et la recherche du confort oisif ne profitent guère à qui aspire à s'enrichir intérieurement,",
+      "wo": "Ndax tayel ak wut noflaay gu ëpp duñu jariñ mukk ku bëgg a doon boroom alal ci wàllu ruu,"
     },
     {
       "n": 148,
       "h1": "إِذْ مِنْهُمَا لَيْسَ يَجِيءُ خَيْرُ",
       "h2": "بَلْ مِنْهُمَا يَأْتِي الْمُرِيدَ ضَيْرُ",
       "ar": "إِذْ مِنْهُمَا لَيْسَ يَجِيءُ خَيْرُ  ۞  بَلْ مِنْهُمَا يَأْتِي الْمُرِيدَ ضَيْرُ",
-      "fr": "Puisqu'il ne naît aucun bien de la paresse et de l'indolence : elles n'apportent au disciple que tort et régression."
+      "fr": "Puisqu'il ne naît aucun bien de la paresse et de l'indolence : elles n'apportent au disciple que tort et régression.",
+      "wo": "Ndaxte benn njariñ du jóge ci tayel ak sàggan: loraange ak dellu gannaaw rekk lañuy indil taalibe bi."
     },
     {
       "n": 149,
       "h1": "وَاعْلَمْ بِأَنَّ الْمَجْدَ لَا يُنَالُ",
       "h2": "إِلَّا بِقَدْرِ الْكَدِّ فِيمَا قَالُوا",
       "ar": "وَاعْلَمْ بِأَنَّ الْمَجْدَ لَا يُنَالُ  ۞  إِلَّا بِقَدْرِ الْكَدِّ فِيمَا قَالُوا",
-      "fr": "Sache que la noblesse et la gloire ne s'acquièrent qu'à la mesure de l'effort soutenu, comme l'ont enseigné les maîtres."
+      "fr": "Sache que la noblesse et la gloire ne s'acquièrent qu'à la mesure de l'effort soutenu, comme l'ont enseigné les maîtres.",
+      "wo": "Xamal ne màggaay ak daraja duñu jotu mukk lu dul ci kem coono ak liggéey bu sax, ni ko sëriñ yi waxe."
     },
     {
       "n": 150,
       "h1": "وَحَيْثُ رَامَ مِنْكَ ذُو اسْتِحْقَاقِ",
       "h2": "فَابْذُلْهُ مَا رَامَ بِلَا شِقَاقِ",
       "ar": "وَحَيْثُ رَامَ مِنْكَ ذُو اسْتِحْقَاقِ  ۞  فَابْذُلْهُ مَا رَامَ بِلَا شِقَاقِ",
-      "fr": "Dès qu'une personne méritante te demande un don ou un secours, accorde-lui ce qu'elle demande généreusement et sans réticence."
+      "fr": "Dès qu'une personne méritante te demande un don ou un secours, accorde-lui ce qu'elle demande généreusement et sans réticence.",
+      "wo": "Saa su ku ko yayoo sàkkoo ci yaw may walla ndimbal, jox ko li mu laaj ci tabe te amul xëccoo walla të."
     },
     {
       "n": 151,
       "h1": "وَلَا تَكُنْ عَوْضُ بَخِيلًا بِالْحُطَامْ",
       "h2": "فِي هَٰذِهِ الدُّنْيَا فَتُخْزَى فِي الْقِيَامْ",
       "ar": "وَلَا تَكُنْ عَوْضُ بَخِيلًا بِالْحُطَامْ  ۞  فِي هَٰذِهِ الدُّنْيَا فَتُخْزَى فِي الْقِيَامْ",
-      "fr": "Ne te montre jamais avare de ces biens éphémères d'ici-bas, de peur d'être couvert de honte au Jour de la Résurrection."
+      "fr": "Ne te montre jamais avare de ces biens éphémères d'ici-bas, de peur d'être couvert de honte au Jour de la Résurrection.",
+      "wo": "Bul mas a doon mukk ku nay ci alali àddina jii di wéy, ngir bañ a gàcceelu ca Bés Pénc."
     },
     {
       "n": 152,
       "h1": "فَإِنَّ ذَا الْبُخْلِ مِنَ اللَّهِ وَمِنْ",
       "h2": "جَمِيعِ خَلْقِهِ بَعِيدٌ إِذْ يَعِنْ",
       "ar": "فَإِنَّ ذَا الْبُخْلِ مِنَ اللَّهِ وَمِنْ  ۞  جَمِيعِ خَلْقِهِ بَعِيدٌ إِذْ يَعِنْ",
-      "fr": "En vérité, l'avare est éloigné d'Allah et éloigné de toutes Ses créatures, comme cela s'observe clairement,"
+      "fr": "En vérité, l'avare est éloigné d'Allah et éloigné de toutes Ses créatures, comme cela s'observe clairement,",
+      "wo": "Dëgg-dëgg, ku nay ki sori na Yàlla te sori na mbindéefam yépp, ni mu feeñee ci leer,"
     },
     {
       "n": 153,
       "h1": "وَصَاحِبُ الْبُخْلِ إِلَى النِّيرَانِ",
       "h2": "يُقَادُ مَطْرُودًا عَنِ الْجِنَانِ",
       "ar": "وَصَاحِبُ الْبُخْلِ إِلَى النِّيرَانِ  ۞  يُقَادُ مَطْرُودًا عَنِ الْجِنَانِ",
-      "fr": "Et l'homme avare est conduit vers les feux de l'Enfer, chassé loin des jardins du Paradis ;"
+      "fr": "Et l'homme avare est conduit vers les feux de l'Enfer, chassé loin des jardins du Paradis ;",
+      "wo": "Te nit ku nay ki, dañu koy jiite jëme ko ca sawaray Safara, dàq ko sori tooli Àjjana yi;"
     },
     {
       "n": 154,
       "h1": "وَعَكْسُهُ السَّخِيُّ فِيمَا قِيلَا",
       "h2": "فَكُنْ سَخِيًّا لَا تَكُنْ بَخِيلَا",
       "ar": "وَعَكْسُهُ السَّخِيُّ فِيمَا قِيلَا  ۞  فَكُنْ سَخِيًّا لَا تَكُنْ بَخِيلَا",
-      "fr": "Tout à l'opposé est le généreux selon la parole prophétique : sois donc généreux et garde-toi de l'avarice."
+      "fr": "Tout à l'opposé est le généreux selon la parole prophétique : sois donc généreux et garde-toi de l'avarice.",
+      "wo": "Safaanu loolu moo di ku tabe ki, ci kàddug Yonent bi (PSL): kon nag doonal ku tabe te moytu nay."
     },
     {
       "n": 155,
       "h1": "وَأَكْرِمِ الْأَضْيَافَ بِالتَّرْحِيبِ",
       "h2": "وَبِالْقِرَى وَالْبِشْرِ وَالتَّقْرِيبِ",
       "ar": "وَأَكْرِمِ الْأَضْيَافَ بِالتَّرْحِيبِ  ۞  وَبِالْقِرَى وَالْبِشْرِ وَالتَّقْرِيبِ",
-      "fr": "Honore tes hôtes par un accueil joyeux, une hospitalité généreuse, un visage radieux et une attention chaleureuse."
+      "fr": "Honore tes hôtes par un accueil joyeux, une hospitalité généreuse, un visage radieux et une attention chaleureuse.",
+      "wo": "Teralal say gan ci dalal gu ànd ak mbég, ak teranga ju yaatu, ak kanam gu leer ak toppatoo gu ànd ak cofeel."
     },
     {
       "n": 156,
       "h1": "لَا يَسْتَضِقْ لِلضَّيْفِ مِنْكَ الْكَلْكَلُ",
       "h2": "فَإِنَّهُ عَمَّا قَرِيبٍ يَرْحَلُ",
       "ar": "لَا يَسْتَضِقْ لِلضَّيْفِ مِنْكَ الْكَلْكَلُ  ۞  فَإِنَّهُ عَمَّا قَرِيبٍ يَرْحَلُ",
-      "fr": "Que ton cœur ne se serre jamais face à la présence de l'invité, car il repartira bientôt en emportant ta réputation."
+      "fr": "Que ton cœur ne se serre jamais face à la présence de l'invité, car il repartira bientôt en emportant ta réputation.",
+      "wo": "Sa xol bumu xat mukk ndax teewaayu gan gi, ndax léegi mu dem te yóbbu sa tur."
     },
     {
       "n": 157,
       "h1": "وَفِي حَدِيثِ الْمُصْطَفَى صَلَّى الْإِلَٰهُ",
       "h2": "عَلَيْهِ بِالْآلِ وَكُلِّ مَنْ تَلَاهْ",
       "ar": "وَفِي حَدِيثِ الْمُصْطَفَى صَلَّى الْإِلَٰهُ  ۞  عَلَيْهِ بِالْآلِ وَكُلِّ مَنْ تَلَاهْ",
-      "fr": "Car dans le hadith de l'Élu — que Dieu répande sur lui Sa prière, sa famille et tous ceux qui le suivent —,"
+      "fr": "Car dans le hadith de l'Élu — que Dieu répande sur lui Sa prière, sa famille et tous ceux qui le suivent —,",
+      "wo": "Ndaxte ci xadiisu Tànnéef bi (Yonent bi PSL) — na ko Yàlla dolli julli, moom ak ay bokkam ak képp ku ko topp —,"
     },
     {
       "n": 158,
       "h1": "مَنْ كَانَ يُؤْمِنُ ... وَقَالَ الْقَائِلْ",
       "h2": "وَالضَّيْفَ أَكْرِمْهُ بِبَحْرِ الْكَامِلْ",
       "ar": "مَنْ كَانَ يُؤْمِنُ ... وَقَالَ الْقَائِلْ  ۞  وَالضَّيْفَ أَكْرِمْهُ بِبَحْرِ الْكَامِلْ",
-      "fr": "Il est dit : « Quiconque croit (en Allah et au Jour Dernier, qu'il honore son hôte) », et le poète a chanté en mètre kâmil : « Honore l'hôte... »."
+      "fr": "Il est dit : « Quiconque croit (en Allah et au Jour Dernier, qu'il honore son hôte) », et le poète a chanté en mètre kâmil : « Honore l'hôte... ».",
+      "wo": "Dafa ne: « Képp ku gëm (Yàlla ak Bés bu mujj ba, na teral ganam) », te taalifkat bi woy na ko ci bàxaru kaamil ne: « Teralal gan gi... »."
     },
     {
       "n": 159,
       "h1": "وَلَا تَكُنْ فِي كُلِّ يَوْمٍ تَارِكَا",
       "h2": "تَعَلُّمًا ثُمَّ بِهِ اعْمَلْ نَاسِكَا",
       "ar": "وَلَا تَكُنْ فِي كُلِّ يَوْمٍ تَارِكَا  ۞  تَعَلُّمًا ثُمَّ بِهِ اعْمَلْ نَاسِكَا",
-      "fr": "N'abandonne jamais un seul jour l'acquisition du savoir, puis mets-le aussitôt en pratique avec dévotion."
+      "fr": "N'abandonne jamais un seul jour l'acquisition du savoir, puis mets-le aussitôt en pratique avec dévotion.",
+      "wo": "Bul bàyyi mukk benn bés jàng xam-xam, te gannaaw loolu jëfe ko saa si ci jaamu Yàlla."
     },
     {
       "n": 160,
       "h1": "فَالْعِلْمُ يُحْيِي قَلْبَ مَنْ تَعَلَّمَا",
       "h2": "يُنَوِّرُ الْقَلْبَ كَمَا يَجْلُو الْعَمَى",
       "ar": "فَالْعِلْمُ يُحْيِي قَلْبَ مَنْ تَعَلَّمَا  ۞  يُنَوِّرُ الْقَلْبَ كَمَا يَجْلُو الْعَمَى",
-      "fr": "Car la science vivifie le cœur de celui qui s'instruit, l'illumine et dissipe tout aveuglement."
+      "fr": "Car la science vivifie le cœur de celui qui s'instruit, l'illumine et dissipe tout aveuglement.",
+      "wo": "Ndax xam-xam dafay dundal xolu kiy jàng, leeral ko te dàq ci moom bépp gumbate."
     },
     {
       "n": 161,
       "h1": "وَاعْلَمْ بِأَنَّمَا تَفَاوُتُ الْوَرَى",
       "h2": "بِالْعِلْمِ وَالدِّينِ فَكُنْ مُصَابِرَا",
       "ar": "وَاعْلَمْ بِأَنَّمَا تَفَاوُتُ الْوَرَى  ۞  بِالْعِلْمِ وَالدِّينِ فَكُنْ مُصَابِرَا",
-      "fr": "Sache que les créatures ne se distinguent en mérite que par le savoir et la religion : demeure donc constant et patient."
+      "fr": "Sache que les créatures ne se distinguent en mérite que par le savoir et la religion : demeure donc constant et patient.",
+      "wo": "Xamal ne xam-xam ak diine rekk ñooy liy wuutele mbindéef yi ci ngëneel: kon nag saxal te muñ."
     },
     {
       "n": 162,
       "h1": "وَبِهِمَا يَفْضُلُ مَنْ قَدْ فَضَلَا",
       "h2": "لَا بِانْتِسَابِهِ لِمَنْ قَدِ اعْتَلَى",
       "ar": "وَبِهِمَا يَفْضُلُ مَنْ قَدْ فَضَلَا  ۞  لَا بِانْتِسَابِهِ لِمَنْ قَدِ اعْتَلَى",
-      "fr": "C'est par ces deux qualités que l'homme vertueux s'élève au-dessus des autres, et non par sa filiation à un ancêtre prestigieux"
+      "fr": "C'est par ces deux qualités que l'homme vertueux s'élève au-dessus des autres, et non par sa filiation à un ancêtre prestigieux",
+      "wo": "Ci ñaari melo yooyu la nit ku baax kiy kawee kaw ñeneen ñi, du ci askanoom ci maam ju màgg"
     },
     {
       "n": 163,
       "h1": "مِنْ جِهَةِ الْأَنْسَابِ أُمٍّ وَأَبِ",
       "h2": "فَفِيهِمَا اجْتَهِدْ مَعَ التَّأَدُّبِ",
       "ar": "مِنْ جِهَةِ الْأَنْسَابِ أُمٍّ وَأَبِ  ۞  فَفِيهِمَا اجْتَهِدْ مَعَ التَّأَدُّبِ",
-      "fr": "Du côté paternel ou maternel ; efforce-toi donc d'acquérir science et piété tout en pratiquant la bienséance."
+      "fr": "Du côté paternel ou maternel ; efforce-toi donc d'acquérir science et piété tout en pratiquant la bienséance.",
+      "wo": "Ci wàllu baay walla ci wàllu ndey; kon nag góor-góorlul ci wut xam-xam ak ragal Yàlla, ànd ak tëggin ju rafet (al-adab)."
     },
     {
       "n": 164,
       "h1": "وَإِنْ تَعَلَّمْتَ فَبِاللَّهِ اسْتَعِنْ",
       "h2": "ثُمَّ بِإِخْلَاصٍ بِقَلْبٍ مُطْمَئِنْ",
       "ar": "وَإِنْ تَعَلَّمْتَ فَبِاللَّهِ اسْتَعِنْ  ۞  ثُمَّ بِإِخْلَاصٍ بِقَلْبٍ مُطْمَئِنْ",
-      "fr": "Lorsque tu entreprends d'étudier, implore l'aide d'Allah, puis fais preuve de sincérité avec un cœur apaisé,"
+      "fr": "Lorsque tu entreprends d'étudier, implore l'aide d'Allah, puis fais preuve de sincérité avec un cœur apaisé,",
+      "wo": "Soo tàmbalee jàng, sàkkul ndimbal ci Yàlla, te nga sellal sa jëf ak xol bu dal,"
     },
     {
       "n": 165,
       "h1": "وَبِمُلَازَمَةِ دَرْسٍ وَوَرَعْ",
       "h2": "وَقِلَّةِ النَّوْمِ وَقِلَّةِ الشِّبَعْ",
       "ar": "وَبِمُلَازَمَةِ دَرْسٍ وَوَرَعْ  ۞  وَقِلَّةِ النَّوْمِ وَقِلَّةِ الشِّبَعْ",
-      "fr": "Par l'assiduité aux leçons, le scrupule pieux (wara'), la modération du sommeil et la sobriété dans la nourriture."
+      "fr": "Par l'assiduité aux leçons, le scrupule pieux (wara'), la modération du sommeil et la sobriété dans la nourriture.",
+      "wo": "Ànd ak sax ci njàng mi, ak wattu gu xóot ci ragal Yàlla (wara'), ak wàññi nelaw ak yam ci lekk."
     },
     {
       "n": 166,
       "h1": "فَدُمْ عَلَى الدَّرْسِ مَعَ التَّكْرَارِ",
       "h2": "فِي مَا قَرَأْتَهُ بِلَا إِدْبَارِ",
       "ar": "فَدُمْ عَلَى الدَّرْسِ مَعَ التَّكْرَارِ  ۞  فِي مَا قَرَأْتَهُ بِلَا إِدْبَارِ",
-      "fr": "Persévère dans l'étude en révisant et répétant constamment ce que tu as lu, sans jamais relâcher ton effort."
+      "fr": "Persévère dans l'étude en révisant et répétant constamment ce que tu as lu, sans jamais relâcher ton effort.",
+      "wo": "Saxal ci njàng mi di baamtu saa su nekk li nga jàng, te bul dellu gannaaw mukk ci sa góor-góorlu."
     },
     {
       "n": 167,
       "h1": "وَخَالِفِ النَّفْسَ فَإِنَّ النَّفْسَا",
       "h2": "أَمَّارَةٌ بِمَا يَجُرُّ حَبْسَا",
       "ar": "وَخَالِفِ النَّفْسَ فَإِنَّ النَّفْسَا  ۞  أَمَّارَةٌ بِمَا يَجُرُّ حَبْسَا",
-      "fr": "Contrarie les caprices de ton ego, car l'âme charnelle pousse incessamment vers ce qui entraîne perdition et sanction."
+      "fr": "Contrarie les caprices de ton ego, car l'âme charnelle pousse incessamment vers ce qui entraîne perdition et sanction.",
+      "wo": "Safaanool ak bëgg-bëggu sa bakkan (nafs), ndax bakkan dafay santane saa su nekk liy jëme ci alku ak mbugal."
     },
     {
       "n": 168,
       "h1": "وَقَلِّلِ الرُّقَادَ فَارِقِ الْكَسَلْ",
       "h2": "وَقَلِّلِ الرَّاحَةَ قَصِّرِ الْأَمَلْ",
       "ar": "وَقَلِّلِ الرُّقَادَ فَارِقِ الْكَسَلْ  ۞  وَقَلِّلِ الرَّاحَةَ قَصِّرِ الْأَمَلْ",
-      "fr": "Diminue le sommeil, sépare-toi de la paresse, réduis le repos excessif et garde des espoirs matériels courts."
+      "fr": "Diminue le sommeil, sépare-toi de la paresse, réduis le repos excessif et garde des espoirs matériels courts.",
+      "wo": "Wàññil nelaw gi, tàggool ak tayel, wàññil noflaay gu ëpp gi te nga gàttal say mébét ci àddina."
     },
     {
       "n": 169,
       "h1": "وَاعْلَمْ بِأَنَّ مَنْ أَبَى التَّعَلُّمَا",
       "h2": "وَقْتَ صِبَاهُ سَيُلَاقِي نَدَمَا",
       "ar": "وَاعْلَمْ بِأَنَّ مَنْ أَبَى التَّعَلُّمَا  ۞  وَقْتَ صِبَاهُ سَيُلَاقِي نَدَمَا",
-      "fr": "Et sache que quiconque refuse d'apprendre au temps de sa jeunesse récoltera immanquablement le regret."
+      "fr": "Et sache que quiconque refuse d'apprendre au temps de sa jeunesse récoltera immanquablement le regret.",
+      "wo": "Te xamal ne képp ku bañ a jàng ci jamonoy ndawam, dina dajeek réccu bu wóor."
     },
     {
       "n": 170,
       "h1": "إِذْ كُلُّ مَنْ لَمْ يَتَبَادَرْ لِلْعُلُومْ",
       "h2": "مَعْ تَفَرُّغٍ لَهَا قَبْلَ الْهُمُومْ",
       "ar": "إِذْ كُلُّ مَنْ لَمْ يَتَبَادَرْ لِلْعُلُومْ  ۞  مَعْ تَفَرُّغٍ لَهَا قَبْلَ الْهُمُومْ",
-      "fr": "Car quiconque ne s'empresse pas vers les sciences tant qu'il dispose de temps libre avant l'afflux des soucis,"
+      "fr": "Car quiconque ne s'empresse pas vers les sciences tant qu'il dispose de temps libre avant l'afflux des soucis,",
+      "wo": "Ndaxte képp ku gaawantuwul jëm ci xam-xam yi feek mu ngi am jot bala yitte ak naqar yi di wàcc,"
     },
     {
       "n": 171,
       "h1": "فَلَا يَنَالُ غَالِبًا مَطْلُوبَهْ",
       "h2": "مِنْهُ وَلَيْسَ يَحْتَوِي مَرْغُوبَهْ",
       "ar": "فَلَا يَنَالُ غَالِبًا مَطْلُوبَهْ  ۞  مِنْهُ وَلَيْسَ يَحْتَوِي مَرْغُوبَهْ",
-      "fr": "N'atteint que rarement son objectif dans le savoir et ne parvient pas à recueillir ce qu'il espérait."
+      "fr": "N'atteint que rarement son objectif dans le savoir et ne parvient pas à recueillir ce qu'il espérait.",
+      "wo": "Li ci ëpp du jot mukk ci li mu jubluwoon ci xam-xam bi, te du dajale li mu yaakaaroon."
     },
     {
       "n": 172,
       "h1": "إِذْ مَدَحُوا تَعَلُّمَ الصِّغَارِ",
       "h2": "بِكَوْنِهِ كَالنَّقْشِ فِي الْأَحْجَارِ",
       "ar": "إِذْ مَدَحُوا تَعَلُّمَ الصِّغَارِ  ۞  بِكَوْنِهِ كَالنَّقْشِ فِي الْأَحْجَارِ",
-      "fr": "Les sages ont loué l'instruction des plus jeunes en la comparant à une gravure durable dans la pierre,"
+      "fr": "Les sages ont loué l'instruction des plus jeunes en la comparant à une gravure durable dans la pierre,",
+      "wo": "Boroom xel yi tagg nañu njàngum ndaw ñi, di ko méngaleek yett wu dëgër ci biir doj,"
     },
     {
       "n": 173,
       "h1": "وَشَبَّهُوا تَعَلُّمَ الْكِبَارِ",
       "h2": "بِالْكَتْبِ فَوْقَ الْمَاءِ فِي الْآثَارِ",
       "ar": "وَشَبَّهُوا تَعَلُّمَ الْكِبَارِ  ۞  بِالْكَتْبِ فَوْقَ الْمَاءِ فِي الْآثَارِ",
-      "fr": "Tandis qu'ils ont assimilé l'étude entreprise trop tard à une écriture tracée sur la surface de l'eau, d'après les traditions."
+      "fr": "Tandis qu'ils ont assimilé l'étude entreprise trop tard à une écriture tracée sur la surface de l'eau, d'après les traditions.",
+      "wo": "Fekk ñu méngale njàng mi ñu yeex a tàmbali ci jamonoy màgg gi, ak bind ci kaw ndox, ci li ñu nettali."
     },
     {
       "n": 174,
       "h1": "وَاعْلَمْ بِأَنَّ الْعِلْمَ صَعْبٌ لَا يُنَالْ",
       "h2": "إِلَّا بِحَبْسِ النَّفْسِ عَنْ قِيلٍ وَقَالْ",
       "ar": "وَاعْلَمْ بِأَنَّ الْعِلْمَ صَعْبٌ لَا يُنَالْ  ۞  إِلَّا بِحَبْسِ النَّفْسِ عَنْ قِيلٍ وَقَالْ",
-      "fr": "Sache que la science est exigeante et ne s'acquiert qu'en retenant son âme loin des commérages et des vains bavardages."
+      "fr": "Sache que la science est exigeante et ne s'acquiert qu'en retenant son âme loin des commérages et des vains bavardages.",
+      "wo": "Xamal ne xam-xam dafa jafe te du jotu mukk lu dul ci tëye sa bakkan (nafs) ba mu sori jëw ak waxi neen."
     },
     {
       "n": 175,
       "h1": "وَلَا يُنِيلُ بَعْضَهُ الدَّهْرَ أَحَدْ",
       "h2": "مَا لَمْ يَهَبْ لَهُ الْجَمِيعَ فَاجْتَهِدْ",
       "ar": "وَلَا يُنِيلُ بَعْضَهُ الدَّهْرَ أَحَدْ  ۞  مَا لَمْ يَهَبْ لَهُ الْجَمِيعَ فَاجْتَهِدْ",
-      "fr": "Elle ne livre jamais ne serait-ce qu'une part d'elle-même à quiconque ne lui consacre pas tout son être : redouble donc d'effort !"
+      "fr": "Elle ne livre jamais ne serait-ce qu'une part d'elle-même à quiconque ne lui consacre pas tout son être : redouble donc d'effort !",
+      "wo": "Du jox mukk kenn benn wàll ci boppam feek joxoo ko lépp ci sa bopp: kon nag yokkal sa góor-góorlu!"
     },
     {
       "n": 176,
       "h1": "فَأَعْطِهِ بِلَا نِزَاعٍ كُلَّكَا",
       "h2": "فَلَيْلَكَ اسْهَرْ وَلْتُجَوِّعْ بَطْنَكَا",
       "ar": "فَأَعْطِهِ بِلَا نِزَاعٍ كُلَّكَا  ۞  فَلَيْلَكَ اسْهَرْ وَلْتُجَوِّعْ بَطْنَكَا",
-      "fr": "Donne-lui donc sans réserve toute ton énergie : veille tes nuits dans l'étude et modère la faim de ton ventre,"
+      "fr": "Donne-lui donc sans réserve toute ton énergie : veille tes nuits dans l'étude et modère la faim de ton ventre,",
+      "wo": "Jox ko kon sa lépp te amul benn xëccoo: xëddal say guddi ci njàng te nga muñ xiif ci sa biir,"
     },
     {
       "n": 177,
       "h1": "وَاظْمَأْ نَهَارَكَ بِهِ وَلْتُتْعِبِ",
       "h2": "كُلَّ الْجَوَارِحِ مَعَ التَّأَدُّبِ",
       "ar": "وَاظْمَأْ نَهَارَكَ بِهِ وَلْتُتْعِبِ  ۞  كُلَّ الْجَوَارِحِ مَعَ التَّأَدُّبِ",
-      "fr": "Endure la soif durant le jour pour sa quête et mets tous tes membres au labeur tout en gardant la bienséance."
+      "fr": "Endure la soif durant le jour pour sa quête et mets tous tes membres au labeur tout en gardant la bienséance.",
+      "wo": "Muñal mar ci bëccëg gi ngir wut ko, te nga sonal say cér yépp ci liggéey bi, ànd ak tëggin ju rafet (al-adab)."
     },
     {
       "n": 178,
       "h1": "مَنْ لَمْ يَرُمْهُ هَٰكَذَا لَا يَظْفَرُ",
       "h2": "مِنْهُ بِطَائِلٍ كَذَاكَ أَخْبَرُوا",
       "ar": "مَنْ لَمْ يَرُمْهُ هَٰكَذَا لَا يَظْفَرُ  ۞  مِنْهُ بِطَائِلٍ كَذَاكَ أَخْبَرُوا",
-      "fr": "Quiconque ne recherche pas le savoir ainsi n'en obtiendra rien de substantiel : tel est l'enseignement unanime des maîtres."
+      "fr": "Quiconque ne recherche pas le savoir ainsi n'en obtiendra rien de substantiel : tel est l'enseignement unanime des maîtres.",
+      "wo": "Képp ku wutul xam-xam nii, du ci jot mukk dara lu am solo: noonu la ko sëriñ yi boolee jàngale."
     },
     {
       "n": 179,
       "h1": "وَأَخْبَرُوا أَيْضًا بِأَنَّهُ نَفُورْ",
       "h2": "فَلَا يَنَالُهُ سِوَى فَتًى صَبُورْ",
       "ar": "وَأَخْبَرُوا أَيْضًا بِأَنَّهُ نَفُورْ  ۞  فَلَا يَنَالُهُ سِوَى فَتًى صَبُورْ",
-      "fr": "Ils ont également rapporté que la science est farouche et ne se laisse apprivoiser que par un disciple patient et persévérant."
+      "fr": "Ils ont également rapporté que la science est farouche et ne se laisse apprivoiser que par un disciple patient et persévérant.",
+      "wo": "Jottali nañu itam ne xam-xam dafay fàyy te daw, kenn du ko jot ku dul taalibe bu muñ te sax."
     },
     {
       "n": 180,
       "h1": "وَدُمْ عَلَى تَوَاضُعٍ بِالْإِمْتِهَانْ",
       "h2": "وَقْتَ التَّعَلُّمِ تَنَلْ نُورَ الْجَنَانْ",
       "ar": "وَدُمْ عَلَى تَوَاضُعٍ بِالْإِمْتِهَانْ  ۞  وَقْتَ التَّعَلُّمِ تَنَلْ نُورَ الْجَنَانْ",
-      "fr": "Demeure constamment dans l'humilité et l'abaissement de soi durant tes études : tu obtiendras ainsi la lumière du cœur."
+      "fr": "Demeure constamment dans l'humilité et l'abaissement de soi durant tes études : tu obtiendras ainsi la lumière du cœur.",
+      "wo": "Saxal saa su nekk ci woyof-bopp ak suufeel sa bopp ci jamonoy sa njàng: dinañu la may leeraayu xol."
     },
     {
       "n": 181,
       "h1": "فَالْمُتَعَلِّمُ إِذَا تَكَبَّرَا",
       "h2": "فَلَا يَنَالُ بِالْمُرَادِ الظَّفَرَا",
       "ar": "فَالْمُتَعَلِّمُ إِذَا تَكَبَّرَا  ۞  فَلَا يَنَالُ بِالْمُرَادِ الظَّفَرَا",
-      "fr": "Car l'étudiant qui se laisse gagner par l'orgueil ne remporte jamais la victoire sur ce qu'il cherche."
+      "fr": "Car l'étudiant qui se laisse gagner par l'orgueil ne remporte jamais la victoire sur ce qu'il cherche.",
+      "wo": "Ndax ndongo li su rëy-boppee te bew, du am mukk ndam ci li mu doon wut."
     },
     {
       "n": 182,
       "h1": "دَعِ التَّرَفُّهَ وَلَا تَجْلِسْ أَبَدْ",
       "h2": "عَلَى فِرَاشٍ وَقْتَهُ بِلَا نَكَدْ",
       "ar": "دَعِ التَّرَفُّهَ وَلَا تَجْلِسْ أَبَدْ  ۞  عَلَى فِرَاشٍ وَقْتَهُ بِلَا نَكَدْ",
-      "fr": "Délaisse le luxe et la mollesse, et ne t'assieds pas par confort sur un lit moelleux durant tes moments d'étude,"
+      "fr": "Délaisse le luxe et la mollesse, et ne t'assieds pas par confort sur un lit moelleux durant tes moments d'étude,",
+      "wo": "Bàyyil bànneex ak tayel, te bul toog mukk ngir noflaay ci lal bu nooy ci say waxtu njàng,"
     },
     {
       "n": 183,
       "h1": "وَلْتَجْمَعِ الْهِمَّةَ فِيمَا تَطْلُبُ",
       "h2": "بِلَا الْتِفَاتٍ لِسِوَى مَا يَجِبُ",
       "ar": "وَلْتَجْمَعِ الْهِمَّةَ فِيمَا تَطْلُبُ  ۞  بِلَا الْتِفَاتٍ لِسِوَى مَا يَجِبُ",
-      "fr": "Rassemble toute ton ardeur sur la matière que tu étudies, sans te laisser distraire par rien d'autre que l'essentiel."
+      "fr": "Rassemble toute ton ardeur sur la matière que tu étudies, sans te laisser distraire par rien d'autre que l'essentiel.",
+      "wo": "Dajalel sa pasteef lépp ci li ngay jàng, te bul geesu mukk jëm ci leneen lu dul li war."
     },
     {
       "n": 184,
       "h1": "وَلَا تَكُنْ لِلنَّاسِ ذَا اسْتِمَاعِ",
       "h2": "وَلِلَّذِي هُمْ فِيهِ مِنْ نِزَاعِ",
       "ar": "وَلَا تَكُنْ لِلنَّاسِ ذَا اسْتِمَاعِ  ۞  وَلِلَّذِي هُمْ فِيهِ مِنْ نِزَاعِ",
-      "fr": "Ne prête pas l'oreille aux propos oiseux des gens ni aux querelles et polémiques qui les occupent."
+      "fr": "Ne prête pas l'oreille aux propos oiseux des gens ni aux querelles et polémiques qui les occupent.",
+      "wo": "Bul déglu waxi neen yu nit ñi ak xuloo ak werante yi ñu nekk."
     },
     {
       "n": 185,
       "h1": "وَلَا تُؤَخِّرِ التَّعَلُّمَ وَلَا",
       "h2": "تَكُنْ مُسَوِّفًا بِهِ دَهْرًا إِلَى",
       "ar": "وَلَا تُؤَخِّرِ التَّعَلُّمَ وَلَا  ۞  تَكُنْ مُسَوِّفًا بِهِ دَهْرًا إِلَى",
-      "fr": "Ne diffère jamais ton apprentissage et ne cède pas à la procrastination en le remettant continuellement"
+      "fr": "Ne diffère jamais ton apprentissage et ne cède pas à la procrastination en le remettant continuellement",
+      "wo": "Bul yeexal mukk sa njàng te bul ko di teg saa su nekk ci ëllëg ak gannaaw-ëllëg ba"
     },
     {
       "n": 186,
       "h1": "تَفَرُّغٍ مِنْ جُمْلَةِ الْأَشْغَالِ",
       "h2": "إِنْ رُمْتَ أَنْ تَلْحَقَ بِالرِّجَالِ",
       "ar": "تَفَرُّغٍ مِنْ جُمْلَةِ الْأَشْغَالِ  ۞  إِنْ رُمْتَ أَنْ تَلْحَقَ بِالرِّجَالِ",
-      "fr": "Au moment où tu serais libre de toute occupation, si tu désires vraiment rejoindre le rang des hommes accomplis."
+      "fr": "Au moment où tu serais libre de toute occupation, si tu désires vraiment rejoindre le rang des hommes accomplis.",
+      "wo": "Ci waxtu wi nga xam ne dinga ci féex ci say yitte yépp, soo bëggee dëgg-dëgg bokk ci gàngooru góor Yàlla yu mat ñi."
     },
     {
       "n": 187,
       "h1": "فَإِنَّ لِلدُّنْيَا هُمُومًا تَمْنَعُ",
       "h2": "مِنَ الْهُدَى وَهِيَ لَا تَنْقَطِعُ",
       "ar": "فَإِنَّ لِلدُّنْيَا هُمُومًا تَمْنَعُ  ۞  مِنَ الْهُدَى وَهِيَ لَا تَنْقَطِعُ",
-      "fr": "Car ce bas monde engendre des préoccupations qui détournent de la guidance et ne prennent jamais fin,"
+      "fr": "Car ce bas monde engendre des préoccupations qui détournent de la guidance et ne prennent jamais fin,",
+      "wo": "Ndaxte àddina jii dafay jur ay yitte ak naqar yuy gàllankoor njub gi te duñu dog mukk,"
     },
     {
       "n": 188,
       "h1": "وَالْمَوْتُ يَأْتِي بَغْتَةً وَرُبَّمَا",
       "h2": "يَكُونُ ذَا شَوَاغِلٍ مُخْتَرَمَا",
       "ar": "وَالْمَوْتُ يَأْتِي بَغْتَةً وَرُبَّمَا  ۞  يَكُونُ ذَا شَوَاغِلٍ مُخْتَرَمَا",
-      "fr": "Et la mort survient soudainement : bien souvent, celui qui était absorbé par ses affaires est emporté sans préavis."
+      "fr": "Et la mort survient soudainement : bien souvent, celui qui était absorbé par ses affaires est emporté sans préavis.",
+      "wo": "Te dee gi dafay ñëw ci bette: lu bari, ki nga xam ne dafa sóobu woon ci ay yitteem dañu koy jël te yëgaluñu ko."
     },
     {
       "n": 189,
       "h1": "وَغَايَةَ التَّوْقِيرِ وَقِّرْ شَيْخَكَا",
       "h2": "وَاجْعَلْهُ سَيِّدًا لَهُ هَبْ خَيْرَكَا",
       "ar": "وَغَايَةَ التَّوْقِيرِ وَقِّرْ شَيْخَكَا  ۞  وَاجْعَلْهُ سَيِّدًا لَهُ هَبْ خَيْرَكَا",
-      "fr": "Honore ton maître spirituel au plus haut degré de vénération, tiens-le pour ton seigneur et offre-lui le meilleur de tes biens."
+      "fr": "Honore ton maître spirituel au plus haut degré de vénération, tiens-le pour ton seigneur et offre-lui le meilleur de tes biens.",
+      "wo": "Màggalal sa sëriñ ci màggal gi gën a kawe, jàpp ko ni sa kilifa te may ko li gën ci say alal."
     },
     {
       "n": 190,
       "h1": "وَاقْضِ الْحَوَائِجَ لَهُ مَا عِشْتَا",
       "h2": "بِالْبَذْلِ وَالْخِدْمَةِ مَا اسْتَطَعْتَا",
       "ar": "وَاقْضِ الْحَوَائِجَ لَهُ مَا عِشْتَا  ۞  بِالْبَذْلِ وَالْخِدْمَةِ مَا اسْتَطَعْتَا",
-      "fr": "Accomplis pour lui tout ce dont il a besoin tant que tu vivras, par le don généreux et le service dévoué selon tes moyens."
+      "fr": "Accomplis pour lui tout ce dont il a besoin tant que tu vivras, par le don généreux et le service dévoué selon tes moyens.",
+      "wo": "Fajal ko lépp lu mu soxla fi ngay dund, ci maye gu yaatu ak liggéeyal gu ànd ak pasteef ci kem sa kàttan."
     },
     {
       "n": 191,
       "h1": "وَاجْتَنِبَنْ ضَحْكًا وَمَزْحًا وَصَخَبْ",
       "h2": "أَمَامَ شَيْخِكَ إِذَا رُمْتَ الْأَدَبْ",
       "ar": "وَاجْتَنِبَنْ ضَحْكًا وَمَزْحًا وَصَخَبْ  ۞  أَمَامَ شَيْخِكَ إِذَا رُمْتَ الْأَدَبْ",
-      "fr": "Évite soigneusement les rires, les plaisanteries et le tapage en présence de ton cheikh si tu aspires à la vraie bienséance."
+      "fr": "Évite soigneusement les rires, les plaisanteries et le tapage en présence de ton cheikh si tu aspires à la vraie bienséance.",
+      "wo": "Moytul bu baax ree, ak caaxaan ak coow ci kanamu sa sëriñ, soo bëggee dëgg-dëgg tëggin ju rafet (al-adab)."
     },
     {
       "n": 192,
       "h1": "وَلَا تَكُنْ لَدَيْهِ ذَا الْتِفَاتِ",
       "h2": "وَذَا تَحَرُّكٍ إِلَى الْجِهَاتِ",
       "ar": "وَلَا تَكُنْ لَدَيْهِ ذَا الْتِفَاتِ  ۞  وَذَا تَحَرُّكٍ إِلَى الْجِهَاتِ",
-      "fr": "Devant lui, ne tourne pas la tête en tous sens et ne t'agite pas en mouvements désordonnés."
+      "fr": "Devant lui, ne tourne pas la tête en tous sens et ne t'agite pas en mouvements désordonnés.",
+      "wo": "Ci kanamam, bul di geesu ci wàll yépp te bul yëngatu yëngatu yu amul dal."
     },
     {
       "n": 193,
       "h1": "وَلَا تُكَثِّرِ الْكَلَامَ عِنْدَهُ",
       "h2": "بَلْ كُنْ صَمُوتًا لِتَحُوزَ رُشْدَهُ",
       "ar": "وَلَا تُكَثِّرِ الْكَلَامَ عِنْدَهُ  ۞  بَلْ كُنْ صَمُوتًا لِتَحُوزَ رُشْدَهُ",
-      "fr": "Ne multiplie pas les paroles devant lui ; garde plutôt le silence attentif afin de recueillir sa sagesse et sa guidance."
+      "fr": "Ne multiplie pas les paroles devant lui ; garde plutôt le silence attentif afin de recueillir sa sagesse et sa guidance.",
+      "wo": "Bul bare wax ci kanamam; noppil te nga teewlu bu baax ngir nga jot ci xelam gu rafet ak njubam."
     },
     {
       "n": 194,
       "h1": "وَلَا تُصَاحِبْهُ بِلَا تَبْجِيلِ",
       "h2": "فِي زَمَنٍ كَدَأْبِ هَٰذَا الْجِيلِ",
       "ar": "وَلَا تُصَاحِبْهُ بِلَا تَبْجِيلِ  ۞  فِي زَمَنٍ كَدَأْبِ هَٰذَا الْجِيلِ",
-      "fr": "Ne le fréquente jamais sans révérence ni respect profond, comme le font hélas les mœurs désinvoltes de cette époque."
+      "fr": "Ne le fréquente jamais sans révérence ni respect profond, comme le font hélas les mœurs désinvoltes de cette époque.",
+      "wo": "Bul ànd ak moom mukk te amul worma ak màggal gu xóot, ni ko jikko yu ñàkk teggin yu jamono jii di defe."
     },
     {
       "n": 195,
       "h1": "لَا تَجْعَلَنَّهُ مِثْلَ صَاحِبٍ حَضَرْ",
       "h2": "إِلَّا الَّذِي لَابُدَّ مِنْهُ مِنْ ضَرَرْ",
       "ar": "لَا تَجْعَلَنَّهُ مِثْلَ صَاحِبٍ حَضَرْ  ۞  إِلَّا الَّذِي لَابُدَّ مِنْهُ مِنْ ضَرَرْ",
-      "fr": "Ne le traite en aucun cas comme un simple camarade ordinaire, sauf dans les situations d'absolue nécessité."
+      "fr": "Ne le traite en aucun cas comme un simple camarade ordinaire, sauf dans les situations d'absolue nécessité.",
+      "wo": "Bul ko def mukk ni ab moroom walla xarit bu neen, ba mu des ci mbir yu mënta ñàkk ci wàllu jafe-jafe."
     },
     {
       "n": 196,
       "h1": "وَاسْتَمِعِ الَّذِي عَلَيْهِ دَلَّكَا",
       "h2": "مُبَادِرًا وَلَوْ أَبَتْهُ نَفْسُكَا",
       "ar": "وَاسْتَمِعِ الَّذِي عَلَيْهِ دَلَّكَا  ۞  مُبَادِرًا وَلَوْ أَبَتْهُ نَفْسُكَا",
-      "fr": "Écoute docilement tout ce qu'il t'indique et empresse-toi de l'exécuter, même si ton ego charnel y répugne."
+      "fr": "Écoute docilement tout ce qu'il t'indique et empresse-toi de l'exécuter, même si ton ego charnel y répugne.",
+      "wo": "Déglul bu baax lépp lu mu la won te nga gaawantu ci jëfe ko, doonte sa bakkan (nafs) dafa ko bañ."
     },
     {
       "n": 197,
       "h1": "وَانْظُرْ إِلَى مَا عَنْهُ قَدْ نَهَاكَا",
       "h2": "وَمِنْهُ فِرَّ وَاجْتَنِبْ هَوَاكَا",
       "ar": "وَانْظُرْ إِلَى مَا عَنْهُ قَدْ نَهَاكَا  ۞  وَمِنْهُ فِرَّ وَاجْتَنِبْ هَوَاكَا",
-      "fr": "Considère attentivement tout ce qu'il t'a interdit, fuis-le aussitôt et garde-toi de suivre ta propre passion."
+      "fr": "Considère attentivement tout ce qu'il t'a interdit, fuis-le aussitôt et garde-toi de suivre ta propre passion.",
+      "wo": "Xoolal bu baax lépp lu mu la tere, te nga daw ko saa si te moytu topp sa bëgg-bëggu bopp."
     },
     {
       "n": 198,
       "h1": "وَلَا تَزَلْ إِلَيْهِ ذَا إِهْدَاءِ",
       "h2": "لَهُ بِمَا اسْتَطَعْتَ مِنْ عَطَاءِ",
       "ar": "وَلَا تَزَلْ إِلَيْهِ ذَا إِهْدَاءِ  ۞  لَهُ بِمَا اسْتَطَعْتَ مِنْ عَطَاءِ",
-      "fr": "Ne cesse jamais de lui offrir des présents selon tes possibilités et de lui prodiguer tes dons,"
+      "fr": "Ne cesse jamais de lui offrir des présents selon tes possibilités et de lui prodiguer tes dons,",
+      "wo": "Bul bàyyi mukk di ko jox ay may ci kem sa kàttan ak di ko maye sa alal,"
     },
     {
       "n": 199,
       "h1": "وَلَوْ قَلِيلًا لِامْتِثَالِ مَا وَرَدْ",
       "h2": "مِنْ أَنَّهَا تَزِيدُ حُبَّ مَنْ يَوَدْ",
       "ar": "وَلَوْ قَلِيلًا لِامْتِثَالِ مَا وَرَدْ  ۞  مِنْ أَنَّهَا تَزِيدُ حُبَّ مَنْ يَوَدْ",
-      "fr": "Fût-ce peu de chose, pour mettre en pratique la parole prophétique selon laquelle les présents accroissent l'affection mutuelle."
+      "fr": "Fût-ce peu de chose, pour mettre en pratique la parole prophétique selon laquelle les présents accroissent l'affection mutuelle.",
+      "wo": "Doonte lu tuuti la sax, ngir jëfe kàddug Yonent bi (PSL) gi ne ay may dañuy yokk cofeel gi ci seen biir."
     },
     {
       "n": 200,
       "h1": "وَمَا رَأَيْتَهُ لَهُ فِي أَمْرِ",
       "h2": "يَمِيلُ كُنْ لِذَاكَ ذَا تَحَرِّ",
       "ar": "وَمَا رَأَيْتَهُ لَهُ فِي أَمْرِ  ۞  يَمِيلُ كُنْ لِذَاكَ ذَا تَحَرِّ",
-      "fr": "Tout ce que tu le vois incliner à apprécier dans une affaire, recherche-le avec empressement et application,"
+      "fr": "Tout ce que tu le vois incliner à apprécier dans une affaire, recherche-le avec empressement et application,",
+      "wo": "Lépp loo gis ne xolam dafa jëm ci moom ci ab mbir, wut ko ak yitte ak góor-góorlu gu mat,"
     },
     {
       "n": 201,
       "h1": "وَاجْتَهِدَنْ بَعْدُ فِي إِيصَالِهِ",
       "h2": "فَإِنَّ حُسْنَ الْفِعْلِ فِي إِكْمَالِهِ",
       "ar": "وَاجْتَهِدَنْ بَعْدُ فِي إِيصَالِهِ  ۞  فَإِنَّ حُسْنَ الْفِعْلِ فِي إِكْمَالِهِ",
-      "fr": "Et efforce-toi ensuite de le lui faire parvenir, car la beauté d'une noble action réside dans son achèvement complet."
+      "fr": "Et efforce-toi ensuite de le lui faire parvenir, car la beauté d'une noble action réside dans son achèvement complet.",
+      "wo": "Te góor-góorlul gannaaw gi ngir àggale ko ca moom, ndax rafetaayu jëf ju baax mu ngi ci matal ko ba mu mat sëkk."
     },
     {
       "n": 202,
       "h1": "وَكُنْ لِكُلِّ مَنْ بِهِ تَعَلَّقَا",
       "h2": "أَهْلًا عَبِيدًا وَسِوَاهُمْ مُطْلَقَا",
       "ar": "وَكُنْ لِكُلِّ مَنْ بِهِ تَعَلَّقَا  ۞  أَهْلًا عَبِيدًا وَسِوَاهُمْ مُطْلَقَا",
-      "fr": "Envers tous ceux qui lui sont liés — sa famille, ses serviteurs et tous ses proches sans exception —,"
+      "fr": "Envers tous ceux qui lui sont liés — sa famille, ses serviteurs et tous ses proches sans exception —,",
+      "wo": "Jëm ci képp ku lënkóo ak moom — muy njabootam, ay surgaam ak ñi mu séqal ñépp te kenn desul —,"
     },
     {
       "n": 203,
       "h1": "مُحْتَرِمًا لَعَلَّهُ لَكَ يَجُودْ",
       "h2": "بِنَظْرَةٍ بِهَا تَنَالُ مَا تُرِيدْ",
       "ar": "مُحْتَرِمًا لَعَلَّهُ لَكَ يَجُودْ  ۞  بِنَظْرَةٍ بِهَا تَنَالُ مَا تُرِيدْ",
-      "fr": "Montre-toi toujours respectueux : peut-être t'accordera-t-il un regard spirituel par lequel tu obtiendras tout ce que tu espères,"
+      "fr": "Montre-toi toujours respectueux : peut-être t'accordera-t-il un regard spirituel par lequel tu obtiendras tout ce que tu espères,",
+      "wo": "Dëkkee leen jox worma saa su nekk: xëyna mu may la ab xool bu ruu boo xam ne ci la ngay jote lépp loo yaakaar,"
     },
     {
       "n": 204,
       "h1": "بِنَظْرَةٍ يُغْنِيكَ مَوْلَاكَ بِهَا",
       "h2": "عَنْ كَثْرَةِ الْكَدِّ فَكُنْ مُنْتَبِهَا",
       "ar": "بِنَظْرَةٍ يُغْنِيكَ مَوْلَاكَ بِهَا  ۞  عَنْ كَثْرَةِ الْكَدِّ فَكُنْ مُنْتَبِهَا",
-      "fr": "Un regard par lequel ton Seigneur t'enrichira bien au-delà de longs efforts pénibles : sois-y donc attentif !"
+      "fr": "Un regard par lequel ton Seigneur t'enrichira bien au-delà de longs efforts pénibles : sois-y donc attentif !",
+      "wo": "Xool boo xam ne sa Boroom dina la ci woomalal ba mu raw coono ak liggéey yu yàgg: kon nag teewlul te nga yeewu!"
     },
     {
       "n": 205,
       "h1": "فَنَظْرَةُ الْحُبِّ مِنَ الشَّيْخِ إِلَى",
       "h2": "مُرِيدِهِ هِيَ الْمَزَايَا وَالْعُلَى",
       "ar": "فَنَظْرَةُ الْحُبِّ مِنَ الشَّيْخِ إِلَى  ۞  مُرِيدِهِ هِيَ الْمَزَايَا وَالْعُلَى",
-      "fr": "Car le regard d'affection posé par le cheikh sur son disciple renferme tous les privilèges et toute l'élévation."
+      "fr": "Car le regard d'affection posé par le cheikh sur son disciple renferme tous les privilèges et toute l'élévation.",
+      "wo": "Ndaxte xoolu cofeel gi sëriñ bi di xool taalibeem, moo ëmb ngëneel yépp ak kawewaay yépp."
     },
     {
       "n": 206,
       "h1": "وَكُنْ لَدَى الشَّيْخِ كَمَيْتٍ وُضِعَا",
       "h2": "بَيْنَ يَدَيْ غَاسِلِهِ تَنْتَفِعَا",
       "ar": "وَكُنْ لَدَى الشَّيْخِ كَمَيْتٍ وُضِعَا  ۞  بَيْنَ يَدَيْ غَاسِلِهِ تَنْتَفِعَا",
-      "fr": "Demeure devant ton maître spirituel semblable au défunt remis entre les mains du laveur rituel : tu en tireras un bien immense."
+      "fr": "Demeure devant ton maître spirituel semblable au défunt remis entre les mains du laveur rituel : tu en tireras un bien immense.",
+      "wo": "Nekkal ci kanamu sa sëriñ mel ni néew bu ñu teg ci loxoy ki koy sang: dinga ci jariñoo njariñ lu réy."
     },
     {
       "n": 207,
       "h1": "وَإِنْ تَكُنْ لِلْعِلْمِ ذَا تَعَلُّمِ",
       "h2": "فَابْتَغِ لِلَّهِ رِضَى الْمُعَلِّمِ",
       "ar": "وَإِنْ تَكُنْ لِلْعِلْمِ ذَا تَعَلُّمِ  ۞  فَابْتَغِ لِلَّهِ رِضَى الْمُعَلِّمِ",
-      "fr": "Et si tu es étudiant en quête de savoir religieux, recherche uniquement pour Allah l'agrément de ton enseignant."
+      "fr": "Et si tu es étudiant en quête de savoir religieux, recherche uniquement pour Allah l'agrément de ton enseignant.",
+      "wo": "Te soo nekkee taalibe biy wut xam-xamu diine, wutal ngir Yàlla rekk ngërëmu sa jàngalekat."
     },
     {
       "n": 208,
       "h1": "وَكُنْ لَدَى شَيْخِكَ كَالْمَمْلُوكِ",
       "h2": "تَبْلُغْ بِهِ دَرَجَةَ الْمُلُوكِ",
       "ar": "وَكُنْ لَدَى شَيْخِكَ كَالْمَمْلُوكِ  ۞  تَبْلُغْ بِهِ دَرَجَةَ الْمُلُوكِ",
-      "fr": "Sois auprès de ton maître à la manière d'un serviteur entièrement dévoué : tu atteindras par lui le rang spirituel des rois."
+      "fr": "Sois auprès de ton maître à la manière d'un serviteur entièrement dévoué : tu atteindras par lui le rang spirituel des rois.",
+      "wo": "Nekkal ci wetu sa sëriñ mel ni ab jaam bu jébbalu léppam: dinga ci àgg ci darajay buur yi ci wàllu ruu."
     },
     {
       "n": 209,
       "h1": "وَاعْلَمْ بِأَنَّ النَّفْعَ لَا يُنَالُ",
       "h2": "إِلَّا بِإِجْلَالٍ عَلَى مَا قَالُوا",
       "ar": "وَاعْلَمْ بِأَنَّ النَّفْعَ لَا يُنَالُ  ۞  إِلَّا بِإِجْلَالٍ عَلَى مَا قَالُوا",
-      "fr": "Sache que le fruit véritable de l'éducation ne s'obtient que par la vénération respectueuse, comme l'ont affirmé les maîtres."
+      "fr": "Sache que le fruit véritable de l'éducation ne s'obtient que par la vénération respectueuse, comme l'ont affirmé les maîtres.",
+      "wo": "Xamal ne njariñ lu dëggu ci yar du jotu mukk lu dul ci màggal ak worma, ni ko sëriñ yi dëggalee."
     },
     {
       "n": 210,
       "h1": "بِقَدْرِ إِجْلَالِكَ شَيْخَكَ تَفُوزْ",
       "h2": "بِمَا تُرِيدُ وَبِهِ الْيُمْنَ تَحُوزْ",
       "ar": "بِقَدْرِ إِجْلَالِكَ شَيْخَكَ تَفُوزْ  ۞  بِمَا تُرِيدُ وَبِهِ الْيُمْنَ تَحُوزْ",
-      "fr": "C'est à la mesure exacte de ton respect envers ton cheikh que tu réussiras dans tes vœux et recueilleras la bénédiction."
+      "fr": "C'est à la mesure exacte de ton respect envers ton cheikh que tu réussiras dans tes vœux et recueilleras la bénédiction.",
+      "wo": "Ci kemug worma gi nga jox sa sëriñ rekk la ngay ame ndam ci say mébét, te ci la ngay jote barke."
     },
     {
       "n": 211,
       "h1": "فَكُلُّ مَنْ لَمْ يُرْضِ شَيْخَهُ فَلَا",
       "h2": "يَنَالُ فِي تِلْمِيذِهِ مَا أَمَّلَا",
       "ar": "فَكُلُّ مَنْ لَمْ يُرْضِ شَيْخَهُ فَلَا  ۞  يَنَالُ فِي تِلْمِيذِهِ مَا أَمَّلَا",
-      "fr": "Ainsi, quiconque ne satisfait pas son propre maître n'obtiendra pas non plus auprès de ses futurs disciples ce qu'il espère."
+      "fr": "Ainsi, quiconque ne satisfait pas son propre maître n'obtiendra pas non plus auprès de ses futurs disciples ce qu'il espère.",
+      "wo": "Noonu, képp ku jotul ngërëmu sëriñam, moom itam du jot mukk ci ay taalibeem li mu yaakaar."
     },
     {
       "n": 212,
       "h1": "بَلْ رُبَّ شَخْصٍ بِالْعُلُومِ يُعْلِنُ",
       "h2": "وَلَا يَنَالُ مَنْ إِلَيْهِ يَرْكَنُ",
       "ar": "بَلْ رُبَّ شَخْصٍ بِالْعُلُومِ يُعْلِنُ  ۞  وَلَا يَنَالُ مَنْ إِلَيْهِ يَرْكَنُ",
-      "fr": "Bien au contraire, tel individu proclame publiquement des sciences sans jamais obtenir la confiance ni le cœur de ceux auprès de qui il s'appuie."
+      "fr": "Bien au contraire, tel individu proclame publiquement des sciences sans jamais obtenir la confiance ni le cœur de ceux auprès de qui il s'appuie.",
+      "wo": "Waaye sax, am na nit ku di feeñal xam-xam yu bari ci kanamu nit ñi, te du am mukk kóolute walla xolu ñi mu wéeru."
     },
     {
       "n": 213,
       "h1": "أَعَاذَنَا اللَّهُ وَإِيَّاكُمْ مَعَا",
       "h2": "مِنْ كُلِّ عِلْمٍ عَالِمًا لَمْ يَنْفَعَا",
       "ar": "أَعَاذَنَا اللَّهُ وَإِيَّاكُمْ مَعَا  ۞  مِنْ كُلِّ عِلْمٍ عَالِمًا لَمْ يَنْفَعَا",
-      "fr": "Qu'Allah nous préserve, vous et nous ensemble, de tout savoir dépourvu d'utilité et de tout savant qui ne profite point."
+      "fr": "Qu'Allah nous préserve, vous et nous ensemble, de tout savoir dépourvu d'utilité et de tout savant qui ne profite point.",
+      "wo": "Yàlla na nu Yàlla musal, nun ak yeen ñépp, ci bépp xam-xam bu amul njariñ ak ci bépp boroom xam-xam bu dul jariñ."
     },
     {
       "n": 214,
       "h1": "وَالْأَخُ حَقًّا وَالْخَلِيلُ صِدْقَا",
       "h2": "أَنْدَرُ مِنْ كُلِّ قَلِيلٍ حَقَّا",
       "ar": "وَالْأَخُ حَقًّا وَالْخَلِيلُ صِدْقَا  ۞  أَنْدَرُ مِنْ كُلِّ قَلِيلٍ حَقَّا",
-      "fr": "En vérité, le frère véritable et l'ami fidèle sont plus rares que la chose la plus rare au monde."
+      "fr": "En vérité, le frère véritable et l'ami fidèle sont plus rares que la chose la plus rare au monde.",
+      "wo": "Ci dëgg-dëgg, mbokk mu sell mi ak xarit bu wóor bi ñoo gën a jafe gis lépp lu néew ci àddina."
     },
     {
       "n": 215,
       "h1": "فَهْوَ الَّذِي كَقَوْلِ مَنْ جَلَا الْحَلَكْ",
       "h2": "إِنَّ أَخَاكَ الْحَقَّ مَنْ يَسْعَى مَعَكْ",
       "ar": "فَهْوَ الَّذِي كَقَوْلِ مَنْ جَلَا الْحَلَكْ  ۞  إِنَّ أَخَاكَ الْحَقَّ مَنْ يَسْعَى مَعَكْ",
-      "fr": "C'est celui que décrit le sage qui a dissipé les ténèbres : « Ton vrai frère est celui qui s'engage à tes côtés,"
+      "fr": "C'est celui que décrit le sage qui a dissipé les ténèbres : « Ton vrai frère est celui qui s'engage à tes côtés,",
+      "wo": "Moom mooy ki nga xam ne boroom xel bi dàq lëndëm gi misaal na ko nii: « Sa mbokk mu dëgg mooy kiy dox ak yaw,"
     },
     {
       "n": 216,
       "h1": "وَمَنْ يَضُرُّ نَفْسَهُ لِيَنْفَعَكْ",
       "h2": "وَمَنْ إِذَا رَيْبُ الزَّمَانِ صَدَّعَكْ",
       "ar": "وَمَنْ يَضُرُّ نَفْسَهُ لِيَنْفَعَكْ  ۞  وَمَنْ إِذَا رَيْبُ الزَّمَانِ صَدَّعَكْ",
-      "fr": "Celui qui accepte de se priver lui-même pour te rendre service, et qui, lorsque les vicissitudes du temps te brisent,"
+      "fr": "Celui qui accepte de se priver lui-même pour te rendre service, et qui, lorsque les vicissitudes du temps te brisent,",
+      "wo": "Kiy nangu ñàkkal boppam ngir jariñ la, te bu nattu walla jafe-jafey jamono dammee la,"
     },
     {
       "n": 217,
       "h1": "شَتَّتَ فِيكَ شَمْلَهُ لِيَجْمَعَكْ",
       "h2": "قُلْتُ وَمَنْ يُخْفِي الْخَنَى لِيَرْفَعَكْ",
       "ar": "شَتَّتَ فِيكَ شَمْلَهُ لِيَجْمَعَكْ  ۞  قُلْتُ وَمَنْ يُخْفِي الْخَنَى لِيَرْفَعَكْ",
-      "fr": "Disperse ses propres affaires pour te rassembler et te relever. » J'ajoute : et celui qui dissimule tes fautes pour t'élever."
+      "fr": "Disperse ses propres affaires pour te rassembler et te relever. » J'ajoute : et celui qui dissimule tes fautes pour t'élever.",
+      "wo": "Dafay tasaare ay mbiram ngir dajale la te yékkati la. » Maa ci dolli ne: ak kiy suturaal say njumte ngir kaweel la."
     },
     {
       "n": 218,
       "h1": "فَقَدْ ذَكَرْتُ جُمْلَةً مِنَ الْأَدَبْ",
       "h2": "تَقْضِي لِمَنْ لَازَمَهَا كُلَّ أَرَبْ",
       "ar": "فَقَدْ ذَكَرْتُ جُمْلَةً مِنَ الْأَدَبْ  ۞  تَقْضِي لِمَنْ لَازَمَهَا كُلَّ أَرَبْ",
-      "fr": "J'ai ainsi exposé un ensemble choisi de règles de bienséance qui comblent tous les besoins de celui qui s'y attache avec constance."
+      "fr": "J'ai ainsi exposé un ensemble choisi de règles de bienséance qui comblent tous les besoins de celui qui s'y attache avec constance.",
+      "wo": "Noonu, lim naa fi dajale bu mat ci sàrti tëggin ju rafet (al-adab) yiy faj bépp soxlay ku ci sax ci wóor."
     },
     {
       "n": 219,
       "h1": "كَافِيَةً لِمَنْ لَهَا تَأَمَّلَا",
       "h2": "شَافِيَةً لِمَنْ بِهَا قَدْ عَمِلَا",
       "ar": "كَافِيَةً لِمَنْ لَهَا تَأَمَّلَا  ۞  شَافِيَةً لِمَنْ بِهَا قَدْ عَمِلَا",
-      "fr": "Un ensemble pleinement suffisant pour quiconque le médite avec attention, et parfaitement salutaire pour quiconque le met en pratique,"
+      "fr": "Un ensemble pleinement suffisant pour quiconque le médite avec attention, et parfaitement salutaire pour quiconque le met en pratique,",
+      "wo": "Dajale bu doy sëkk ci képp ku ko xalaat ak xel mu dal, te di faj xol bu mat sëkk ci képp ku ko jëfe,"
     },
     {
       "n": 220,
       "h1": "دَلِيلَةً لِذِي الْحِجَى عَلَى فُرُوعْ",
       "h2": "ذَا الْبَابِ إِنْ بِهَا اقْتَدَى مَعَ الْخُشُوعْ",
       "ar": "دَلِيلَةً لِذِي الْحِجَى عَلَى فُرُوعْ  ۞  ذَا الْبَابِ إِنْ بِهَا اقْتَدَى مَعَ الْخُشُوعْ",
-      "fr": "Guidant l'homme doué d'intelligence vers toutes les ramifications de cette science s'il s'en inspire avec humilité,"
+      "fr": "Guidant l'homme doué d'intelligence vers toutes les ramifications de cette science s'il s'en inspire avec humilité,",
+      "wo": "Di gindi boroom xel mu rafet bi jëme ko ci bànqaasi xam-xam bii yépp, su ko roye ànd ak woyof-bopp,"
     },
     {
       "n": 221,
       "h1": "حَتَّى يُكَمِّلَ فُنُونَ الْأَدَبِ",
       "h2": "ثُمَّتَ مِنْ طَرَائِقِ التَّأَدُّبِ",
       "ar": "حَتَّى يُكَمِّلَ فُنُونَ الْأَدَبِ  ۞  ثُمَّتَ مِنْ طَرَائِقِ التَّأَدُّبِ",
-      "fr": "Jusqu'à parfaire toutes les branches de la bonne conduite. De plus, parmi les voies de l'éducation morale,"
+      "fr": "Jusqu'à parfaire toutes les branches de la bonne conduite. De plus, parmi les voies de l'éducation morale,",
+      "wo": "Ba mu matal lépp lu aju ci jikko yu rafet yi. Rax-ci-dolli, bokk na ci yooni yar ak tëggin,"
     },
     {
       "n": 222,
       "h1": "فِعْلُكَ مَا نَظَرْتَ بِاسْتِحْسَانِ",
       "h2": "وَتَرْكُ مَا نَظَرْتَ بِاسْتِهْجَانِ",
       "ar": "فِعْلُكَ مَا نَظَرْتَ بِاسْتِحْسَانِ  ۞  وَتَرْكُ مَا نَظَرْتَ بِاسْتِهْجَانِ",
-      "fr": "Il y a le fait d'accomplir ce que tu observes de beau chez autrui et d'abandonner tout ce que tu juges laid ou blâmable."
+      "fr": "Il y a le fait d'accomplir ce que tu observes de beau chez autrui et d'abandonner tout ce que tu juges laid ou blâmable.",
+      "wo": "Def li nga gis ne dafa rafet ci nit ñi, te bàyyi lépp loo gis ne dafa ñaaw walla mu sibu."
     },
     {
       "n": 223,
       "h1": "وَبَعْضُهُمْ قِيلَ لَهُ مَنْ أَدَّبَكْ",
       "h2": "أَيْ مَنْ بِهِ اقْتَدَيْتَ حَتَّى هَذَّبَكْ",
       "ar": "وَبَعْضُهُمْ قِيلَ لَهُ مَنْ أَدَّبَكْ  ۞  أَيْ مَنْ بِهِ اقْتَدَيْتَ حَتَّى هَذَّبَكْ",
-      "fr": "On demanda un jour à l'un des sages : « Qui t'a éduqué, c'est-à-dire quel modèle as-tu suivi pour atteindre une telle maîtrise ? »"
+      "fr": "On demanda un jour à l'un des sages : « Qui t'a éduqué, c'est-à-dire quel modèle as-tu suivi pour atteindre une telle maîtrise ? »",
+      "wo": "Laaj nañu benn bés kenn ci boroom xel yi ne ko: « Ku la yar, maanaam ban royuwaay nga topp ba àgg ci sellal sa bopp nii? »"
     },
     {
       "n": 224,
       "h1": "فَقَالَ كُنْتُ الدَّهْرَ أَنْظُرُ إِلَى",
       "h2": "جَهْلِ الَّذِي ضَلَالُهُ قَدِ انْجَلَى",
       "ar": "فَقَالَ كُنْتُ الدَّهْرَ أَنْظُرُ إِلَى  ۞  جَهْلِ الَّذِي ضَلَالُهُ قَدِ انْجَلَى",
-      "fr": "Il répondit : « J'observais sans cesse les écarts et l'ignorance de celui dont l'égarement apparaissait au grand jour,"
+      "fr": "Il répondit : « J'observais sans cesse les écarts et l'ignorance de celui dont l'égarement apparaissait au grand jour,",
+      "wo": "Mu tontu ne: « Daan naa seetlu saa su nekk njumte ak ñàkk xam gi ki nga xam ne réeram feeñ na ci leer,"
     },
     {
       "n": 225,
       "h1": "ثُمَّ أَكُونُ عَنْهُ ذَا اجْتِنَابِ",
       "h2": "هُنَا انْتَهَتْ خَاتِمَةُ الْجَوَابِ",
       "ar": "ثُمَّ أَكُونُ عَنْهُ ذَا اجْتِنَابِ  ۞  هُنَا انْتَهَتْ خَاتِمَةُ الْجَوَابِ",
-      "fr": "Puis je m'en tenais soigneusement à l'écart. » Ici prend fin la conclusion de la réponse versifiée."
+      "fr": "Puis je m'en tenais soigneusement à l'écart. » Ici prend fin la conclusion de la réponse versifiée.",
+      "wo": "Gannaaw gi ma sori ko bu baax. » Fii la mujjug tontu wi ñu taalif yem."
     },
     {
       "n": 226,
       "h1": "قَدِ انْتَهَى نَهْجُ قَضَاءِ الْحَاجِ",
       "h2": "فِي حَصْدِ زَرْعِ شَيْخِنَا الدَّلْحَاجِي",
       "ar": "قَدِ انْتَهَى نَهْجُ قَضَاءِ الْحَاجِ  ۞  فِي حَصْدِ زَرْعِ شَيْخِنَا الدَّلْحَاجِي",
-      "fr": "Ainsi s'achève « Nahju Qadâ'il Hâj fî Hasdi Zar'i Shaykhinâ ad-Dalhâjî » (La Voie de la Satisfaction des Besoins)."
+      "fr": "Ainsi s'achève « Nahju Qadâ'il Hâj fî Hasdi Zar'i Shaykhinâ ad-Dalhâjî » (La Voie de la Satisfaction des Besoins).",
+      "wo": "Noonu la taalif bi di « Nahju Qadâ'il Hâj fî Hasdi Zar'i Shaykhinâ ad-Dalhâjî » (Yoonu Faju Soxla yi) jeexe."
     },
     {
       "n": 227,
       "h1": "أَلْحَمْدُ لِلَّهِ الْمُعِينِ الرَّاجِي",
       "h2": "عَلَى الَّذِي أَعْطَى مِنِ اسْتِخْرَاجِ",
       "ar": "أَلْحَمْدُ لِلَّهِ الْمُعِينِ الرَّاجِي  ۞  عَلَى الَّذِي أَعْطَى مِنِ اسْتِخْرَاجِ",
-      "fr": "Louange à Allah Qui assiste celui qui L'implore, pour l'inspiration et l'extraction féconde qu'Il m'a accordées,"
+      "fr": "Louange à Allah Qui assiste celui qui L'implore, pour l'inspiration et l'extraction féconde qu'Il m'a accordées,",
+      "wo": "Cant ñeel na Yàlla Miy dimbali kiy ñaan ci Moom, ci xel ak génneg xam-xam gu am njariñ gi Mu ma may,"
     },
     {
       "n": 228,
       "h1": "شَكَرْتُهُ جَلَّ عَلَى الْإِخْرَاجِ",
       "h2": "مِنَ الشَّقَاوَةِ وَالِاسْتِدْرَاجِ",
       "ar": "شَكَرْتُهُ جَلَّ عَلَى الْإِخْرَاجِ  ۞  مِنَ الشَّقَاوَةِ وَالِاسْتِدْرَاجِ",
-      "fr": "Je Le remercie, Lui le Très-Haut, de m'avoir tiré de la détresse spirituelle et des illusions trompeuses."
+      "fr": "Je Le remercie, Lui le Très-Haut, de m'avoir tiré de la détresse spirituelle et des illusions trompeuses.",
+      "wo": "Maa ngi Koy sant, Moom Mi màgg te kawe, ci li Mu ma génnee ci toroxtey ruu ak ci naxu àddina."
     },
     {
       "n": 229,
       "h1": "ثُمَّ الصَّلَاةُ وَسَلَامُهُ مَعَا",
       "h2": "عَلَى الَّذِي كُلَّ الْمَزَايَا جَمَعَا",
       "ar": "ثُمَّ الصَّلَاةُ وَسَلَامُهُ مَعَا  ۞  عَلَى الَّذِي كُلَّ الْمَزَايَا جَمَعَا",
-      "fr": "Puis, que Sa prière et Son salut réunis descendent sur celui qui a rassemblé toutes les perfections et précellences,"
+      "fr": "Puis, que Sa prière et Son salut réunis descendent sur celui qui a rassemblé toutes les perfections et précellences,",
+      "wo": "Gannaaw gi, na julli ak jàmmam yu ànd wàcc ci ki dajale bépp mat ak bépp ngëneel,"
     },
     {
       "n": 230,
       "h1": "سَيِّدِنَا الْهَادِي الَّذِي قَدْ نَفَعَا",
       "h2": "مُحَمَّدٍ شَفِيعِ كُلِّ الشُّفَعَا",
       "ar": "سَيِّدِنَا الْهَادِي الَّذِي قَدْ نَفَعَا  ۞  مُحَمَّدٍ شَفِيعِ كُلِّ الشُّفَعَا",
-      "fr": "Notre maître et guide bienfaisant Muhammad, l'intercesseur suprême de tous les intercesseurs,"
+      "fr": "Notre maître et guide bienfaisant Muhammad, l'intercesseur suprême de tous les intercesseurs,",
+      "wo": "Sunu sang ak sunu gindikat bi baax, Muḥammad (PSL), rammukat bi gën a màgg ci rammukat yépp,"
     },
     {
       "n": 231,
       "h1": "سَيِّدِنَا الْمَمْدُوحِ فِي الْقُرْآنِ",
       "h2": "بِالْخُلُقِ الْعَظِيمِ وَالْإِحْسَانِ",
       "ar": "سَيِّدِنَا الْمَمْدُوحِ فِي الْقُرْآنِ  ۞  بِالْخُلُقِ الْعَظِيمِ وَالْإِحْسَانِ",
-      "fr": "Notre seigneur dont le Coran lui-même fait l'éloge pour la grandeur de son caractère et sa bienfaisance,"
+      "fr": "Notre seigneur dont le Coran lui-même fait l'éloge pour la grandeur de son caractère et sa bienfaisance,",
+      "wo": "Sunu sang bi Alxuraan ci boppam di tagg ngir màggaayu jikkoom ak rafetal (ihsaan) gi mu àndal,"
     },
     {
       "n": 232,
       "h1": "وَآلِهِ وَصَحْبِهِ الْإِخْوَانِ",
       "h2": "ذَوِي التَّحَابُّبِ بِلَا أَضْغَانِ",
       "ar": "وَآلِهِ وَصَحْبِهِ الْإِخْوَانِ  ۞  ذَوِي التَّحَابُّبِ بِلَا أَضْغَانِ",
-      "fr": "Ainsi que sur sa famille et ses nobles compagnons, frères unis par une affection sincère et exempte de rancune."
+      "fr": "Ainsi que sur sa famille et ses nobles compagnons, frères unis par une affection sincère et exempte de rancune.",
+      "wo": "Moom ak ay bokkam ak ay Sahabaam yu màgg ya, ay mbokk yu boole cofeel gu sell gu amul benn mbañeel."
     },
     {
       "n": 233,
       "h1": "وَأَسْأَلُ اللَّهَ بِهِ ثُمَّ بِهِمْ",
       "h2": "مَغْفِرَةً تَجُرُّنِي لِقُرْبِهِمْ",
       "ar": "وَأَسْأَلُ اللَّهَ بِهِ ثُمَّ بِهِمْ  ۞  مَغْفِرَةً تَجُرُّنِي لِقُرْبِهِمْ",
-      "fr": "Je demande à Allah, par lui puis par eux, un pardon plénier qui m'attire vers leur sainte proximité,"
+      "fr": "Je demande à Allah, par lui puis par eux, un pardon plénier qui m'attire vers leur sainte proximité,",
+      "wo": "Maa ngi ñaan Yàlla, ci barkeb Yonent bi (PSL) ak ci barke seen bopp, njéggal gu mat sëkk guy xëcc ma jëm ci seen jegeyaay bu sell,"
     },
     {
       "n": 234,
       "h1": "وَأَنْ يَزِيدَنِي بِهِ وَبِهِمُ",
       "h2": "عِلْمًا يَقُودُنِي إِلَى حُبِّهِمُ",
       "ar": "وَأَنْ يَزِيدَنِي بِهِ وَبِهِمُ  ۞  عِلْمًا يَقُودُنِي إِلَى حُبِّهِمُ",
-      "fr": "Et qu'Il m'accorde, par lui et par eux, un surcroît de science lumineuse qui me conduise à les aimer davantage."
+      "fr": "Et qu'Il m'accorde, par lui et par eux, un surcroît de science lumineuse qui me conduise à les aimer davantage.",
+      "wo": "Te Mu yokk ma, ci barkeem ak seen barke, xam-xam bu leer buy jiite ma jëm ci gën leen a bëgg."
     },
     {
       "n": 235,
       "h1": "وَأَنْ يَكُونَ النَّظْمُ لِي وَسِيلَهْ",
       "h2": "وَلِلْمُرِيدِينَ إِلَى الْفَضِيلَهْ",
       "ar": "وَأَنْ يَكُونَ النَّظْمُ لِي وَسِيلَهْ  ۞  وَلِلْمُرِيدِينَ إِلَى الْفَضِيلَهْ",
-      "fr": "Que ce poème soit pour moi et pour tous les disciples un moyen privilégié d'accéder à la vertu,"
+      "fr": "Que ce poème soit pour moi et pour tous les disciples un moyen privilégié d'accéder à la vertu,",
+      "wo": "Yàlla na taalif bii doon ngir man ak ngir taalibe yépp yoon wu barkeel wuy jëme ci ngëneel ak njub,"
     },
     {
       "n": 236,
       "h1": "وَأَنْ يَكُونَ حَاوِيًا لِلْبَرَكَهْ",
       "h2": "وَأَنْ يَكُونَ وَاقِيًا لِلْمَهْلَكَهْ",
       "ar": "وَأَنْ يَكُونَ حَاوِيًا لِلْبَرَكَهْ  ۞  وَأَنْ يَكُونَ وَاقِيًا لِلْمَهْلَكَهْ",
-      "fr": "Qu'il soit rempli de bénédiction divine (baraka) et qu'il constitue un bouclier protecteur contre la perdition,"
+      "fr": "Qu'il soit rempli de bénédiction divine (baraka) et qu'il constitue un bouclier protecteur contre la perdition,",
+      "wo": "Yàlla na mu fees ak barkeb Sunu Boroom, te mu doon aarukaay buy musal ci bépp alku,"
     },
     {
       "n": 237,
       "h1": "وَأَنْ يَكُونَ دَافِعَ الشَّقَاءِ",
       "h2": "وَأَنْ يَكُونَ شَافِيًا لِلدَّاءِ",
       "ar": "وَأَنْ يَكُونَ دَافِعَ الشَّقَاءِ  ۞  وَأَنْ يَكُونَ شَافِيًا لِلدَّاءِ",
-      "fr": "Qu'il repousse loin de nous le malheur et soit un remède efficace pour les maux du cœur,"
+      "fr": "Qu'il repousse loin de nous le malheur et soit un remède efficace pour les maux du cœur,",
+      "wo": "Yàlla na mu dàq sori ci nun toroxte ak musiba, te doon garab buy faj féebari xol yi,"
     },
     {
       "n": 238,
       "h1": "وَأَنْ يَكُونَ سَبَبَ الْوُصُولِ",
       "h2": "لَنَا مَعًا لِلَّهِ وَالرَّسُولِ",
       "ar": "وَأَنْ يَكُونَ سَبَبَ الْوُصُولِ  ۞  لَنَا مَعًا لِلَّهِ وَالرَّسُولِ",
-      "fr": "Et qu'il soit pour nous tous une voie bénie d'accession à la proximité d'Allah et de Son Messager."
+      "fr": "Et qu'il soit pour nous tous une voie bénie d'accession à la proximité d'Allah et de Son Messager.",
+      "wo": "Te Yàlla na mu doon ngir nun ñépp yoon wu barkeel wuy àggale ci jegeyaayu Yàlla ak Njiitu Yàlla bi (PSL)."
     },
     {
       "n": 239,
       "h1": "وَأَنْ يَكُونَ جَالِبًا لِلْجَنَّهْ",
       "h2": "وَأَنْ يَكُونَ عَنْ عَذَابٍ جُنَّهْ",
       "ar": "وَأَنْ يَكُونَ جَالِبًا لِلْجَنَّهْ  ۞  وَأَنْ يَكُونَ عَنْ عَذَابٍ جُنَّهْ",
-      "fr": "Qu'il nous attire vers le Paradis et nous serve de rempart protecteur contre tout châtiment,"
+      "fr": "Qu'il nous attire vers le Paradis et nous serve de rempart protecteur contre tout châtiment,",
+      "wo": "Yàlla na mu nu xëcc jëme ca Àjjana te doonal nu aarukaay bu nu musal ci bépp mbugal,"
     },
     {
       "n": 240,
       "h1": "وَأَنْ يَكُونَ سَبَبَ السَّعَادَهْ",
       "h2": "وَالْعِلْمِ وَالْعَمَلِ وَالْعِبَادَهْ",
       "ar": "وَأَنْ يَكُونَ سَبَبَ السَّعَادَهْ  ۞  وَالْعِلْمِ وَالْعَمَلِ وَالْعِبَادَهْ",
-      "fr": "Qu'il soit une source de félicité éternelle, de science utile, d'action droite et d'adoration sincère,"
+      "fr": "Qu'il soit une source de félicité éternelle, de science utile, d'action droite et d'adoration sincère,",
+      "wo": "Yàlla na mu doon sababu mbégte mu sax dàkk, ak xam-xam bu am njariñ, ak jëf ju jub ak jaamu Yàlla gu sell,"
     },
     {
       "n": 241,
       "h1": "وَأَنْ يَجُرَّنَا لِحُسْنِ الْخَاتِمَهْ",
       "h2": "بِجَاهِ وَالِدِ الْبَتُولِ فَاطِمَهْ",
       "ar": "وَأَنْ يَجُرَّنَا لِحُسْنِ الْخَاتِمَهْ  ۞  بِجَاهِ وَالِدِ الْبَتُولِ فَاطِمَهْ",
-      "fr": "Et qu'il nous assure une fin heureuse (husn al-khâtima), par le haut rang du père de la pure Fâtima."
+      "fr": "Et qu'il nous assure une fin heureuse (husn al-khâtima), par le haut rang du père de la pure Fâtima.",
+      "wo": "Te Yàlla na mu nu àggale ci mujj gu rafet (husn al-xaatima), ci darajay baayu Faatima ju sell ja (PSL)."
     },
     {
       "n": 242,
       "h1": "صَلَّى الْإِلَٰهُ الْمَالِكُ الْأَرْبَابِ",
       "h2": "عَلَيْهِ وَالْآلِ مَعَ الْأَصْحَابِ",
       "ar": "صَلَّى الْإِلَٰهُ الْمَالِكُ الْأَرْبَابِ  ۞  عَلَيْهِ وَالْآلِ مَعَ الْأَصْحَابِ",
-      "fr": "Que Dieu, Souverain absolu de tous les seigneurs, répande Sa bénédiction sur lui, sur sa famille et ses compagnons,"
+      "fr": "Que Dieu, Souverain absolu de tous les seigneurs, répande Sa bénédiction sur lui, sur sa famille et ses compagnons,",
+      "wo": "Na Yàlla, Buur bi moom boroom yépp, wàcce julli gi ci moom, ci ay bokkam ak ci ay Sahabaam,"
     },
     {
       "n": 243,
       "h1": "مَادَامَ ذُو تَخَلُّقٍ بِالْأَدَبِ",
       "h2": "يَنَالُ فِي الدَّارَيْنِ خَيْرَ مَطْلَبِ",
       "ar": "مَادَامَ ذُو تَخَلُّقٍ بِالْأَدَبِ  ۞  يَنَالُ فِي الدَّارَيْنِ خَيْرَ مَطْلَبِ",
-      "fr": "Tant que celui qui se pare de la bonne conduite obtient dans les deux mondes le meilleur de ses vœux,"
+      "fr": "Tant que celui qui se pare de la bonne conduite obtient dans les deux mondes le meilleur de ses vœux,",
+      "wo": "Fi ak képp ku sàmm jikko yu rafet ak tëggin ju rafet (al-adab) mu ngi jote ci ñaari kër yi (àddina ak Àllaaxira) li gën ci ay mébétam,"
     },
     {
       "n": 244,
       "h1": "وَاسْتَوْطَنَتْ أَنْوَارُ ذِي الْجَلَالِ",
       "h2": "قُلُوبَ أَهْلِ الصَّبْرِ وَالْكَمَالِ",
       "ar": "وَاسْتَوْطَنَتْ أَنْوَارُ ذِي الْجَلَالِ  ۞  قُلُوبَ أَهْلِ الصَّبْرِ وَالْكَمَالِ",
-      "fr": "Et tant que les lumières du Détenteur de la Majesté demeurent établies dans les cœurs des gens de patience et de perfection."
+      "fr": "Et tant que les lumières du Détenteur de la Majesté demeurent établies dans les cœurs des gens de patience et de perfection.",
+      "wo": "Te fi ak leeraayi Boroom Màggaay bi ñu ngi dëkk ci xoli boroom muñ yi ak boroom mat yi."
     }
   ]
 }

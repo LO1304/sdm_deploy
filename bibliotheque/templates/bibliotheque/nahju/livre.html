@@ -1,7 +1,7 @@
 {% extends 'bibliotheque/layout.html' %}
 {% load static %}
 
-{% block title %}Livre Complet · Nahju Qadâ'il Hâj (Arabe / Français · {{ total_versets }} Versets){% endblock %}
+{% block title %}Livre Complet · Nahju Qadâ'il Hâj (Arabe / Français / Wolof · {{ total_versets }} Versets){% endblock %}
 {% block wrapper_classes %}max-w-[820px] mx-auto pt-3 px-3.5{% endblock %}
 
 {% block content %}
@@ -122,7 +122,7 @@
             <div class="sm:col-span-6 relative">
                 <i class="fa-solid fa-magnifying-glass text-[11px] text-white/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="njl-search" value="{{ initial_query }}" oninput="njlApplyFilters(true)"
-                       placeholder="Rechercher (mot français, عربي ou n° 1–244)…"
+                       placeholder="Rechercher (français, wolof, عربي ou n° 1–244)…"
                        class="w-full pl-8 pr-3 py-2.5 rounded-xl bg-black/45 border border-white/12 text-white placeholder-white/35 text-xs focus:outline-none focus:border-gold-400" />
             </div>
             <div class="sm:col-span-4">
@@ -145,9 +145,7 @@
         <!-- OUTILS AFFICHAGE -->
         <div class="flex items-center justify-between gap-2 flex-wrap text-[10.5px] font-bold pt-1">
             <div class="flex items-center gap-1 flex-wrap">
-                <button type="button" data-l="both" onclick="njlSetLang('both')" class="njl-lang active px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">AR + FR</button>
-                <button type="button" data-l="ar" onclick="njlSetLang('ar')" class="njl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">عربي</button>
-                <button type="button" data-l="fr" onclick="njlSetLang('fr')" class="njl-lang px-2.5 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">FR</button>
+                {% include 'bibliotheque/apprentissage/_lang_pills.html' with lang_fn='njlSetLang' btn_cls='njl-lang' %}
                 <span class="w-px h-4 bg-white/15 mx-0.5"></span>
                 <button type="button" data-f="naskh" onclick="njlSetFont('naskh')" class="njl-font active px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Naskh</button>
                 <button type="button" data-f="amiri" onclick="njlSetFont('amiri')" class="njl-font px-2 py-1 rounded-lg bg-white/6 border border-white/12 text-white/75">Amiri</button>
@@ -168,7 +166,7 @@
     <div id="njl-list" class="space-y-3">
         <div class="njl-card rounded-2xl p-8 text-center text-xs text-white/65">
             <i class="fa-solid fa-spinner fa-spin text-gold-300 text-lg mb-2 block"></i>
-            Chargement des {{ total_versets }} versets Arabe / Français…
+            Chargement des {{ total_versets }} versets Arabe / Français / Wolof…
         </div>
     </div>
 
@@ -187,12 +185,11 @@
     if (!document.getElementById('nj-livre-root')) return;
 
     const API_URL = '{% url "api_nahju_versets" %}';
-    const PREF_KEY = 'sdm_nj_reader_prefs_v1';
+    const PREF_KEY = 'sdm_nj_reader_prefs_v3';
     const BM_KEY = 'sdm_nj_bookmarks_v1';
     const PAGE_SIZE = 40;
 
-    let prefs = { lang: 'both', arFont: 'naskh', parchment: false, arPx: 21, frPx: 14.5 };
-    try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+    let prefs = SDMTrilingual.loadPrefs(PREF_KEY, 'sdm_nj_reader_prefs_v1');
 
     let bookmarks = {};
     try { bookmarks = JSON.parse(localStorage.getItem(BM_KEY) || '{}') || {}; } catch (e) {}
@@ -241,17 +238,20 @@
     }
 
     function renderVerseHtml(v) {
-        const showAr = prefs.lang !== 'fr';
-        const showFr = prefs.lang !== 'ar';
+        const lf = SDMTrilingual.langFlags(prefs.lang);
+        const showAr = lf.showAr;
+        const showFr = lf.showFr;
+        const showWo = lf.showWo;
         const on = Boolean(bookmarks[String(v.n)]);
         const parch = prefs.parchment ? 'njl-parchment' : '';
         const fCls = prefs.arFont === 'amiri' ? 'font-amiri' : '';
         const px = dynamicPx(v);
 
-        const heading = (v.tar || v.tfr) ? `
+        const heading = (v.tar || v.tfr || v.two) ? `
             <div class="pt-4 pb-1 text-center space-y-0.5">
                 ${v.tar ? `<p class="njl-ar ${fCls} text-gold-300 text-xl leading-normal">۞ ${esc(v.tar)} ۞</p>` : ''}
                 ${v.tfr ? `<p class="text-[10.5px] font-extrabold uppercase tracking-widest text-emerald-300">${esc(v.tfr)}</p>` : ''}
+                ${v.two && showWo ? `<p class="text-[10.5px] font-bold text-amber-300">${esc(v.two)}</p>` : ''}
             </div>
         ` : '';
 
@@ -285,6 +285,7 @@
                 ${basmala}
                 ${showAr ? `<div class="njl-ar-box rounded-xl px-4 sm:px-5 py-3.5">${bayt}</div>` : ''}
                 ${showFr ? `<p class="njl-fr text-white/95 leading-[1.72] font-medium" style="font-size:${prefs.frPx}px;">${esc(v.fr)}</p>` : ''}
+                ${showWo ? SDMTrilingual.renderWolofBlock(v, prefs.frPx, true) : ''}
                 ${khatima}
             </article>
         `;
@@ -399,9 +400,8 @@
     window.njlCopy = function(n, btn) {
         const v = allVerses.find(x => x.n === n);
         if (!v) return;
-        const arLine = (v.h1 && v.h2) ? `${v.h1}  ۞  ${v.h2}` : (v.h1 || v.h2 || '');
         try {
-            navigator.clipboard.writeText(`۞ Nahju Qadâ'il Hâj · v.${v.n}\n${arLine}\n${v.fr}\n— Cheikh Ahmadou Bamba (KLM)`);
+            navigator.clipboard.writeText(SDMTrilingual.formatCopyText("Nahju Qadâ'il Hâj", v, prefs.lang));
             const o = btn.innerHTML;
             btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
             setTimeout(() => { btn.innerHTML = o; }, 1000);
@@ -413,7 +413,7 @@
         .then(r => r.json())
         .then(data => {
             allVerses = (data.versets || []).map(v => Object.assign(v, {
-                _hay: norm(`${v.fr || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''}`)
+                _hay: norm(`${v.fr || ''} ${v.wo || ''} ${v.h1 || ''} ${v.h2 || ''} ${v.tar || ''} ${v.tfr || ''} ${v.two || ''}`)
             }));
             const initV = Number(document.getElementById('njl-jump')?.value || 0);
             if (initV >= 1 && initV <= 244) window.njlJumpTo();
