@@ -125,6 +125,56 @@
         </div>
     </a>
 
+    <!-- SOUS-CATÉGORIE : LIVRES EN AUDIO (PREMIER LIVRE AUDIO) -->
+    <div class="space-y-2.5 pt-1">
+        <div class="flex items-center justify-between px-1">
+            <h3 class="text-[11px] font-black uppercase tracking-widest text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-headphones"></i> Livres en Audio · Xam-Xam ci Dég
+            </h3>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[9px] font-black uppercase tracking-wider text-amber-200">Nouveau</span>
+        </div>
+
+        <a href="{% url 'masaalik_audio_home' %}" class="block rounded-[24px] p-4 bg-gradient-to-br from-[#0B2B20] via-[#133A28] to-[#1A1405] border border-amber-400/60 shadow-2xl tap-card" style="text-decoration:none;">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/60 text-[9px] font-black uppercase tracking-wider text-amber-200">
+                            <i class="fa-solid fa-microphone-lines mr-1"></i>1er Livre Audio
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-[9px] font-extrabold text-emerald-200">
+                            Partie 1 → Partie {{ masaalik_audio_stats.total_parties|default:80 }} · {{ masaalik_audio_stats.total_hours|default:33 }}h
+                        </span>
+                    </div>
+                    <h2 class="text-[16.5px] font-black text-white mt-1.5 leading-snug">
+                        Diangue Massalikoul Djinane ak Serigne Alioune Badara Ndiaye
+                    </h2>
+                    <p class="text-[11px] font-bold text-amber-300 mt-0.5">
+                        Explication intégrale en Wolof (Firi) + Versets Arabes correspondants étape par étape
+                    </p>
+                    <p class="text-[11.5px] text-white/80 mt-1.5 leading-snug">
+                        Suivez l'ouvrage dans l'ordre exact de l'introduction (Partie 1) jusqu'à la conclusion (Partie 80) : chaque cours associe ses versets arabes vocalisés (avec traduction FR/WO) et l'audio correspondant.
+                    </p>
+                    <div class="mt-3">
+                        <div class="flex items-center justify-between text-[10px] font-extrabold text-white/75 mb-1">
+                            <span id="hub-mja-count">0/{{ masaalik_audio_stats.total_steps|default:83 }} étapes écoutées</span>
+                            <span id="hub-mja-pct" class="text-amber-300">0%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-black/45 overflow-hidden">
+                            <div id="hub-mja-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400" style="width:3%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-lg flex-shrink-0 bg-emerald-950">
+                    <img src="{% static 'images/serigne_alioune_badara_ndiaye.jpg' %}" alt="Serigne Alioune Badara Ndiaye" class="w-full h-full object-cover">
+                </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-black text-amber-300">
+                <span><i class="fa-solid fa-play-circle mr-1.5"></i>Commencer l'écoute guidée (Partie 1 → 80)</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </div>
+        </a>
+    </div>
+
     <!-- 3. AUTRES ŒUVRES À VENIR -->
     <div class="space-y-2.5 pt-1">
         <div class="flex items-center justify-between px-1">
@@ -189,6 +239,17 @@
             const avg = Math.round((njDone.reduce((s, c) => s + (Number(c.note_20) || 0), 0) / njDone.length) * 10) / 10;
             njAvgEl.textContent = `${avg}/20`;
         }
+
+        const mjaRaw = JSON.parse(localStorage.getItem('sdm_masaalik_audio_v1') || '{}');
+        const mjaDone = Object.values(mjaRaw.completed || {}).filter(Boolean).length;
+        const mjaTotal = {{ masaalik_audio_stats.total_steps|default:83 }};
+        const mjaPct = mjaTotal ? Math.round((mjaDone / mjaTotal) * 100) : 0;
+        const mjaCountEl = document.getElementById('hub-mja-count');
+        const mjaPctEl = document.getElementById('hub-mja-pct');
+        const mjaBarEl = document.getElementById('hub-mja-bar');
+        if (mjaCountEl) mjaCountEl.textContent = `${mjaDone}/${mjaTotal} étapes écoutées`;
+        if (mjaPctEl) mjaPctEl.textContent = `${mjaPct}%`;
+        if (mjaBarEl) mjaBarEl.style.width = `${Math.max(3, mjaPct)}%`;
     } catch (e) {}
 })();
 </script>

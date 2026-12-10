@@ -1,0 +1,227 @@
+{% extends 'bibliotheque/layout.html' %}
+{% load static %}
+
+{% block title %}Diangue Massalikoul Djinane ak Serigne Alioune Badara Ndiaye · Livre Audio Xam Xam{% endblock %}
+{% block wrapper_classes %}max-w-[860px] mx-auto pt-3 px-3.5{% endblock %}
+
+{% block content %}
+<div class="space-y-4 pb-10">
+
+    <!-- Retour -->
+    <div class="flex items-center justify-between gap-2">
+        <a href="{% url 'apprentissage_home' %}" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/8 border border-white/15 text-[11.5px] font-extrabold text-white/85 hover:bg-white/12 transition" style="text-decoration:none;">
+            <i class="fa-solid fa-arrow-left text-amber-300"></i> Xam Xam
+        </a>
+        <a href="{% url 'masaalik_livre' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-extrabold text-emerald-200 hover:bg-emerald-500/25 transition" style="text-decoration:none;">
+            <i class="fa-solid fa-book-open"></i> Livre Intégral AR·FR·WO
+        </a>
+    </div>
+
+    <!-- HERO LIVRE AUDIO -->
+    <section class="relative rounded-[26px] overflow-hidden border border-amber-400/50 p-5 shadow-2xl"
+             style="background:radial-gradient(circle at top right, rgba(251,191,36,0.22), transparent 55%), linear-gradient(155deg, rgba(6,44,30,0.97), rgba(10,18,12,0.98));">
+        <div class="flex items-start gap-4">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-amber-400/75 shadow-xl flex-shrink-0 bg-emerald-950">
+                <img src="{% static 'images/serigne_alioune_badara_ndiaye.jpg' %}" alt="Serigne Alioune Badara Ndiaye" class="w-full h-full object-cover">
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[9.5px] font-black uppercase tracking-widest text-amber-200">
+                        <i class="fa-solid fa-headphones mr-1"></i>Premier Livre en Audio · Xam Xam
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[9.5px] font-extrabold text-emerald-200">
+                        Partie 1 → Partie {{ stats.total_parties }} · {{ stats.total_hours }}h
+                    </span>
+                </div>
+                <h1 class="text-lg sm:text-xl font-black text-white mt-2 leading-tight">
+                    Diangue Massalikoul Djinane ak Serigne Alioune Badara Ndiaye
+                </h1>
+                <p class="text-[12px] text-emerald-100/85 mt-1 leading-relaxed">
+                    Parcours complet en {{ stats.total_steps }} cours ordonnés : chaque étape réunit les versets arabes vocalisés de la leçon (avec traductions FR &amp; WO) et l'explication audio correspondante.
+                </p>
+            </div>
+        </div>
+
+        <!-- Barre de progression + Bouton Reprendre -->
+        <div class="mt-4 pt-3.5 border-t border-white/10 space-y-3">
+            <div>
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-white/80 mb-1">
+                    <span id="mja-prog-text">0 / {{ stats.total_steps }} étapes écoutées</span>
+                    <span id="mja-prog-pct" class="text-amber-300">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-black/50 overflow-hidden">
+                    <div id="mja-prog-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-300" style="width:3%;"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <a id="mja-resume-btn" href="{% url 'masaalik_audio_partie' 1 %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-black text-[12px] shadow-lg hover:brightness-105 transition" style="text-decoration:none;">
+                    <i class="fa-solid fa-play"></i> <span id="mja-resume-label">Commencer · Partie 1</span>
+                </a>
+                <span class="text-[11px] font-bold text-white/60">
+                    <i class="fa-solid fa-scroll text-amber-300/80 mr-1"></i>{{ stats.total_versets }} versets couverts
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- RECHERCHE & FILTRES -->
+    <div class="glass rounded-2xl p-3 border border-white/10 space-y-2.5">
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 text-xs"></i>
+            <input id="mja-search" type="search" placeholder="Rechercher une partie (ex: 12, 45, 80, Zikr, Patience, Introduction)..."
+                   class="w-full pl-9 pr-3 py-2 rounded-xl bg-black/40 border border-white/15 text-[12.5px] text-white placeholder-white/45 focus:outline-none focus:border-amber-400/60">
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap text-[11px] font-extrabold">
+            <button type="button" data-filter="all" onclick="mjaSetFilter('all')" class="mja-flt-btn px-3 py-1 rounded-lg bg-amber-400/20 border border-amber-300/50 text-amber-200">Toutes ({{ stats.total_steps }})</button>
+            <button type="button" data-filter="todo" onclick="mjaSetFilter('todo')" class="mja-flt-btn px-3 py-1 rounded-lg bg-white/6 border border-white/12 text-white/70">À écouter</button>
+            <button type="button" data-filter="done" onclick="mjaSetFilter('done')" class="mja-flt-btn px-3 py-1 rounded-lg bg-white/6 border border-white/12 text-white/70">Écoutées</button>
+        </div>
+    </div>
+
+    <!-- LISTE ORDONNÉE DES ÉTAPES GROUPÉES PAR PORTE -->
+    <div id="mja-groups-wrap" class="space-y-4">
+        {% for group in portes_groups %}
+        <section class="mja-porte-group space-y-2">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <div class="min-w-0">
+                    <span class="text-[9.5px] font-black uppercase tracking-widest text-amber-300">
+                        {% if group.numero == 0 %}Ouverture{% else %}Porte {{ group.numero }}{% endif %}
+                    </span>
+                    <h2 class="text-[14.5px] font-black text-white leading-tight">{{ group.titre }}</h2>
+                </div>
+                <span class="text-[10px] font-bold text-white/50 flex-shrink-0">{{ group.lessons|length }} cours</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {% for l in group.lessons %}
+                <a href="{% url 'masaalik_audio_partie' l.step %}"
+                   data-step="{{ l.step }}"
+                   data-search="{{ l.part_label|lower }} {{ l.titre|lower }} {{ l.v_start }} {{ l.v_end }}"
+                   class="mja-lesson-card group block rounded-2xl p-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 hover:border-amber-400/50 transition tap-card"
+                   style="text-decoration:none;">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-emerald-500/20 border border-amber-400/40 flex flex-col items-center justify-center flex-shrink-0">
+                            <span class="text-[8px] font-black uppercase text-amber-300 leading-none">N°</span>
+                            <span class="text-[13px] font-black text-white leading-tight">{{ l.step }}</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">{{ l.part_label }}</span>
+                                <span class="mja-done-badge hidden px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[8.5px] font-black text-emerald-200">
+                                    <i class="fa-solid fa-check mr-0.5"></i>Écoutée
+                                </span>
+                            </div>
+                            <h3 class="text-[13px] font-extrabold text-white mt-0.5 leading-snug line-clamp-2">{{ l.titre }}</h3>
+                            <div class="flex items-center gap-2.5 mt-1.5 text-[10.5px] font-bold text-white/60">
+                                <span><i class="fa-regular fa-clock text-amber-300/80 mr-1"></i>{{ l.duration_str }}</span>
+                                {% if l.v_start > 0 %}
+                                <span><i class="fa-solid fa-feather-pointed text-emerald-300/80 mr-1"></i>v. {{ l.v_start }}–{{ l.v_end }}</span>
+                                {% else %}
+                                <span><i class="fa-solid fa-book-open text-emerald-300/80 mr-1"></i>Introduction</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 flex items-center justify-center flex-shrink-0 group-hover:bg-amber-400 group-hover:text-black transition">
+                            <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+
+    <p id="mja-empty" class="hidden text-center text-[12.5px] font-bold text-white/55 py-6">
+        Aucun cours ne correspond à ce filtre.
+    </p>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function initMasaalikAudioHome() {
+    const KEY = 'sdm_masaalik_audio_v1';
+    const TOTAL = {{ stats.total_steps|default:83 }};
+    let curFilter = 'all';
+
+    function loadState() {
+        try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+        catch (e) { return {}; }
+    }
+
+    function applyProgressUI() {
+        const st = loadState();
+        const completed = st.completed || {};
+        const doneCount = Object.values(completed).filter(Boolean).length;
+        const pct = TOTAL ? Math.round((doneCount / TOTAL) * 100) : 0;
+
+        const txt = document.getElementById('mja-prog-text');
+        const pctEl = document.getElementById('mja-prog-pct');
+        const bar = document.getElementById('mja-prog-bar');
+        if (txt) txt.textContent = `${doneCount} / ${TOTAL} étapes écoutées`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (bar) bar.style.width = `${Math.max(3, pct)}%`;
+
+        const lastStep = Number(st.lastStep || 0);
+        if (lastStep >= 1 && lastStep <= TOTAL) {
+            const btn = document.getElementById('mja-resume-btn');
+            const lbl = document.getElementById('mja-resume-label');
+            if (btn) btn.href = `/masaalik/audio/partie/${lastStep}/`;
+            if (lbl) lbl.textContent = `Reprendre · Étape ${lastStep}`;
+        }
+
+        document.querySelectorAll('.mja-lesson-card').forEach(card => {
+            const step = card.getAttribute('data-step');
+            const isDone = Boolean(completed[step]);
+            const badge = card.querySelector('.mja-done-badge');
+            if (badge) badge.classList.toggle('hidden', !isDone);
+            card.classList.toggle('border-emerald-400/45', isDone);
+        });
+    }
+
+    function filterCards() {
+        const st = loadState();
+        const completed = st.completed || {};
+        const q = (document.getElementById('mja-search')?.value || '').trim().toLowerCase();
+        let visibleTotal = 0;
+
+        document.querySelectorAll('.mja-porte-group').forEach(sec => {
+            let secVisible = 0;
+            sec.querySelectorAll('.mja-lesson-card').forEach(card => {
+                const step = card.getAttribute('data-step');
+                const hay = card.getAttribute('data-search') || '';
+                const isDone = Boolean(completed[step]);
+                const matchFilter = curFilter === 'all' || (curFilter === 'done' ? isDone : !isDone);
+                const matchSearch = !q || hay.includes(q) || step === q;
+                const show = matchFilter && matchSearch;
+                card.classList.toggle('hidden', !show);
+                if (show) { secVisible++; visibleTotal++; }
+            });
+            sec.classList.toggle('hidden', secVisible === 0);
+        });
+
+        const emp = document.getElementById('mja-empty');
+        if (emp) emp.classList.toggle('hidden', visibleTotal > 0);
+    }
+
+    window.mjaSetFilter = function(f) {
+        curFilter = f;
+        document.querySelectorAll('.mja-flt-btn').forEach(b => {
+            const active = b.getAttribute('data-filter') === f;
+            b.className = 'mja-flt-btn px-3 py-1 rounded-lg ' + (active
+                ? 'bg-amber-400/20 border border-amber-300/50 text-amber-200'
+                : 'bg-white/6 border border-white/12 text-white/70');
+        });
+        filterCards();
+    };
+
+    const searchInput = document.getElementById('mja-search');
+    if (searchInput) searchInput.addEventListener('input', filterCards);
+
+    applyProgressUI();
+    filterCards();
+})();
+</script>
+{% endblock %}

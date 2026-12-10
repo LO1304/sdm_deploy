@@ -118,8 +118,12 @@
         const containerW = Math.max(280, Math.min(820, (container.clientWidth || 760) - 8));
         const unscaledVp = page.getViewport({ scale: 1 });
         const baseScale = containerW / unscaledVp.width;
-        const dpr = Math.min(2.0, window.devicePixelRatio || 1);
-        const vp = page.getViewport({ scale: baseScale * zoomFactor * dpr });
+        const dpr = Math.min(1.45, window.devicePixelRatio || 1);
+        let scale = baseScale * zoomFactor * dpr;
+        if (unscaledVp.width * unscaledVp.height * scale * scale > 2200000) {
+          scale = Math.sqrt(2200000 / (unscaledVp.width * unscaledVp.height));
+        }
+        const vp = page.getViewport({ scale });
 
         const canvas = document.createElement('canvas');
         canvas.width = Math.floor(vp.width);
@@ -128,21 +132,22 @@
         canvas.style.height = 'auto';
         canvas.style.display = 'block';
 
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-        if (destroyed) return;
+        await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp }).promise;
+        try { page.cleanup(); } catch (e) {}
+        if (destroyed) { canvas.width = 0; canvas.height = 0; return; }
 
-        slot.querySelectorAll('canvas').forEach((c) => c.remove());
+        slot.querySelectorAll('canvas').forEach((c) => { c.width = 0; c.height = 0; c.remove(); });
         slot.prepend(canvas);
         slot.style.minHeight = 'auto';
         renderedCanvases.delete(p);
         renderedCanvases.set(p, slot);
 
-        if (renderedCanvases.size > 26) {
+        if (renderedCanvases.size > 10) {
           for (const [oldP, oldSlot] of renderedCanvases) {
-            if (Math.abs(oldP - p) > 16) {
+            if (Math.abs(oldP - p) > 5) {
               const h = oldSlot.offsetHeight;
               if (h > 100) oldSlot.style.minHeight = h + 'px';
-              oldSlot.querySelectorAll('canvas').forEach((c) => c.remove());
+              oldSlot.querySelectorAll('canvas').forEach((c) => { c.width = 0; c.height = 0; c.remove(); });
               renderedCanvases.delete(oldP);
             }
           }
@@ -463,8 +468,12 @@
         const containerW = Math.max(280, Math.min(820, (container.clientWidth || 760) - 8));
         const unscaledVp = page.getViewport({ scale: 1 });
         const baseScale = containerW / unscaledVp.width;
-        const dpr = Math.min(2.0, window.devicePixelRatio || 1);
-        const vp = page.getViewport({ scale: baseScale * zoomFactor * dpr });
+        const dpr = Math.min(1.45, window.devicePixelRatio || 1);
+        let scale = baseScale * zoomFactor * dpr;
+        if (unscaledVp.width * unscaledVp.height * scale * scale > 2200000) {
+          scale = Math.sqrt(2200000 / (unscaledVp.width * unscaledVp.height));
+        }
+        const vp = page.getViewport({ scale });
 
         const canvas = document.createElement('canvas');
         canvas.width = Math.floor(vp.width);
@@ -473,23 +482,24 @@
         canvas.style.height = 'auto';
         canvas.style.display = 'block';
 
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-        if (destroyed) return;
+        await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport: vp }).promise;
+        try { page.cleanup(); } catch (e) {}
+        if (destroyed) { canvas.width = 0; canvas.height = 0; return; }
 
-        slot.querySelectorAll('canvas').forEach((c) => c.remove());
+        slot.querySelectorAll('canvas').forEach((c) => { c.width = 0; c.height = 0; c.remove(); });
         slot.prepend(canvas);
         slot.style.minHeight = 'auto';
         renderedSlots.delete(key);
         renderedSlots.set(key, slot);
 
         const curG = parseInt(slot.dataset.pageNum || String(currentPage), 10) || currentPage;
-        if (renderedSlots.size > 26) {
+        if (renderedSlots.size > 10) {
           for (const [oldK, oldSlot] of renderedSlots) {
             const oldG = parseInt(oldSlot.dataset.pageNum || '0', 10) || 0;
-            if (Math.abs(oldG - curG) > 16) {
+            if (Math.abs(oldG - curG) > 5) {
               const h = oldSlot.offsetHeight;
               if (h > 100) oldSlot.style.minHeight = h + 'px';
-              oldSlot.querySelectorAll('canvas').forEach((c) => c.remove());
+              oldSlot.querySelectorAll('canvas').forEach((c) => { c.width = 0; c.height = 0; c.remove(); });
               renderedSlots.delete(oldK);
             }
           }

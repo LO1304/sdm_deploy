@@ -962,13 +962,13 @@ input, select, textarea {
 #sdm-pjax-root.sdm-enter-active > header,
 #sdm-pjax-root.sdm-enter-active > form,
 .sdm-stagger-item {
-    animation: sdmStaggerUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: sdmStaggerUp 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-#sdm-pjax-root.sdm-enter-active > *:nth-child(2) { animation-delay: 0.04s; }
-#sdm-pjax-root.sdm-enter-active > *:nth-child(3) { animation-delay: 0.08s; }
-#sdm-pjax-root.sdm-enter-active > *:nth-child(4) { animation-delay: 0.12s; }
-#sdm-pjax-root.sdm-enter-active > *:nth-child(5) { animation-delay: 0.16s; }
-#sdm-pjax-root.sdm-enter-active > *:nth-child(6) { animation-delay: 0.20s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(2) { animation-delay: 0.015s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(3) { animation-delay: 0.03s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(4) { animation-delay: 0.045s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(5) { animation-delay: 0.06s; }
+#sdm-pjax-root.sdm-enter-active > *:nth-child(6) { animation-delay: 0.07s; }
 
 /* Tactile Tap Ripple Wave (Mobile + Desktop) */
 .sdm-ripple-host {
@@ -1117,5 +1117,24 @@ input, select, textarea {
 }
 [class*="-parchment"] .sdm-wo-text {
     color: #2D1E07 !important;
+}
+
+/* Optimisation fluide 60 FPS mobile (supprime les flous multi-passes GPU et animations de fond continues) */
+@media (max-width: 768px), (hover: none) {
+    .glass, .glass-gold, .mihrab-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background-color: rgba(8, 24, 17, 0.92) !important;
+    }
+    .nav-island {
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
+    }
+    .sdm-bg-touba, .sdm-bg-khassida, .sdm-touba-kenburns, .sdm-hero-khassida-drift {
+        animation: none !important;
+        will-change: auto !important;
+        box-shadow: none !important;
+        filter: none !important;
+    }
 }
 

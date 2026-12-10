@@ -262,40 +262,15 @@ window.toggleFavoriAjax = function(event, element, removeCard = false) {
     const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     // 0. Rejouer l'animation fluide d'entrée étagée + Scroll Reveal IntersectionObserver
-    let revealObs = null;
     function setupScrollReveal() {
-        const root = document.getElementById('sdm-pjax-root');
-        if (!root || reducedMotion || !('IntersectionObserver' in window)) return;
-        if (revealObs) revealObs.disconnect();
-
-        const targets = root.querySelectorAll('.glass, .glass-gold, .mihrab-card, .tile-btn, .tool-tile, .tz-node, .mj-node, .app-launcher-tile');
-        const vh = window.innerHeight || 800;
-        revealObs = new IntersectionObserver((entries) => {
-            entries.forEach((en) => {
-                if (en.isIntersecting) {
-                    en.target.classList.add('sdm-reveal-in');
-                    revealObs.unobserve(en.target);
-                }
-            });
-        }, { threshold: 0.08, rootMargin: '0px 0px -12px 0px' });
-
-        targets.forEach((el) => {
-            const rect = el.getBoundingClientRect();
-            if (rect.top > vh * 0.92) {
-                el.classList.add('sdm-reveal-ready');
-                el.classList.remove('sdm-reveal-in');
-                revealObs.observe(el);
-            }
-        });
+        // Désactivé sur mobile/tactile : évite les recalculs getBoundingClientRect() et les cartes à opacité 0 au défilement rapide
     }
 
     window.sdmReplayEntranceAnimations = function() {
         const root = document.getElementById('sdm-pjax-root');
         if (!root || reducedMotion) return;
         root.classList.remove('sdm-enter-active');
-        void root.offsetWidth;
-        root.classList.add('sdm-enter-active');
-        setupScrollReveal();
+        requestAnimationFrame(() => { root.classList.add('sdm-enter-active'); });
     };
 
     if (document.readyState === 'loading') {

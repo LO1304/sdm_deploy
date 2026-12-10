@@ -16,6 +16,12 @@ from .exam_payment_helpers import (
     render_exam_verify_response,
 )
 from .fedapay_service import traiter_webhook_paiement
+from .masaalik_audio_data import (
+    get_masaalik_audio_grouped_by_porte,
+    get_masaalik_audio_stats,
+    get_masaalik_audio_step,
+    load_masaalik_audio_lessons,
+)
 from .masaalik_data import (
     MASAALIK_EDITION_META,
     MASAALIK_PORTES,
@@ -139,6 +145,7 @@ def apprentissage_home(request):
         "nahju_total_questions": sum(len(c["questions"]) for c in nj_ch),
         "nahju_total_versets": nj_stats["total_versets"],
         "nahju_arabic_count": nj_stats["arabic_count"],
+        "masaalik_audio_stats": get_masaalik_audio_stats(),
         "upcoming_books": upcoming_books,
     })
 
@@ -454,3 +461,39 @@ def masaalik_save_progress(request):
         valid_slugs={c["slug"] for c in get_all_chapitres()},
         merci_builder_fn=_masaalik_merci_msg,
     )
+
+
+def masaalik_audio_home(request):
+    """Sous-catégorie Xam Xam · Premier livre en audio : Diangue Massalikoul Djinane ak Serigne Alioune Badara Ndiaye."""
+    lessons = load_masaalik_audio_lessons()
+    portes_groups = get_masaalik_audio_grouped_by_porte()
+    stats = get_masaalik_audio_stats()
+    return render(request, "bibliotheque/masaalik/audio_home.html", {
+        "lessons": lessons,
+        "portes_groups": portes_groups,
+        "stats": stats,
+    })
+
+
+def masaalik_audio_partie(request, step_num):
+    """Lecteur d'une étape/partie audio + versets arabes correspondants (AR · FR · WO)."""
+    lesson = get_masaalik_audio_step(step_num)
+    if not lesson:
+        raise Http404("Partie introuvable.")
+    stats = get_masaalik_audio_stats()
+    return render(request, "bibliotheque/masaalik/audio_partie.html", {
+        "lesson": lesson,
+        "stats": stats,
+        "portes_plan": MASAALIK_PORTES if lesson.get("is_intro") else [],
+        "versets_json": json.dumps(lesson.get("versets", []), ensure_ascii=False),
+    })
+
+
+def api_masaalik_audio_lessons(request):
+    """API JSON listant les 83 étapes ordonnées (Partie 1 -> Partie 80) du livre audio Masaalikul Jinaan."""
+    return JsonResponse({
+        "ok": True,
+        "titre": "Diangue Massalikoul Djinane ak Serigne Alioune Badara Ndiaye",
+        "stats": get_masaalik_audio_stats(),
+        "lessons": load_masaalik_audio_lessons(),
+    })

@@ -165,27 +165,29 @@
 
         /* ═══════════════ ZONE DE LECTURE PRINCIPALE ═══════════════ */
         #viewport {
-            flex: 1;
+            flex: 1 1 auto; min-height: 0;
             overflow-y: auto; overflow-x: auto;
-            display: flex; flex-direction: column; align-items: center;
+            display: block; text-align: center;
             padding: 66px 0 84px;
             position: relative;
             -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
             filter: brightness(var(--user-brightness, 1));
         }
         #viewport::-webkit-scrollbar { display: none; }
 
         .canvas-wrapper {
-            position: relative; margin-bottom: 14px;
-            display: flex; justify-content: center; width: 100%;
+            position: relative; margin: 0 auto 14px auto;
+            display: block; flex: none; overflow: hidden;
         }
         canvas.pdf-page-canvas {
-            max-width: 96%; height: auto;
+            max-width: 100%; height: auto;
             border-radius: 8px;
             border: var(--canvas-border);
             filter: var(--canvas-filter);
             background: #fff;
             display: block;
+            margin: 0 auto;
         }
 
         /* ═══════════════ BARRE INFÉRIEURE COMPACTE AU POUCE (56PX) ═══════════════ */
@@ -773,7 +775,7 @@
         // ── 6. RENDU DES PAGES ULTRA-RAPIDE AVEC PRÉ-CHARGEMENT DE LA PAGE SUIVANTE ──
         function getOptimalDpr() {
             const raw = window.devicePixelRatio || 1;
-            return window.innerWidth < 768 ? Math.min(raw, 1.65) : Math.min(raw, 2.0);
+            return window.innerWidth < 768 ? Math.min(raw, 1.4) : Math.min(raw, 1.75);
         }
 
         async function createRenderedPageCanvas(num) {
@@ -788,19 +790,29 @@
 
             const dpr = getOptimalDpr();
             const bVp = page.getViewport({ scale: 1 });
-            const cssWidth = Math.min(vport.clientWidth * 0.96, 740) * zoom;
-            const scale = (cssWidth * dpr) / bVp.width;
+            const baseW = Math.min((vport.clientWidth || window.innerWidth) * 0.96, 740);
+            const cssWidth = baseW * zoom;
+            let scale = (cssWidth * dpr) / bVp.width;
+            const maxPx = 2200000;
+            if (bVp.width * bVp.height * scale * scale > maxPx) {
+                scale = Math.sqrt(maxPx / (bVp.width * bVp.height));
+            }
             const vp = page.getViewport({ scale: scale });
 
-            canvas.width = vp.width;
-            canvas.height = vp.height;
-            canvas.style.width = `${cssWidth}px`;
-            canvas.style.height = `${Math.round(vp.height / dpr)}px`;
+            canvas.width = Math.floor(vp.width);
+            canvas.height = Math.floor(vp.height);
+            canvas.style.width = `${Math.round(cssWidth)}px`;
+            canvas.style.height = `${Math.round(cssWidth * (bVp.height / bVp.width))}px`;
 
             await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            try { page.cleanup(); } catch (e) {}
 
-            if (pageCanvasCache.size > 6) {
+            if (pageCanvasCache.size >= 4) {
                 const oldestKey = pageCanvasCache.keys().next().value;
+                const oldC = pageCanvasCache.get(oldestKey);
+                if (oldC && oldC !== canvas && !oldC.isConnected) {
+                    oldC.width = 0; oldC.height = 0;
+                }
                 pageCanvasCache.delete(oldestKey);
             }
             pageCanvasCache.set(cacheKey, canvas);
@@ -835,40 +847,93 @@
             }
         }
 
+        let scrollQueue = [], scrollVisible = new Set(), scrollRendered = new Set(), scrollPumpBusy = false, scrollRenderToken = 0;
+
+        function recycleScrollPages(centerP) {
+            container.querySelectorAll('.canvas-wrapper').forEach(w => {
+                const p = parseInt(w.dataset.p, 10);
+                if (Math.abs(p - centerP) > 4 && scrollRendered.has(p)) {
+                    w.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; c.remove(); });
+                    scrollRendered.delete(p);
+                }
+            });
+        }
+
+        async function pumpScrollQueue(token) {
+            if (scrollPumpBusy) return;
+            scrollPumpBusy = true;
+            try {
+                while (scrollQueue.length && token === scrollRenderToken && pdfDoc && mode === 'scroll') {
+                    const p = scrollQueue.shift();
+                    if (scrollRendered.has(p) || !scrollVisible.has(p)) continue;
+                    const w = container.querySelector(`.canvas-wrapper[data-p="${p}"]`);
+                    if (!w) continue;
+                    try {
+                        const canvas = await createRenderedPageCanvas(p);
+                        if (token !== scrollRenderToken || mode !== 'scroll') break;
+                        w.style.width = canvas.style.width;
+                        w.style.height = canvas.style.height;
+                        w.innerHTML = '';
+                        w.appendChild(canvas);
+                        scrollRendered.add(p);
+                    } catch (e) {}
+                }
+            } finally {
+                scrollPumpBusy = false;
+            }
+        }
+
         async function renderScroll() {
             container.innerHTML = '';
+            scrollRenderToken++;
+            const myToken = scrollRenderToken;
+            scrollQueue = [];
+            scrollVisible.clear();
+            scrollRendered.clear();
+
+            let ratio = 1.414;
+            try {
+                const p1 = await pdfDoc.getPage(1);
+                const vp1 = p1.getViewport({ scale: 1 });
+                ratio = (vp1.height / vp1.width) || 1.414;
+            } catch (e) {}
+            const slotW = Math.round(Math.min((vport.clientWidth || window.innerWidth) * 0.96, 740) * zoom);
+            const slotH = Math.round(slotW * ratio);
+
+            const enqueue = (p) => {
+                if (!scrollRendered.has(p) && !scrollQueue.includes(p)) scrollQueue.push(p);
+                pumpScrollQueue(myToken);
+            };
+
             observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    const p = parseInt(entry.target.dataset.p);
-                    if (entry.isIntersecting) {
-                        loadScrollPage(entry.target);
-                        if (entry.intersectionRatio > 0.35) updateUI(p);
-                    }
+                    const p = parseInt(entry.target.dataset.p, 10);
+                    if (entry.isIntersecting) { scrollVisible.add(p); enqueue(p); }
+                    else { scrollVisible.delete(p); }
                 });
-            }, { root: vport, rootMargin: '600px 0px', threshold: [0, 0.4] });
+                const vis = Array.from(scrollVisible).sort((a, b) => a - b);
+                if (vis.length) {
+                    const center = vis[Math.floor(vis.length / 2)];
+                    if (center !== pNum) updateUI(center);
+                    scrollQueue.sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
+                    recycleScrollPages(center);
+                }
+            }, { root: vport, rootMargin: '360px 0px', threshold: 0 });
 
+            const frag = document.createDocumentFragment();
             for (let i = 1; i <= pdfDoc.numPages; i++) {
                 const wrap = document.createElement('div');
                 wrap.className = 'canvas-wrapper';
                 wrap.id = `p-${i}`;
                 wrap.dataset.p = i;
-                wrap.style.minHeight = '260px';
-                container.appendChild(wrap);
+                wrap.style.width = `${slotW}px`;
+                wrap.style.height = `${slotH}px`;
+                wrap.style.background = 'var(--surface)';
+                wrap.style.borderRadius = '8px';
+                frag.appendChild(wrap);
                 observer.observe(wrap);
             }
-        }
-
-        async function loadScrollPage(w) {
-            if (w.querySelector('canvas') || w.dataset.loading) return;
-            w.dataset.loading = '1';
-            try {
-                const num = parseInt(w.dataset.p);
-                const canvas = await createRenderedPageCanvas(num);
-                w.style.minHeight = canvas.style.height;
-                w.innerHTML = '';
-                w.appendChild(canvas);
-            } catch (e) {}
-            delete w.dataset.loading;
+            container.appendChild(frag);
         }
 
         function setReadingMode(m) {

@@ -116,16 +116,8 @@
     }
 
     function warmCoreTabs() {
-        const conn = navigator.connection;
-        if (conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g')) return;
-        const cur = window.location.pathname;
-        // Précharger doucement 1 onglet à la fois après 3.5s pour ne jamais ralentir l'écran actif
-        const queue = CORE_TABS.filter(t => t !== cur);
-        queue.forEach((tab, idx) => {
-            setTimeout(() => {
-                if (!document.hidden) prefetchUrl(tab);
-            }, 3500 + idx * 1400);
-        });
+        // Ne plus spammer 5 requêtes réseau automatiques en arrière-plan ;
+        // le préchargement au toucher (pointerdown) + cache PJAX rendent la navigation instantanée sans charger le serveur.
     }
 
     if (document.readyState === 'complete') {
@@ -181,7 +173,7 @@
 
     async function fetchHtmlForPjax(urlPath) {
         const cached = pjaxHtmlCache.get(urlPath);
-        if (cached && (Date.now() - cached.ts) < 35000) {
+        if (cached && (Date.now() - cached.ts) < 120000) {
             return cached.html;
         }
         const res = await fetch(urlPath, {

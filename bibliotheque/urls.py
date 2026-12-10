@@ -116,6 +116,9 @@ urlpatterns = [
     # ── GRAND PÔLE APPRENTISSAGE & MASAALIK-UL JINAAN (4 PORTES · 32 CHAPITRES · AR/FR) ──
     path('apprentissage/', masaalik_views.apprentissage_home, name='apprentissage_home'),
     path('masaalik/', masaalik_views.masaalik_home, name='masaalik_home'),
+    path('masaalik/audio/', masaalik_views.masaalik_audio_home, name='masaalik_audio_home'),
+    path('masaalik/audio/partie/<int:step_num>/', masaalik_views.masaalik_audio_partie, name='masaalik_audio_partie'),
+    path('api/masaalik/audio/lessons/', masaalik_views.api_masaalik_audio_lessons, name='api_masaalik_audio_lessons'),
     path('masaalik/livre/', masaalik_views.masaalik_livre, name='masaalik_livre'),
     path('masaalik/chapitre/<slug:slug>/', masaalik_views.masaalik_chapitre, name='masaalik_chapitre'),
     path('masaalik/examen/<slug:exam_slug>/', masaalik_views.masaalik_examen, name='masaalik_examen'),

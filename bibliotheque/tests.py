@@ -1232,6 +1232,69 @@ class SdmFeatureRegressionTests(TestCase):
             self.assertIn('renderWolofBlock', body_c, chap_url)
             self.assertIn('"wo":', body_c, chap_url)
 
+    def test_masaalik_audio_book_and_offline_reader_stability(self):
+        """Vérifie le livre audio Xam Xam (83 étapes, Partie 1->80, versets alignés) et les correctifs lecteur hors-ligne."""
+        from .masaalik_audio_data import (
+            get_masaalik_audio_stats,
+            get_masaalik_audio_step,
+            load_masaalik_audio_lessons,
+        )
+
+        load_masaalik_audio_lessons.cache_clear()
+        lessons = load_masaalik_audio_lessons()
+        stats = get_masaalik_audio_stats()
+        self.assertEqual(len(lessons), 83)
+        self.assertEqual(stats['total_steps'], 83)
+        self.assertEqual(stats['with_audio'], 83)
+        self.assertEqual(lessons[0]['part_label'], 'Introduction · Partie 1')
+        self.assertTrue(lessons[0]['is_intro'])
+        self.assertEqual(lessons[-1]['part_label'], 'Partie 80 (Fin)')
+        self.assertEqual(lessons[-1]['v_end'], 1562)
+        self.assertTrue(all(str(l.get('audio_url', '')).startswith('https://') for l in lessons))
+        # Couverture séquentielle complète des versets 1..1562 sur les leçons 2..83
+        covered = set()
+        for l in lessons[1:]:
+            self.assertGreaterEqual(l['v_start'], 1)
+            self.assertGreaterEqual(l['v_end'], l['v_start'])
+            covered.update(range(l['v_start'], l['v_end'] + 1))
+        self.assertEqual(len(covered), 1562)
+
+        s2 = get_masaalik_audio_step(2)
+        self.assertIsNotNone(s2)
+        self.assertEqual(s2['v_start'], 1)
+        self.assertGreaterEqual(len(s2['versets']), 5)
+        self.assertTrue(all(v.get('h1') and v.get('h2') for v in s2['versets']))
+
+        # Pages Xam Xam Livre Audio + API JSON
+        r_hub = self.client.get('/apprentissage/')
+        self.assertEqual(r_hub.status_code, 200)
+        self.assertIn('Diangue Massalikoul Djinane ak Serigne Alioune Badara Ndiaye', r_hub.content.decode('utf-8'))
+
+        r_home = self.client.get('/masaalik/audio/')
+        self.assertEqual(r_home.status_code, 200)
+        body_home = r_home.content.decode('utf-8')
+        self.assertIn('Introduction · Partie 1', body_home)
+        self.assertIn('Partie 80 (Fin)', body_home)
+
+        for step in (1, 2, 83):
+            rp = self.client.get(f'/masaalik/audio/partie/{step}/')
+            self.assertEqual(rp.status_code, 200)
+            self.assertIn('mja-audio', rp.content.decode('utf-8'))
+
+        r_api = self.client.get('/api/masaalik/audio/lessons/')
+        self.assertEqual(r_api.status_code, 200)
+        self.assertEqual(len(r_api.json().get('lessons', [])), 83)
+
+        # Lecteur Hors-Ligne : slots à hauteur fixe (aucun chevauchement flex) et recyclage mémoire
+        self.client.force_login(self.user)
+        r_dl = self.client.get('/telechargements/')
+        self.assertEqual(r_dl.status_code, 200)
+        dl_html = r_dl.content.decode('utf-8')
+        self.assertIn('vaultRecycle', dl_html)
+        self.assertIn('vaultPump', dl_html)
+        self.assertIn('display:block;', dl_html)
+
+
 
 
 
