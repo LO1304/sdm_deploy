@@ -243,14 +243,14 @@
         <div class="tz-tree-line space-y-2.5 pl-0.5">
             {% for entry in item.ord_items %}
             {% with l=entry.lecon %}
-            <div class="tz-node glass rounded-2xl p-3.5 border {% if entry.done %}border-emerald-400/45 bg-emerald-950/25{% else %}border-white/12{% endif %} space-y-2.5"
+            <div class="tz-node glass rounded-2xl p-3.5 border {% if entry.done %}border-emerald-400/45 bg-emerald-950/25{% elif not entry.unlocked %}border-white/10 opacity-70{% elif entry.needs_retake %}border-rose-400/40 bg-rose-950/15{% else %}border-white/12{% endif %} space-y-2.5"
                  data-lecon-id="{{ l.id }}"
                  data-status="{{ entry.status }}"
                  data-search="{{ l.numero }} {{ l.titre|lower }} {{ entry.vers_label|lower }}">
                 <div class="flex items-start gap-3">
                     <a href="{% url 'tazawwud_lecon' l.id %}" style="text-decoration:none;"
-                       class="w-9 h-9 rounded-full {% if entry.done %}bg-emerald-500 text-black{% else %}bg-white/10 border-2 border-white/25 text-white{% endif %} font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums shadow">
-                        {% if entry.done %}<i class="fa-solid fa-check"></i>{% else %}{{ l.numero }}{% endif %}
+                       class="w-9 h-9 rounded-full {% if entry.done %}bg-emerald-500 text-black{% elif not entry.unlocked %}bg-white/6 border-2 border-white/15 text-amber-300/80{% elif entry.needs_retake %}bg-rose-500/20 border-2 border-rose-400/50 text-rose-200{% else %}bg-white/10 border-2 border-white/25 text-white{% endif %} font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums shadow">
+                        {% if entry.done %}<i class="fa-solid fa-check"></i>{% elif not entry.unlocked %}<i class="fa-solid fa-lock text-[11px]"></i>{% else %}{{ l.numero }}{% endif %}
                     </a>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -264,12 +264,21 @@
                         <a href="{% url 'tazawwud_lecon' l.id %}" class="block" style="text-decoration:none;">
                             <h3 class="text-[13.5px] font-extrabold text-white hover:text-gold-300 transition-colors leading-snug mt-0.5">{{ l.titre }}</h3>
                         </a>
-                        <div class="text-[10.5px] font-semibold {% if entry.done %}text-emerald-300{% else %}text-white/55{% endif %} mt-0.5">
-                            {% if entry.done %}Validée ⭐ · Arabe vocalisé &amp; Français{% else %}Non commencée · Arabe vocalisé &amp; Français{% endif %}
+                        <div class="text-[10.5px] font-semibold {% if entry.done %}text-emerald-300{% elif not entry.unlocked %}text-amber-200/75{% elif entry.needs_retake %}text-rose-300{% else %}text-white/55{% endif %} mt-0.5">
+                            {% if entry.done %}
+                                Validée ⭐ · {{ entry.best_note_20|floatformat:"-1" }}/20 · Arabe vocalisé &amp; Français
+                            {% elif not entry.unlocked %}
+                                🔒 Terminez d'abord Dars {{ entry.blocking_lecon.numero|default:"précédent" }} (≥ {{ min_pass_note|default:12 }}/20)
+                            {% elif entry.needs_retake %}
+                                ⚠️ À reprendre · {{ entry.best_note_20|floatformat:"-1" }}/20 (≥ {{ min_pass_note|default:12 }}/20 requis)
+                            {% else %}
+                                Prête à étudier · ≥ {{ min_pass_note|default:12 }}/20 requis pour valider
+                            {% endif %}
                         </div>
                     </div>
                 </div>
 
+                {% if entry.unlocked %}
                 <!-- Accès rapides propres : Étudier (1 v. AR=FR) | Lire (Intégral) | Quiz / Rejouer -->
                 <div class="flex items-center gap-1.5 pl-12 text-[10.5px] font-bold">
                     <a href="{% url 'tazawwud_lecon' l.id %}"
@@ -288,9 +297,17 @@
                        class="py-1.5 px-2.5 rounded-xl bg-white/7 hover:bg-white/14 border border-white/12 text-emerald-200 flex items-center justify-center gap-1"
                        style="text-decoration:none;" title="Lancer ou rejouer le quiz">
                         <i class="fa-solid fa-bolt text-[9.5px] text-gold-300"></i>
-                        <span>{% if entry.done %}Rejouer{% else %}Quiz{% endif %}</span>
+                        <span>{% if entry.done %}Rejouer{% elif entry.needs_retake %}Reprendre{% else %}Quiz{% endif %}</span>
                     </a>
                 </div>
+                {% else %}
+                <div class="pl-12">
+                    <div class="py-1.5 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-[10.5px] font-bold text-amber-200/80 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock text-[10px] text-amber-300"></i>
+                        <span>Verrouillée · ≥ {{ min_pass_note|default:12 }}/20 requis à la leçon précédente</span>
+                    </div>
+                </div>
+                {% endif %}
             </div>
             {% endwith %}
             {% endfor %}
@@ -298,18 +315,21 @@
             {% if item.revision_lecon %}
             <!-- RÉVISION INTENSIVE DU CHAPITRE -->
             <a href="{% url 'tazawwud_revision' item.revision_lecon.id %}"
-               class="block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50 flex items-center gap-3 shadow-lg tap-card"
+               class="block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50 {% if not item.revision_unlocked %}opacity-75 {% endif %}flex items-center gap-3 shadow-lg tap-card"
                style="text-decoration:none;">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-500 text-black font-black text-base flex items-center justify-center flex-shrink-0 shadow">
-                    <i class="fa-solid fa-trophy"></i>
+                <div class="w-10 h-10 rounded-xl {% if item.revision_unlocked %}bg-gradient-to-br from-gold-400 to-amber-500 text-black{% else %}bg-white/10 border border-white/15 text-amber-300{% endif %} font-black text-base flex items-center justify-center flex-shrink-0 shadow">
+                    <i class="fa-solid {% if item.revision_unlocked %}fa-trophy{% else %}fa-lock{% endif %}"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <span class="text-[9px] font-black uppercase tracking-widest text-emerald-300 block">
-                        🏆 Révision du Chapitre · Gratuit ✓
+                    <span class="text-[9px] font-black uppercase tracking-widest {% if item.revision_unlocked %}text-emerald-300{% else %}text-amber-300{% endif %} block">
+                        {% if item.revision_unlocked %}🏆 Révision du Chapitre · Débloquée ✓{% else %}🔒 Révision du Chapitre · Verrouillée{% endif %}
                     </span>
                     <h3 class="text-[13px] font-black text-white leading-snug truncate">{{ item.revision_lecon.titre }}</h3>
+                    {% if not item.revision_unlocked %}
+                    <p class="text-[10px] text-amber-200/80 mt-0.5">Terminez les leçons du Bâb (≥ {{ min_pass_note|default:12 }}/20) pour passer ce test</p>
+                    {% endif %}
                 </div>
-                <i class="fa-solid fa-chevron-right text-xs text-gold-300 flex-shrink-0"></i>
+                <i class="fa-solid {% if item.revision_unlocked %}fa-chevron-right text-gold-300{% else %}fa-lock text-amber-300/70{% endif %} text-xs flex-shrink-0"></i>
             </a>
             {% endif %}
         </div>
@@ -433,7 +453,7 @@
             sec.querySelectorAll('.tz-node').forEach(node => {
                 const st = node.getAttribute('data-status') || 'todo';
                 const hay = node.getAttribute('data-search') || '';
-                const matchF = (currentFilter === 'all') || (st === currentFilter) || (currentFilter === 'todo' && st === 'errors');
+                const matchF = (currentFilter === 'all') || (st === currentFilter) || (currentFilter === 'todo' && (st === 'errors' || st === 'retake'));
                 const matchT = !q || hay.includes(q);
                 const show = matchF && matchT;
                 node.classList.toggle('hidden', !show);

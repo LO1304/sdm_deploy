@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sdm-premium-v44';
+const CACHE_NAME = 'sdm-premium-v45';
 const OFFLINE_PAGES_CACHE = 'sdm-offline-pages-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, OFFLINE_PAGES_CACHE, 'sdm-notif-state-v1']);
 const SHELL_ASSETS = [

@@ -29,6 +29,12 @@ from .tazawwud_data import (
     get_tazawwud_stats,
     get_versets_for_lecon,
 )
+from .progression_rules import (
+    PASS_NOTE_20,
+    build_tazawwud_progression_state,
+    guard_tazawwud_lecon,
+    is_staff_preview,
+)
 
 
 def _normalize_short_answer(text):
@@ -327,36 +333,58 @@ def tazawwud_home(request):
         5: 'from-yellow-600 to-amber-700',
     }
 
+    staff_preview = is_staff_preview(request)
+    tz_state = build_tazawwud_progression_state(
+        request.user, request.session, staff_preview=staff_preview
+    )
+    lecon_states = tz_state['lecon_states']
     modules_data = []
     for m in modules:
         m_lecons = list(m.lecons.exclude(numero=99).order_by('numero'))
         m_ord = [l for l in m_lecons if not l.est_revision_finale]
         m_rev = next((l for l in m_lecons if l.est_revision_finale), None)
         m_total = len(m_ord)
-        m_done = sum(1 for l in m_ord if l.id in terminees_ids)
+        m_done = sum(1 for l in m_ord if lecon_states.get(l.id, {}).get('is_passed', l.id in terminees_ids))
         m_pct = int((m_done / m_total * 100) if m_total > 0 else 0)
-        is_unlocked = True
+        is_unlocked = bool(
+            tz_state['module_rev_unlocked'].get(m.id, False)
+        )
         meta = GRANDES_ETAPES_META.get(m.numero, {})
         nb_questions_mod = TazawwudQuestion.objects.filter(lecon__module=m).exclude(lecon__numero=99).count()
         ord_items = []
         for l in m_ord:
-            l_done = l.id in terminees_ids
+            lst = lecon_states.get(l.id, {})
+            l_unlocked = bool(lst.get('is_unlocked', staff_preview))
+            l_done = bool(lst.get('is_passed', l.id in terminees_ids))
             l_errs = erreurs_par_lecon.get(l.id, 0)
+            l_note = lst.get('best_note_20', 0)
+            l_retake = bool(lst.get('needs_retake', False))
             ord_items.append({
                 'lecon': l,
                 'done': l_done,
+                'unlocked': l_unlocked,
+                'best_note_20': l_note,
+                'needs_retake': l_retake,
+                'blocking_lecon': lst.get('blocking_lecon'),
                 'nb_erreurs': l_errs,
                 'nb_questions': l.questions.count(),
                 'vers_label': f"v.{l.vers_debut}–{l.vers_fin}" if (l.vers_debut and l.vers_fin) else '',
-                'status': 'errors' if l_errs > 0 else ('done' if l_done else 'todo'),
+                'status': (
+                    'locked'
+                    if not l_unlocked
+                    else ('errors' if l_errs > 0 else ('retake' if l_retake else ('done' if l_done else 'todo')))
+                ),
             })
+        door_unlocked = bool(staff_preview or any(it['unlocked'] for it in ord_items))
         modules_data.append({
             'module': m,
             'couleur': bab_gradients.get(m.numero, 'from-emerald-600 to-teal-700'),
             'total_lecons': m_total,
             'lecons_terminees': m_done,
             'pourcentage': m_pct,
-            'revision_payee': is_unlocked,
+            'revision_payee': True,
+            'revision_unlocked': is_unlocked,
+            'door_unlocked': door_unlocked,
             'meta': meta,
             'lecons_list': m_lecons,
             'ord_items': ord_items,
@@ -443,6 +471,8 @@ def tazawwud_home(request):
         'coach_msg': coach_msg,
         'next_lecon': next_lecon,
         'tazawwud_stats': get_tazawwud_stats(),
+        'min_pass_note': int(PASS_NOTE_20),
+        'first_blocking': tz_state['first_blocking'],
     }
     return render(request, 'bibliotheque/tazawwud/home.html', context)
 
@@ -572,8 +602,14 @@ def tazawwud_module(request, module_id):
     lecons = module.lecons.exclude(numero=99).annotate(nb_q=Count('questions')).order_by('numero')
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
+    staff_preview = is_staff_preview(request)
+    tz_state = build_tazawwud_progression_state(
+        request.user, request.session, staff_preview=staff_preview
+    )
+    lecon_states = tz_state['lecon_states']
+
     terminees_ids = set(progression.lecons_terminees.values_list('id', flat=True))
-    a_acces_revision = True
+    a_acces_revision = tz_state['module_rev_unlocked'].get(module.id, False)
     a_forfait_complet = TazawwudAchat.a_acces_revision(request.user)
     meta = GRANDES_ETAPES_META.get(module.numero, {})
 
@@ -584,15 +620,33 @@ def tazawwud_module(request, module_id):
         err_by_lecon[lid] = err_by_lecon.get(lid, 0) + 1
 
     lecons_ord = [l for l in lecons if not l.est_revision_finale]
-    done_ord = sum(1 for l in lecons_ord if l.id in terminees_ids)
+    done_ord = sum(1 for l in lecons_ord if lecon_states.get(l.id, {}).get('is_passed', l.id in terminees_ids))
     mod_pct = int((done_ord / len(lecons_ord) * 100) if lecons_ord else 0)
-    next_lecon_mod = next((l for l in lecons_ord if l.id not in terminees_ids), lecons_ord[0] if lecons_ord else None)
+    next_lecon_mod = next(
+        (
+            l for l in lecons_ord
+            if lecon_states.get(l.id, {}).get('is_unlocked', staff_preview)
+            and not lecon_states.get(l.id, {}).get('is_passed', False)
+        ),
+        None,
+    )
+    mod_locked = not any(
+        lecon_states.get(l.id, {}).get('is_unlocked', staff_preview)
+        for l in lecons_ord
+    ) if lecons_ord else False
 
     lecons_enriched = []
     for l in lecons:
+        lst = lecon_states.get(l.id, {})
+        l_unlocked = bool(lst.get('is_unlocked', staff_preview))
+        l_passed = bool(lst.get('is_passed', l.id in terminees_ids))
         lecons_enriched.append({
             'lecon': l,
-            'is_done': l.id in terminees_ids,
+            'is_done': l_passed,
+            'is_unlocked': l_unlocked,
+            'best_note_20': lst.get('best_note_20', 0),
+            'needs_retake': bool(lst.get('needs_retake', False)),
+            'blocking_lecon': lst.get('blocking_lecon'),
             'nb_questions': l.nb_q,
             'nb_erreurs': err_by_lecon.get(l.id, 0),
             'vers_label': f"v.{l.vers_debut}–{l.vers_fin}" if (l.vers_debut and l.vers_fin) else '',
@@ -612,6 +666,9 @@ def tazawwud_module(request, module_id):
         'total_ord': len(lecons_ord),
         'mod_pct': mod_pct,
         'next_lecon_mod': next_lecon_mod,
+        'mod_locked': mod_locked,
+        'first_blocking': tz_state['first_blocking'],
+        'min_pass_note': int(PASS_NOTE_20),
         'nb_erreurs_mod': len(mod_erreurs),
         'mod_maitrisees': mod_maitrisees,
         'terminees_ids': list(terminees_ids),
@@ -896,6 +953,16 @@ def tazawwud_lecon(request, lecon_id):
         if not a_acces:
             return redirect('tazawwud_revision', lecon_id=lecon.id)
 
+    staff_preview = is_staff_preview(request)
+    tz_state = build_tazawwud_progression_state(
+        request.user, request.session, staff_preview=staff_preview
+    )
+    locked_resp = guard_tazawwud_lecon(request, lecon, tz_state=tz_state)
+    if locked_resp:
+        return locked_resp
+
+    lec_state = tz_state['lecon_states'].get(lecon.id, {})
+
     deck, total_questions = _build_duolingo_lesson_deck(lecon)
     parsed_verses = get_versets_for_lecon(lecon) or _parse_tazawwud_verses(lecon.texte_source or '')
     arabic_count = sum(1 for v in parsed_verses if v.get('h1') or v.get('ar'))
@@ -945,6 +1012,10 @@ def tazawwud_lecon(request, lecon_id):
         'start_quiz_only': (start_mode == 'quiz'),
         'prev_lecon': prev_lecon,
         'next_lecon': next_lecon,
+        'current_is_passed': bool(lec_state.get('is_passed') or staff_preview),
+        'current_best_note': lec_state.get('best_note_20', 0),
+        'min_pass_note': int(PASS_NOTE_20),
+        'staff_preview': staff_preview,
     }
     return render(request, 'bibliotheque/tazawwud/lecon.html', context)
 
@@ -978,6 +1049,16 @@ def tazawwud_quiz(request, lecon_id):
     lecon = get_object_or_404(TazawwudLecon, id=lecon_id)
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
+    staff_preview = is_staff_preview(request)
+    tz_state = build_tazawwud_progression_state(
+        request.user, request.session, staff_preview=staff_preview
+    )
+    locked_resp = guard_tazawwud_lecon(request, lecon, tz_state=tz_state)
+    if locked_resp:
+        return locked_resp
+
+    lec_state = tz_state['lecon_states'].get(lecon.id, {})
+
     questions = list(lecon.questions.prefetch_related('choix').order_by('ordre', 'id'))
     if request.GET.get('shuffle') == '1':
         random.shuffle(questions)
@@ -997,6 +1078,9 @@ def tazawwud_quiz(request, lecon_id):
         'questions_json': json.dumps(questions_data, ensure_ascii=False),
         'is_revision': False,
         'mode_entrainement': False,
+        'current_is_passed': bool(lec_state.get('is_passed') or staff_preview),
+        'min_pass_note': int(PASS_NOTE_20),
+        'staff_preview': staff_preview,
     }
     return render(request, 'bibliotheque/tazawwud/quiz.html', context)
 
@@ -1014,6 +1098,11 @@ def tazawwud_revision(request, lecon_id):
     progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
     is_finale_livre = (lecon.numero == 99 or 'finale' in lecon.titre.lower())
+    if not is_finale_livre:
+        locked_resp = guard_tazawwud_lecon(request, lecon)
+        if locked_resp:
+            return locked_resp
+
     # Vérification des droits d'accès (la Révision Finale 99 requiert le forfait COMPLET ; ?apercu=1 pour staff)
     a_acces = TazawwudAchat.a_acces_revision(
         request.user,
@@ -1262,15 +1351,15 @@ def api_tazawwud_reponse(request):
 @csrf_exempt
 @login_required
 def api_tazawwud_save_score(request):
-    """Valide la fin de session de quiz ou révision."""
+    """Valide la fin de session de quiz ou révision (note >= 12/20 requise pour débloquer)."""
     if request.method != 'POST':
         return JsonResponse({'status': 'error'}, status=405)
 
     try:
         data = json.loads(request.body)
         lecon_id = data.get('lecon_id')
-        score = int(data.get('score', 0))
-        mode_entrainement = data.get('mode_entrainement', False)
+        score = int(data.get('score', 0) or 0)
+        mode_entrainement = bool(data.get('mode_entrainement', False))
 
         progression, _ = TazawwudProgression.objects.get_or_create(user=request.user)
 
@@ -1279,12 +1368,71 @@ def api_tazawwud_save_score(request):
             progression.recharger_vies()
             return JsonResponse({'status': 'success', 'message': 'Vies rechargées !'})
 
+        note_20 = None
+        best_note = 0.0
+        attempt_passed = True
+        is_now_passed = True
+
         if lecon_id:
             lecon = get_object_or_404(TazawwudLecon, id=lecon_id)
-            progression.lecons_terminees.add(lecon)
+            tz_state = build_tazawwud_progression_state(
+                request.user, request.session, staff_preview=is_staff_preview(request)
+            )
+            lst = tz_state['lecon_states'].get(lecon.id)
+            if lst and not lst.get('is_unlocked'):
+                return JsonResponse(
+                    {
+                        'status': 'locked',
+                        'error': f"Terminez d'abord les leçons précédentes avec au moins {int(PASS_NOTE_20)}/20.",
+                    },
+                    status=403,
+                )
+
+            if 'correct' in data and 'total' in data:
+                total_q = int(data.get('total') or 0)
+                correct_q = max(0, int(data.get('correct') or 0))
+                note_20 = round((correct_q / total_q) * 20.0, 1) if total_q > 0 else 20.0
+            elif 'note_20' in data:
+                note_20 = round(float(data.get('note_20') or 0), 1)
+            else:
+                note_20 = 20.0 if lecon.questions.count() == 0 else 0.0
+
+            if float(note_20).is_integer():
+                note_20 = int(note_20)
+
+            grades = dict(request.session.get('tazawwud_grades') or {})
+            prev = grades.get(str(lecon.id)) if isinstance(grades.get(str(lecon.id)), dict) else {}
+            prev_best = float(prev.get('note_20', 0) or 0)
+            best_note = max(prev_best, float(note_20))
+            if float(best_note).is_integer():
+                best_note = int(best_note)
+
+            attempt_passed = float(note_20) >= PASS_NOTE_20
+            already_db_passed = progression.lecons_terminees.filter(id=lecon.id).exists()
+            is_now_passed = already_db_passed or (float(best_note) >= PASS_NOTE_20)
+
+            grades[str(lecon.id)] = {
+                'note_20': best_note,
+                'last_note_20': note_20,
+                'attempts': int(prev.get('attempts', 0) or 0) + 1,
+                'passed': bool(is_now_passed),
+            }
+            request.session['tazawwud_grades'] = grades
+            request.session.modified = True
+
+            if float(best_note) >= PASS_NOTE_20:
+                progression.lecons_terminees.add(lecon)
 
         progression.ajouter_points(score)
-        return JsonResponse({'status': 'success', 'nouveau_score': progression.score_total})
+        return JsonResponse({
+            'status': 'success',
+            'nouveau_score': progression.score_total,
+            'note_20': note_20,
+            'best_note_20': best_note,
+            'passed': bool(is_now_passed),
+            'attempt_passed': bool(attempt_passed),
+            'min_pass_note': int(PASS_NOTE_20),
+        })
 
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)

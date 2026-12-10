@@ -227,13 +227,14 @@
 
         <div class="nj-tree-line space-y-2.5 pl-0.5">
             {% for ch in porte.chapitres %}
-            <div class="nj-node glass rounded-2xl p-3.5 border border-white/12 space-y-2.5"
+            <div class="nj-node glass rounded-2xl p-3.5 border border-white/12 {% if not ch.is_unlocked %}opacity-70 {% endif %}space-y-2.5"
                  data-ch-slug="{{ ch.slug }}"
+                 data-ch-unlocked="{% if ch.is_unlocked %}1{% else %}0{% endif %}"
                  data-ch-search="{{ ch.num }} {{ ch.titre|lower }} {{ ch.versets|lower }}">
                 <div class="flex items-start gap-3">
                     <a href="{% url 'nahju_chapitre' ch.slug %}" style="text-decoration:none;"
-                       class="nj-node-badge w-9 h-9 rounded-full bg-white/10 border-2 border-white/25 text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">
-                        {{ ch.num }}
+                       class="nj-node-badge w-9 h-9 rounded-full {% if ch.is_unlocked %}bg-white/10 border-2 border-white/25 text-white{% else %}bg-white/6 border-2 border-white/15 text-amber-300/80{% endif %} font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums">
+                        {% if ch.is_unlocked %}{{ ch.num }}{% else %}<i class="fa-solid fa-lock text-[11px]"></i>{% endif %}
                     </a>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -244,14 +245,14 @@
                         <a href="{% url 'nahju_chapitre' ch.slug %}" class="block" style="text-decoration:none;">
                             <h3 class="text-[13.5px] font-extrabold text-white hover:text-gold-300 transition-colors leading-snug mt-0.5">{{ ch.titre }}</h3>
                         </a>
-                        <div class="nj-node-grade text-[10.5px] font-semibold text-white/55 mt-0.5">
-                            Non commencé · Arabe vocalisé &amp; Français
+                        <div class="nj-node-grade text-[10.5px] font-semibold {% if ch.is_unlocked %}text-white/55{% else %}text-amber-200/75{% endif %} mt-0.5">
+                            {% if ch.is_unlocked %}Non commencé · ≥ {{ min_pass_note|default:12 }}/20 requis pour valider{% else %}🔒 Terminez d'abord le Chapitre {{ ch.blocking_ch.num|default:"précédent" }} (≥ {{ min_pass_note|default:12 }}/20){% endif %}
                         </div>
                     </div>
                     <div class="nj-node-stars text-[11px] text-white/30 flex-shrink-0 pt-1"></div>
                 </div>
 
-                <div class="flex items-center gap-1.5 pl-12 text-[10.5px] font-bold">
+                <div class="nj-ch-actions {% if not ch.is_unlocked %}hidden {% endif %}flex items-center gap-1.5 pl-12 text-[10.5px] font-bold">
                     <a href="{% url 'nahju_chapitre' ch.slug %}"
                        class="flex-1 py-1.5 px-2.5 rounded-xl bg-gold-500/16 hover:bg-gold-500/26 border border-gold-400/35 text-gold-200 text-center flex items-center justify-center gap-1"
                        style="text-decoration:none;">
@@ -271,22 +272,31 @@
                         <span class="nj-btn-quiz-lbl">Quiz</span>
                     </a>
                 </div>
+                <div class="nj-ch-lock-row {% if ch.is_unlocked %}hidden {% endif %}pl-12">
+                    <div class="py-1.5 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-[10.5px] font-bold text-amber-200/80 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock text-[10px] text-amber-300"></i>
+                        <span class="nj-ch-lock-text">Verrouillé · ≥ {{ min_pass_note|default:12 }}/20 requis au Ch.{{ ch.blocking_ch.num|default:"précédent" }}</span>
+                    </div>
+                </div>
             </div>
             {% endfor %}
 
             <!-- TEST DE VALIDATION DE FIN DE GRANDE PORTE (GRATUIT) -->
-            <a href="{% url 'nahju_examen' porte.code %}" data-exam-slug="exam_{{ porte.code }}"
-               class="nj-exam-node block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50 flex items-center gap-3 shadow-lg tap-card"
+            <a href="{% url 'nahju_examen' porte.code %}" data-exam-slug="exam_{{ porte.code }}" data-porte-code="{{ porte.code }}"
+               data-exam-unlocked="{% if porte.exam_unlocked %}1{% else %}0{% endif %}"
+               class="nj-exam-node block rounded-2xl p-3.5 bg-gradient-to-r from-amber-950/85 via-yellow-900/50 to-emerald-950/85 border border-gold-400/50 {% if not porte.exam_unlocked %}opacity-75 {% endif %}flex items-center gap-3 shadow-lg tap-card"
                style="text-decoration:none;">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-500 text-black font-black text-base flex items-center justify-center flex-shrink-0 shadow">
-                    <i class="fa-solid fa-trophy"></i>
+                <div class="nj-exam-icon w-10 h-10 rounded-xl {% if porte.exam_unlocked %}bg-gradient-to-br from-gold-400 to-amber-500 text-black{% else %}bg-white/10 border border-white/15 text-amber-300{% endif %} font-black text-base flex items-center justify-center flex-shrink-0 shadow">
+                    <i class="fa-solid {% if porte.exam_unlocked %}fa-trophy{% else %}fa-lock{% endif %}"></i>
                 </div>
                 <div class="flex-1 min-w-0">
                     <span class="text-[9px] font-black uppercase tracking-widest text-gold-300 block">🏆 Test de Fin de Porte · Gratuit</span>
                     <h3 class="text-[13px] font-black text-white leading-snug truncate">Évaluation · {{ porte.titre }}</h3>
-                    <div class="nj-exam-grade text-[10px] font-bold text-amber-200/85 mt-0.5">Noté /20 · Bilan des erreurs &amp; rejeu inclus</div>
+                    <div class="nj-exam-grade text-[10px] font-bold text-amber-200/85 mt-0.5">
+                        {% if porte.exam_unlocked %}Noté /20 · Bilan des erreurs &amp; rejeu inclus{% else %}🔒 Validez les chapitres jusqu'à cette Porte (≥ {{ min_pass_note|default:12 }}/20){% endif %}
+                    </div>
                 </div>
-                <i class="fa-solid fa-chevron-right text-xs text-gold-300 flex-shrink-0"></i>
+                <i class="nj-exam-chevron fa-solid {% if porte.exam_unlocked %}fa-chevron-right text-gold-300{% else %}fa-lock text-amber-300/70{% endif %} text-xs flex-shrink-0"></i>
             </a>
         </div>
     </section>
@@ -342,6 +352,8 @@
     })();
     const TODAY_ISO = '{{ today_iso }}';
     const YEST_ISO = '{{ yest_iso }}';
+    const PASS_NOTE = {{ min_pass_note|default:12 }};
+    const STAFF_PREVIEW = {{ staff_preview|yesno:"true,false" }};
 
     let currentFilter = 'all';
 
@@ -353,25 +365,25 @@
     try { localProg = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) {}
     const merged = {
         chapters: Object.assign({}, SERVER_PROG.chapters || {}, localProg.chapters || {}),
-        exams: Object.assign({}, localProg.exams || {}),
+        exams: Object.assign({}, SERVER_PROG.exams || {}, localProg.exams || {}),
         wrong_questions: Object.assign({}, SERVER_PROG.wrong_questions || {}, localProg.wrong_questions || {}),
         active_days: Array.from(new Set([...(SERVER_PROG.active_days || []), ...(localProg.active_days || [])])).sort(),
         xp: Math.max(Number(SERVER_PROG.xp || 0), Number(localProg.xp || 0)),
         streak: 0,
     };
 
-    for (const slug of Object.keys(SERVER_PROG.chapters || {})) {
-        const s = SERVER_PROG.chapters[slug];
-        const l = (localProg.chapters || {})[slug];
-        if (l && s) {
-            merged.chapters[slug] = {
-                note_20: Math.max(Number(s.note_20 || 0), Number(l.note_20 || 0)),
-                last_note_20: l.last_note_20 !== undefined ? l.last_note_20 : s.last_note_20,
-                stars: Math.max(Number(s.stars || 0), Number(l.stars || 0)),
-                completed: Boolean(s.completed || l.completed),
-                updated_at: l.updated_at || s.updated_at,
-            };
-        }
+    for (const slug of Object.keys(merged.chapters || {})) {
+        const s = (SERVER_PROG.chapters || {})[slug] || {};
+        const l = (localProg.chapters || {})[slug] || {};
+        const bestN = Math.max(Number(s.note_20 || 0), Number(l.note_20 || 0));
+        merged.chapters[slug] = {
+            note_20: bestN,
+            last_note_20: l.last_note_20 !== undefined ? l.last_note_20 : s.last_note_20,
+            stars: Math.max(Number(s.stars || 0), Number(l.stars || 0)),
+            attempts: Math.max(Number(s.attempts || 0), Number(l.attempts || 0)),
+            completed: bestN >= PASS_NOTE,
+            updated_at: l.updated_at || s.updated_at,
+        };
     }
 
     const daySet = new Set(merged.active_days);
@@ -385,7 +397,8 @@
     merged.streak = streak;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
 
-    const completedList = ALL_CH.filter(c => merged.chapters[c.slug] && merged.chapters[c.slug].completed);
+    const isChPassed = (slug) => Boolean(merged.chapters[slug] && Number(merged.chapters[slug].note_20 || 0) >= PASS_NOTE);
+    const completedList = ALL_CH.filter(c => isChPassed(c.slug));
     const doneCount = completedList.length;
     const totalCount = ALL_CH.length || 12;
     const pct = Math.round((doneCount / totalCount) * 100);
@@ -407,18 +420,11 @@
         }
     });
 
-    document.querySelectorAll('.nj-exam-node[data-exam-slug]').forEach(el => {
-        const eslug = el.getAttribute('data-exam-slug');
-        const info = merged.exams[eslug] || merged.chapters[eslug];
-        if (info && info.note_20 !== undefined) {
-            const gEl = el.querySelector('.nj-exam-grade');
-            if (gEl) gEl.textContent = `✅ Meilleure note : ${info.note_20}/20 · Touchez pour repasser`;
-        }
-    });
-
     let resumeMap = {};
     try { resumeMap = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}') || {}; } catch (e) {}
 
+    let allPrevPassed = true;
+    let firstBlocking = null;
     let nextUnfinished = null;
     ALL_CH.forEach(ch => {
         const node = document.querySelector(`.nj-node[data-ch-slug="${ch.slug}"]`);
@@ -430,35 +436,142 @@
                 rBadge.classList.remove('hidden');
             }
         }
-        if (!info || !info.completed) {
-            if (!nextUnfinished) nextUnfinished = ch;
-            if (node) node.dataset.status = 'todo';
+        const n20 = Number((info && info.note_20) || 0);
+        const attempts = Number((info && info.attempts) || 0);
+        const passed = Boolean(info && n20 >= PASS_NOTE);
+        const unlocked = STAFF_PREVIEW || allPrevPassed;
+        const blockingNum = firstBlocking ? firstBlocking.num : ch.num;
+
+        if (!passed && !firstBlocking) firstBlocking = ch;
+        if (unlocked && !passed && !nextUnfinished) nextUnfinished = ch;
+        if (!passed) allPrevPassed = false;
+        if (!node) return;
+
+        const actionsEl = node.querySelector('.nj-ch-actions');
+        const lockRowEl = node.querySelector('.nj-ch-lock-row');
+        const lockTextEl = node.querySelector('.nj-ch-lock-text');
+        const badge = node.querySelector('.nj-node-badge');
+        const gradeEl = node.querySelector('.nj-node-grade');
+        const starsEl = node.querySelector('.nj-node-stars');
+        const studyLbl = node.querySelector('.nj-btn-study-lbl');
+        const quizLbl = node.querySelector('.nj-btn-quiz-lbl');
+
+        node.classList.remove('opacity-70', 'border-emerald-400/45', 'bg-emerald-950/25', 'border-amber-400/40', 'bg-amber-950/15', 'border-rose-400/40', 'bg-rose-950/15');
+        if (!unlocked) {
+            node.dataset.status = 'locked';
+            node.dataset.chUnlocked = '0';
+            node.classList.add('opacity-70');
+            if (actionsEl) actionsEl.classList.add('hidden');
+            if (lockRowEl) lockRowEl.classList.remove('hidden');
+            if (lockTextEl) lockTextEl.textContent = `Verrouillé · ≥ ${PASS_NOTE}/20 requis au Ch.${blockingNum}`;
+            if (badge) {
+                badge.className = 'nj-node-badge w-9 h-9 rounded-full bg-white/6 border-2 border-white/15 text-amber-300/80 font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5';
+                badge.innerHTML = '<i class="fa-solid fa-lock text-[11px]"></i>';
+            }
+            if (gradeEl) {
+                gradeEl.className = 'nj-node-grade text-[10.5px] font-semibold text-amber-200/75 mt-0.5';
+                gradeEl.textContent = `🔒 Terminez d'abord le Chapitre ${blockingNum} (≥ ${PASS_NOTE}/20)`;
+            }
+            if (starsEl) starsEl.textContent = '';
             return;
         }
-        if (!node) return;
-        const n20 = Number(info.note_20 || 0);
+
+        node.dataset.chUnlocked = '1';
+        if (actionsEl) actionsEl.classList.remove('hidden');
+        if (lockRowEl) lockRowEl.classList.add('hidden');
+
+        if (!passed) {
+            node.dataset.status = 'todo';
+            if (attempts > 0 || (info && info.note_20 !== undefined)) {
+                node.classList.add('border-rose-400/40', 'bg-rose-950/15');
+                if (badge) {
+                    badge.className = 'nj-node-badge w-9 h-9 rounded-full bg-rose-500/20 border-2 border-rose-400/50 text-rose-200 font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums';
+                    badge.textContent = String(ch.num);
+                }
+                if (gradeEl) {
+                    gradeEl.className = 'nj-node-grade text-[10.5px] font-bold text-rose-300 mt-0.5';
+                    gradeEl.textContent = `À reprendre · ${n20}/20 (≥ ${PASS_NOTE}/20 requis)`;
+                }
+                if (quizLbl) quizLbl.textContent = 'Reprendre';
+            } else {
+                if (badge) {
+                    badge.className = 'nj-node-badge w-9 h-9 rounded-full bg-white/10 border-2 border-gold-400/55 text-gold-200 font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 tabular-nums';
+                    badge.textContent = String(ch.num);
+                }
+                if (gradeEl) {
+                    gradeEl.className = 'nj-node-grade text-[10.5px] font-semibold text-white/65 mt-0.5';
+                    gradeEl.textContent = `Prêt à étudier · ≥ ${PASS_NOTE}/20 pour valider`;
+                }
+            }
+            return;
+        }
+
         node.dataset.status = n20 >= 16 ? 'mastered' : 'review';
         node.classList.add(n20 >= 16 ? 'border-emerald-400/45' : 'border-amber-400/40', n20 >= 16 ? 'bg-emerald-950/25' : 'bg-amber-950/15');
-        const badge = node.querySelector('.nj-node-badge');
         if (badge) {
             badge.className = `nj-node-badge w-9 h-9 rounded-full ${n20 >= 16 ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black'} font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5 shadow`;
             badge.innerHTML = '<i class="fa-solid fa-check"></i>';
         }
-        const gradeEl = node.querySelector('.nj-node-grade');
         if (gradeEl) {
             gradeEl.className = `nj-node-grade text-[10.5px] font-bold ${n20 >= 16 ? 'text-emerald-300' : 'text-amber-300'} mt-0.5`;
-            gradeEl.textContent = n20 >= 16 ? `Maîtrisé · ${n20}/20` : `À consolider · ${n20}/20`;
+            gradeEl.textContent = n20 >= 16 ? `Maîtrisé · ${n20}/20` : `Validé (à consolider) · ${n20}/20`;
         }
-        const starsEl = node.querySelector('.nj-node-stars');
         if (starsEl) {
             const st = Number(info.stars || 0);
             starsEl.textContent = '⭐'.repeat(st) + '☆'.repeat(Math.max(0, 3 - st));
         }
-        const studyLbl = node.querySelector('.nj-btn-study-lbl');
         if (studyLbl) studyLbl.textContent = 'Revoir';
-        const quizLbl = node.querySelector('.nj-btn-quiz-lbl');
         if (quizLbl) quizLbl.textContent = 'Rejouer';
     });
+
+    let portePrefixPassed = true;
+    document.querySelectorAll('.nj-porte-section[data-porte]').forEach(sec => {
+        sec.querySelectorAll('.nj-node[data-ch-slug]').forEach(n => {
+            if (!isChPassed(n.getAttribute('data-ch-slug'))) portePrefixPassed = false;
+        });
+        const examEl = sec.querySelector('.nj-exam-node[data-porte-code]');
+        if (!examEl) return;
+        const eslug = examEl.getAttribute('data-exam-slug');
+        const info = merged.exams[eslug] || merged.chapters[eslug];
+        const unlocked = STAFF_PREVIEW || portePrefixPassed;
+        examEl.setAttribute('data-exam-unlocked', unlocked ? '1' : '0');
+        examEl.classList.toggle('opacity-75', !unlocked);
+        const iconBox = examEl.querySelector('.nj-exam-icon');
+        const chev = examEl.querySelector('.nj-exam-chevron');
+        const gEl = examEl.querySelector('.nj-exam-grade');
+        if (!unlocked) {
+            if (iconBox) {
+                iconBox.className = 'nj-exam-icon w-10 h-10 rounded-xl bg-white/10 border border-white/15 text-amber-300 font-black text-base flex items-center justify-center flex-shrink-0 shadow';
+                iconBox.innerHTML = '<i class="fa-solid fa-lock"></i>';
+            }
+            if (chev) chev.className = 'nj-exam-chevron fa-solid fa-lock text-amber-300/70 text-xs flex-shrink-0';
+            if (gEl) gEl.textContent = `🔒 Validez tous les chapitres jusqu'à cette Porte (≥ ${PASS_NOTE}/20)`;
+        } else {
+            if (iconBox) {
+                iconBox.className = 'nj-exam-icon w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-amber-500 text-black font-black text-base flex items-center justify-center flex-shrink-0 shadow';
+                iconBox.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+            }
+            if (chev) chev.className = 'nj-exam-chevron fa-solid fa-chevron-right text-gold-300 text-xs flex-shrink-0';
+            if (gEl) {
+                if (info && info.note_20 !== undefined) {
+                    const exOk = Number(info.note_20 || 0) >= PASS_NOTE;
+                    gEl.textContent = exOk
+                        ? `✅ Validé · Meilleure note : ${info.note_20}/20`
+                        : `⚠️ À reprendre · ${info.note_20}/20 (≥ ${PASS_NOTE}/20 requis)`;
+                } else {
+                    gEl.textContent = 'Débloqué · Noté /20 · Bilan des erreurs & rejeu inclus';
+                }
+            }
+        }
+    });
+    const finalExamNode = document.querySelector('.nj-exam-node[data-exam-slug="exam_examen-final"]');
+    if (finalExamNode) {
+        const fInfo = merged.exams['exam_examen-final'] || merged.chapters['exam_examen-final'];
+        if (fInfo && fInfo.note_20 !== undefined) {
+            const fg = finalExamNode.querySelector('.nj-exam-grade');
+            if (fg) fg.textContent = `Meilleure note : ${fInfo.note_20}/20 · Touchez pour repasser`;
+        }
+    }
 
     const cta = document.getElementById('nj-next-cta');
     const ctaLbl = document.getElementById('nj-next-cta-label');

@@ -318,11 +318,15 @@
                 <i class="fa-solid fa-bolt"></i> Lancer le quiz du chapitre ({{ total_questions }} Q)
             </button>
             {% if next_ch %}
-            <a href="{% url 'masaalik_chapitre' next_ch.slug %}?mode=reader"
-               class="py-3.5 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
+            <a id="mj-reader-next-btn" href="{% url 'masaalik_chapitre' next_ch.slug %}?mode=reader"
+               class="{% if not current_is_passed %}hidden {% endif %}py-3.5 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
                style="text-decoration:none;">
                 Ch.{{ next_ch.num }} <i class="fa-solid fa-arrow-right"></i>
             </a>
+            <div id="mj-reader-next-lock"
+                 class="{% if current_is_passed %}hidden {% endif %}py-3.5 px-4 rounded-2xl bg-white/[0.04] border border-amber-400/25 text-amber-200/80 text-xs font-bold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-lock text-amber-300"></i> Ch.{{ next_ch.num }} (≥ {{ min_pass_note|default:12 }}/20 requis)
+            </div>
             {% endif %}
         </div>
     </div>
@@ -400,11 +404,21 @@
                 </div>
 
                 {% if next_ch %}
-                <a href="{% url 'masaalik_chapitre' next_ch.slug %}"
-                   class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
+                <a id="mj-btn-next-ch" data-already-passed="{% if current_is_passed %}1{% else %}0{% endif %}"
+                   href="{% url 'masaalik_chapitre' next_ch.slug %}"
+                   class="{% if not current_is_passed %}hidden {% endif %}w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
                    style="text-decoration:none;">
                     Suivant : Ch.{{ next_ch.num }} · {{ next_ch.titre|truncatechars:26 }} <i class="fa-solid fa-arrow-right"></i>
                 </a>
+                <div id="mj-next-locked-box"
+                     class="{% if current_is_passed %}hidden {% endif %}rounded-2xl bg-amber-500/12 border border-amber-400/40 p-3.5 text-xs text-amber-100 text-left space-y-1">
+                    <strong class="text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Chapitre {{ next_ch.num }} verrouillé
+                    </strong>
+                    <p id="mj-next-locked-msg" class="text-[11px] text-white/80 leading-snug">
+                        Obtiens au moins <strong class="text-gold-300">{{ min_pass_note|default:12 }}/20</strong> à ce chapitre pour débloquer la suite.
+                    </p>
+                </div>
                 {% endif %}
 
                 <div class="grid grid-cols-2 gap-2">
@@ -1138,14 +1152,17 @@
         prog.active_days = prog.active_days || [];
         prog.wrong_questions = prog.wrong_questions || {};
 
+        const MIN_PASS_NOTE = {{ min_pass_note|default:12 }};
+        const STAFF_PREVIEW = {{ staff_preview|yesno:"true,false" }};
         if (!isReviewOnly) {
             const prev = prog.chapters[SLUG] || {};
+            const bestN = Math.max(Number(prev.note_20 || 0), note20);
             prog.chapters[SLUG] = {
-                note_20: Math.max(Number(prev.note_20 || 0), note20),
+                note_20: bestN,
                 last_note_20: note20,
                 stars: Math.max(Number(prev.stars || 0), stars),
                 attempts: Number(prev.attempts || 0) + 1,
-                completed: true,
+                completed: bestN >= MIN_PASS_NOTE,
                 updated_at: todayIso,
             };
         }
@@ -1173,9 +1190,29 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch (e) {}
 
         document.getElementById('mj-finish-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
-        document.getElementById('mj-finish-badge').textContent = isReviewOnly
+        const nextChBtn = document.getElementById('mj-btn-next-ch');
+        const nextLockBox = document.getElementById('mj-next-locked-box');
+        const readerNextBtn = document.getElementById('mj-reader-next-btn');
+        const readerNextLock = document.getElementById('mj-reader-next-lock');
+        const applyUnlockUI = (unlocked) => {
+            if (nextChBtn) {
+                if (unlocked) nextChBtn.dataset.alreadyPassed = '1';
+                nextChBtn.classList.toggle('hidden', !unlocked);
+            }
+            if (nextLockBox) nextLockBox.classList.toggle('hidden', unlocked);
+            if (readerNextBtn) readerNextBtn.classList.toggle('hidden', !unlocked);
+            if (readerNextLock) readerNextLock.classList.toggle('hidden', unlocked);
+        };
+        const initialPassed = STAFF_PREVIEW || (!isReviewOnly && note20 >= MIN_PASS_NOTE) || (nextChBtn && nextChBtn.dataset.alreadyPassed === '1');
+        applyUnlockUI(initialPassed);
+
+        const finishBadgeEl = document.getElementById('mj-finish-badge');
+        finishBadgeEl.textContent = isReviewOnly
             ? (missedItems.length === 0 ? 'Erreurs maîtrisées ✅' : 'Révision ciblée terminée')
-            : `Chapitre ${CH_NUM} terminé`;
+            : (note20 >= MIN_PASS_NOTE ? `Chapitre ${CH_NUM} validé ✅` : `Chapitre ${CH_NUM} · Moyenne < ${MIN_PASS_NOTE}/20`);
+        finishBadgeEl.className = (!isReviewOnly && note20 < MIN_PASS_NOTE && !initialPassed)
+            ? 'inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-300 text-[10px] font-black uppercase tracking-widest'
+            : 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-black uppercase tracking-widest';
         document.getElementById('mj-final-note').textContent = `${note20}/20`;
         document.getElementById('mj-final-xp').textContent = `+${xpEarned} XP · 🔥 Flamme : ${st} jour(s)`;
         document.getElementById('mj-final-ratio').textContent = `${correctCount}/${totalQuestionsInRound}`;
@@ -1184,11 +1221,9 @@
 
         const merciMsg = note20 >= 18
             ? "Mâshâ'Allah ! Merci pour ta constance dans l'étude de Masaalikul Jinaan. Cheikh Ahmadou Bamba a prié pour quiconque lit et médite cet ouvrage (v.34–36)."
-            : (note20 >= 14
-                ? "Alhamdoulillah ! Belle maîtrise. Revois les rares points ci-dessous ou rejoue le quiz pour atteindre 20/20."
-                : (note20 >= 10
-                    ? "Bravo pour ton effort ! Rejoue tes erreurs ci-dessous pour ancrer solidement chaque enseignement."
-                    : "L'apprentissage est un chemin lumineux : relis les versets AR/FR puis rejoue le quiz tranquillement."));
+            : (note20 >= MIN_PASS_NOTE
+                ? "Alhamdoulillah ! Chapitre validé (≥ 12/20). L'étape suivante est débloquée !"
+                : `Moyenne de ${note20}/20 : obtiens au moins ${MIN_PASS_NOTE}/20 pour valider ce chapitre et débloquer le suivant.`);
         document.getElementById('mj-final-merci').textContent = merciMsg;
 
         const rWrap = document.getElementById('mj-review-wrap');
@@ -1233,6 +1268,7 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (data.merci_msg) document.getElementById('mj-final-merci').textContent = data.merci_msg;
+                    applyUnlockUI(Boolean(data.passed || STAFF_PREVIEW));
                 }
             } catch (e) {}
         }

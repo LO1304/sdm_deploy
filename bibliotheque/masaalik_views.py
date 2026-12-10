@@ -28,6 +28,13 @@ from .masaalik_data import (
     get_masaalik_stats,
 )
 from .models import MasaalikAchat, TazawwudLecon, TazawwudQuestion
+from .progression_rules import (
+    PASS_NOTE_20,
+    build_sequential_curriculum_state,
+    guard_curriculum_step,
+    is_staff_preview,
+    save_curriculum_progress,
+)
 
 
 MASAALIK_PAYMENT_CFG = {
@@ -163,12 +170,9 @@ def masaalik_home(request):
             "done": d.isoformat() in active_set,
         })
 
-    portes_view = []
-    for porte in MASAALIK_PORTES:
-        p_copy = dict(porte)
-        p_copy["door_unlocked"] = True
-        p_copy["exam_unlocked"] = True
-        portes_view.append(p_copy)
+    staff_preview = is_staff_preview(request)
+    seq = build_sequential_curriculum_state(MASAALIK_PORTES, prog, staff_preview=staff_preview)
+    portes_view = seq["portes_view"]
 
     context = {
         "portes": portes_view,
@@ -183,6 +187,9 @@ def masaalik_home(request):
         "access_summary": summary,
         "final_price": MasaalikAchat.FINAL_EXAM_PRICE,
         "final_exam_unlocked": summary["final_exam_unlocked"],
+        "min_pass_note": int(PASS_NOTE_20),
+        "staff_preview": staff_preview,
+        "seq_state": seq,
         "session_progress_json": json.dumps(prog, ensure_ascii=False),
         "all_chapitres_meta_json": json.dumps(
             [
@@ -192,7 +199,8 @@ def masaalik_home(request):
                     "titre": c["titre"],
                     "versets": c["versets"],
                     "q_count": len(c.get("questions") or []),
-                    "door_unlocked": True,
+                    "door_unlocked": seq["chapters_state"].get(c["slug"], {}).get("is_unlocked", False),
+                    "is_passed": seq["chapters_state"].get(c["slug"], {}).get("is_passed", False),
                 }
                 for c in all_ch
             ],
@@ -253,6 +261,23 @@ def masaalik_chapitre(request, slug):
     if not chapitre:
         raise Http404("Chapitre Masaalikul Jinaan introuvable")
 
+    prog = _get_session_progress(request)
+    staff_preview = is_staff_preview(request)
+    seq = build_sequential_curriculum_state(MASAALIK_PORTES, prog, staff_preview=staff_preview)
+    locked_resp = guard_curriculum_step(
+        request,
+        course_title="Masaalikul Jinaan",
+        target_label=f"Chapitre {chapitre['num']} · {chapitre['titre']}",
+        seq_state=seq,
+        step_kind="chapter",
+        step_key=slug,
+        chapter_url_name="masaalik_chapitre",
+        home_url_name="masaalik_home",
+    )
+    if locked_resp:
+        return locked_resp
+
+    ch_state = seq["chapters_state"].get(slug, {})
     deck = build_masaalik_deck(chapitre)
     verbatim = get_chapitre_verbatim_versets(chapitre)
     ar_count = sum(1 for v in verbatim if v.get("ar"))
@@ -275,6 +300,10 @@ def masaalik_chapitre(request, slug):
         "start_mode": req_mode,
         "start_verse": request.GET.get("v", ""),
         "porte_exam_unlocked": True,
+        "current_is_passed": bool(ch_state.get("is_passed") or staff_preview),
+        "current_best_note": ch_state.get("best_note_20", 0),
+        "min_pass_note": int(PASS_NOTE_20),
+        "staff_preview": staff_preview,
     }
     return render(request, "bibliotheque/masaalik/chapitre.html", context)
 
@@ -303,6 +332,24 @@ def masaalik_examen(request, exam_slug):
     exam = get_masaalik_exam(exam_slug)
     if not exam:
         raise Http404("Examen Masaalik-ul Jinaan introuvable")
+
+    if exam_slug.startswith("porte-"):
+        prog = _get_session_progress(request)
+        seq = build_sequential_curriculum_state(
+            MASAALIK_PORTES, prog, staff_preview=is_staff_preview(request)
+        )
+        locked_resp = guard_curriculum_step(
+            request,
+            course_title="Masaalikul Jinaan",
+            target_label=exam["titre"],
+            seq_state=seq,
+            step_kind="exam",
+            step_key=exam_slug,
+            chapter_url_name="masaalik_chapitre",
+            home_url_name="masaalik_home",
+        )
+        if locked_resp:
+            return locked_resp
 
     summary = MasaalikAchat.get_access_summary(
         request.user,
@@ -377,85 +424,33 @@ def masaalik_paiement_simulation(request, reference):
     return exam_paiement_simulation(request, MASAALIK_PAYMENT_CFG, reference)
 
 
+def _masaalik_merci_msg(*, note_20, attempt_passed, already_passed, is_review_only):
+    if is_review_only:
+        return "Bravo ! Chaque erreur maîtrisée renforce durablement tes acquis sur Masaalikul Jinaan."
+    if note_20 >= 18:
+        return "Mâshâ'Allah ! Merci infiniment pour ton sérieux et ta constance dans l'étude de Masaalikul Jinaan. Cheikh Ahmadou Bamba (KLM) a prié pour quiconque médite cet ouvrage (v.34–36) !"
+    if attempt_passed:
+        return "Alhamdoulillah ! Chapitre validé (≥ 12/20) : l'étape suivante est désormais débloquée."
+    if already_passed:
+        return f"Note de {note_20}/20 (déjà validé précédemment). Rejoue tes erreurs pour viser 20/20 !"
+    return f"Moyenne insuffisante ({note_20}/20) : obtiens au moins {int(PASS_NOTE_20)}/20 pour valider ce chapitre et débloquer le suivant."
+
+
 @csrf_exempt
 @require_POST
 def masaalik_save_progress(request):
-    """Sauvegarde la note /20, les étoiles, les XP, la flamme et les questions à revoir en session."""
+    """Sauvegarde la note /20, les étoiles, les XP, la flamme et valide à partir de 12/20."""
     try:
         payload = json.loads(request.body.decode("utf-8"))
     except Exception:
         return JsonResponse({"ok": False, "error": "JSON invalide"}, status=400)
 
-    slug = str(payload.get("slug") or "").strip()
-    correct = max(0, int(payload.get("correct") or 0))
-    total = max(1, int(payload.get("total") or 1))
-    is_review_only = bool(payload.get("is_review_only", False))
-    note_20 = round((correct / total) * 20, 1)
-    if note_20.is_integer():
-        note_20 = int(note_20)
-    stars = 3 if note_20 >= 16 else (2 if note_20 >= 12 else (1 if note_20 >= 8 else 0))
-    xp_earned = (15 if is_review_only else 25) + correct * 10 + (20 if (note_20 == 20 and not is_review_only) else 0)
-
-    prog = _get_session_progress(request)
-    if slug and not is_review_only and slug != "exam_mes-erreurs":
-        chapters = prog.setdefault("chapters", {})
-        prev = chapters.get(slug, {})
-        prev_best = prev.get("note_20", 0)
-        chapters[slug] = {
-            "note_20": max(prev_best, note_20),
-            "last_note_20": note_20,
-            "stars": max(prev.get("stars", 0), stars),
-            "attempts": int(prev.get("attempts", 0)) + 1,
-            "completed": True,
-            "updated_at": datetime.date.today().isoformat(),
-        }
-
-    wq = prog.setdefault("wrong_questions", {})
-    for fixed_key in (payload.get("fixed_keys") or [])[:100]:
-        wq.pop(str(fixed_key), None)
-    for item in (payload.get("wrong_items") or [])[:60]:
-        if isinstance(item, dict) and item.get("key") and item.get("question"):
-            wq[str(item["key"])] = {
-                "key": str(item["key"]),
-                "chapitre": str(item.get("chapitre") or slug)[:120],
-                "slug": str(item.get("slug") or slug)[:80],
-                "question": str(item["question"])[:400],
-                "options": list(item.get("options") or [])[:6],
-                "answer": int(item.get("answer") or 0),
-                "explication": str(item.get("explication") or "")[:500],
-            }
-    if len(wq) > 80:
-        keys_keep = list(wq.keys())[-80:]
-        prog["wrong_questions"] = {k: wq[k] for k in keys_keep}
-
-    today_iso = datetime.date.today().isoformat()
-    active_days = list(prog.get("active_days") or [])
-    if today_iso not in active_days:
-        active_days.append(today_iso)
-    prog["active_days"] = active_days[-60:]
-    prog["xp"] = int(prog.get("xp") or 0) + xp_earned
-    prog["streak"] = _compute_streak(prog["active_days"])
-
-    request.session["masaalik_progress"] = prog
-    request.session.modified = True
-
-    if note_20 >= 18:
-        merci_msg = "Mâshâ'Allah ! Merci infiniment pour ton sérieux et ta constance dans l'étude de Masaalikul Jinaan. Cheikh Ahmadou Bamba (KLM) a prié pour quiconque médite cet ouvrage (v.34–36) !"
-    elif note_20 >= 14:
-        merci_msg = "Alhamdoulillah ! Très belle maîtrise aujourd'hui. Continue sur cet élan lumineux et revois les rares points restants pour viser 20/20."
-    elif note_20 >= 10:
-        merci_msg = "Bravo pour ton effort ! Tu avances solidement dans Masaalikul Jinaan. Rejoue tes erreurs juste ci-dessous pour ancrer chaque enseignement."
-    else:
-        merci_msg = "Merci d'avoir pris le temps d'étudier aujourd'hui ! L'apprentissage est un chemin : relis les points à revoir puis rejoue le quiz calmement."
-
-    return JsonResponse({
-        "ok": True,
-        "note_20": note_20,
-        "stars": stars,
-        "xp_earned": xp_earned,
-        "total_xp": prog["xp"],
-        "streak": prog["streak"],
-        "merci_msg": merci_msg,
-        "wrong_count": len(prog["wrong_questions"]),
-        "progress": prog,
-    })
+    return save_curriculum_progress(
+        request,
+        prog=_get_session_progress(request),
+        session_key="masaalik_progress",
+        portes=MASAALIK_PORTES,
+        payload=payload,
+        valid_slugs={c["slug"] for c in get_all_chapitres()},
+        merci_builder_fn=_masaalik_merci_msg,
+    )

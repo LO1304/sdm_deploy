@@ -742,14 +742,14 @@ class SdmFeatureRegressionTests(TestCase):
             {'qcm', 'quiz', 'completer', 'associer', 'vrai_faux'},
         )
 
-        # 2) Pages HTML, PJAX containers, API JSON, recherche & sitemap (cours & portes 100 % gratuits)
+        # 2) Pages HTML, PJAX containers, API JSON, recherche & sitemap (cours & portes gratuits, verrouillage séquentiel >= 12/20)
         page_checks = [
             ('/apprentissage/', ['href="/nahju/"', 'id="hub-nj-count"']),
             ('/nahju/', ['id="nj-home-root"', '/nahju/livre/', 'preambule-louanges', '500 FCFA', '/nahju/debloquer/']),
             ('/nahju/livre/', ['id="nj-livre-root"', 'id="njl-list"', '/api/nahju/versets/']),
             ('/nahju/chapitre/preambule-louanges/', ['id="nj-chapter-root"', 'id="sdm-nj-deck"', 'id="sdm-nj-versets"']),
-            ('/nahju/chapitre/frere-sincere-epilogue/', ['id="nj-chapter-root"', 'id="sdm-nj-deck"']),
-            ('/nahju/examen/porte-1/', ['id="nj-exam-root"', 'id="sdm-nj-exam-qs"']),
+            ('/nahju/chapitre/frere-sincere-epilogue/', ['Progression requise', '12/20', 'preambule-louanges']),
+            ('/nahju/examen/porte-1/', ['Progression requise', '12/20', 'preambule-louanges']),
             ('/nahju/examen/mes-erreurs/', ['id="nj-exam-root"']),
             ('/recherche/?q=pudeur', ['/nahju/chapitre/pudeur-salutation-fraternite/']),
             ('/sitemap.xml', ['/nahju/', '/nahju/livre/']),
@@ -980,5 +980,179 @@ class SdmFeatureRegressionTests(TestCase):
         unlocked_body = r_unlocked.content.decode('utf-8')
         self.assertIn('id="nj-exam-root"', unlocked_body)
         self.assertIn('id="sdm-nj-exam-qs"', unlocked_body)
+
+    def test_sequential_learning_progression_12_out_of_20_required(self):
+        from .masaalik_data import MASAALIK_PORTES
+        from .models import TazawwudModule, TazawwudLecon, TazawwudQuestion, TazawwudChoix, TazawwudProgression
+
+        # ── A) MASAALIKUL JINAAN ──
+        self.client.force_login(self.user)
+        ch1_slug = MASAALIK_PORTES[0]['chapitres'][0]['slug']
+        ch2_slug = MASAALIK_PORTES[0]['chapitres'][1]['slug']
+        ch3_slug = MASAALIK_PORTES[0]['chapitres'][2]['slug']
+        far_slug = MASAALIK_PORTES[1]['chapitres'][0]['slug']
+
+        # Ch.1 accessible, Ch.2 / chapitre loin / petit test Porte 1 verrouillés au départ
+        r_ch1 = self.client.get(f'/masaalik/chapitre/{ch1_slug}/')
+        self.assertEqual(r_ch1.status_code, 200)
+        self.assertIn('id="sdm-mj-deck"', r_ch1.content.decode('utf-8'))
+
+        for locked_url in (
+            f'/masaalik/chapitre/{ch2_slug}/',
+            f'/masaalik/chapitre/{far_slug}/',
+            '/masaalik/examen/porte-1/',
+            '/masaalik/examen/porte-2/',
+        ):
+            rl = self.client.get(locked_url)
+            self.assertEqual(rl.status_code, 200)
+            html_l = rl.content.decode('utf-8')
+            self.assertIn('Progression requise', html_l)
+            self.assertNotIn('id="sdm-mj-deck"', html_l)
+            self.assertNotIn('id="sdm-mj-exam-qs"', html_l)
+
+        # Tentative directe de sauvegarde sur un chapitre verrouillé -> 403
+        r_tamper = self.client.post(
+            '/api/masaalik/save-progress/',
+            json.dumps({'slug': ch2_slug, 'correct': 6, 'total': 6}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_tamper.status_code, 403)
+        self.assertTrue(r_tamper.json().get('locked'))
+
+        # Échec au Ch.1 avec < 12/20 (5/9 = 11.1/20) -> Ch.1 non validé, Ch.2 toujours verrouillé
+        r_fail = self.client.post(
+            '/api/masaalik/save-progress/',
+            json.dumps({'slug': ch1_slug, 'correct': 5, 'total': 9}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_fail.status_code, 200)
+        df = r_fail.json()
+        self.assertLess(df['note_20'], 12)
+        self.assertFalse(df['passed'])
+        self.assertFalse(df['completed'])
+        self.assertNotIn('id="sdm-mj-deck"', self.client.get(f'/masaalik/chapitre/{ch2_slug}/').content.decode('utf-8'))
+
+        # Validation du Ch.1 avec exactement 12/20 (6/10) -> débloque Ch.2, garde Ch.3 & Porte 1 verrouillés
+        r_pass1 = self.client.post(
+            '/api/masaalik/save-progress/',
+            json.dumps({'slug': ch1_slug, 'correct': 6, 'total': 10}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_pass1.status_code, 200)
+        self.assertEqual(r_pass1.json()['note_20'], 12)
+        self.assertTrue(r_pass1.json()['passed'])
+        self.assertIn('id="sdm-mj-deck"', self.client.get(f'/masaalik/chapitre/{ch2_slug}/').content.decode('utf-8'))
+        self.assertNotIn('id="sdm-mj-deck"', self.client.get(f'/masaalik/chapitre/{ch3_slug}/').content.decode('utf-8'))
+        self.assertNotIn('id="sdm-mj-exam-qs"', self.client.get('/masaalik/examen/porte-1/').content.decode('utf-8'))
+
+        # Valider tous les chapitres restants de Porte 1 débloque le petit test Porte 1 mais pas Porte 2
+        for ch in MASAALIK_PORTES[0]['chapitres'][1:]:
+            rp = self.client.post(
+                '/api/masaalik/save-progress/',
+                json.dumps({'slug': ch['slug'], 'correct': 4, 'total': 5}),
+                content_type='application/json',
+            )
+            self.assertEqual(rp.status_code, 200)
+            self.assertTrue(rp.json()['passed'])
+
+        self.assertIn('id="sdm-mj-exam-qs"', self.client.get('/masaalik/examen/porte-1/').content.decode('utf-8'))
+        self.assertNotIn('id="sdm-mj-exam-qs"', self.client.get('/masaalik/examen/porte-2/').content.decode('utf-8'))
+
+        # ── B) NAHJU QADÂ'IL HÂJ ──
+        nj_client = Client()
+        # 2/6 = 6.7/20 sur Ch.1 -> Ch.2 reste bloqué
+        r_nj_fail = nj_client.post(
+            '/api/nahju/save-progress/',
+            json.dumps({'slug': 'preambule-louanges', 'correct': 2, 'total': 6}),
+            content_type='application/json',
+        )
+        self.assertFalse(r_nj_fail.json()['passed'])
+        self.assertNotIn('id="sdm-nj-deck"', nj_client.get('/nahju/chapitre/origine-titre-prieres/').content.decode('utf-8'))
+
+        # 4/6 = 13.3/20 sur Ch.1 -> Ch.2 débloqué, Porte 1 encore bloquée tant que Ch.2 < 12/20
+        r_nj_ok1 = nj_client.post(
+            '/api/nahju/save-progress/',
+            json.dumps({'slug': 'preambule-louanges', 'correct': 4, 'total': 6}),
+            content_type='application/json',
+        )
+        self.assertTrue(r_nj_ok1.json()['passed'])
+        self.assertIn('id="sdm-nj-deck"', nj_client.get('/nahju/chapitre/origine-titre-prieres/').content.decode('utf-8'))
+        self.assertNotIn('id="sdm-nj-exam-qs"', nj_client.get('/nahju/examen/porte-1/').content.decode('utf-8'))
+
+        # Ch.2 validé à 12/20 -> Porte 1 débloquée
+        nj_client.post(
+            '/api/nahju/save-progress/',
+            json.dumps({'slug': 'origine-titre-prieres', 'correct': 3, 'total': 5}),
+            content_type='application/json',
+        )
+        self.assertIn('id="sdm-nj-exam-qs"', nj_client.get('/nahju/examen/porte-1/').content.decode('utf-8'))
+
+        # ── C) TAZAWWUDU-Ç-ÇIGHÂR ──
+        m1 = TazawwudModule.objects.create(numero=1, titre='Bâb 1 Test', description='D1')
+        m2 = TazawwudModule.objects.create(numero=2, titre='Bâb 2 Test', description='D2')
+        l1 = TazawwudLecon.objects.create(module=m1, numero=1, titre='Dars 1', texte_source='1. A', explication='E1')
+        l2 = TazawwudLecon.objects.create(module=m1, numero=2, titre='Dars 2', texte_source='2. B', explication='E2')
+        rev1 = TazawwudLecon.objects.create(module=m1, numero=90, titre='Révision Bâb 1', texte_source='R', explication='ER', est_revision_finale=True)
+        l3 = TazawwudLecon.objects.create(module=m2, numero=3, titre='Dars 3', texte_source='3. C', explication='E3')
+        for lec in (l1, l2, rev1, l3):
+            q = TazawwudQuestion.objects.create(lecon=lec, texte=f'Q {lec.titre}', type_question='qcm', explication_reponse='Ex')
+            TazawwudChoix.objects.create(question=q, texte='Vrai', est_correct=True)
+
+        # L2, L3 et Révision Bâb 1 verrouillés avant d'avoir >= 12/20 à L1
+        self.assertIn('id="sdm-tazawwud-deck"', self.client.get(f'/tazawwud/lecon/{l1.id}/').content.decode('utf-8'))
+        for url_blocked in (
+            f'/tazawwud/lecon/{l2.id}/',
+            f'/tazawwud/quiz/{l2.id}/',
+            f'/tazawwud/lecon/{l3.id}/',
+            f'/tazawwud/revision/{rev1.id}/',
+        ):
+            r_b = self.client.get(url_blocked).content.decode('utf-8')
+            self.assertIn('Progression requise', r_b)
+            self.assertNotIn('id="sdm-tazawwud-deck"', r_b)
+            self.assertNotIn('id="sdm-tz-quiz-data"', r_b)
+
+        # POST sur leçon verrouillée L2 -> 403
+        r_tz_tamper = self.client.post(
+            '/api/tazawwud/save_score/',
+            json.dumps({'lecon_id': l2.id, 'correct': 5, 'total': 5, 'score': 50}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_tz_tamper.status_code, 403)
+
+        # Échec à L1 (2/5 = 8/20 < 12) -> pas validé, L2 reste verrouillé
+        r_tz_fail = self.client.post(
+            '/api/tazawwud/save_score/',
+            json.dumps({'lecon_id': l1.id, 'correct': 2, 'total': 5, 'score': 20}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_tz_fail.status_code, 200)
+        self.assertFalse(r_tz_fail.json()['passed'])
+        prog_db = TazawwudProgression.objects.get(user=self.user)
+        self.assertFalse(prog_db.lecons_terminees.filter(id=l1.id).exists())
+        self.assertNotIn('id="sdm-tazawwud-deck"', self.client.get(f'/tazawwud/lecon/{l2.id}/').content.decode('utf-8'))
+
+        # Validation L1 (3/5 = 12/20) -> L2 débloqué, L3 & Rev1 toujours verrouillés
+        r_tz_ok1 = self.client.post(
+            '/api/tazawwud/save_score/',
+            json.dumps({'lecon_id': l1.id, 'correct': 3, 'total': 5, 'score': 30}),
+            content_type='application/json',
+        )
+        self.assertEqual(r_tz_ok1.status_code, 200)
+        self.assertTrue(r_tz_ok1.json()['passed'])
+        self.assertTrue(prog_db.lecons_terminees.filter(id=l1.id).exists())
+        self.assertIn('id="sdm-tazawwud-deck"', self.client.get(f'/tazawwud/lecon/{l2.id}/').content.decode('utf-8'))
+        self.assertNotIn('id="sdm-tz-quiz-data"', self.client.get(f'/tazawwud/revision/{rev1.id}/').content.decode('utf-8'))
+        self.assertNotIn('id="sdm-tazawwud-deck"', self.client.get(f'/tazawwud/lecon/{l3.id}/').content.decode('utf-8'))
+
+        # Validation L2 (4/5 = 16/20) -> Révision Bâb 1 ET L3 (Bâb 2) débloqués
+        r_tz_ok2 = self.client.post(
+            '/api/tazawwud/save_score/',
+            json.dumps({'lecon_id': l2.id, 'correct': 4, 'total': 5, 'score': 40}),
+            content_type='application/json',
+        )
+        self.assertTrue(r_tz_ok2.json()['passed'])
+        self.assertIn('id="sdm-tz-quiz-data"', self.client.get(f'/tazawwud/revision/{rev1.id}/').content.decode('utf-8'))
+        self.assertIn('id="sdm-tazawwud-deck"', self.client.get(f'/tazawwud/lecon/{l3.id}/').content.decode('utf-8'))
+
 
 

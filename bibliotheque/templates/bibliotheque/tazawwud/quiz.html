@@ -239,12 +239,22 @@
                 </div>
 
                 {% if next_lecon %}
-                <a href="{% url 'tazawwud_lecon' next_lecon.id %}"
-                   class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 tap-card"
+                <a id="quiz-btn-next-lecon" data-already-passed="{% if current_is_passed %}1{% else %}0{% endif %}"
+                   href="{% url 'tazawwud_lecon' next_lecon.id %}"
+                   class="{% if not current_is_passed %}hidden {% endif %}w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 tap-card"
                    style="text-decoration:none;">
                     <span>Leçon suivante : {{ next_lecon.titre|truncatechars:26 }}</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
+                <div id="quiz-next-locked-box"
+                     class="{% if current_is_passed %}hidden {% endif %}rounded-2xl bg-amber-500/12 border border-amber-400/40 p-3.5 text-xs text-amber-100 text-left space-y-1">
+                    <strong class="text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Leçon suivante verrouillée
+                    </strong>
+                    <p class="text-[11px] text-white/80 leading-snug">
+                        Obtiens au moins <strong class="text-gold-300">{{ min_pass_note|default:12 }}/20</strong> à ce quiz pour débloquer la suite.
+                    </p>
+                </div>
                 {% endif %}
 
                 <div class="grid grid-cols-2 gap-2">
@@ -282,6 +292,8 @@
     const csrfToken = '{{ csrf_token }}';
     const leconId = {% if lecon %}{{ lecon.id }}{% else %}null{% endif %};
     const returnUrl = "{% if module %}{% url 'tazawwud_module' module.id %}{% else %}{% url 'tazawwud_home' %}{% endif %}";
+    const MIN_PASS_NOTE = {{ min_pass_note|default:12 }};
+    const STAFF_PREVIEW = {{ staff_preview|yesno:"true,false" }};
     const apiReponseUrl = "{% url 'api_tazawwud_reponse' %}";
     const apiSaveUrl = "{% url 'api_tazawwud_save_score' %}";
 
@@ -708,15 +720,33 @@
             ui.btnReplayWrong.classList.add('hidden');
         }
 
+        const qNextBtn = document.getElementById('quiz-btn-next-lecon');
+        const qNextLock = document.getElementById('quiz-next-locked-box');
+        const applyQuizUnlock = (unlocked) => {
+            if (qNextBtn) {
+                if (unlocked) qNextBtn.dataset.alreadyPassed = '1';
+                qNextBtn.classList.toggle('hidden', !unlocked);
+            }
+            if (qNextLock) qNextLock.classList.toggle('hidden', unlocked);
+        };
+        const isTrainingRound = baseEntrainement || isReplayWrong;
+        const initPassed = STAFF_PREVIEW || (!isTrainingRound && note20 >= MIN_PASS_NOTE) || (qNextBtn && qNextBtn.dataset.alreadyPassed === '1');
+        applyQuizUnlock(initPassed);
+
         fetch(apiSaveUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
             body: JSON.stringify({
                 lecon_id: isReplayWrong ? null : leconId,
+                correct: correctCount,
+                total: questions.length,
                 score: scoreTotal,
-                mode_entrainement: baseEntrainement || isReplayWrong,
+                mode_entrainement: isTrainingRound,
             }),
-        }).then(() => {
+        }).then(r => r.ok ? r.json() : null).then((saveData) => {
+            if (saveData && typeof saveData.passed === 'boolean') {
+                applyQuizUnlock(Boolean(saveData.passed || STAFF_PREVIEW));
+            }
             if (baseEntrainement) {
                 currentLives = maxLives;
                 updateLivesUI(false);

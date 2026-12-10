@@ -277,11 +277,15 @@
                 <i class="fa-solid fa-bolt"></i> Lancer le quiz de la leçon ({{ total_questions }} Q)
             </button>
             {% if next_lecon %}
-            <a href="{% url 'tazawwud_lecon' next_lecon.id %}?mode=reader"
-               class="py-3.5 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
+            <a id="tz-reader-next-btn" href="{% url 'tazawwud_lecon' next_lecon.id %}?mode=reader"
+               class="{% if not current_is_passed %}hidden {% endif %}py-3.5 px-4 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold flex items-center justify-center gap-1.5 tap-card"
                style="text-decoration:none;">
                 Dars {{ next_lecon.numero }} <i class="fa-solid fa-arrow-right"></i>
             </a>
+            <div id="tz-reader-next-lock"
+                 class="{% if current_is_passed %}hidden {% endif %}py-3.5 px-4 rounded-2xl bg-white/[0.04] border border-amber-400/25 text-amber-200/80 text-xs font-bold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-lock text-amber-300"></i> Dars {{ next_lecon.numero }} (≥ {{ min_pass_note|default:12 }}/20 requis)
+            </div>
             {% endif %}
         </div>
     </div>
@@ -359,11 +363,21 @@
                 </div>
 
                 {% if next_lecon %}
-                <a href="{% url 'tazawwud_lecon' next_lecon.id %}"
-                   class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
+                <a id="tz-btn-next-lecon" data-already-passed="{% if current_is_passed %}1{% else %}0{% endif %}"
+                   href="{% url 'tazawwud_lecon' next_lecon.id %}"
+                   class="{% if not current_is_passed %}hidden {% endif %}w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 text-black text-xs font-black flex items-center justify-center gap-2 shadow-lg tap-card"
                    style="text-decoration:none;">
                     Suivant : Dars {{ next_lecon.numero }} · {{ next_lecon.titre|truncatechars:26 }} <i class="fa-solid fa-arrow-right"></i>
                 </a>
+                <div id="tz-next-locked-box"
+                     class="{% if current_is_passed %}hidden {% endif %}rounded-2xl bg-amber-500/12 border border-amber-400/40 p-3.5 text-xs text-amber-100 text-left space-y-1">
+                    <strong class="text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Dars {{ next_lecon.numero }} verrouillé
+                    </strong>
+                    <p class="text-[11px] text-white/80 leading-snug">
+                        Obtiens au moins <strong class="text-gold-300">{{ min_pass_note|default:12 }}/20</strong> au quiz de cette leçon pour débloquer la suite.
+                    </p>
+                </div>
                 {% endif %}
 
                 <div class="grid grid-cols-2 gap-2">
@@ -1104,10 +1118,32 @@
         const stars = note20 >= 16 ? 3 : (note20 >= 12 ? 2 : (note20 >= 8 ? 1 : 0));
         const finalXp = Math.max(isReviewOnly ? 10 : 20, xpEarned + (note20 === 20 && !isReviewOnly ? 15 : 0));
 
+        const MIN_PASS_NOTE = {{ min_pass_note|default:12 }};
+        const STAFF_PREVIEW = {{ staff_preview|yesno:"true,false" }};
+        const nextBtn = document.getElementById('tz-btn-next-lecon');
+        const nextLock = document.getElementById('tz-next-locked-box');
+        const rNextBtn = document.getElementById('tz-reader-next-btn');
+        const rNextLock = document.getElementById('tz-reader-next-lock');
+        const applyTzUnlock = (unlocked) => {
+            if (nextBtn) {
+                if (unlocked) nextBtn.dataset.alreadyPassed = '1';
+                nextBtn.classList.toggle('hidden', !unlocked);
+            }
+            if (nextLock) nextLock.classList.toggle('hidden', unlocked);
+            if (rNextBtn) rNextBtn.classList.toggle('hidden', !unlocked);
+            if (rNextLock) rNextLock.classList.toggle('hidden', unlocked);
+        };
+        const initialPassed = STAFF_PREVIEW || (!isReviewOnly && note20 >= MIN_PASS_NOTE) || (nextBtn && nextBtn.dataset.alreadyPassed === '1');
+        applyTzUnlock(initialPassed);
+
+        const tzBadge = document.getElementById('tz-finish-badge');
         document.getElementById('tz-finish-stars').textContent = stars > 0 ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🌱';
-        document.getElementById('tz-finish-badge').textContent = isReviewOnly
+        tzBadge.textContent = isReviewOnly
             ? (missedItems.length === 0 ? 'Erreurs maîtrisées ✅' : 'Révision ciblée terminée')
-            : `Dars ${LECON_NUM} terminé`;
+            : (note20 >= MIN_PASS_NOTE ? `Dars ${LECON_NUM} validé ✅` : `Dars ${LECON_NUM} · Moyenne < ${MIN_PASS_NOTE}/20`);
+        tzBadge.className = (!isReviewOnly && note20 < MIN_PASS_NOTE && !initialPassed)
+            ? 'inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-300 text-[10px] font-black uppercase tracking-widest'
+            : 'inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-black uppercase tracking-widest';
         document.getElementById('tz-final-note').textContent = `${note20}/20`;
         document.getElementById('tz-final-xp').textContent = `+${finalXp} XP · Progression enregistrée`;
         document.getElementById('tz-final-ratio').textContent = `${correctCount}/${totalQuestionsInRound}`;
@@ -1116,9 +1152,9 @@
 
         document.getElementById('tz-final-merci').textContent = note20 >= 18
             ? "Mâshâ'Allah ! Qu'Allah bénisse ta science et ta constance dans Tazawwudu-ç-Çighâr (Cheikh Ahmadou Bamba KLM)."
-            : (note20 >= 12
-                ? "Alhamdoulillah ! Belle progression. Revois les points ci-dessous ou rejoue le quiz pour viser 20/20."
-                : "L'apprentissage est un chemin lumineux : relis les vers AR/FR puis rejoue calmement tes erreurs.");
+            : (note20 >= MIN_PASS_NOTE
+                ? "Alhamdoulillah ! Leçon validée (≥ 12/20) : tu peux passer à l'étape suivante."
+                : `Moyenne de ${note20}/20 : obtiens au moins ${MIN_PASS_NOTE}/20 pour valider cette leçon et débloquer la suivante.`);
 
         const rWrap = document.getElementById('tz-review-wrap');
         const rList = document.getElementById('tz-review-list');
@@ -1147,15 +1183,21 @@
 
         if (navigator.onLine) {
             try {
-                await fetch('/api/tazawwud/save_score/', {
+                const saveRes = await fetch('/api/tazawwud/save_score/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
                     body: JSON.stringify({
                         lecon_id: isReviewOnly ? null : LECON_ID,
+                        correct: correctCount,
+                        total: totalQuestionsInRound,
                         score: finalXp,
                         mode_entrainement: isReviewOnly,
                     }),
                 });
+                if (saveRes.ok) {
+                    const saveData = await saveRes.json();
+                    applyTzUnlock(Boolean(saveData.passed || STAFF_PREVIEW));
+                }
             } catch (e) {}
         }
     }

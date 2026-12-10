@@ -74,6 +74,11 @@
                     <i class="fas fa-play text-[10px]"></i>
                     <span>{% if done_ord == 0 %}Commencer{% else %}Continuer{% endif %} : Dars {{ next_lecon_mod.numero }}</span>
                 </a>
+                {% elif mod_locked and first_blocking %}
+                <a href="{% url 'tazawwud_lecon' first_blocking.id %}" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 font-black text-xs text-center flex items-center justify-center gap-1.5 tap-card" style="text-decoration:none;">
+                    <i class="fas fa-lock text-[10px]"></i>
+                    <span>Terminer d'abord : Dars {{ first_blocking.numero }} (≥ {{ min_pass_note|default:12 }}/20)</span>
+                </a>
                 {% endif %}
                 {% if nb_erreurs_mod > 0 %}
                 <a href="{% url 'tazawwud_entrainement' %}?module={{ module.id }}" class="py-2.5 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-extrabold text-xs flex items-center justify-center gap-1.5" style="text-decoration:none;">
@@ -145,10 +150,10 @@
                                     <span>Lancer l'Examen Intensif (20 Q)</span>
                                 </a>
                             {% else %}
-                                <a href="{% url 'tazawwud_revision' lecon.id %}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-lg hover:scale-[1.02] transition-all">
-                                    <i class="fas fa-award"></i>
-                                    <span>Lancer la Révision (20 Q · Gratuit)</span>
-                                </a>
+                                <div class="w-full py-2.5 px-3.5 rounded-xl bg-black/45 border border-amber-400/30 text-amber-200 text-xs font-bold flex items-center gap-2">
+                                    <i class="fas fa-lock text-amber-300"></i>
+                                    <span>Verrouillé · Obtenez ≥ {{ min_pass_note|default:12 }}/20 dans toutes les leçons précédentes pour passer cette révision.</span>
+                                </div>
                             {% endif %}
                         </div>
                     </div>
@@ -156,12 +161,14 @@
             </div>
         {% else %}
             <!-- CARTE DE LEÇON ORDINAIRE PROPRE (LIRE & APPRENDRE + REJOUER QUIZ) -->
-            <div class="glass rounded-3xl p-4 sm:p-5 border {% if row.is_done %}border-emerald-400/30 bg-emerald-950/15{% else %}border-white/10{% endif %} hover:border-amber-400/45 transition-all space-y-3">
+            <div class="glass rounded-3xl p-4 sm:p-5 border {% if row.is_done %}border-emerald-400/30 bg-emerald-950/15{% elif not row.is_unlocked %}border-white/10 opacity-70{% elif row.needs_retake %}border-rose-400/35 bg-rose-950/15{% else %}border-white/10{% endif %} hover:border-amber-400/45 transition-all space-y-3">
                 <div class="flex items-start gap-3.5">
                     <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 text-xs font-black mt-0.5
                         {% if row.is_done %}bg-emerald-500/20 text-emerald-300 border border-emerald-400/40
+                        {% elif not row.is_unlocked %}bg-white/6 text-amber-300/80 border border-white/15
+                        {% elif row.needs_retake %}bg-rose-500/20 text-rose-200 border border-rose-400/40
                         {% else %}bg-amber-500/12 text-amber-300 border border-amber-400/25{% endif %}">
-                        {% if row.is_done %}<i class="fas fa-check"></i>{% else %}{{ lecon.numero }}{% endif %}
+                        {% if row.is_done %}<i class="fas fa-check"></i>{% elif not row.is_unlocked %}<i class="fas fa-lock"></i>{% else %}{{ lecon.numero }}{% endif %}
                     </div>
 
                     <div class="flex-1 min-w-0">
@@ -171,7 +178,11 @@
                             <span class="text-[9.5px] font-bold text-white/65 bg-white/8 px-2 py-0.5 rounded-full">{{ row.vers_label }}</span>
                             {% endif %}
                             {% if row.is_done %}
-                            <span class="text-[9.5px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded-full">✓ Validée</span>
+                            <span class="text-[9.5px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded-full">✓ Validée ({{ row.best_note_20|floatformat:"-1" }}/20)</span>
+                            {% elif not row.is_unlocked %}
+                            <span class="text-[9.5px] font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full">🔒 Verrouillée</span>
+                            {% elif row.needs_retake %}
+                            <span class="text-[9.5px] font-bold text-rose-300 bg-rose-500/15 border border-rose-400/35 px-2 py-0.5 rounded-full">{{ row.best_note_20|floatformat:"-1" }}/20 · ≥ {{ min_pass_note|default:12 }}/20 requis</span>
                             {% endif %}
                             {% if row.nb_erreurs > 0 %}
                             <span class="text-[9.5px] font-bold text-rose-200 bg-rose-500/20 border border-rose-400/35 px-2 py-0.5 rounded-full">{{ row.nb_erreurs }} à revoir</span>
@@ -194,6 +205,7 @@
                 </div>
 
                 <!-- Actions claires : Étudier (1 v. AR=FR) | Lire (Intégral) | Quiz / Rejouer -->
+                {% if row.is_unlocked %}
                 <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/8">
                     <a href="{% url 'tazawwud_lecon' lecon.id %}"
                        class="flex-1 min-w-[115px] py-2 px-3 rounded-xl bg-amber-500/18 hover:bg-amber-500/28 border border-amber-400/40 text-amber-200 font-extrabold text-[11.5px] flex items-center justify-center gap-1.5 transition-all"
@@ -211,7 +223,7 @@
                        class="py-2 px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-emerald-200 font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all"
                        style="text-decoration:none;">
                         <i class="fas fa-bolt text-gold-300 text-[10px]"></i>
-                        <span>{% if row.is_done %}Rejouer{% else %}Quiz{% endif %}</span>
+                        <span>{% if row.is_done %}Rejouer{% elif row.needs_retake %}Reprendre{% else %}Quiz{% endif %}</span>
                     </a>
                     {% if row.nb_erreurs > 0 %}
                     <a href="{% url 'tazawwud_entrainement' %}?lecon={{ lecon.id }}"
@@ -222,6 +234,14 @@
                     </a>
                     {% endif %}
                 </div>
+                {% else %}
+                <div class="pt-2 border-t border-white/8">
+                    <div class="py-2 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] font-bold text-amber-200/80 flex items-center gap-2">
+                        <i class="fas fa-lock text-amber-300 text-[10px]"></i>
+                        <span>Terminez Dars {{ row.blocking_lecon.numero|default:"précédent" }} avec ≥ {{ min_pass_note|default:12 }}/20 pour débloquer.</span>
+                    </div>
+                </div>
+                {% endif %}
             </div>
         {% endif %}
         {% endwith %}

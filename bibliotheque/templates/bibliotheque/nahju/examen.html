@@ -590,7 +590,7 @@
         document.getElementById('nj-ex-final-note').textContent = `${noteStr}/20`;
         const mention = note20 >= 16
             ? 'Mention Très Bien · Grande maîtrise'
-            : (note20 >= 14 ? 'Mention Bien' : (note20 >= 10 ? 'Admis · Assez Bien' : 'À consolider — rejoue tes erreurs ci-dessous'));
+            : (note20 >= 14 ? 'Mention Bien' : (note20 >= 12 ? 'Admis · Assez Bien (≥ 12/20)' : 'Moyenne insuffisante (< 12/20) — rejoue tes erreurs ci-dessous'));
         document.getElementById('nj-ex-mention').textContent = mention;
         document.getElementById('nj-ex-cert-text').textContent = `A obtenu ${correct}/${total} bonnes réponses (${noteStr}/20) à « ${EXAM_TITLE} ». Qu'Allah bénisse votre quête de savoir !`;
 
@@ -641,10 +641,11 @@
             wrongPayload.forEach(w => { p.wrong_questions[w.key] = w; });
             if (!isReplayWrong) {
                 const prev = p.exams[EXAM_SLUG] ? Number(p.exams[EXAM_SLUG].note_20 || 0) : 0;
+                const bestExamNote = Math.max(prev, note20);
                 p.exams[EXAM_SLUG] = {
-                    note_20: Math.max(prev, note20),
+                    note_20: bestExamNote,
                     last_note_20: note20,
-                    completed: note20 >= 10,
+                    completed: bestExamNote >= 12,
                     updated_at: new Date().toISOString().slice(0, 10),
                 };
             }
